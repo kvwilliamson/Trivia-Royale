@@ -1,726 +1,4695 @@
 [
-    {
-        "question": "Who was the first President of the United States? ",
-        "answer": " George Washington"
-    },
-    {
-        "question": "What is the chemical symbol for gold? ",
-        "answer": " Au"
-    },
-    {
-        "question": "In Greek mythology, who is the god of the sea? ",
-        "answer": " Poseidon"
-    },
-    {
-        "question": "What year was the first iPhone released? ",
-        "answer": " 2007"
-    },
-    {
-        "question": "Who painted the ceiling of the Sistine Chapel? ",
-        "answer": " Michelangelo"
-    },
-    {
-        "question": "What is the highest-pitched instrument in the string family? ",
-        "answer": " Violin"
-    },
-    {
-        "question": "What is the primary ingredient in traditional hummus? ",
-        "answer": " Chickpeas"
-    },
-    {
-        "question": "Who directed the 1994 film Pulp Fiction? ",
-        "answer": " Quentin Tarantino"
-    },
-    {
-        "question": "What is the name of the first artificial satellite launched into space? ",
-        "answer": " Sputnik 1"
-    },
-    {
-        "question": "Who is considered the father of modern philosophy? ",
-        "answer": " René Descartes"
-    },
-    {
-        "question": "Which country won the first FIFA World Cup in 1930? ",
-        "answer": " Uruguay"
-    },
-    {
-        "question": "What is the term for the Japanese art of flower arrangement? ",
-        "answer": " Ikebana"
-    },
-    {
-        "question": "What is the largest rainforest in the world? ",
-        "answer": " Amazon Rainforest"
-    },
-    {
-        "question": "What is the value of Pi rounded to two decimal places? ",
-        "answer": " 3.14"
-    },
-    {
-        "question": "What is the most widely spoken language in the world by native speakers? ",
-        "answer": " Mandarin Chinese"
-    },
-    {
-        "question": "What is the best-selling video game of all time? ",
-        "answer": " Minecraft"
-    },
-    {
-        "question": "Who proposed the theory of cognitive dissonance? ",
-        "answer": " Leon Festinger"
-    },
-    {
-        "question": "What is the name of the theater where Shakespeare’s plays were performed? ",
-        "answer": " The Globe"
-    },
-    {
-        "question": "What is the study of the production, distribution, and consumption of goods and services called? ",
-        "answer": " Economics"
-    },
-    {
-        "question": "What is the term for the study of paranormal phenomena? ",
-        "answer": " Parapsychology"
-    },
-    {
-        "question": "What is the fastest commercial passenger jet in the world? ",
-        "answer": " Concorde"
-    },
-    {
-        "question": "What is the holy book of Islam called? ",
-        "answer": " Quran"
-    },
-    {
-        "question": "What is the capital of Australia? ",
-        "answer": " Canberra"
-    },
-    {
-        "question": "Who discovered penicillin? ",
-        "answer": " Alexander Fleming"
-    },
-    {
-        "question": "Who wrote the novel 1984? ",
-        "answer": " George Orwell"
-    },
-    {
-        "question": "What is the most famous cycling race in France? ",
-        "answer": " Tour de France"
-    },
-    {
-        "question": "Who is the all-time top scorer in FIFA World Cup history? ",
-        "answer": " Miroslav Klose"
-    },
-    {
-        "question": "What is the chemical formula for water? ",
-        "answer": " H2O"
-    },
-    {
-        "question": "In Norse mythology, who is the god of thunder? ",
-        "answer": " Thor"
-    },
-    {
-        "question": "What is the name of the first programmable computer? ",
-        "answer": " Z3"
-    },
-    {
-        "question": "Who designed the Guggenheim Museum in New York? ",
-        "answer": " Frank Lloyd Wright"
-    },
-    {
-        "question": "What is the name of Beethoven’s only opera? ",
-        "answer": " Fidelio"
-    },
-    {
-        "question": "What is the main ingredient in sushi rice seasoning? ",
-        "answer": " Rice vinegar"
-    },
-    {
-        "question": "Who played the role of Neo in The Matrix? ",
-        "answer": " Keanu Reeves"
-    },
-    {
-        "question": "What is the name of the first human to walk on the moon? ",
-        "answer": " Neil Armstrong"
-    },
-    {
-        "question": "What is the philosophical concept of \"the unexamined life is not worth living\" attributed to? ",
-        "answer": " Socrates"
-    },
-    {
-        "question": "Which country has won the most Olympic gold medals in history? ",
-        "answer": " United States"
-    },
-    {
-        "question": "What is the term for a designer who creates haute couture clothing? ",
-        "answer": " Fashion designer"
-    },
-    {
-        "question": "What is the process by which plants convert sunlight into energy called? ",
-        "answer": " Photosynthesis"
-    },
-    {
-        "question": "What is the square root of 144? ",
-        "answer": " 12"
-    },
-    {
-        "question": "What is the official language of Brazil? ",
-        "answer": " Portuguese"
-    },
-    {
-        "question": "What is the name of the protagonist in The Legend of Zelda series? ",
-        "answer": " Link"
-    },
-    {
-        "question": "Who is known for the hierarchy of needs theory in psychology? ",
-        "answer": " Abraham Maslow"
-    },
-    {
-        "question": "What is the term for a play on words that produces a humorous effect? ",
-        "answer": " Pun"
-    },
-    {
-        "question": "What is the term for the total value of goods and services produced in a country in a year? ",
-        "answer": " Gross Domestic Product (GDP)"
-    },
-    {
-        "question": "What is the term for the study of ghosts and other supernatural beings? ",
-        "answer": " Ghost hunting"
-    },
-    {
-        "question": "What is the fastest land animal? ",
-        "answer": " Cheetah"
-    },
-    {
-        "question": "What is the largest desert in the world? ",
-        "answer": " Sahara Desert"
-    },
-    {
-        "question": "Who is known as the father of modern medicine? ",
-        "answer": " Hippocrates"
-    },
-    {
-        "question": "Who wrote Pride and Prejudice? ",
-        "answer": " Jane Austen"
-    },
-    {
-        "question": "What is the term for a bicycle race held on a track? ",
-        "answer": " Velodrome racing"
-    },
-    {
-        "question": "Who is the only player to win three FIFA World Cup titles? ",
-        "answer": " Pelé"
-    },
-    {
-        "question": "What is the atomic number of carbon? ",
-        "answer": " 6"
-    },
-    {
-        "question": "In Roman mythology, who is the equivalent of the Greek god Zeus? ",
-        "answer": " Jupiter"
-    },
-    {
-        "question": "What is the name of the first commercially successful personal computer? ",
-        "answer": " Apple II"
-    },
-    {
-        "question": "Who designed the Sydney Opera House? ",
-        "answer": " Jørn Utzon"
-    },
-    {
-        "question": "What is the name of the famous symphony by Beethoven that features \"Ode to Joy\"? ",
-        "answer": " Symphony No. 9"
-    },
-    {
-        "question": "What is the primary ingredient in paella? ",
-        "answer": " Rice"
-    },
-    {
-        "question": "Who directed the 1977 film Star Wars? ",
-        "answer": " George Lucas"
-    },
-    {
-        "question": "What is the name of the first space shuttle launched by NASA? ",
-        "answer": " Columbia"
-    },
-    {
-        "question": "What is the philosophical concept of \"I think, therefore I am\" attributed to? ",
-        "answer": " René Descartes"
-    },
-    {
-        "question": "Which country hosted the 2016 Summer Olympics? ",
-        "answer": " Brazil"
-    },
-    {
-        "question": "What is the term for the art of arranging clothing and accessories in a visually appealing way? ",
-        "answer": " Styling"
-    },
-    {
-        "question": "What is the largest organ in the human body? ",
-        "answer": " Skin"
-    },
-    {
-        "question": "What is the value of Euler’s number (e) rounded to two decimal places? ",
-        "answer": " 2.72"
-    },
-    {
-        "question": "What is the official language of Japan? ",
-        "answer": " Japanese"
-    },
-    {
-        "question": "What is the name of the main character in The Witcher series? ",
-        "answer": " Geralt of Rivia"
-    },
-    {
-        "question": "Who is known for the theory of operant conditioning in psychology? ",
-        "answer": " B.F. Skinner"
-    },
-    {
-        "question": "What is the term for a dramatic work that is humorous or satirical in nature? ",
-        "answer": " Comedy"
-    },
-    {
-        "question": "What is the term for the study of how resources are allocated in a market? ",
-        "answer": " Microeconomics"
-    },
-    {
-        "question": "What is the term for the belief in life after death? ",
-        "answer": " Afterlife"
-    },
-    {
-        "question": "What is the fastest bird in the world? ",
-        "answer": " Peregrine falcon"
-    },
-    {
-        "question": "What is the longest river in the world? ",
-        "answer": " Nile River"
-    },
-    {
-        "question": "Who is known as the father of modern surgery? ",
-        "answer": " Ambroise Paré"
-    },
-    {
-        "question": "Who wrote The Great Gatsby? ",
-        "answer": " F. Scott Fitzgerald"
-    },
-    {
-        "question": "What is the term for a long-distance bicycle race? ",
-        "answer": " Gran fondo"
-    },
-    {
-        "question": "Who is the only player to win the FIFA World Cup as both a player and a coach? ",
-        "answer": " Mário Zagallo"
-    },
-    {
-        "question": "What is the chemical symbol for sodium? ",
-        "answer": " Na"
-    },
-    {
-        "question": "In Egyptian mythology, who is the god of the sun? ",
-        "answer": " Ra"
-    },
-    {
-        "question": "What is the name of the first search engine on the internet? ",
-        "answer": " Archie"
-    },
-    {
-        "question": "Who designed the Eiffel Tower? ",
-        "answer": " Gustave Eiffel"
-    },
-    {
-        "question": "What is the name of the famous opera by Mozart that features the character Don Giovanni? ",
-        "answer": " Don Giovanni"
-    },
-    {
-        "question": "What is the primary ingredient in guacamole? ",
-        "answer": " Avocado"
-    },
-    {
-        "question": "Who directed the 1993 film Jurassic Park? ",
-        "answer": " Steven Spielberg"
-    },
-    {
-        "question": "What is the name of the first space station launched by the Soviet Union? ",
-        "answer": " Salyut 1"
-    },
-    {
-        "question": "What is the philosophical concept of \"the ends justify the means\" attributed to? ",
-        "answer": " Niccolò Machiavelli"
-    },
-    {
-        "question": "Which country won the most medals in the 2020 Summer Olympics? ",
-        "answer": " United States"
-    },
-    {
-        "question": "What is the term for the art of designing and constructing buildings? ",
-        "answer": " Architecture"
-    },
-    {
-        "question": "What is the process by which water vapor turns into liquid water called? ",
-        "answer": " Condensation"
-    },
-    {
-        "question": "What is the square root of 225? ",
-        "answer": " 15"
-    },
-    {
-        "question": "What is the official language of India? ",
-        "answer": " Hindi"
-    },
-    {
-        "question": "What is the name of the main character in Final Fantasy VII? ",
-        "answer": " Cloud Strife"
-    },
-    {
-        "question": "Who is known for the theory of attachment in psychology? ",
-        "answer": " John Bowlby"
-    },
-    {
-        "question": "What is the term for a dramatic work that is serious and often ends in tragedy? ",
-        "answer": " Tragedy"
-    },
-    {
-        "question": "What is the term for the study of the economy as a whole? ",
-        "answer": " Macroeconomics"
-    },
-    {
-        "question": "What is the term for the belief in the existence of extraterrestrial life? ",
-        "answer": " Exobiology"
-    },
-    {
-        "question": "What is the fastest fish in the ocean? ",
-        "answer": " Sailfish"
-    },
-    {
-        "question": "What is the highest mountain in the world? ",
-        "answer": " Mount Everest"
-    },
-    {
-        "question": "Who is known as the father of modern anatomy? ",
-        "answer": " Andreas Vesalius"
-    },
-    {
-        "question": "Who wrote To Kill a Mockingbird? ",
-        "answer": " Harper Lee"
-    },
-    {
-        "question": "Who was the first Prime Minister of India? ",
-        "answer": " Jawaharlal Nehru"
-    },
-    {
-        "question": "Who signed the Magna Carta in 1215? ",
-        "answer": " King John of England"
-    },
-    {
-        "question": "What was the name of the ship that brought the Pilgrims to America? ",
-        "answer": " Mayflower"
-    },
-    {
-        "question": "What is the primary source of energy for Earth's climate system? ",
-        "answer": " The Sun"
-    },
-    {
-        "question": "Who proposed the theory of relativity? ",
-        "answer": " Albert Einstein"
-    },
-    {
-        "question": "What gas do plants absorb from the atmosphere during photosynthesis? ",
-        "answer": " Carbon Dioxide"
-    },
-    {
-        "question": "Who is the Roman equivalent of the Greek god Zeus? ",
-        "answer": " Jupiter"
-    },
-    {
-        "question": "In Norse mythology, what is the name of the tree that connects the nine worlds? ",
-        "answer": " Yggdrasil"
-    },
-    {
-        "question": "Which Egyptian god is associated with the afterlife and mummification? ",
-        "answer": " Anubis"
-    },
-    {
-        "question": "Who invented the World Wide Web? ",
-        "answer": " Tim Berners-Lee"
-    },
-    {
-        "question": "What does 'URL' stand for in internet terminology? ",
-        "answer": " Uniform Resource Locator"
-    },
-    {
-        "question": "Which company developed the first smartphone? ",
-        "answer": " IBM (Simon Personal Communicator)"
-    },
-    {
-        "question": "Who painted the Sistine Chapel ceiling? ",
-        "answer": " Michelangelo"
-    },
-    {
-        "question": "What architectural style is the Eiffel Tower an example of? ",
-        "answer": " Structural Expressionism"
-    },
-    {
-        "question": "Who is known for the painting \"The Persistence of Memory\"? ",
-        "answer": " Salvador Dalí"
-    },
-    {
-        "question": "Who composed the \"Moonlight Sonata\"? ",
-        "answer": " Ludwig van Beethoven"
-    },
-    {
-        "question": "What is the highest-selling album of all time? ",
-        "answer": " \"Thriller\" by Michael Jackson"
-    },
-    {
-        "question": "Which band popularized grunge music in the early 1990s? ",
-        "answer": " Nirvana"
-    },
-    {
-        "question": "What is the main ingredient in traditional pesto sauce? ",
-        "answer": " Basil"
-    },
-    {
-        "question": "Which country is known for inventing sushi? ",
-        "answer": " Japan"
-    },
-    {
-        "question": "What type of pastry is used in a traditional croissant? ",
-        "answer": " Puff Pastry"
-    },
-    {
-        "question": "Who directed the movie \"The Godfather\"? ",
-        "answer": " Francis Ford Coppola"
-    },
-    {
-        "question": "What was the first feature-length animated film? ",
-        "answer": " \"Snow White and the Seven Dwarfs\""
-    },
-    {
-        "question": "Who plays the character of Tony Stark in the Marvel Cinematic Universe? ",
-        "answer": " Robert Downey Jr."
-    },
-    {
-        "question": "Which planet is known as the Red Planet? ",
-        "answer": " Mars"
-    },
-    {
-        "question": "Who was the first human to step on the Moon? ",
-        "answer": " Neil Armstrong"
-    },
-    {
-        "question": "What is the name of NASA's long-term project to explore Mars? ",
-        "answer": " Mars Exploration Program"
-    },
-    {
-        "question": "Who is known as the \"Father of Western Philosophy\"? ",
-        "answer": " Socrates"
-    },
-    {
-        "question": "What philosophical work did René Descartes write? ",
-        "answer": " \"Meditations on First Philosophy\""
-    },
-    {
-        "question": "What is the philosophical idea that knowledge comes only from sensory experience? ",
-        "answer": " Empiricism"
-    },
-    {
-        "question": "What is the national sport of Japan? ",
-        "answer": " Sumo"
-    },
-    {
-        "question": "How many players are on a basketball team? ",
-        "answer": " 5"
-    },
-    {
-        "question": "Who holds the record for the most consecutive wins in Formula 1? ",
-        "answer": " Sebastian Vettel"
-    },
-    {
-        "question": "Who is widely credited with inventing the miniskirt? ",
-        "answer": " Mary Quant"
-    },
-    {
-        "question": "What does 'haute couture' literally mean in French? ",
-        "answer": " High sewing"
-    },
-    {
-        "question": "Which fashion designer was known for his New Look in the 1940s? ",
-        "answer": " Christian Dior"
-    },
-    {
-        "question": "What is the primary greenhouse gas contributing to global warming? ",
-        "answer": " Carbon Dioxide"
-    },
-    {
-        "question": "What does CFCs stand for in relation to ozone depletion? ",
-        "answer": " Chlorofluorocarbons"
-    },
-    {
-        "question": "What is the process by which plants convert light energy into chemical energy? ",
-        "answer": " Photosynthesis"
-    },
-    {
-        "question": "What is the mathematical constant approximately equal to 3.14159? ",
-        "answer": " Pi"
-    },
-    {
-        "question": "Who is known for his contributions to the development of calculus? ",
-        "answer": " Isaac Newton and Gottfried Wilhelm Leibniz"
-    },
-    {
-        "question": "What is the branch of mathematics dealing with shapes, sizes, and positions of figures? ",
-        "answer": " Geometry"
-    },
-    {
-        "question": "What is the most widely spoken language in the world by number of native speakers? ",
-        "answer": " Mandarin Chinese"
-    },
-    {
-        "question": "What is the study of the structure of language called? ",
-        "answer": " Syntax"
-    },
-    {
-        "question": "Which language has the most words in its dictionary? ",
-        "answer": " English"
-    },
-    {
-        "question": "Who created the character Mario? ",
-        "answer": " Shigeru Miyamoto"
-    },
-    {
-        "question": "What was the first commercially successful video game? ",
-        "answer": " Pong"
-    },
-    {
-        "question": "Which game series features the character Lara Croft? ",
-        "answer": " Tomb Raider"
-    },
-    {
-        "question": "Who is considered the founder of psychoanalysis? ",
-        "answer": " Sigmund Freud"
-    },
-    {
-        "question": "What is the term for the psychological disorder characterized by extreme mood swings? ",
-        "answer": " Bipolar Disorder"
-    },
-    {
-        "question": "Which part of the brain is responsible for memory, especially long-term memory? ",
-        "answer": " Hippocampus"
-    },
-    {
-        "question": "Who wrote the play \"A Streetcar Named Desire\"? ",
-        "answer": " Tennessee Williams"
-    },
-    {
-        "question": "What is the name of the theater where Shakespeare's plays were first performed? ",
-        "answer": " The Globe"
-    },
-    {
-        "question": "What term describes a play where the audience knows something the characters do not? ",
-        "answer": " Dramatic Irony"
-    },
-    {
-        "question": "Who wrote \"The Wealth of Nations\"? ",
-        "answer": " Adam Smith"
-    },
-    {
-        "question": "What does GDP stand for? ",
-        "answer": " Gross Domestic Product"
-    },
-    {
-        "question": "What economic theory suggests that increasing the money supply leads to inflation? ",
-        "answer": " Monetarism"
-    },
-    {
-        "question": "What is the study of ghostly phenomena called? ",
-        "answer": " Parapsychology"
-    },
-    {
-        "question": "What device is commonly used to detect electromagnetic changes associated with ghost activity? ",
-        "answer": " EMF Meter"
-    },
-    {
-        "question": "Who is famously known as the \"Ghost Hunters\" from TV? ",
-        "answer": " Jason Hawes and Grant Wilson"
-    },
-    {
-        "question": "Who invented the steam engine? ",
-        "answer": " Thomas Savery (though greatly improved by James Watt)"
-    },
-    {
-        "question": "What is the world's busiest airport by passenger traffic? ",
-        "answer": " Hartsfield-Jackson Atlanta International Airport"
-    },
-    {
-        "question": "What was the first commercial jet airliner? ",
-        "answer": " De Havilland Comet"
-    },
-    {
-        "question": "What is the holy book of Islam? ",
-        "answer": " Quran"
-    },
-    {
-        "question": "In Buddhism, what does the term 'Nirvana' signify? ",
-        "answer": " Liberation from suffering"
-    },
-    {
-        "question": "Which religion practices the Day of the Dead? ",
-        "answer": " Christianity (specifically Catholicism in Mexico)"
-    },
-    {
-        "question": "Which country has the most deserts in the world? ",
-        "answer": " Australia"
-    },
-    {
-        "question": "What is the longest river in the world? ",
-        "answer": " The Nile"
-    },
-    {
-        "question": "What mountain range separates Europe from Asia? ",
-        "answer": " The Ural Mountains"
-    },
-    {
-        "question": "Who is known as the \"Father of Medicine\"? ",
-        "answer": " Hippocrates"
-    },
-    {
-        "question": "What vitamin is produced by the human body when exposed to sunlight? ",
-        "answer": " Vitamin D"
-    },
-    {
-        "question": "What is the medical term for high blood pressure? ",
-        "answer": " Hypertension"
-    },
-    {
-        "question": "Who wrote \"Pride and Prejudice\"? ",
-        "answer": " Jane Austen"
-    },
-    {
-        "question": "What is the name of the hobbit in J.R.R. Tolkien's \"The Hobbit\"? ",
-        "answer": " Bilbo Baggins"
-    },
-    {
-        "question": "Who is the author of \"One Hundred Years of Solitude\"? ",
-        "answer": " Gabriel García Márquez"
-    },
-    {
-        "question": "What is the most famous bicycle race in the world? ",
-        "answer": " Tour de France"
-    },
-    {
-        "question": "Who holds the record for the most Tour de France victories? ",
-        "answer": " Eddy Merckx"
-    },
-    {
-        "question": "What does UCI stand for in cycling? ",
-        "answer": " Union Cycliste Internationale"
-    },
-    {
-        "question": "Which country won the first FIFA World Cup? ",
-        "answer": " Uruguay"
-    },
-    {
-        "question": "Who is known as the \"King of Football\"? ",
-        "answer": " Pelé"
-    },
-    {
-        "question": "What is the most prestigious club competition in European football? ",
-        "answer": " UEFA Champions League"
-    }
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What 1-to-10 scale ranks the scratch resistance of minerals from talc to diamond?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mohs scale",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mohs hardness scale",
+      "Mohs"
+    ],
+    "fun_fact": "German mineralogist Friedrich Mohs created the qualitative scale in 1812 using ten common reference minerals."
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What process occurs when a solid turns directly into a gas without passing through a liquid phase?",
+    "clues": [],
+    "choices": [],
+    "answer": "Sublimation",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Dry ice undergoes sublimation at minus 78.5 degrees Celsius, producing dense fog without leaving any puddle behind."
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What does CFCs stand for in relation to ozone depletion?",
+    "clues": [],
+    "choices": [],
+    "answer": "Chlorofluorocarbons",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What is the atomic number of carbon?",
+    "clues": [],
+    "choices": [],
+    "answer": "6",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What is the name of the mathematical concept that describes a surface with only one side and one edge?",
+    "clues": [],
+    "choices": [],
+    "answer": "Möbius strip",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What is the square root of 225?",
+    "clues": [],
+    "choices": [],
+    "answer": "15",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "What psychological term describes the phenomenon where people tend to conform to the behavior of a group?",
+    "clues": [],
+    "choices": [],
+    "answer": "Groupthink",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Who are known for their contributions to the development of calculus?",
+    "clues": [],
+    "choices": [],
+    "answer": "Isaac Newton and Gottfried Wilhelm Leibniz",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Who is known for the hierarchy of needs theory in psychology?",
+    "clues": [],
+    "choices": [],
+    "answer": "Abraham Maslow",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Who is known for the theory of operant conditioning in psychology?",
+    "clues": [],
+    "choices": [],
+    "answer": "B.F. Skinner",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Which gas makes up approximately 78 percent of Earth's dry atmosphere by volume?",
+    "clues": [],
+    "choices": [
+      "Oxygen",
+      "Nitrogen",
+      "Argon",
+      "Carbon dioxide"
+    ],
+    "answer": "Nitrogen",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Although nitrogen dominates the air we breathe, most organisms cannot use it directly until soil microbes convert it."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Name this chemical element:",
+    "clues": [
+      "Its atomic number is 80, and medieval alchemists referred to it as quicksilver.",
+      "It forms metal alloys known as amalgams when combined with gold, silver, or tin.",
+      "It is the only metallic element that remains liquid at standard room temperature."
+    ],
+    "choices": [],
+    "answer": "Mercury",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Hg"
+    ],
+    "fun_fact": "Because of its extreme density, a solid iron cannonball will float effortlessly in a vat of liquid mercury."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "How many confirmed chemical elements are currently on the official periodic table?",
+    "clues": [],
+    "choices": [],
+    "answer": "118",
+    "numeric_answer": 118,
+    "unit": "elements",
+    "acceptable_answers": [
+      "118 elements"
+    ],
+    "fun_fact": "Element 118, oganesson, was officially confirmed in 2015 and named after nuclear physicist Yuri Oganessian in 2016."
+  },
+  {
+    "question_type": "standard",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "What wave phenomenon causes an ambulance siren to sound higher in pitch as it approaches and lower as it moves away?",
+    "clues": [],
+    "choices": [],
+    "answer": "Doppler effect",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Doppler shift",
+      "The Doppler effect"
+    ],
+    "fun_fact": "Astronomers use the optical Doppler effect to measure whether distant galaxies are moving toward or away from us."
+  },
+  {
+    "question_type": "standard",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Other than the Sun, what is the closest known individual star to Earth?",
+    "clues": [],
+    "choices": [],
+    "answer": "Proxima Centauri",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Alpha Centauri C"
+    ],
+    "fun_fact": "Located 4.24 light-years away, Proxima Centauri is a dim red dwarf invisible to the unaided human eye."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Which elementary particle is the quantum force carrier of electromagnetic radiation?",
+    "clues": [],
+    "choices": [
+      "Gluon",
+      "Photon",
+      "Neutrino",
+      "Muon"
+    ],
+    "answer": "Photon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Photons"
+    ],
+    "fun_fact": "Photons carry momentum despite having zero rest mass and always travel at light speed in a vacuum."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Identify this extreme cosmic remnant:",
+    "clues": [
+      "It forms when a massive stellar core collapses in a supernova, crushing protons and electrons together.",
+      "Rapidly spinning varieties sweep beams of radio waves past Earth like cosmic lighthouses.",
+      "A single teaspoon of its ultra-dense degenerate matter would weigh hundreds of millions of tons on Earth."
+    ],
+    "choices": [],
+    "answer": "Neutron star",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pulsar",
+      "A neutron star"
+    ],
+    "fun_fact": "Neutron stars pack more mass than our Sun into a sphere roughly twenty kilometers across, about the size of a city."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "What is absolute zero, the lowest theoretically possible temperature, in degrees Celsius?",
+    "clues": [],
+    "choices": [],
+    "answer": "-273.15 °C",
+    "numeric_answer": -273.15,
+    "unit": "°C",
+    "acceptable_answers": [
+      "-273.15",
+      "-273"
+    ],
+    "fun_fact": "At absolute zero, atomic motion reaches its quantum minimum, though the third law of thermodynamics forbids ever reaching it exactly."
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "What NASA spacecraft completed the first close flyby of Pluto in July 2015, revealing its heart-shaped nitrogen glacier?",
+    "clues": [],
+    "choices": [],
+    "answer": "New Horizons",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "New Horizons launched in 2006 at over 36,000 miles per hour and later flew past the Kuiper Belt object Arrokoth."
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "Which Soviet cosmonaut performed the first human spacewalk outside a spacecraft in March 1965?",
+    "clues": [],
+    "choices": [],
+    "answer": "Alexei Leonov",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Leonov",
+      "Aleksei Leonov"
+    ],
+    "fun_fact": "Leonov's spacesuit ballooned so severely in vacuum during his twelve-minute walk that he had to bleed air to reenter Voskhod 2."
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "What is the name of NASA's long-term project to explore Mars?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mars Exploration Program",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "What is the name of the first human to orbit the Earth?",
+    "clues": [],
+    "choices": [],
+    "answer": "Yuri Gagarin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "What is the name of the first human-made object to leave the solar system?",
+    "clues": [],
+    "choices": [],
+    "answer": "Voyager 1",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "What is the name of the first space shuttle launched by NASA?",
+    "clues": [],
+    "choices": [],
+    "answer": "Columbia",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "What is the name of the first space station launched by the Soviet Union?",
+    "clues": [],
+    "choices": [],
+    "answer": "Salyut 1",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "Which robotic orbiter delivered the European Huygens lander onto Saturn's largest moon, Titan, in 2005?",
+    "clues": [],
+    "choices": [
+      "Galileo",
+      "Cassini",
+      "Juno",
+      "Pioneer 11"
+    ],
+    "answer": "Cassini",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Cassini-Huygens"
+    ],
+    "fun_fact": "Cassini orbited Saturn for thirteen years before NASA deliberately plunged it into the planet's atmosphere in 2017 to protect its moons."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "Name this deep-sky observatory:",
+    "clues": [
+      "It orbits roughly one million miles from Earth at the Sun-Earth L2 Lagrange point.",
+      "A five-layer tennis-court-sized sunshield keeps its infrared sensors cooled below minus 370 degrees Fahrenheit.",
+      "Its 6.5-meter primary mirror is assembled from 18 gold-coated hexagonal beryllium segments."
+    ],
+    "choices": [],
+    "answer": "James Webb Space Telescope",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "JWST",
+      "James Webb"
+    ],
+    "fun_fact": "Launched on Christmas Day 2021, the James Webb Space Telescope detects faint infrared light from galaxies formed after the Big Bang."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "How many astronauts walked on the lunar surface in total across all six crewed Apollo landings?",
+    "clues": [],
+    "choices": [],
+    "answer": "12",
+    "numeric_answer": 12,
+    "unit": "astronauts",
+    "acceptable_answers": [
+      "12 astronauts",
+      "Twelve"
+    ],
+    "fun_fact": "All twelve moonwalkers flew between July 1969 and December 1972, beginning with Neil Armstrong and ending with Eugene Cernan."
+  },
+  {
+    "question_type": "standard",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "A prolonged deficiency of which essential vitamin causes scurvy, once notorious among sailors on long ocean voyages?",
+    "clues": [],
+    "choices": [],
+    "answer": "Vitamin C",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ascorbic acid"
+    ],
+    "fun_fact": "Scottish naval surgeon James Lind proved in 1747 that citrus fruits cured scurvy in one of medicine's earliest controlled trials."
+  },
+  {
+    "question_type": "standard",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "What tiny middle-ear ossicle is the smallest bone in the human body?",
+    "clues": [],
+    "choices": [],
+    "answer": "Stapes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Stirrup",
+      "Stirrup bone"
+    ],
+    "fun_fact": "Shaped like a miniature horse stirrup, the stapes measures about three millimeters long and transmits vibrations into the inner ear."
+  },
+  {
+    "question_type": "standard",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "What is the term for the phenomenon where a person experiences a sudden, intense feeling of fear or dread without an apparent cause?",
+    "clues": [],
+    "choices": [],
+    "answer": "Panic attack",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "What psychological disorder is characterized by a persistent fear of gaining weight and a distorted body image?",
+    "clues": [],
+    "choices": [],
+    "answer": "Anorexia nervosa",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "Which part of the brain is responsible for memory, especially long-term memory?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hippocampus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "Who discovered the polio vaccine?",
+    "clues": [],
+    "choices": [],
+    "answer": "Jonas Salk",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "Which English physician pioneered the first successful smallpox vaccine in 1796 using material from cowpox lesions?",
+    "clues": [],
+    "choices": [
+      "Louis Pasteur",
+      "Edward Jenner",
+      "Robert Koch",
+      "John Snow"
+    ],
+    "answer": "Edward Jenner",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Jenner"
+    ],
+    "fun_fact": "The word vaccine comes from the Latin vacca, meaning cow, honoring Jenner's discovery that mild cowpox protected against deadly smallpox."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "Identify this diagnostic scanning technology:",
+    "clues": [
+      "Paul Lauterbur and Peter Mansfield shared the 2003 Nobel Prize in Physiology or Medicine for developing it.",
+      "Unlike CT scans, it visualizes soft tissues cleanly without exposing patients to ionizing radiation.",
+      "It aligns hydrogen protons inside the body using powerful superconducting coils and radiofrequency pulses."
+    ],
+    "choices": [],
+    "answer": "MRI",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Magnetic resonance imaging"
+    ],
+    "fun_fact": "Hospital MRI scanners commonly generate fields of 1.5 to 3 tesla, tens of thousands of times stronger than Earth's geomagnetic field."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "How many pairs of chromosomes are found in a typical human somatic cell?",
+    "clues": [],
+    "choices": [],
+    "answer": "23 pairs",
+    "numeric_answer": 23,
+    "unit": "pairs",
+    "acceptable_answers": [
+      "23"
+    ],
+    "fun_fact": "For decades textbooks mistakenly listed 24 human chromosome pairs until cytogeneticist Joe Hin Tjio proved the true count is 23 in 1956."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "What emergency antidote rapidly reverses opioid overdoses by competitively blocking mu-opioid receptors in the brain?",
+    "clues": [],
+    "choices": [],
+    "answer": "Naloxone",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Narcan"
+    ],
+    "fun_fact": "Approved by the FDA in 1971, naloxone restores normal breathing within minutes and causes virtually no effect if no opioids are present."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "What highly lethal lectin protein is naturally present in the seeds of the castor oil plant?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ricin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Although raw castor beans contain deadly ricin, commercial castor oil is safe because heat during processing destroys the water-soluble protein."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "Which potent sodium-channel blocker makes improperly prepared Japanese fugu pufferfish potentially fatal?",
+    "clues": [],
+    "choices": [
+      "Saxitoxin",
+      "Tetrodotoxin",
+      "Ciguatoxin",
+      "Batrachotoxin"
+    ],
+    "answer": "Tetrodotoxin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "TTX"
+    ],
+    "fun_fact": "Pufferfish do not synthesize tetrodotoxin themselves; they accumulate it from symbiotic marine bacteria and organisms in their natural diet."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "Identify this historic poison:",
+    "clues": [
+      "Victorian decorators prized its vivid emerald-green pigments, Scheele's green and Paris green, for wallpaper.",
+      "British chemist James Marsh created an 1836 forensic test that deposited a dark metallic mirror inside a glass tube.",
+      "Nicknamed inheritance powder in Renaissance Europe, this metalloid occupies atomic number 33 on the periodic table."
+    ],
+    "choices": [],
+    "answer": "Arsenic",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "As"
+    ],
+    "fun_fact": "James Marsh's 1836 test transformed forensic toxicology by reliably detecting microscopic traces of arsenic in human tissue."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "In what year did the United States ban the consumer sale of lead-based residential house paint?",
+    "clues": [],
+    "choices": [],
+    "answer": "1978",
+    "numeric_answer": 1978,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Following the 1978 residential paint ban and the phaseout of leaded gasoline, average blood lead levels in American children plunged dramatically."
+  },
+  {
+    "question_type": "standard",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What three-letter cryptographic protocol secures HTTPS web traffic today as the modern successor to SSL?",
+    "clues": [],
+    "choices": [],
+    "answer": "TLS",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Transport Layer Security"
+    ],
+    "fun_fact": "First defined in 1999, Transport Layer Security protects online banking and messaging by encrypting data before it leaves your browser."
+  },
+  {
+    "question_type": "standard",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What semiconductor device invented at Bell Labs in 1947 replaced bulky vacuum tubes and enabled modern microchips?",
+    "clues": [],
+    "choices": [],
+    "answer": "Transistor",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The transistor",
+      "Point-contact transistor"
+    ],
+    "fun_fact": "John Bardeen, Walter Brattain, and William Shockley shared the 1956 Nobel Prize in Physics for inventing the transistor."
+  },
+  {
+    "question_type": "standard",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What is the name of the first web browser?",
+    "clues": [],
+    "choices": [],
+    "answer": "WorldWideWeb",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which company developed the first smartphone?",
+    "clues": [],
+    "choices": [],
+    "answer": "IBM (Simon Personal Communicator)",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which internet protocol translates human-readable domain names like example.com into numerical IP addresses?",
+    "clues": [],
+    "choices": [
+      "DHCP",
+      "DNS",
+      "SMTP",
+      "FTP"
+    ],
+    "answer": "DNS",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Domain Name System"
+    ],
+    "fun_fact": "Paul Mockapetris designed the Domain Name System in 1983 after a single shared text file of hostnames grew unmanageably large."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Identify this electronic storage medium:",
+    "clues": [
+      "Fujio Masuoka invented its non-volatile floating-gate architecture at Toshiba in the early 1980s.",
+      "Unlike spinning magnetic platters, it reads and writes data electronically with no moving mechanical parts.",
+      "It powers USB thumb drives, SD camera cards, and modern solid-state laptop drives."
+    ],
+    "choices": [],
+    "answer": "Flash memory",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "NAND flash",
+      "Flash storage",
+      "Flash"
+    ],
+    "fun_fact": "A colleague suggested the name flash because the chip's block-erasure process reminded him of the sudden brightness of a camera flash."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "In what year was the very first SMS text message ('Merry Christmas') transmitted over a cellular network?",
+    "clues": [],
+    "choices": [],
+    "answer": "1992",
+    "numeric_answer": 1992,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Engineer Neil Papworth typed the first text message on a desktop computer in December 1992 because mobile phones lacked texting keypads."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "What DeepMind AI system solved the 50-year biological grand challenge of accurately predicting 3D protein structures from amino acid sequences?",
+    "clues": [],
+    "choices": [],
+    "answer": "AlphaFold",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "AlphaFold 2",
+      "AlphaFold2"
+    ],
+    "fun_fact": "Demis Hassabis and John Jumper shared half of the 2024 Nobel Prize in Chemistry for creating AlphaFold2."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "What remote-sensing technology used by autonomous vehicles maps surroundings by timing reflected pulses of laser light?",
+    "clues": [],
+    "choices": [],
+    "answer": "LiDAR",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Light Detection and Ranging"
+    ],
+    "fun_fact": "Beyond self-driving cars, airborne LiDAR pulses pierce dense tropical jungle canopies to reveal hidden ancient Mayan cities underneath."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "Which gene-editing technology uses bacterial guide RNA and an enzyme such as Cas9 to make precise cuts in DNA?",
+    "clues": [],
+    "choices": [
+      "PCR",
+      "CRISPR",
+      "Western blot",
+      "Gel electrophoresis"
+    ],
+    "answer": "CRISPR",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "CRISPR-Cas9"
+    ],
+    "fun_fact": "Jennifer Doudna and Emmanuelle Charpentier won the 2020 Nobel Prize in Chemistry for adapting CRISPR-Cas9 into programmable genetic scissors."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "Identify this machine learning flaw:",
+    "clues": [
+      "It occurs when large language models generate fluent, confident text containing fabricated facts or nonexistent citations.",
+      "Because these systems predict statistically probable next tokens rather than querying verified memory, they can invent plausible falsehoods.",
+      "Retrieval-augmented generation and live web grounding are widely used to curb this reliability issue."
+    ],
+    "choices": [],
+    "answer": "Hallucination",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "AI hallucination",
+      "Confabulation",
+      "Hallucinations"
+    ],
+    "fun_fact": "Cambridge Dictionary named hallucinate its 2023 Word of the Year after generative AI gave the term a new technical meaning."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "In what year was the landmark Dartmouth workshop held that launched artificial intelligence as an academic field?",
+    "clues": [],
+    "choices": [],
+    "answer": "1956",
+    "numeric_answer": 1956,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Organizer John McCarthy proposed the term artificial intelligence for the 1956 Dartmouth workshop partly to distinguish it from cybernetics."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which American chemist invented Kevlar, the lightweight synthetic fiber five times stronger than steel by weight?",
+    "clues": [],
+    "choices": [],
+    "answer": "Stephanie Kwolek",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Kwolek"
+    ],
+    "fun_fact": "Kwolek discovered Kevlar at DuPont in 1965 when she refused to discard an unusually cloudy, watery polymer solution."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which Hollywood actress partnered with composer George Antheil to patent a frequency-hopping radio system during World War II?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hedy Lamarr",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Lamarr"
+    ],
+    "fun_fact": "Lamarr and Antheil's 1942 patent used synchronized player-piano rolls to hop across 88 frequencies, presaging modern spread-spectrum wireless tech."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Who invented the World Wide Web?",
+    "clues": [],
+    "choices": [],
+    "answer": "Tim Berners-Lee",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which Swedish chemist invented dynamite in 1867 by stabilizing volatile nitroglycerin in diatomaceous earth?",
+    "clues": [],
+    "choices": [
+      "Carl Wilhelm Scheele",
+      "Alfred Nobel",
+      "Jöns Jacob Berzelius",
+      "Svante Arrhenius"
+    ],
+    "answer": "Alfred Nobel",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Nobel"
+    ],
+    "fun_fact": "Nobel held 355 patents and left the bulk of his fortune to establish the annual Nobel Prizes after his death."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Name this agricultural innovator:",
+    "clues": [
+      "Born into slavery in Missouri, he became the first Black student to enroll at Iowa State Agricultural College.",
+      "He promoted crop rotation with legumes to restore nitrogen-depleted southern soils exhausted by cotton farming.",
+      "At Tuskegee Institute, he developed hundreds of useful products derived from peanuts, sweet potatoes, and soybeans."
+    ],
+    "choices": [],
+    "answer": "George Washington Carver",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Carver"
+    ],
+    "fun_fact": "Despite popular myth, Carver did not invent peanut butter, though he created over 300 other uses for peanuts including plastics and dyes."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "In what year did Guglielmo Marconi transmit the first transatlantic radio signal from Cornwall, England, to Newfoundland?",
+    "clues": [],
+    "choices": [],
+    "answer": "1901",
+    "numeric_answer": 1901,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Marconi's 1901 transatlantic transmission consisted of the Morse code letter S, three simple dots proving radio waves bent beyond the horizon."
+  },
+  {
+    "question_type": "standard",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "What egg-laying mammal native to eastern Australia has a duck-like bill, webbed feet, and venomous ankle spurs in males?",
+    "clues": [],
+    "choices": [],
+    "answer": "Platypus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Duck-billed platypus"
+    ],
+    "fun_fact": "The platypus hunts underwater with its eyes closed by sensing faint electrical fields generated by the muscles of tiny crustaceans."
+  },
+  {
+    "question_type": "standard",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "What is the tallest living tree species on Earth, native to the foggy coastal forests of northern California?",
+    "clues": [],
+    "choices": [],
+    "answer": "Coast redwood",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Redwood",
+      "Sequoia sempervirens",
+      "Coastal redwood"
+    ],
+    "fun_fact": "Hyperion, the tallest known coast redwood, rises 380 feet above the forest floor and has its exact location kept secret for protection."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Which migratory North American butterfly travels up to 3,000 miles across generations to overwinter in central Mexico's fir forests?",
+    "clues": [],
+    "choices": [
+      "Swallowtail",
+      "Monarch",
+      "Painted Lady",
+      "Morpho"
+    ],
+    "answer": "Monarch",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Monarch butterfly"
+    ],
+    "fun_fact": "Monarchs navigate southward using an internal sun compass in their antennae combined with a circadian clock synchronized to daylight."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Identify this biological phenomenon:",
+    "clues": [
+      "It occurs when chemical reactions involving the enzyme luciferase oxidize luciferin molecules with minimal heat.",
+      "Dinoflagellates trigger it in breaking ocean waves, while anglerfish rely on symbiotic bacteria to produce it.",
+      "Fireflies flash this cold biological glow on warm summer evenings to attract mates."
+    ],
+    "choices": [],
+    "answer": "Bioluminescence",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Roughly three-quarters of deep-sea marine animals observed below 500 meters are capable of producing their own bioluminescent light."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Approximately how many months long is the gestation period of an African bush elephant, the longest of any land mammal?",
+    "clues": [],
+    "choices": [],
+    "answer": "22 months",
+    "numeric_answer": 22,
+    "unit": "months",
+    "acceptable_answers": [
+      "22"
+    ],
+    "fun_fact": "After nearly two years in the womb, a newborn African elephant enters the world weighing roughly 200 to 250 pounds."
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "What ancient network of overland trade routes linked East Asia to the Mediterranean world for more than 1,500 years?",
+    "clues": [],
+    "choices": [],
+    "answer": "Silk Road",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Silk Road",
+      "Silk Route",
+      "Silk Routes"
+    ],
+    "fun_fact": "German geographer Ferdinand von Richthofen actually coined the name 'Silk Road' in 1877, centuries after the routes declined."
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which Roman city was buried beneath volcanic ash and pumice when Mount Vesuvius erupted in 79 CE?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pompeii",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pompeii and Herculaneum"
+    ],
+    "fun_fact": "Pliny the Younger recorded the only surviving eyewitness letters describing the catastrophic eruption from across the Bay of Naples."
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which country won the 2006 FIFA World Cup?",
+    "clues": [],
+    "choices": [],
+    "answer": "Italy",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which country won the first FIFA World Cup in 1930?",
+    "clues": [],
+    "choices": [],
+    "answer": "Uruguay",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which football club is known as \"The Blues\" and is based in London, England?",
+    "clues": [],
+    "choices": [],
+    "answer": "Chelsea FC",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Who is the all-time top scorer in FIFA World Cup history?",
+    "clues": [],
+    "choices": [],
+    "answer": "Miroslav Klose",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Who is widely credited with inventing the miniskirt?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mary Quant",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Who was the first Prime Minister of India?",
+    "clues": [],
+    "choices": [],
+    "answer": "Jawaharlal Nehru",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which Mesoamerican empire built its grand island capital of Tenochtitlán in the Valley of Mexico?",
+    "clues": [],
+    "choices": [
+      "Inca Empire",
+      "Maya Civilization",
+      "Aztec Empire",
+      "Olmec Civilization"
+    ],
+    "answer": "Aztec Empire",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Aztecs",
+      "Aztec",
+      "Mexica"
+    ],
+    "fun_fact": "Founded in 1325 on Lake Texcoco, Tenochtitlán was connected to the mainland by causeways and housed over 200,000 residents."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Name this historical figure:",
+    "clues": [
+      "As a teenager in Macedon, he was personally tutored by the Greek philosopher Aristotle.",
+      "He founded dozens of cities bearing his name, including a famed Mediterranean port in Egypt.",
+      "By age 32, he had conquered an empire stretching from Greece to northwestern India."
+    ],
+    "choices": [],
+    "answer": "Alexander the Great",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Alexander III of Macedon",
+      "Alexander III",
+      "Alexander"
+    ],
+    "fun_fact": "He remained undefeated in major pitched battles and even named a city in modern Pakistan after his beloved horse, Bucephalus."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "In what year did Constantinople fall to the Ottoman Empire under Sultan Mehmed II?",
+    "clues": [],
+    "choices": [],
+    "answer": "1453",
+    "numeric_answer": 1453,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The city fell on May 29, 1453, ending over a thousand years of Byzantine rule and marking a traditional watershed of the Middle Ages."
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which narrow waterway separates southern Spain from northern Morocco, linking the Mediterranean Sea to the Atlantic Ocean?",
+    "clues": [],
+    "choices": [],
+    "answer": "Strait of Gibraltar",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Gibraltar Strait",
+      "Gibraltar"
+    ],
+    "fun_fact": "At its narrowest point, Europe and Africa sit less than nine miles apart across the Strait of Gibraltar."
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which ancient crescent-shaped rift lake in Siberia is the deepest freshwater lake on Earth?",
+    "clues": [],
+    "choices": [],
+    "answer": "Lake Baikal",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Baikal"
+    ],
+    "fun_fact": "Plunging more than a mile deep, Lake Baikal alone holds roughly 20 percent of the world's unfrozen surface fresh water."
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What is the name of the largest desert in Asia?",
+    "clues": [],
+    "choices": [],
+    "answer": "Gobi Desert",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What is the world's busiest airport by passenger traffic?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hartsfield-Jackson Atlanta International Airport",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "What mountain range separates Europe from Asia?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Ural Mountains",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which country has the most deserts in the world?",
+    "clues": [],
+    "choices": [],
+    "answer": "Australia",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which desert along the Pacific coast of northern Chile is widely considered the driest non-polar desert on Earth?",
+    "clues": [],
+    "choices": [
+      "Atacama Desert",
+      "Gobi Desert",
+      "Kalahari Desert",
+      "Namib Desert"
+    ],
+    "answer": "Atacama Desert",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Atacama",
+      "The Atacama"
+    ],
+    "fun_fact": "Some weather stations in the Atacama have gone decades without measurable rain, making its terrain a favorite NASA Mars testing ground."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Identify this country:",
+    "clues": [
+      "It is the only nation on Earth crossed by both the Equator and the Tropic of Capricorn.",
+      "It shares a land border with every South American country except Chile and Ecuador.",
+      "Portuguese is its official language, and the vast Amazon rainforest dominates its north."
+    ],
+    "choices": [],
+    "answer": "Brazil",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Brasil",
+      "Federative Republic of Brazil"
+    ],
+    "fun_fact": "Covering nearly half of South America, it ranks as the fifth-largest country in the world by total area."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Approximately how many miles long is the international border between the United States and Canada, including Alaska?",
+    "clues": [],
+    "choices": [],
+    "answer": "5,525 miles",
+    "numeric_answer": 5525,
+    "unit": "miles",
+    "acceptable_answers": [
+      "5525 miles",
+      "5,525"
+    ],
+    "fun_fact": "At 5,525 miles—3,987 along the lower 48 states plus 1,538 with Alaska—it is the longest undefended international border on Earth."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "What is the capital of Iceland, the northernmost capital of any sovereign nation on Earth?",
+    "clues": [],
+    "choices": [],
+    "answer": "Reykjavík",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Reykjavik"
+    ],
+    "fun_fact": "Its Old Norse name means 'Smoky Bay,' inspired by rising geothermal steam spotted by Viking settlers in the ninth century."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Which inland city became the capital of Turkey instead of Istanbul when the modern republic was founded in 1923?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ankara",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Historically known as Angora, the city gave its name to silky Angora wool, Angora goats, and Angora rabbits."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "What is the capital of Australia?",
+    "clues": [],
+    "choices": [],
+    "answer": "Canberra",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Sitting at the mouth of the Bou Regreg river on the Atlantic coast, which city is Morocco's capital?",
+    "clues": [],
+    "choices": [
+      "Casablanca",
+      "Marrakesh",
+      "Fez",
+      "Rabat"
+    ],
+    "answer": "Rabat",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Although Casablanca is Morocco's largest metropolis and economic hub, Rabat has remained the nation's political capital since 1912."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Name this world capital:",
+    "clues": [
+      "Celebrated as the City of Music, it served as the creative home of Mozart, Beethoven, and Brahms.",
+      "Its UNESCO-listed coffeehouse culture and Schönbrunn Palace line the shores of the Danube.",
+      "It is the capital and most populous city of Austria."
+    ],
+    "choices": [],
+    "answer": "Vienna",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Wien"
+    ],
+    "fun_fact": "The city hosts over 450 formal balls every winter season, drawing hundreds of thousands of waltz dancers from across the globe."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "In what year did Nigeria officially transfer its national capital from coastal Lagos to the centrally planned city of Abuja?",
+    "clues": [],
+    "choices": [],
+    "answer": "1991",
+    "numeric_answer": 1991,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Officially inaugurated on December 12, 1991, Abuja was designed around the dramatic granite monolith known as Aso Rock."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "What classic Provençal stewed vegetable dish—made with eggplant, zucchini, bell peppers, and tomatoes—shares its name with a 2007 Pixar movie?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ratatouille",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Originating near Nice, its name comes from the Occitan verb 'ratatolha,' meaning to toss or stir together."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "What is the name of the allegorical woman wearing a red Phrygian cap who embodies liberty and the French Republic?",
+    "clues": [],
+    "choices": [],
+    "answer": "Marianne",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Busts of Marianne sit in French town halls nationwide, and famous Frenchwomen like Brigitte Bardot and Catherine Deneuve have modeled for her."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "What does \"haute couture\" literally mean in French?",
+    "clues": [],
+    "choices": [],
+    "answer": "High sewing",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "What fashion designer is credited with popularizing the \"little black dress\" in the 1920s?",
+    "clues": [],
+    "choices": [],
+    "answer": "Coco Chanel",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "What is the name of the luxury brand known for its red-soled shoes?",
+    "clues": [],
+    "choices": [],
+    "answer": "Christian Louboutin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "Which fashion designer is known for the \"New Look\" in post-World War II fashion?",
+    "clues": [],
+    "choices": [],
+    "answer": "Christian Dior",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "Every January for Epiphany, French families share a puff-pastry almond cake called 'galette des rois' hiding what tiny lucky charm?",
+    "clues": [],
+    "choices": [
+      "Le sabot",
+      "La cloche",
+      "La fève",
+      "Le trèfle"
+    ],
+    "answer": "La fève",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Fève",
+      "Feve",
+      "La feve"
+    ],
+    "fun_fact": "Originally a dried fava bean—hence the word 'fève'—today's porcelain figurine crowns whoever finds it as king or queen for the day."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "Name this French cultural legend:",
+    "clues": [
+      "Before conquering international concert halls, she began her career singing for coins on the streets of Paris.",
+      "Cabaret owner Louis Leplée gave her an affectionate avian stage name meaning 'The Little Sparrow.'",
+      "Her unforgettable chansons include 'La Vie en Rose' and 'Non, je ne regrette rien.'"
+    ],
+    "choices": [],
+    "answer": "Édith Piaf",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Edith Piaf",
+      "Piaf",
+      "Édith Giovanna Gassion"
+    ],
+    "fun_fact": "More than 100,000 mourners filled Paris streets for her 1963 funeral, bringing city traffic to a standstill for the first time since World War II."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "How many total 'départements' make up France, counting both mainland metropolitan France and its five overseas départements?",
+    "clues": [],
+    "choices": [],
+    "answer": "101 départements",
+    "numeric_answer": 101,
+    "unit": "départements",
+    "acceptable_answers": [
+      "101",
+      "101 departments"
+    ],
+    "fun_fact": "France has 96 metropolitan départements plus five overseas—Guadeloupe, Martinique, Guyane, La Réunion, and Mayotte—each carrying its own two- or three-digit postal prefix."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Which 15th-century Incan stone citadel sits perched on a mountain ridge in Peru's Cusco Region?",
+    "clues": [],
+    "choices": [],
+    "answer": "Machu Picchu",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Incan masons shaped its granite blocks so precisely without mortar that not even a thin knife blade fits between most stones."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Which monumental Art Deco statue of Jesus overlooks Rio de Janeiro from the summit of Mount Corcovado?",
+    "clues": [],
+    "choices": [],
+    "answer": "Christ the Redeemer",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Cristo Redentor"
+    ],
+    "fun_fact": "Clad in six million tiny soapstone tiles, the mountaintop monument is struck by lightning several times every single year."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Who designed the Guggenheim Museum in New York?",
+    "clues": [],
+    "choices": [],
+    "answer": "Frank Lloyd Wright",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Who designed the Statue of Liberty?",
+    "clues": [],
+    "choices": [],
+    "answer": "Frédéric Auguste Bartholdi",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Which ancient rose-red city in southern Jordan is famous for 'Al-Khazneh' ('The Treasury') carved straight into sandstone cliffs?",
+    "clues": [],
+    "choices": [
+      "Palmyra",
+      "Petra",
+      "Jerash",
+      "Persepolis"
+    ],
+    "answer": "Petra",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Built by the Nabataeans as a caravan hub, Petra's Treasury façade later starred as the Grail temple in 'Indiana Jones and the Last Crusade.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Name this famous landmark:",
+    "clues": [
+      "Built in the 12th century as a Hindu temple honoring Vishnu, it gradually evolved into a Buddhist sanctuary.",
+      "Encompassing roughly 400 acres, it stands as the largest religious monument on Earth.",
+      "Its distinctive five lotus-bud towers appear right in the center of Cambodia's national flag."
+    ],
+    "choices": [],
+    "answer": "Angkor Wat",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike nearly every other Khmer temple facing east toward the sunrise, Angkor Wat faces west—a direction tied to both Vishnu and funerary rites."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "What is the official architectural height of Dubai's Burj Khalifa—the tallest building in the world—in meters?",
+    "clues": [],
+    "choices": [],
+    "answer": "828 meters",
+    "numeric_answer": 828,
+    "unit": "meters",
+    "acceptable_answers": [
+      "828"
+    ],
+    "fun_fact": "Because the 163-floor skyscraper is so tall, people on its top floors see the sunset roughly three minutes later than those at street level."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which national park straddling North Carolina and Tennessee is consistently the most visited U.S. national park every year?",
+    "clues": [],
+    "choices": [],
+    "answer": "Great Smoky Mountains National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Great Smoky Mountains",
+      "Smoky Mountains"
+    ],
+    "fun_fact": "Its signature blue haze comes from volatile organic compounds released naturally by millions of trees, and the park charges no general admission fee."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which coastal Maine park—centered on Mount Desert Island—became the first U.S. national park established east of the Mississippi River?",
+    "clues": [],
+    "choices": [],
+    "answer": "Acadia National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Acadia"
+    ],
+    "fun_fact": "Between October and early March, Cadillac Mountain inside the park is the very first spot in the United States to catch the sunrise."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which southern Utah national park is celebrated for having Earth's largest concentration of tall red-rock spires called hoodoos?",
+    "clues": [],
+    "choices": [
+      "Bryce Canyon National Park",
+      "Zion National Park",
+      "Canyonlands National Park",
+      "Capitol Reef National Park"
+    ],
+    "answer": "Bryce Canyon National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bryce Canyon"
+    ],
+    "fun_fact": "Technically not a true canyon carved by a river, its dramatic amphitheaters were sculpted by more than 200 freeze-thaw cycles every year."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Name this national park:",
+    "clues": [
+      "Created in 1885 as Canada's very first national park, it began around mineral hot springs spotted by railway workers.",
+      "Turquoise glacier-fed waters like Lake Louise and Moraine Lake sparkle beneath towering Canadian Rockies peaks.",
+      "Situated in western Alberta, it shares its name with a lively alpine resort town inside its borders."
+    ],
+    "choices": [],
+    "answer": "Banff National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Banff"
+    ],
+    "fun_fact": "Fine glacial rock flour suspended in the meltwater absorbs longer wavelengths of light, giving Lake Louise its surreal emerald-blue hue."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "What is the official USGS summit elevation of Denali—the highest mountain in the United States, inside Alaska's Denali National Park—in feet?",
+    "clues": [],
+    "choices": [],
+    "answer": "20,310 feet",
+    "numeric_answer": 20310,
+    "unit": "feet",
+    "acceptable_answers": [
+      "20310 feet",
+      "20,310"
+    ],
+    "fun_fact": "A 2015 precision GPS survey revised Denali's elevation down by ten feet from its long-published 1950s measurement of 20,320 feet."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "What giant container ship ran diagonally aground in March 2021, blocking the Suez Canal for six days and snarling global trade?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ever Given",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "MV Ever Given",
+      "The Ever Given"
+    ],
+    "fun_fact": "More than 400 ships waited in nautical traffic jams while tugboats and dredgers worked around the clock to free the 1,312-foot vessel."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Which historic Gothic cathedral officially reopened in December 2024 following a five-year restoration after its devastating 2019 fire?",
+    "clues": [],
+    "choices": [],
+    "answer": "Notre-Dame de Paris",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Notre-Dame",
+      "Notre Dame",
+      "Notre-Dame Cathedral",
+      "Notre Dame Cathedral"
+    ],
+    "fun_fact": "Over 2,000 artisans, carpenters, and stonemasons rebuilt its medieval oak roof framing—known as 'the Forest'—using traditional hand axes."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "On April 8, 2024, tens of millions of skywatchers across Mexico, the United States, and Canada gathered for what rare celestial event?",
+    "clues": [],
+    "choices": [
+      "Transit of Venus",
+      "Super blood lunar eclipse",
+      "Halley's Comet return",
+      "Total solar eclipse"
+    ],
+    "answer": "Total solar eclipse",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Solar eclipse",
+      "A total solar eclipse"
+    ],
+    "fun_fact": "Its path of totality stretched from Mazatlán to Newfoundland, plunging cities from Dallas to Montreal into midday twilight for up to four minutes."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Identify this 2020s space mission:",
+    "clues": [
+      "Its 4-pound rotorcraft partner, Ingenuity, achieved the first powered controlled flight on another planet in April 2021.",
+      "It touched down inside Jezero Crater in February 2021 via a dramatic rocket-powered sky crane maneuver.",
+      "This car-sized NASA Mars rover seals drilled rock cores in titanium tubes to search for ancient microbial life."
+    ],
+    "choices": [],
+    "answer": "Perseverance",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Perseverance rover",
+      "Mars Perseverance",
+      "Mars 2020"
+    ],
+    "fun_fact": "Seventh-grader Alexander Mather from Virginia submitted the winning rover name in a nationwide student essay contest."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "How many member countries belonged to NATO after Sweden formally joined the alliance in March 2024?",
+    "clues": [],
+    "choices": [],
+    "answer": "32 countries",
+    "numeric_answer": 32,
+    "unit": "countries",
+    "acceptable_answers": [
+      "32"
+    ],
+    "fun_fact": "Sweden's March 7, 2024 accession ended more than two centuries of military non-alignment, following Finland's entry as member 31 in April 2023."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "Which 16th-century English settlement in modern-day North Carolina vanished without a trace, leaving only the word 'CROATOAN' carved on a post?",
+    "clues": [],
+    "choices": [],
+    "answer": "Roanoke Colony",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Roanoke",
+      "Lost Colony",
+      "The Lost Colony",
+      "Roanoke Island"
+    ],
+    "fun_fact": "Governor John White returned in 1590 after a three-year supply delay to find over 115 colonists—including his granddaughter Virginia Dare—completely gone."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What American merchant brigantine was found drifting intact and seaworthy in the Atlantic in December 1872 with its entire crew missing?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mary Celeste",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Mary Celeste"
+    ],
+    "fun_fact": "Six months of provisions remained untouched aboard, and an 1884 Arthur Conan Doyle story helped cement the ghost ship's enduring myth."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What device is commonly used to detect electromagnetic changes associated with ghost activity?",
+    "clues": [],
+    "choices": [],
+    "answer": "EMF meter",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What is the name of the ship said to have vanished in the Bermuda Triangle?",
+    "clues": [],
+    "choices": [],
+    "answer": "USS Cyclops",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What is the term for the alleged ability to perceive events or objects beyond the natural range of the senses?",
+    "clues": [],
+    "choices": [],
+    "answer": "Extrasensory perception (ESP)",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What is the term for the study of paranormal phenomena?",
+    "clues": [],
+    "choices": [],
+    "answer": "Parapsychology",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "In 1990, thieves posing as police officers stole 13 masterpieces worth roughly $500 million—the largest art heist in U.S. history—from which Boston museum?",
+    "clues": [],
+    "choices": [
+      "Museum of Fine Arts, Boston",
+      "Harvard Art Museums",
+      "Isabella Stewart Gardner Museum",
+      "Institute of Contemporary Art"
+    ],
+    "answer": "Isabella Stewart Gardner Museum",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Gardner Museum",
+      "Isabella Stewart Gardner"
+    ],
+    "fun_fact": "The museum still leaves the empty gilded frames hanging on its gallery walls in quiet hope that the stolen Vermeer and Rembrandts return."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "Name the famous figure behind this 1926 mystery:",
+    "clues": [
+      "After her abandoned car was found beside a Surrey chalk pit, over 1,000 police officers and thousands of volunteers hunted for her.",
+      "Eleven days later, she turned up safely at a Harrogate spa hotel registered under the surname of her husband's mistress.",
+      "She went on to become the best-selling mystery novelist of all time, creating Hercule Poirot and Miss Marple."
+    ],
+    "choices": [],
+    "answer": "Agatha Christie",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Christie",
+      "Dame Agatha Christie"
+    ],
+    "fun_fact": "Even Sherlock Holmes creator Sir Arthur Conan Doyle joined the frenzy, reportedly giving one of her gloves to a spirit medium."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "In what year did the infamous Lindbergh kidnapping—the abduction of aviator Charles Lindbergh's toddler son—occur in New Jersey?",
+    "clues": [],
+    "choices": [],
+    "answer": "1932",
+    "numeric_answer": 1932,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Dubbed the 'Crime of the Century,' the March 1932 tragedy prompted Congress to pass the Federal Kidnapping Act, empowering FBI intervention."
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Which Spanish artist painted the monumental 1937 anti-war mural 'Guernica'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pablo Picasso",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Picasso"
+    ],
+    "fun_fact": "Picasso painted the 25-foot-wide monochrome canvas in Paris after German and Italian aircraft bombed the Basque town."
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Which Colombian Nobel laureate wrote the magical-realist saga 'One Hundred Years of Solitude'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Gabriel García Márquez",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Gabriel Garcia Marquez",
+      "García Márquez",
+      "Garcia Marquez"
+    ],
+    "fun_fact": "García Márquez and his wife pawned household appliances just to pay postage to mail the finished manuscript."
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "What architectural style is characterized by pointed arches, ribbed vaults, and flying buttresses?",
+    "clues": [],
+    "choices": [],
+    "answer": "Gothic architecture",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "What is the name of the theater technique where actors break the fourth wall and address the audience directly?",
+    "clues": [],
+    "choices": [],
+    "answer": "Direct address",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "What term describes a play where the audience knows something the characters do not?",
+    "clues": [],
+    "choices": [],
+    "answer": "Dramatic irony",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Which playwright wrote \"Death of a Salesman\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Arthur Miller",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Who is known for the painting \"The Persistence of Memory\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Salvador Dalí",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Who wrote the play \"A Streetcar Named Desire\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Tennessee Williams",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Which Surrealist painted 'The Treachery of Images,' showing a tobacco pipe above the French caption \"Ceci n'est pas une pipe\"?",
+    "clues": [],
+    "choices": [
+      "René Magritte",
+      "Salvador Dalí",
+      "Max Ernst",
+      "Joan Miró"
+    ],
+    "answer": "René Magritte",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rene Magritte",
+      "Magritte"
+    ],
+    "fun_fact": "Magritte joked that viewers could not stuff the canvas with tobacco, proving a picture is never the real object."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Identify this painting:",
+    "clues": [
+      "Completed around 1665, this oil-on-canvas tronie is the centerpiece of the Mauritshuis museum in The Hague.",
+      "Its enigmatic young subject glances over her shoulder wearing an exotic blue-and-yellow turban.",
+      "Johannes Vermeer's Dutch Golden Age masterpiece is named for the luminous jewel gleaming beside her cheek."
+    ],
+    "choices": [],
+    "answer": "Girl with a Pearl Earring",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Girl with a Pearl Earring"
+    ],
+    "fun_fact": "Art historians doubt the huge teardrop orb was a real pearl, suggesting polished tin or silvered glass instead."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "In what year did the Musée du Louvre first open to the public as a museum in Paris?",
+    "clues": [],
+    "choices": [],
+    "answer": "1793",
+    "numeric_answer": 1793,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The Louvre opened during the French Revolution with 537 paintings confiscated from the royal family and the church."
+  },
+  {
+    "question_type": "standard",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Which jazz trumpeter led the 1959 modal-jazz masterpiece 'Kind of Blue'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Miles Davis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Davis"
+    ],
+    "fun_fact": "Davis gave his bandmates minimal musical sketches, so nearly every solo on 'Kind of Blue' was recorded in one take."
+  },
+  {
+    "question_type": "standard",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Which Icelandic singer-songwriter famously wore a swan dress to the 2001 Academy Awards?",
+    "clues": [],
+    "choices": [],
+    "answer": "Björk",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bjork",
+      "Björk Guðmundsdóttir"
+    ],
+    "fun_fact": "Designed by Marjan Pejoski, the swan dress included prop ostrich eggs that Björk playfully laid along the red carpet."
+  },
+  {
+    "question_type": "standard",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "What is the name of Beethoven's only opera?",
+    "clues": [],
+    "choices": [],
+    "answer": "Fidelio",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "What is the term for a musical composition that is written for a small group of instruments?",
+    "clues": [],
+    "choices": [],
+    "answer": "Chamber music",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Which Baroque composer wrote 'The Four Seasons' violin concertos in the early 18th century?",
+    "clues": [],
+    "choices": [
+      "Antonio Vivaldi",
+      "Johann Sebastian Bach",
+      "George Frideric Handel",
+      "Wolfgang Amadeus Mozart"
+    ],
+    "answer": "Antonio Vivaldi",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Vivaldi"
+    ],
+    "fun_fact": "Vivaldi published each concerto with an accompanying Italian sonnet depicting lively scenes like barking dogs and summer storms."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Name this band:",
+    "clues": [
+      "Formed in Dublin in 1976 via a school bulletin-board ad, they briefly performed as Feedback and The Hype.",
+      "Their 1987 triumph 'The Joshua Tree' produced the chart-toppers 'With or Without You' and 'I Still Haven't Found What I'm Looking For.'",
+      "Fronted by Bono alongside guitarist The Edge, this Irish rock quartet holds the group record with 22 Grammy Awards."
+    ],
+    "choices": [],
+    "answer": "U2",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "All four founding members—Bono, The Edge, Adam Clayton, and Larry Mullen Jr.—have stayed together for half a century."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "How many consecutive weeks did Lil Nas X's 'Old Town Road' top the Billboard Hot 100, breaking the chart record in 2019?",
+    "clues": [],
+    "choices": [],
+    "answer": "19 weeks",
+    "numeric_answer": 19,
+    "unit": "weeks",
+    "acceptable_answers": [
+      "19"
+    ],
+    "fun_fact": "At just one minute and 53 seconds, the original version became the shortest Hot 100 chart-topper since 1965."
+  },
+  {
+    "question_type": "standard",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Which 2019 South Korean thriller directed by Bong Joon-ho became the first non-English-language film to win Best Picture at the Oscars?",
+    "clues": [],
+    "choices": [],
+    "answer": "Parasite",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Gisaengchung"
+    ],
+    "fun_fact": "'Parasite' swept four Academy Awards that evening, adding Best Director, Best Original Screenplay, and Best International Feature Film."
+  },
+  {
+    "question_type": "standard",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Which Oscar-winning Studio Ghibli anime follows a ten-year-old girl named Chihiro trapped in a mysterious spirit world?",
+    "clues": [],
+    "choices": [],
+    "answer": "Spirited Away",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Sen to Chihiro no Kamikakushi"
+    ],
+    "fun_fact": "Director Hayao Miyazaki began production without a finished script, inventing the story dynamically while drawing the storyboards."
+  },
+  {
+    "question_type": "standard",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Which film directors pioneered the use of \"bullet time\" visual effects in \"The Matrix\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Wachowskis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Which 1940 Alfred Hitchcock thriller is the only Hitchcock-directed movie ever to win the Academy Award for Best Picture?",
+    "clues": [],
+    "choices": [
+      "Rebecca",
+      "Vertigo",
+      "Psycho",
+      "Rear Window"
+    ],
+    "answer": "Rebecca",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Producer David O. Selznick claimed the Best Picture statuette, while Hitchcock finished his legendary career 0-for-5 in Best Director nominations."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Identify this film:",
+    "clues": [
+      "Its screenplay was rewritten day by day on set, leaving the stars genuinely unsure which man the heroine would choose.",
+      "Set during World War II, most of the intrigue unfolds inside Rick's Café Américain in French Morocco.",
+      "Humphrey Bogart tells Ingrid Bergman, 'Here's looking at you, kid,' in this classic 1942 wartime romance."
+    ],
+    "choices": [],
+    "answer": "Casablanca",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite popular misquotation, Humphrey Bogart never actually says the exact phrase 'Play it again, Sam' anywhere in the movie."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "How many competitive Academy Awards did Walt Disney win during his lifetime, still the all-time individual record?",
+    "clues": [],
+    "choices": [],
+    "answer": "22 Oscars",
+    "numeric_answer": 22,
+    "unit": "Oscars",
+    "acceptable_answers": [
+      "22",
+      "22 Academy Awards"
+    ],
+    "fun_fact": "Alongside his 22 competitive wins from 59 nominations, Disney also received four honorary Oscars during his prolific career."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "What intimidating alias does chemistry teacher Walter White adopt as a drug kingpin in 'Breaking Bad'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Heisenberg",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The pseudonym pays tribute to Werner Heisenberg, the Nobel-winning German physicist famous for the quantum uncertainty principle."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "Which surreal 1990s mystery drama by David Lynch and Mark Frost revolves around the murder of Laura Palmer?",
+    "clues": [],
+    "choices": [],
+    "answer": "Twin Peaks",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "David Lynch never originally intended to unmask Laura Palmer's killer, but ABC executives insisted on resolving the mystery."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "What is the name of the ghost-hunting duo in the TV show \"Ghost Hunters\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Jason Hawes and Grant Wilson",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "Which psychiatrist treats New Jersey mob boss Tony Soprano throughout all six seasons of 'The Sopranos'?",
+    "clues": [],
+    "choices": [
+      "Dr. Jennifer Melfi",
+      "Dr. Elliot Kupferberg",
+      "Dr. Wendy Kobler",
+      "Dr. Stanley Krakower"
+    ],
+    "answer": "Dr. Jennifer Melfi",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Jennifer Melfi",
+      "Dr. Melfi",
+      "Melfi"
+    ],
+    "fun_fact": "Actress Lorraine Bracco initially turned down the role of Carmela Soprano because she found Dr. Melfi a greater acting challenge."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "Identify this TV series:",
+    "clues": [
+      "Set in Baltimore, each of its five seasons zoomed in on a different urban institution, from docks to schools.",
+      "Created by former crime reporter David Simon, it drew towering critical acclaim despite never winning a single Emmy Award.",
+      "Its iconic characters include detective Jimmy McNulty, Stringer Bell, and whistling stick-up man Omar Little."
+    ],
+    "choices": [],
+    "answer": "The Wire",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Wire"
+    ],
+    "fun_fact": "Universities including Harvard and Johns Hopkins later offered sociology and literature courses built around analyzing this HBO drama."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "In what year did Rod Serling's anthology series 'The Twilight Zone' first premiere on CBS?",
+    "clues": [],
+    "choices": [],
+    "answer": "1959",
+    "numeric_answer": 1959,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Creator Rod Serling personally wrote or co-wrote 92 of the original series' 156 episodes across its five-season run."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "What trendy 1975 jewelry item used heat-sensitive liquid crystals to shift colors supposedly reflecting the wearer's emotions?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mood ring",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mood rings"
+    ],
+    "fun_fact": "Promoters Joshua Reynolds and Maris Ambats marketed the rings as biofeedback tools, racking up over twenty million dollars in sales."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Which legendary Manhattan nightclub co-founded by Steve Rubell and Ian Schrager opened in a former opera house in 1977?",
+    "clues": [],
+    "choices": [],
+    "answer": "Studio 54",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Even international superstars waited behind the club's infamous velvet rope as doorman Marc Benecke handpicked the nightly crowd."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "What nickname was given to the 1973 Houston Astrodome tennis showdown where Billie Jean King defeated Bobby Riggs?",
+    "clues": [],
+    "choices": [
+      "Battle of the Sexes",
+      "Match of the Century",
+      "Rumble in the Dome",
+      "Clash of Champions"
+    ],
+    "answer": "Battle of the Sexes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Battle of the Sexes"
+    ],
+    "fun_fact": "An estimated ninety million television viewers worldwide watched King sweep Riggs in straight sets for the $100,000 winner-take-all prize."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Identify this 1970s style icon:",
+    "clues": [
+      "Her 1976 promotional photograph sold an estimated twelve million copies, becoming the bestselling pin-up poster of all time.",
+      "In that famous snapshot, she flashes a dazzling smile in a red one-piece swimsuit against a striped Mexican serape.",
+      "This blonde star of 'Charlie's Angels' sparked a worldwide craze for layered, feathered hair flips."
+    ],
+    "choices": [],
+    "answer": "Farrah Fawcett",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Fawcett",
+      "Farrah Fawcett-Majors"
+    ],
+    "fun_fact": "Photographer Bruce McBroom pulled the colorful serape straight off his truck seat to serve as an improvised backdrop."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "What national maximum highway speed limit, in miles per hour, did the United States enact in January 1974 to conserve fuel?",
+    "clues": [],
+    "choices": [],
+    "answer": "55 mph",
+    "numeric_answer": 55,
+    "unit": "mph",
+    "acceptable_answers": [
+      "55",
+      "55 miles per hour"
+    ],
+    "fun_fact": "Popularized by the slogan 'Stay Alive at 55,' the federal speed cap lasted more than two decades until Congress repealed it in 1995."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Which 1985 charity supergroup recorded the Lionel Richie and Michael Jackson anthem \"We Are the World\" for African famine relief?",
+    "clues": [],
+    "choices": [],
+    "answer": "USA for Africa",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "U.S.A. for Africa"
+    ],
+    "fun_fact": "Forty-five music stars recorded the track in a single overnight Hollywood session immediately after the 1985 American Music Awards."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "What soft-sculpted doll craze came packaged with individual adoption papers and sparked chaotic 1983 holiday store brawls?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cabbage Patch Kids",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Cabbage Patch Kid",
+      "Cabbage Patch Dolls"
+    ],
+    "fun_fact": "Created by Xavier Roberts and mass-produced by Coleco, the dolls used computerized randomization so no two faces looked identical."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Which iconic 1980s NBC sitcom was set in a Boston bar \"where everybody knows your name\"?",
+    "clues": [],
+    "choices": [
+      "Night Court",
+      "Family Ties",
+      "Cheers",
+      "Taxi"
+    ],
+    "answer": "Cheers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite finishing near the bottom of the Nielsen ratings in its debut season, the series ran eleven seasons and won 28 Emmys."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Identify this 1980s album:",
+    "clues": [
+      "Recorded partly live at Minneapolis nightclub First Avenue, it won the Academy Award for Best Original Song Score.",
+      "Credited alongside his backing band The Revolution, its cover features a customized Honda CM400A motorcycle.",
+      "This 1984 Prince soundtrack album features the chart-topping hits \"When Doves Cry\" and \"Let's Go Crazy.\""
+    ],
+    "choices": [],
+    "answer": "Purple Rain",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The soundtrack dominated the Billboard 200 chart for 24 consecutive weeks and remains one of the best-selling albums in American history."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "In what year did the Berlin Wall fall, symbolizing the dramatic close of the 1980s Cold War era?",
+    "clues": [],
+    "choices": [],
+    "answer": "1989",
+    "numeric_answer": 1989,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Crowds flooded through border checkpoints on November 9, 1989, after an East German spokesman mistakenly announced new travel rules began immediately."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "What Seattle grunge band's 1991 breakthrough album \"Nevermind\" featured a swimming baby reaching for a dollar bill on its cover?",
+    "clues": [],
+    "choices": [],
+    "answer": "Nirvana",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "\"Nevermind\" dethroned Michael Jackson's \"Dangerous\" atop the Billboard 200 in January 1992, ushering alternative rock into the mainstream."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "What 1990s playground craze involved stacking decorated cardboard milk caps and throwing a heavier slammer disc onto the pile?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pogs",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pog",
+      "Milk Caps"
+    ],
+    "fun_fact": "The fad revived a classic Hawaiian children's game and took its name from a passionfruit, orange, and guava juice brand."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "What early web directory, founded in 1994 by Stanford graduate students Jerry Yang and David Filo, began as \"Jerry and David's Guide to the World Wide Web\"?",
+    "clues": [],
+    "choices": [
+      "AltaVista",
+      "Yahoo!",
+      "Lycos",
+      "Excite"
+    ],
+    "answer": "Yahoo!",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Yahoo"
+    ],
+    "fun_fact": "The founders borrowed the name from Jonathan Swift's \"Gulliver's Travels\" before inventing an official backronym for hierarchical web organization."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Identify this 1990s television series:",
+    "clues": [
+      "Created by Chris Carter, it filmed its first five seasons in Vancouver to maintain a moody, rain-soaked atmosphere.",
+      "Its eerie whistling theme by Mark Snow unexpectedly climbed to number two on the UK Singles Chart.",
+      "FBI agents Fox Mulder and Dana Scully investigate paranormal mysteries and shadowed government conspiracies."
+    ],
+    "choices": [],
+    "answer": "The X-Files",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "X-Files",
+      "X Files"
+    ],
+    "fun_fact": "The drama inspired the \"Scully Effect,\" a documented rise in women pursuing STEM careers after watching Gillian Anderson's forensic scientist."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "How many total episodes did the landmark 1990s sitcom \"Seinfeld\" air across its nine-season run on NBC?",
+    "clues": [],
+    "choices": [],
+    "answer": "180 episodes",
+    "numeric_answer": 180,
+    "unit": "episodes",
+    "acceptable_answers": [
+      "180"
+    ],
+    "fun_fact": "About 76 million American viewers watched the controversial May 1998 series finale, making it one of television's largest audiences ever."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "What annual \"Dota 2\" world championship tournament, hosted by Valve, became famous for crowdfunding massive multi-million-dollar prize pools?",
+    "clues": [],
+    "choices": [],
+    "answer": "The International",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "TI",
+      "International"
+    ],
+    "fun_fact": "The 2021 edition awarded more than $40 million in total prize money, setting the all-time record for a single esports event."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "What legendary cheat sequence—Up, Up, Down, Down, Left, Right, Left, Right, B, A—first debuted in the 1986 NES port of \"Gradius\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Konami Code",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Konami Code",
+      "Contra Code"
+    ],
+    "fun_fact": "Programmer Kazuhisa Hashimoto added the secret input because he found \"Gradius\" too tough to play through during development testing."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "In video games, what is the name of the fictional currency in \"The Legend of Zelda\" series?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rupees",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "What is the name of the protagonist in \"Final Fantasy VII\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cloud Strife",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "What is the name of the protagonist in the \"Metroid\" series?",
+    "clues": [],
+    "choices": [],
+    "answer": "Samus Aran",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "Who created the character Mario?",
+    "clues": [],
+    "choices": [],
+    "answer": "Shigeru Miyamoto",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "Which South Korean \"League of Legends\" mid-laner, nicknamed the \"Unkillable Demon King,\" has captured more World Championship titles than any other player?",
+    "clues": [],
+    "choices": [
+      "Faker",
+      "Uzi",
+      "Caps",
+      "ShowMaker"
+    ],
+    "answer": "Faker",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Lee Sang-hyeok",
+      "Lee Sang Hyeok"
+    ],
+    "fun_fact": "Spending his entire pro career with T1, Faker became the very first inductee into the \"League of Legends\" Hall of Legends in 2024."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "Identify this video game franchise:",
+    "clues": [
+      "Launching with the original Xbox in 2001, it popularized dual-analog first-person shooter controls on home consoles.",
+      "Players fight an alien alliance known as the Covenant alongside a witty artificial intelligence named Cortana.",
+      "Armored super-soldier Master Chief battles across gigantic ring-shaped megastructures floating in deep space."
+    ],
+    "choices": [],
+    "answer": "Halo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Halo: Combat Evolved"
+    ],
+    "fun_fact": "Developer Bungie originally unveiled the project at Macworld 1999 as a Macintosh real-time strategy game before Microsoft bought the studio."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "In what year did Sony release the original PlayStation home console in Japan, ushering in the 3D CD-ROM gaming era?",
+    "clues": [],
+    "choices": [],
+    "answer": "1994",
+    "numeric_answer": 1994,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Born from a collapsed CD-ROM partnership with Nintendo, the console debuted in December 1994 and surpassed 102 million units sold worldwide."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Norse cosmology, what colossal sacred ash tree links the Nine Worlds while the dragon Níðhöggr gnaws at its roots?",
+    "clues": [],
+    "choices": [],
+    "answer": "Yggdrasil",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Yggdrasill"
+    ],
+    "fun_fact": "A gossipy squirrel named Ratatoskr scurries ceaselessly along its trunk delivering insults between the eagle perched above and the serpent below."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Aztec and Mesoamerican mythology, which feathered serpent deity was revered as the patron of wind, wisdom, and learning?",
+    "clues": [],
+    "choices": [],
+    "answer": "Quetzalcoatl",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Quetzalcóatl",
+      "Kukulkan",
+      "Kukulcán"
+    ],
+    "fun_fact": "His Nahuatl name combines \"quetzal,\" the vibrantly plumed tropical bird, with \"coatl,\" the indigenous word for serpent."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Norse mythology, what is the name of the bridge that connects Midgard (Earth) to Asgard?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bifröst",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Japanese Shinto mythology, which sun goddess retreated into the heavenly rock cave Ama-no-Iwato, plunging the world into darkness?",
+    "clues": [],
+    "choices": [
+      "Izanami",
+      "Inari",
+      "Benzaiten",
+      "Amaterasu"
+    ],
+    "answer": "Amaterasu",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Amaterasu-ōmikami",
+      "Amaterasu Omikami"
+    ],
+    "fun_fact": "Fellow deities coaxed her back outside with a gleaming bronze mirror and a raucous comic dance performed by goddess Ame-no-Uzume."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "Name this figure from Hindu mythology:",
+    "clues": [
+      "In the epic \"Mahabharata,\" he served as scribe to sage Vyasa and snapped off his own tusk to use as a pen.",
+      "Son of Shiva and Parvati, he travels atop a humble mouse or shrew serving as his sacred mount.",
+      "Revered as the remover of obstacles and patron of new beginnings, this deity bears the head of an elephant."
+    ],
+    "choices": [],
+    "answer": "Ganesha",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ganesh",
+      "Ganapati",
+      "Vinayaka"
+    ],
+    "fun_fact": "Devotees celebrate his birth during the ten-day Ganesh Chaturthi festival, culminating in lively processions that immerse clay idols in water."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Homer's \"Odyssey,\" for how many years did Odysseus wander at sea before finally returning home to Ithaca after Troy fell?",
+    "clues": [],
+    "choices": [],
+    "answer": "10 years",
+    "numeric_answer": 10,
+    "unit": "years",
+    "acceptable_answers": [
+      "10",
+      "ten"
+    ],
+    "fun_fact": "Combined with the decade-long Trojan War, Odysseus spent twenty consecutive years separated from his wife Penelope and son Telemachus."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "In Slavic folklore, what fearsome witch flies through the woods inside a giant mortar and dwells in a hut perched on chicken legs?",
+    "clues": [],
+    "choices": [],
+    "answer": "Baba Yaga",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Rather than being purely villainous, Baba Yaga acts as an unpredictable guardian who frequently rewards polite, resourceful travelers with magical aid."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "In Scottish and Irish folklore, what shape-shifting water horse lures unsuspecting travelers onto its back before plunging into deep lochs?",
+    "clues": [],
+    "choices": [],
+    "answer": "Kelpie",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A kelpie",
+      "Kelpies"
+    ],
+    "fun_fact": "Two monumental 98-foot steel horse-head sculptures honoring these mythical water spirits stand beside the Forth and Clyde Canal in Falkirk, Scotland."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "What is the term for the belief in ghosts?",
+    "clues": [],
+    "choices": [],
+    "answer": "Spiritualism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "In Japanese folklore, what shape-shifting fox spirit grows additional tails—up to nine—as it advances in age and wisdom?",
+    "clues": [],
+    "choices": [
+      "Tanuki",
+      "Kappa",
+      "Kitsune",
+      "Tengu"
+    ],
+    "answer": "Kitsune",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "While wild trickster foxes play pranks on mortals, benevolent celestial foxes serve as loyal messengers for the Shinto rice deity Inari."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "Name this figure from American folklore:",
+    "clues": [
+      "His legend lives on in a famous work ballad celebrating human dignity and grit against industrial mechanization.",
+      "Traditional tales place his fateful tunnel duel along the Chesapeake and Ohio Railway in West Virginia.",
+      "Swinging twin hammers, this heroic \"steel-driving man\" outraced a steam-powered rock drill and died moments after winning."
+    ],
+    "choices": [],
+    "answer": "John Henry",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Historian Scott Reynolds Nelson traced archival prison records linking the legend to a real nineteenth-century convict laborer born in New Jersey."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "In the Middle Eastern folk-tale frame story \"Arabian Nights,\" for how many nights does Scheherazade spin suspenseful stories to King Shahryar?",
+    "clues": [],
+    "choices": [],
+    "answer": "1,001 nights",
+    "numeric_answer": 1001,
+    "unit": "nights",
+    "acceptable_answers": [
+      "1001",
+      "1,001"
+    ],
+    "fun_fact": "Beloved tales like \"Aladdin\" and \"Ali Baba\" were absent from early Arabic manuscripts and added in the 1700s by translator Antoine Galland."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Which 1972 NFL franchise completed the only undefeated, untied regular season and postseason in league history?",
+    "clues": [],
+    "choices": [],
+    "answer": "Miami Dolphins",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Dolphins",
+      "1972 Miami Dolphins",
+      "The Miami Dolphins"
+    ],
+    "fun_fact": "Coached by Don Shula, that Dolphins squad finished 17-0 and capped its perfect campaign by defeating Washington in Super Bowl VII."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "In NFL rules, what two-point scoring play happens when a defender tackles an offensive ball carrier inside the offense's own end zone?",
+    "clues": [],
+    "choices": [],
+    "answer": "Safety",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A safety"
+    ],
+    "fun_fact": "After conceding a safety, the penalized offense must also surrender possession by kicking a free kick from its own twenty-yard line."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Which Hall of Fame wide receiver holds the NFL career record with 22,895 receiving yards?",
+    "clues": [],
+    "choices": [
+      "Jerry Rice",
+      "Randy Moss",
+      "Terrell Owens",
+      "Larry Fitzgerald"
+    ],
+    "answer": "Jerry Rice",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rice"
+    ],
+    "fun_fact": "Over twenty NFL seasons, Rice also amassed career records of 1,549 receptions, 197 receiving touchdowns, and 208 total touchdowns."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Name this Hall of Fame running back:",
+    "clues": [
+      "He captured the 1988 Heisman Trophy at Oklahoma State before being drafted third overall in 1989.",
+      "Known for electric open-field cutbacks, he retired abruptly in 1999 just 1,457 yards shy of Walter Payton's rushing record.",
+      "He spent his entire ten-year NFL career wearing number 20 for the Detroit Lions."
+    ],
+    "choices": [],
+    "answer": "Barry Sanders",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Sanders"
+    ],
+    "fun_fact": "He rushed for at least 1,000 yards in every single season he played, topping out with 2,053 yards in 1997."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "In what calendar year was the inaugural AFL-NFL World Championship Game—now known as Super Bowl I—played in Los Angeles?",
+    "clues": [],
+    "choices": [],
+    "answer": "1967",
+    "numeric_answer": 1967,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Played at the Los Angeles Memorial Coliseum on January 15, 1967, the historic championship game actually failed to sell out."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Which Alabama head coach retired after the 2023 season with an NCAA-record seven national championships across LSU and Alabama?",
+    "clues": [],
+    "choices": [],
+    "answer": "Nick Saban",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Saban"
+    ],
+    "fun_fact": "During his Alabama dynasty, Saban coached four Heisman winners—Mark Ingram, Derrick Henry, DeVonta Smith, and Bryce Young."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "What famous stone—originally collected in Death Valley, California—do Clemson football players rub before sprinting down \"The Hill\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Howard's Rock",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Howards Rock"
+    ],
+    "fun_fact": "Coach Frank Howard used the gifted rock as an office doorstop for years before it was mounted above Memorial Stadium in 1966."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Which beloved ESPN \"College GameDay\" analyst launched the tradition of putting on a team's mascot headgear to make his weekly pick?",
+    "clues": [],
+    "choices": [
+      "Lee Corso",
+      "Kirk Herbstreit",
+      "Keith Jackson",
+      "Chris Fowler"
+    ],
+    "answer": "Lee Corso",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Corso"
+    ],
+    "fun_fact": "Corso kicked off the signature segment in October 1996 by pulling on a borrowed Ohio State Brutus Buckeye head in Columbus."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Name this historic college football rivalry:",
+    "clues": [
+      "First contested in 1890 on \"The Plain\" at West Point, it serves as a centerpiece for the Commander-in-Chief's Trophy.",
+      "Philadelphia has hosted this December clash more times than any other city because of its neutral midway location.",
+      "After the final whistle, cadets and midshipmen stand side by side on the field to sing both academies' alma maters."
+    ],
+    "choices": [],
+    "answer": "Army–Navy Game",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Army-Navy Game",
+      "Army-Navy",
+      "Army vs Navy",
+      "Army vs. Navy"
+    ],
+    "fun_fact": "U.S. presidents attending the matchup customarily switch sides of the stadium at halftime to show impartiality toward both service academies."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "In 1916, Georgia Tech routed Cumberland in the most lopsided college football game ever recorded—how many points did Georgia Tech score?",
+    "clues": [],
+    "choices": [],
+    "answer": "222 points",
+    "numeric_answer": 222,
+    "unit": "points",
+    "acceptable_answers": [],
+    "fun_fact": "Coached by John Heisman, Georgia Tech won 222-0 while running entirely on the ground without completing a single forward pass."
+  },
+  {
+    "question_type": "standard",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "What color jersey does the overall leader of Italy's Giro d'Italia wear, inspired by the paper of founding daily La Gazzetta dello Sport?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pink",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pink jersey",
+      "Maglia rosa",
+      "La maglia rosa"
+    ],
+    "fun_fact": "Italian star Learco Guerra became the first rider to pull on the famous \"maglia rosa\" when the Giro debuted it in 1931."
+  },
+  {
+    "question_type": "standard",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "What bicycle drivetrain component moves the chain sideways from one gear sprocket to another when a rider shifts?",
+    "clues": [],
+    "choices": [],
+    "answer": "Derailleur",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rear derailleur",
+      "Front derailleur",
+      "Derailer"
+    ],
+    "fun_fact": "Tour de France racers had to dismount and flip their rear wheel around manually until derailleurs were finally legalized in 1937."
+  },
+  {
+    "question_type": "standard",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "What is the term for a bicycle race that takes place on a track, often with steeply banked turns?",
+    "clues": [],
+    "choices": [],
+    "answer": "Velodrome racing",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Which legendary Alpine summit finish in France is famous for its 21 numbered hairpin bends?",
+    "clues": [],
+    "choices": [
+      "Alpe d'Huez",
+      "Col du Galibier",
+      "Col d'Izoard",
+      "Col de la Madeleine"
+    ],
+    "answer": "Alpe d'Huez",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "L'Alpe d'Huez"
+    ],
+    "fun_fact": "Counting down from turn 21 to turn 1, every switchback displays a commemorative plaque honoring past Tour stage winners on the climb."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Identify this storied French mountain climb:",
+    "clues": [
+      "British world champion Tom Simpson tragically collapsed and died near its scorching upper slopes during the 1967 Tour.",
+      "Its stark, treeless white limestone summit looks so barren that riders frequently liken it to a lunar landscape.",
+      "Towering alone over southern France, this wind-scoured peak is famously nicknamed the \"Giant of Provence.\""
+    ],
+    "choices": [],
+    "answer": "Mont Ventoux",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ventoux",
+      "Mount Ventoux"
+    ],
+    "fun_fact": "Weather instruments atop the summit observatory have clocked ferocious Mistral wind gusts up to 320 kilometers per hour."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Under UCI technical regulations introduced in 2000, what is the minimum legal weight in kilograms for a professional road racing bicycle?",
+    "clues": [],
+    "choices": [],
+    "answer": "6.8 kilograms",
+    "numeric_answer": 6.8,
+    "unit": "kilograms",
+    "acceptable_answers": [],
+    "fun_fact": "Modern carbon frames have grown so light that team mechanics sometimes bolt hidden ballast weights onto bikes to clear the 6.8-kilogram limit."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "What term describes the sharp, zigzagging trail turns engineered into steep mountainsides to soften the climb and curb erosion?",
+    "clues": [],
+    "choices": [],
+    "answer": "Switchbacks",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Switchback"
+    ],
+    "fun_fact": "Shortcutting across switchbacks crushes fragile alpine plants and carves rainwater gullies that can quickly wash away an entire hillside path."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "Which classic European multi-country circuit loops roughly 105 miles through France, Italy, and Switzerland around Western Europe's tallest peak?",
+    "clues": [],
+    "choices": [],
+    "answer": "Tour du Mont Blanc",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "TMB",
+      "Mont Blanc Circuit"
+    ],
+    "fun_fact": "Most trekkers complete the alpine loop in seven to eleven days, resting overnight in hearty mountain huts known as refuges or rifugi."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "Which dizzying, chain-assisted sandstone fin hike in Utah's Zion National Park requires a special National Park Service permit?",
+    "clues": [],
+    "choices": [
+      "Angels Landing",
+      "Half Dome",
+      "Precipice Trail",
+      "Old Rag"
+    ],
+    "answer": "Angels Landing",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Angel's Landing"
+    ],
+    "fun_fact": "Methodist minister Frederick Vining Fisher inspired its name in 1916 when he remarked that only an angel could land atop the spire."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "Identify this historic European pilgrimage walk:",
+    "clues": [
+      "Its most famous French route starts at the base of the Pyrenees and climbs over the mountains into northern Spain.",
+      "Walkers collect ink stamps in a pilgrim passport called a \"credencial\" to earn a Latin certificate upon arrival.",
+      "Yellow arrows and scallop-shell markers guide trekkers across Iberia toward a medieval cathedral in Galicia."
+    ],
+    "choices": [],
+    "answer": "Camino de Santiago",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "El Camino de Santiago",
+      "Way of St. James",
+      "The Way of St. James",
+      "Way of Saint James"
+    ],
+    "fun_fact": "The scallop shell became its emblem because medieval pilgrims gathered shells along the nearby Galician coast as proof of completing their trek."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "How many feet above sea level is Uhuru Peak, the non-technical hikeable summit of Tanzania's Mount Kilimanjaro?",
+    "clues": [],
+    "choices": [],
+    "answer": "19,341 feet",
+    "numeric_answer": 19341,
+    "unit": "feet",
+    "acceptable_answers": [],
+    "fun_fact": "Rising straight from East African plains as the world's tallest free-standing mountain, Kilimanjaro requires no ropes but severely tests altitude acclimatization."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Which Olympic equestrian discipline—often called \"horse ballet\"—judges horse and rider on performing precise, memorized movements in an arena?",
+    "clues": [],
+    "choices": [],
+    "answer": "Dressage",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Named from the French word for \"training,\" dressage evolved from historic European cavalry drills prized for battlefield agility and obedience."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "What is the professional title for a skilled craftsperson who trims hooves and fits metal horseshoes onto horses?",
+    "clues": [],
+    "choices": [],
+    "answer": "Farrier",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A farrier"
+    ],
+    "fun_fact": "Because equine hooves grow continuously like human fingernails, most working riding horses require a farrier visit every six to eight weeks."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Which famous white-coated European horse breed performs classical leaping airs at Vienna's Spanish Riding School?",
+    "clues": [],
+    "choices": [
+      "Lipizzaner",
+      "Andalusian",
+      "Friesian",
+      "Arabian"
+    ],
+    "answer": "Lipizzaner",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Lipizzan"
+    ],
+    "fun_fact": "Almost all Lipizzaners are born with dark brown or black coats and gradually turn snow white between ages six and ten."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Name this famed American horse race:",
+    "clues": [
+      "Its victor receives a sterling silver replica of the Woodlawn Vase, crafted by Tiffany & Co. in 1860.",
+      "Held each May at Pimlico Race Course in Baltimore, it drapes its champion in a garland of Black-Eyed Susans.",
+      "Run over one and three-sixteenths miles, it is the shortest and middle jewel of the American Triple Crown."
+    ],
+    "choices": [],
+    "answer": "Preakness Stakes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Preakness",
+      "Preakness"
+    ],
+    "fun_fact": "Immediately after each race, an artist climbs to paint the jockey weathervane atop Pimlico's cupola in the winning owner's silk colors."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "In Thoroughbred horse racing, exactly how many yards make up one furlong?",
+    "clues": [],
+    "choices": [],
+    "answer": "220 yards",
+    "numeric_answer": 220,
+    "unit": "yards",
+    "acceptable_answers": [],
+    "fun_fact": "Derived from the traditional length of a medieval plowed furrow, one furlong equals exactly one-eighth of a statute mile."
+  },
+  {
+    "question_type": "standard",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Which spice, harvested by hand from the dried red stigmas of the Crocus sativus flower, is the world's most expensive by weight?",
+    "clues": [],
+    "choices": [],
+    "answer": "Saffron",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Producing just one pound of saffron requires hand-picking roughly 75,000 purple crocus blossoms at dawn before they wilt."
+  },
+  {
+    "question_type": "standard",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "In classical French cuisine, which white mother sauce is made by whisking milk into a butter-and-flour roux?",
+    "clues": [],
+    "choices": [],
+    "answer": "Béchamel",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bechamel",
+      "Béchamel sauce",
+      "Bechamel sauce"
+    ],
+    "fun_fact": "Auguste Escoffier codified five French mother sauces in 1903: béchamel, velouté, espagnole, hollandaise, and sauce tomate."
+  },
+  {
+    "question_type": "standard",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "What is the main ingredient in sushi rice seasoning?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rice vinegar",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Which rich, velvety Italian cream cheese is traditionally whipped with eggs and sugar to make classic tiramisu?",
+    "clues": [],
+    "choices": [
+      "Mascarpone",
+      "Ricotta",
+      "Burrata",
+      "Gorgonzola"
+    ],
+    "answer": "Mascarpone",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Mascarpone is crafted by gently thickening heavy cream with citric or tartaric acid rather than using traditional rennet."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Name this classic cocktail:",
+    "clues": [
+      "It was reportedly invented in Florence around 1919 when an Italian count asked a bartender to stiffen his Americano.",
+      "Its balanced recipe calls for equal parts dry gin, sweet red vermouth, and bitter ruby-red Campari.",
+      "Served over ice with a fresh orange peel garnish, it is Italy's most iconic crimson apéritif."
+    ],
+    "choices": [],
+    "answer": "Negroni",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Negroni"
+    ],
+    "fun_fact": "Bartender Fosco Scarselli swapped club soda for gin at Florence's Caffè Casoni at the request of Count Camillo Negroni."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "In what year did the Michelin Guide first award a star rating to fine-dining restaurants in France?",
+    "clues": [],
+    "choices": [],
+    "answer": "1926",
+    "numeric_answer": 1926,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The Michelin Guide awarded only single stars beginning in 1926 before introducing its famous three-star hierarchy five years later in 1931."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "What French wine term describes the complete natural environment—including soil, climate, and terrain—that gives a vineyard's wine its sense of place?",
+    "clues": [],
+    "choices": [],
+    "answer": "Terroir",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Derived from the French word for land, terroir encompasses everything from limestone drainage and hillside angle to local vineyard microclimates."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Which inky red grape, originally from southwest France, became Argentina's signature varietal after thriving in the high-altitude vineyards of Mendoza?",
+    "clues": [],
+    "choices": [],
+    "answer": "Malbec",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Côt",
+      "Cot"
+    ],
+    "fun_fact": "High elevations in Mendoza expose Malbec vines to intense sunlight and cool nights, yielding thick skins and velvety dark-fruit flavors."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Which classic Italian red grape variety is the primary grape in Chianti Classico and the sole grape in Brunello di Montalcino?",
+    "clues": [],
+    "choices": [
+      "Sangiovese",
+      "Nebbiolo",
+      "Barbera",
+      "Montepulciano"
+    ],
+    "answer": "Sangiovese",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "By Italian DOCG law, Brunello di Montalcino must be 100 percent Sangiovese and age at least five years before commercial release."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Name this aromatic white grape variety:",
+    "clues": [
+      "Its mature dry bottles often develop a distinctive aroma of petrol or slate caused by the compound TDN.",
+      "German Prädikatswein tiers for this grape—from Kabinett to Trockenbeerenauslese—classify bottles strictly by harvest sugar ripeness.",
+      "Thriving along the steep slate slopes of the Mosel River, this celebrated German grape spans bone-dry to sweet dessert styles."
+    ],
+    "choices": [],
+    "answer": "Riesling",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Thanks to its naturally soaring acidity, top-tier German Riesling can age gracefully in a cool cellar for over fifty years."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "In what year did the famous blind tasting known as the \"Judgment of Paris\" see California wines outscore premier French estates?",
+    "clues": [],
+    "choices": [],
+    "answer": "1976",
+    "numeric_answer": 1976,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Chateau Montelena's Chardonnay and Stag's Leap Wine Cellars' Cabernet Sauvignon swept first place in Steven Spurrier's historic 1976 blind tasting."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "On a garden fertilizer bag displaying three N-P-K numbers, which essential plant macronutrient does the letter \"K\" represent?",
+    "clues": [],
+    "choices": [],
+    "answer": "Potassium",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Potash"
+    ],
+    "fun_fact": "The symbol K comes from kalium, the Neo-Latin word for potassium, which strengthens plant cell walls and improves drought resilience."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "What gardening practice involves snipping off faded or spent blooms so a plant puts energy into new flowers instead of seeds?",
+    "clues": [],
+    "choices": [],
+    "answer": "Deadheading",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Dead-heading",
+      "Dead heading"
+    ],
+    "fun_fact": "Regular deadheading tricks annuals and perennials like zinnias, dahlias, and roses into blooming continuously well into autumn."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "What is the term for the Japanese art of flower arrangement?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ikebana",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "Which popular ornamental shrub shifts its flower color from pink in alkaline soil to vivid blue in acidic soil with available aluminum?",
+    "clues": [],
+    "choices": [
+      "Hydrangea",
+      "Azalea",
+      "Camellia",
+      "Forsythia"
+    ],
+    "answer": "Hydrangea",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bigleaf hydrangea",
+      "Hydrangea macrophylla"
+    ],
+    "fun_fact": "Only certain species such as bigleaf hydrangea change hue with soil pH, whereas white panicle varieties remain white regardless of acidity."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "Name this popular kitchen-garden herb:",
+    "clues": [
+      "Its distinctive square stems reveal its membership in the Lamiaceae family alongside sage, thyme, and oregano.",
+      "Seasoned gardeners typically plant it in buried pots because its vigorous underground runners swiftly invade neighboring beds.",
+      "Its crisp, menthol-rich leaves are prized for steeping herbal tea and muddling into classic mojitos."
+    ],
+    "choices": [],
+    "answer": "Mint",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Peppermint",
+      "Spearmint"
+    ],
+    "fun_fact": "More than two dozen mint species exist worldwide, and most hybridize so freely that culinary varieties are best propagated from cuttings."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "In what year was the Royal Horticultural Society's famous Chelsea Flower Show first held on the grounds of the Royal Hospital Chelsea in London?",
+    "clues": [],
+    "choices": [],
+    "answer": "1913",
+    "numeric_answer": 1913,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Originally called the Great Spring Show, the Chelsea Flower Show has paused only during the two World Wars and the 2020 pandemic."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What classic knitted fabric—made by alternating knit and purl rows when worked flat—shows smooth \"V\" columns in front and wavy bumps in back?",
+    "clues": [],
+    "choices": [],
+    "answer": "Stockinette stitch",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Stockinette",
+      "Stocking stitch"
+    ],
+    "fun_fact": "Classic stockinette naturally curls tightly along its edges unless anchored by a flat border such as ribbing or garter stitch."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What knitting measurement counts the exact number of stitches and rows per inch to verify whether a finished garment will match pattern sizing?",
+    "clues": [],
+    "choices": [],
+    "answer": "Gauge",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Tension"
+    ],
+    "fun_fact": "Being off by just half a stitch per inch can alter an adult sweater's chest circumference by several full inches."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "Which traditional Scottish stranded colorwork style—named after a remote Shetland island—creates intricate geometric bands using only two colors per row?",
+    "clues": [],
+    "choices": [
+      "Fair Isle",
+      "Intarsia",
+      "Entrelac",
+      "Mosaic knitting"
+    ],
+    "answer": "Fair Isle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Fair Isle knitting"
+    ],
+    "fun_fact": "Fair Isle knitwear sparked a global fashion craze in 1921 after Edward, Prince of Wales, wore a colorful vest while golfing."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "Name this playful knitting slang term:",
+    "clues": [
+      "Its name is a pun on the sound a pond amphibian makes—\"rip it, rip it\"—as yarn comes undone.",
+      "Unlike \"tinking,\" which carefully reverses stitches one by one, this drastic rescue pulls the needles completely out of the fabric.",
+      "Every knitter sighs when spotting a mistake ten rows down and having to unravel their project back to fix it."
+    ],
+    "choices": [],
+    "answer": "Frogging",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Frog",
+      "To frog"
+    ],
+    "fun_fact": "Knitters call carefully unknitting one stitch at a time \"tinking,\" which is simply the word \"knit\" spelled backward."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "In what year did master knitter Elizabeth Zimmermann publish her landmark instructional book \"Knitting Without Tears\", championing seamless circular sweaters?",
+    "clues": [],
+    "choices": [],
+    "answer": "1971",
+    "numeric_answer": 1971,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Elizabeth Zimmermann's witty prose and \"Percentage System\" freed generations of knitters from rigid patterns, earning her the title of modern knitting's matriarch."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Which sleek Central African dog breed is nicknamed the \"barkless dog\" because its uniquely shaped larynx produces a yodel-like sound instead of a bark?",
+    "clues": [],
+    "choices": [],
+    "answer": "Basenji",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Basenjis"
+    ],
+    "fun_fact": "In addition to their signature baroo yodel, Basenjis are unusually fastidious and groom themselves from head to paw like house cats."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "What is the playful name for the sudden vertical leap and midair twist pet rabbits perform when they feel completely safe and overjoyed?",
+    "clues": [],
+    "choices": [],
+    "answer": "Binky",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Binkying",
+      "A binky"
+    ],
+    "fun_fact": "Domestic rabbits are crepuscular rather than nocturnal, meaning they save their wildest binkies and zoomies for dawn and dusk."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Which cheerful small parrot—often sold in American pet shops simply as a \"parakeet\"—is native to the dry outback of Australia?",
+    "clues": [],
+    "choices": [
+      "Budgerigar",
+      "Cockatiel",
+      "Lovebird",
+      "Conure"
+    ],
+    "answer": "Budgerigar",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Budgie"
+    ],
+    "fun_fact": "A California budgerigar named Puck entered Guinness World Records in 1995 after mastering an astonishing 1,728 distinct spoken English words."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Identify this beloved herding dog breed:",
+    "clues": [
+      "Its name derives from words in the language of Wales meaning \"dwarf dog,\" suiting a compact herder bred to nip cattle heels.",
+      "Folklore from Wales claimed woodland fairies harnessed this sturdy little canine to pull miniature coaches and ride into battle.",
+      "Queen Elizabeth II famously kept more than thirty of these short-legged, fox-eared dogs over her lifetime."
+    ],
+    "choices": [],
+    "answer": "Corgi",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pembroke Welsh Corgi",
+      "Welsh Corgi"
+    ],
+    "fun_fact": "Unlike the closely related Cardigan Welsh Corgi, the Pembroke variety has a naturally short or bobbed tail and slightly pointier ears."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "In what year was the very first Westminster Kennel Club Dog Show held in New York City?",
+    "clues": [],
+    "choices": [],
+    "answer": "1877",
+    "numeric_answer": 1877,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "First staged at Gilmore's Garden in 1877, Westminster is America's second-oldest continuously held sporting event after the Kentucky Derby."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "What three-letter real estate acronym refers to the shared database where competing brokers publish property listings and cooperate on sales?",
+    "clues": [],
+    "choices": [],
+    "answer": "MLS",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Multiple Listing Service"
+    ],
+    "fun_fact": "Early multiple listing services began in the late nineteenth century when local real estate brokers met regularly to trade paper index cards."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "What unbiased professional valuation of a property's fair market price do lenders typically require before funding a home purchase?",
+    "clues": [],
+    "choices": [],
+    "answer": "Appraisal",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Home appraisal",
+      "Property appraisal"
+    ],
+    "fun_fact": "Unlike a home inspector who checks physical defects, a licensed appraiser studies recent comparable sales to protect lenders from over-lending."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "Which legal right allows someone who does not own a parcel—such as a utility company or landlocked neighbor—to cross or use part of it?",
+    "clues": [],
+    "choices": [
+      "Easement",
+      "Encroachment",
+      "Covenant",
+      "Subordination"
+    ],
+    "answer": "Easement",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike an accidental encroachment such as a misplaced fence, a recorded easement legally runs with the land even after ownership changes."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "Name this home-lending requirement:",
+    "clues": [
+      "Under the federal Homeowners Protection Act of 1998, lenders must automatically cancel it once scheduled principal reaches 78 percent of original value.",
+      "Even though homebuyers pay the monthly premium, the policy protects the lender rather than the borrower against default.",
+      "Conventional buyers are usually charged this extra monthly fee whenever their down payment falls below twenty percent."
+    ],
+    "choices": [],
+    "answer": "Private Mortgage Insurance",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "PMI"
+    ],
+    "fun_fact": "Borrowers can generally request early PMI removal once their ownership stake reaches twenty percent through scheduled payments or rising home values."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "In what year was the landmark U.S. Fair Housing Act—banning housing discrimination in sales, rentals, and financing—signed into law?",
+    "clues": [],
+    "choices": [],
+    "answer": "1968",
+    "numeric_answer": 1968,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Signed just days after Dr. Martin Luther King Jr.'s assassination, the Fair Housing Act was later amended to cover disability and familial status."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "What ethical theory, championed by Jeremy Bentham and John Stuart Mill, seeks \"the greatest happiness for the greatest number\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Utilitarianism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Utilitarian ethics"
+    ],
+    "fun_fact": "Jeremy Bentham even designed a \"felicific calculus\" to measure pleasure and pain using factors such as intensity and duration."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "What ancient thought experiment asks whether a vessel remains the same object after every single plank is replaced?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ship of Theseus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Ship of Theseus",
+      "Theseus's paradox",
+      "Theseus paradox"
+    ],
+    "fun_fact": "Greek biographer Plutarch recorded the puzzle around 75 CE, and Thomas Hobbes later asked what happens if the old planks are reassembled."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "In Buddhism, what does the term \"Nirvana\" signify?",
+    "clues": [],
+    "choices": [],
+    "answer": "Liberation from suffering",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "What is the philosophical concept of \"the ends justify the means\" attributed to?",
+    "clues": [],
+    "choices": [],
+    "answer": "Niccolò Machiavelli",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "What is the philosophical idea that knowledge comes only from sensory experience?",
+    "clues": [],
+    "choices": [],
+    "answer": "Empiricism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "What philosophical concept, introduced by Jean-Paul Sartre, refers to the idea that existence precedes essence?",
+    "clues": [],
+    "choices": [],
+    "answer": "Existentialism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "Which German philosopher formulated the \"categorical imperative,\" arguing you should act only on principles you could will as universal laws?",
+    "clues": [],
+    "choices": [
+      "Immanuel Kant",
+      "Georg Wilhelm Friedrich Hegel",
+      "Arthur Schopenhauer",
+      "Gottfried Wilhelm Leibniz"
+    ],
+    "answer": "Immanuel Kant",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Kant"
+    ],
+    "fun_fact": "Kant lived his entire 79-year life in Königsberg, and locals reportedly set their clocks by his punctual daily afternoon walks."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "Name this 19th-century philosopher:",
+    "clues": [
+      "He became a professor of classical philology at the University of Basel at just 24 years old.",
+      "He introduced the concept of the \"Übermensch\" in his philosophical novel \"Thus Spoke Zarathustra.\"",
+      "He is widely associated with the provocative declaration \"God is dead\" and a massive handlebar mustache."
+    ],
+    "choices": [],
+    "answer": "Friedrich Nietzsche",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Nietzsche"
+    ],
+    "fun_fact": "Despite his fierce critiques of conventional morality, he began his career as a respected scholar of ancient Greek literature."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "In what year did French existentialist philosopher Jean-Paul Sartre famously decline the Nobel Prize in Literature?",
+    "clues": [],
+    "choices": [],
+    "answer": "1964",
+    "numeric_answer": 1964,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Sartre refused the honor because he believed a writer should never allow himself to be turned into an official institution."
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What two-word metaphor did Scottish economist Adam Smith use to describe how self-interest can guide free markets toward social good?",
+    "clues": [],
+    "choices": [],
+    "answer": "Invisible hand",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The invisible hand"
+    ],
+    "fun_fact": "Despite its fame today, Smith used the exact phrase \"invisible hand\" only once in his 1776 treatise \"The Wealth of Nations.\""
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What economic term refers to the value of the next-best alternative you give up whenever you make a choice?",
+    "clues": [],
+    "choices": [],
+    "answer": "Opportunity cost",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Alternative cost"
+    ],
+    "fun_fact": "Austrian economist Friedrich von Wieser formalized the concept in 1914, arguing true cost includes foregone options, not merely cash spent."
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What economic indicator measures the average change in prices paid by consumers for goods and services?",
+    "clues": [],
+    "choices": [],
+    "answer": "Consumer Price Index (CPI)",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What economic term describes the situation where a country's currency loses value rapidly?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hyperinflation",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What is the term for a market structure with a few dominant sellers?",
+    "clues": [],
+    "choices": [],
+    "answer": "Oligopoly",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What is the term for the study of how resources are allocated in a market?",
+    "clues": [],
+    "choices": [],
+    "answer": "Microeconomics",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What is the term for the study of the economy as a whole?",
+    "clues": [],
+    "choices": [],
+    "answer": "Macroeconomics",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "Who wrote \"The Wealth of Nations\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Adam Smith",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "Which British economist argued during the Great Depression that governments should boost public spending during downturns to revive demand?",
+    "clues": [],
+    "choices": [
+      "John Maynard Keynes",
+      "Milton Friedman",
+      "Friedrich Hayek",
+      "David Ricardo"
+    ],
+    "answer": "John Maynard Keynes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Keynes"
+    ],
+    "fun_fact": "Keynes's 1936 book \"The General Theory of Employment, Interest and Money\" reshaped modern macroeconomics and fiscal policy worldwide."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "Identify this financial innovation:",
+    "clues": [
+      "Its protocol hard-caps total supply at 21 million units and cuts mining rewards roughly every four years.",
+      "A pseudonymous author named Satoshi Nakamoto described its peer-to-peer design in a 2008 white paper.",
+      "Launched in January 2009, it became the world's first widely adopted decentralized cryptocurrency."
+    ],
+    "choices": [],
+    "answer": "Bitcoin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "BTC"
+    ],
+    "fun_fact": "In May 2010, programmer Laszlo Hanyecz made its first famous retail purchase by paying 10,000 units for two Papa John's pizzas."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "In what year did President Woodrow Wilson sign the Federal Reserve Act, creating the U.S. central bank?",
+    "clues": [],
+    "choices": [],
+    "answer": "1913",
+    "numeric_answer": 1913,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Congress created the system largely after the Panic of 1907, when financier J.P. Morgan personally organized a Wall Street bailout."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "What French-derived term describes a blended word like \"brunch\" or \"smog,\" popularized by Lewis Carroll in \"Through the Looking-Glass\"?",
+    "clues": [],
+    "choices": [],
+    "answer": "Portmanteau",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Portmanteau word",
+      "A portmanteau"
+    ],
+    "fun_fact": "In French, a \"portemanteau\" originally meant a hinged two-compartment suitcase, inspiring Humpty Dumpty's metaphor of two meanings packed together."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "What term describes a sentence, like \"The quick brown fox jumps over the lazy dog,\" that uses every letter of the alphabet?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pangram",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A pangram",
+      "Holoalphabetic sentence"
+    ],
+    "fun_fact": "Typewriter makers and font designers have long used pangrams to display how every letter in a typeface looks on one line."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "What is the most spoken language in Africa?",
+    "clues": [],
+    "choices": [],
+    "answer": "Arabic",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "What is the study of the structure of language called?",
+    "clues": [],
+    "choices": [],
+    "answer": "Syntax",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "Which language has the most words in its dictionary?",
+    "clues": [],
+    "choices": [],
+    "answer": "English",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "Which language is considered the most widely spoken Romance language in the world?",
+    "clues": [],
+    "choices": [],
+    "answer": "Spanish",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": ""
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "Spoken in northern Spain and southwestern France, which European language is a famous \"language isolate\" unrelated to any other known living tongue?",
+    "clues": [],
+    "choices": [
+      "Basque",
+      "Catalan",
+      "Breton",
+      "Maltese"
+    ],
+    "answer": "Basque",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Euskara"
+    ],
+    "fun_fact": "Known to its speakers as Euskara, it survived the Roman Empire's spread of Latin across the rest of the Iberian Peninsula."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "Identify this constructed language:",
+    "clues": [
+      "Polish ophthalmologist L. L. Zamenhof published its first textbook in 1887 under a pseudonym meaning \"one who hopes.\"",
+      "Its grammar has only 16 basic rules with no irregular verbs, and every singular noun ends in the letter \"o.\"",
+      "Created to foster global peace, it is the world's most widely spoken invented international language."
+    ],
+    "choices": [],
+    "answer": "Esperanto",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "An estimated 1,000 to 2,000 people today are native speakers who grew up hearing the language spoken at home."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "In what year was the final volume of the first complete edition of the \"Oxford English Dictionary\" published?",
+    "clues": [],
+    "choices": [],
+    "answer": "1928",
+    "numeric_answer": 1928,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Begun in 1857 by the Philological Society, the first edition took over 70 years to complete and defined 414,825 words."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "The more of them you take, the more you leave behind. What are they?",
+    "clues": [],
+    "choices": [],
+    "answer": "Footsteps",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Footprints",
+      "Steps"
+    ],
+    "fun_fact": "This wordplay riddle hinges on the quirky English idiom of \"taking\" a step even though every impression stays behind you."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "What is so fragile that merely speaking its name breaks it?",
+    "clues": [],
+    "choices": [],
+    "answer": "Silence",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "This self-referential paradox works because speaking the answer aloud immediately produces sound, destroying the very state the word describes."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "What appears once in a minute, twice in a moment, and never in a thousand years?",
+    "clues": [],
+    "choices": [
+      "The letter M",
+      "A heartbeat",
+      "A second",
+      "Midnight"
+    ],
+    "answer": "The letter M",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "M",
+      "Letter M"
+    ],
+    "fun_fact": "This lateral-thinking trick steers your mind toward units of time when the real pattern hides right in plain spelling."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "Solve this three-clue riddle:",
+    "clues": [
+      "I speak without a mouth and hear without ears.",
+      "I have no body of my own, yet the wind and stone walls bring me to life.",
+      "Call my name into a deep canyon, and I will repeat your exact words back to you."
+    ],
+    "choices": [],
+    "answer": "An echo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Echo"
+    ],
+    "fun_fact": "In Greek mythology, the phenomenon was named for a mountain nymph cursed by Hera to repeat only the last words spoken to her."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "How many letter and blank tiles in total come in a standard English-language Scrabble set?",
+    "clues": [],
+    "choices": [],
+    "answer": "100 tiles",
+    "numeric_answer": 100,
+    "unit": "tiles",
+    "acceptable_answers": [
+      "100"
+    ],
+    "fun_fact": "Architect Alfred Mosher Butts determined the letter counts in the 1930s by tallying frequencies on the front page of \"The New York Times.\""
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "What ancient stone slab discovered in 1799 provided the key to deciphering Egyptian hieroglyphs?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rosetta Stone",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Rosetta Stone"
+    ],
+    "fun_fact": "It features the same royal decree carved in hieroglyphs, Demotic script, and Ancient Greek."
+  },
+  {
+    "question_type": "standard",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "What fictional African nation is the home of superhero Black Panther in the Marvel Universe?",
+    "clues": [],
+    "choices": [],
+    "answer": "Wakanda",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Wakanda's technological wealth comes from a massive ancient meteorite made of vibranium."
+  },
+  {
+    "question_type": "standard",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "What is the only mammal capable of true, sustained flight rather than gliding?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bat",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bats"
+    ],
+    "fun_fact": "Bats make up about one-fifth of all classified mammal species on Earth."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Which South American capital city sits high in the Andes at over 9,300 feet, making it the second-highest capital in the world?",
+    "clues": [],
+    "choices": [],
+    "answer": "Quito",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Quito, Ecuador"
+    ],
+    "fun_fact": "Quito lies just fifteen miles south of the Equator, giving it spring-like weather all year."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "In which Italian city would you find the Rialto Bridge arching over the Grand Canal?",
+    "clues": [],
+    "choices": [],
+    "answer": "Venice",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Completed in 1591, the stone Rialto Bridge was the only way to cross the Grand Canal on foot for centuries."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "What classic French beef stew slow-cooked in red wine takes its name from the Burgundy region?",
+    "clues": [],
+    "choices": [],
+    "answer": "Boeuf Bourguignon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Beef Bourguignon",
+      "Bourguignon"
+    ],
+    "fun_fact": "Julia Child famously helped make the dish a household favorite in America in 1961."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "What sparkling wine from northeastern Italy is primarily made from the Glera grape?",
+    "clues": [],
+    "choices": [],
+    "answer": "Prosecco",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike Champagne, Prosecco usually gets its bubbles in pressurized stainless-steel tanks to preserve fresh fruit aromas."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Which popular herding dog breed, famous for its intelligence, originated along the Anglo-Scottish border?",
+    "clues": [],
+    "choices": [],
+    "answer": "Border Collie",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Border Collies"
+    ],
+    "fun_fact": "One Border Collie named Chaser famously learned to recognize over one thousand individual toys by name."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "What common garden herb's name comes from the Latin for 'dew of the sea'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rosemary",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Rosemary belongs to the mint family and thrives in sunny, dry Mediterranean soils."
+  },
+  {
+    "question_type": "standard",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "What term describes a prolonged stock market decline of twenty percent or more from recent highs?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bear market",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A bear market"
+    ],
+    "fun_fact": "The metaphor comes from the way a bear swipes its paws downward when attacking, while a bull thrusts upward."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Greek mythology, what winged horse sprang from the blood of Medusa?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pegasus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Zeus later honored Pegasus by placing him among the stars as a northern constellation."
+  },
+  {
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which Japanese horseradish paste is traditionally grated fresh from a rhizome to accompany sushi?",
+    "answer": "Wasabi"
+  },
+  {
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which European capital city is famously divided into two historic halves by the Danube River?",
+    "answer": "Budapest"
+  },
+  {
+    "category": "History",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which ancient wonder of the world stood in the harbor of Alexandria to guide ships at night?",
+    "answer": "Lighthouse of Alexandria"
+  },
+  {
+    "category": "Music",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which brass instrument uses a telescoping slide rather than valves to change pitch?",
+    "answer": "Trombone"
+  },
+  {
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which flightless New Zealand bird is nocturnal, has whiskers at the base of its bill, and shares its name with a fruit?",
+    "answer": "Kiwi"
+  },
+  {
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which Italian layered dessert gets its name from an Italian phrase meaning pick me up?",
+    "answer": "Tiramisu"
+  },
+  {
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "In the 1939 classic The Wizard of Oz, what color are Dorothy's magical slippers?",
+    "answer": "Ruby"
+  },
+  {
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "What instrument is used to measure atmospheric pressure for weather forecasting?",
+    "answer": "Barometer"
+  },
+  {
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question_type": "standard",
+    "question": "Which fragrant purple flowering herb from the mint family is famously grown in vast fields across Provence?",
+    "answer": "Lavender"
+  }
 ]

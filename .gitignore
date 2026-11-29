@@ -70,3 +70,6 @@ dist/
 # Temporary files
 tmp/
 temp/
+
+# Local TTS model weights (too large for GitHub)
+*.onnx

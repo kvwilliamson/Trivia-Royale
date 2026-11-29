@@ -1,0 +1,332 @@
+"""FastAPI endpoint and static asset serving tests."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from src.ai.generator import QuestionGenerator
+from src.ai.history import QuestionHistory
+from src.ai.icon_service import TeamIconService
+from src.config import ConfigManager
+from src.web.app import create_app
+
+
+class StubTTSService:
+    async def synthesize(self, text: str, engine: str = "edge-tts") -> tuple[bytes, str]:
+        return b"ID3-fake-mp3-bytes", "audio/mpeg"
+
+
+def _build_test_client(tmp_path: Path) -> TestClient:
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    hist = QuestionHistory(history_file=tmp_path / "history.json")
+    gen = QuestionGenerator(cfg, hist)
+    icons = TeamIconService(cfg, icons_dir=tmp_path / "team_icons")
+    app = create_app(
+        config_manager=cfg,
+        history=hist,
+        generator=gen,
+        tts_service=StubTTSService(),  # type: ignore[arg-type]
+        icon_service=icons,
+    )
+    return TestClient(app)
+
+
+def test_static_and_asset_routes(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        assert client.get("/").status_code == 200
+        assert client.get("/api/health").json()["status"] == "ok"
+        assert client.get("/static/styles.css").status_code == 200
+        assert client.get("/static/app.js").status_code == 200
+        assert client.get("/assets/TriviaRoyalIcon(2).png").status_code == 200
+        assert client.get("/assets/images/backgrounds/TriviaRoyaleScene(2).jpg").status_code == 200
+        assert client.get("/assets/audio/TriviaRoyaleTheme(2).mp3").status_code == 200
+        assert client.get("/assets/audio/sfx/correct_answer.wav").status_code == 200
+        assert client.get("/assets/audio/sfx/head_to_head_alert.wav").status_code == 200
+        assert client.get("/assets/audio/sfx/format_standard.wav").status_code == 200
+        assert client.get("/assets/audio/sfx/format_mc.wav").status_code == 200
+        assert client.get("/assets/audio/sfx/format_three_clue.wav").status_code == 200
+
+
+def test_config_categories_tts_and_offline_game_flow(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        cfg_res = client.get("/api/config")
+        assert cfg_res.status_code == 200
+        assert "gemini_presets" in cfg_res.json()
+
+        for voice_id in ("gemini-kore", "gemini-puck", "princess", "uncle-buck", "british-host"):
+            upd = client.post("/api/config", json={"tts_engine": voice_id})
+            assert upd.status_code == 200
+            assert upd.json()["settings"]["tts_engine"] == voice_id
+
+        cats = client.get("/api/categories").json()
+        assert "History" in cats["all"]
+        assert len(cats["groups"]) >= 5
+
+        tidbit_res = client.get("/api/trivia-tidbit")
+        assert tidbit_res.status_code == 200
+        tidbit = tidbit_res.json()
+        assert tidbit["question"]
+        assert tidbit["answer"]
+
+        tts_res = client.post("/api/tts", json={"text": "Hello players", "engine": "gemini-kore"})
+        assert tts_res.status_code == 200
+        assert tts_res.headers["content-type"].startswith("audio/mpeg")
+        assert tts_res.headers.get("X-TTS-Source") == "local"
+
+        # Start 1-round, 2-team game using offline default bank
+        start_res = client.post(
+            "/api/game/start",
+            json={
+                "num_rounds": 1,
+                "team_names": ["Red", "Blue"],
+                "categories": ["History"],
+                "difficulties": ["Easy"],
+                "format_mode": "classic",
+                "timer_seconds": 30,
+                "use_default_bank": True,
+            },
+        )
+        assert start_res.status_code == 200
+        st = start_res.json()
+        assert st["phase"] == "playing"
+        assert "answer" not in st["question"]
+
+        # Turn 1 reveal & score
+        rev1 = client.post("/api/game/reveal", json={}).json()
+        assert "answer" in rev1["question"]
+        sc1 = client.post("/api/game/score", json={"correct": True}).json()
+        assert sc1["state"]["teams"][0]["score"] == 10
+
+        # Turn 2 reveal & score -> enters final_wagers
+        client.post("/api/game/reveal", json={})
+        sc2 = client.post("/api/game/score", json={"correct": False}).json()
+        assert sc2["state"]["phase"] == "final_wagers"
+
+        # Final round
+        wagers_res = client.post("/api/game/final/wagers", json={"wagers": {"0": 5, "1": 0}}).json()
+        assert wagers_res["phase"] == "final_question"
+        fin_rev = client.post("/api/game/final/reveal").json()
+        assert fin_rev["phase"] == "final_answer"
+        fin_sc = client.post("/api/game/final/score", json={"results": {"0": True, "1": False}}).json()
+        assert fin_sc["phase"] == "winner"
+        assert fin_sc["winners"][0]["name"] == "Red"
+        assert fin_sc["winners"][0]["score"] == 15
+
+        # Play Again directly from winner phase resets scores & starts fresh match
+        replay_res = client.post(
+            "/api/game/start",
+            json={
+                "num_rounds": 1,
+                "team_names": ["Red", "Blue"],
+                "categories": ["History"],
+                "difficulties": ["Easy"],
+                "format_mode": "classic",
+                "timer_seconds": 30,
+                "use_default_bank": True,
+            },
+        )
+        assert replay_res.status_code == 200
+        replay_state = replay_res.json()
+        assert replay_state["phase"] == "playing"
+        assert replay_state["current_round"] == 1
+        assert [t["score"] for t in replay_state["teams"]] == [0, 0]
+        assert [t["name"] for t in replay_state["teams"]] == ["Red", "Blue"]
+
+        # Clear history
+        clr = client.delete("/api/history").json()
+        assert clr["cleared"] is True
+
+
+def test_config_test_endpoint_and_fallback_errors(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(
+        "src.web.app.test_gemini_connection",
+        lambda key, model: {"ok": True, "model": model, "detail": "Connected (OK)"},
+    )
+    monkeypatch.setattr(
+        "src.web.app.test_mistral_connection",
+        lambda key, model: {"ok": False, "model": model, "detail": "403 Forbidden"},
+    )
+    monkeypatch.setattr(
+        "src.ai.generator.generate_gemini_batch",
+        lambda **kwargs: (_ for _ in ()).throw(RuntimeError("400 API_KEY_INVALID")),
+    )
+    monkeypatch.setattr(
+        "src.ai.generator.generate_mistral_batch",
+        lambda **kwargs: (_ for _ in ()).throw(RuntimeError("403 Forbidden")),
+    )
+    monkeypatch.setenv("GEMINI_API_KEY", "bad-gemini-key")
+    monkeypatch.setenv("MISTRAL_API_KEY", "bad-mistral-key")
+
+    with _build_test_client(tmp_path) as client:
+        test_res = client.post(
+            "/api/config/test",
+            json={"gemini_model": "gemini-4-hydrogen", "mistral_model": "mistral-large-latest"},
+        )
+        assert test_res.status_code == 200
+        body = test_res.json()
+        assert body["gemini"]["ok"] is True
+        assert body["mistral"]["ok"] is False
+
+        start_res = client.post(
+            "/api/game/start",
+            json={
+                "num_rounds": 1,
+                "team_names": ["Alpha", "Beta"],
+                "categories": ["Cats", "France"],
+                "difficulties": ["Medium"],
+                "format_mode": "mixed",
+                "timer_seconds": 30,
+                "use_default_bank": False,
+            },
+        )
+        assert start_res.status_code == 200
+        st = start_res.json()
+        assert st["prefetch"]["active_provider"] == "default"
+        assert len(st["prefetch"]["fallback_errors"]) == 2
+        assert "API_KEY_INVALID" in st["prefetch"]["fallback_errors"][0]
+
+
+def test_team_icon_endpoints(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        icon_res = client.get("/api/team-icon?name=Cat%20Ladies")
+        assert icon_res.status_code == 200
+        assert icon_res.headers.get("X-Icon-Source") in ("ai", "fallback")
+        assert b"<svg" in icon_res.content or icon_res.content.startswith(b"\x89PNG")
+
+        batch_res = client.post(
+            "/api/team-icons/generate",
+            json={"team_names": ["Cat Ladies", "Team France"], "force": True},
+        )
+        assert batch_res.status_code == 200
+        icons_list = batch_res.json()["icons"]
+        assert len(icons_list) == 2
+        assert icons_list[0]["name"] == "Cat Ladies"
+        assert "/api/team-icon?name=" in icons_list[0]["url"]
+
+
+def test_four_and_six_team_full_game_lifecycle(tmp_path: Path):
+    """End-to-end check that 4-team and 6-team games play cleanly through final wagers, grading, and winner."""
+    with _build_test_client(tmp_path) as client:
+        for team_names in (
+            ["Team Alpha", "Team Bravo", "Team Charlie", "Team Delta"],
+            ["One", "Two", "Three", "Four", "Five", "Six"],
+        ):
+            n = len(team_names)
+            start_res = client.post(
+                "/api/game/start",
+                json={
+                    "num_rounds": 1,
+                    "team_names": team_names,
+                    "categories": ["History", "Geography", "Movies"],
+                    "difficulties": ["Medium"],
+                    "format_mode": "classic",
+                    "timer_seconds": 30,
+                    "use_default_bank": True,
+                },
+            )
+            assert start_res.status_code == 200
+            st = start_res.json()
+            assert st["phase"] == "playing"
+            assert len(st["teams"]) == n
+            assert st["total_turns"] == n
+
+            # Complete all turns of Round 1
+            for turn_idx in range(n):
+                assert st["current_team_idx"] == turn_idx
+                rev = client.post("/api/game/reveal", json={})
+                assert rev.status_code == 200
+                sc = client.post("/api/game/score", json={"correct": turn_idx % 2 == 0})
+                assert sc.status_code == 200
+                st = sc.json()["state"]
+
+            assert st["phase"] == "final_wagers"
+
+            # Submit wagers for all teams
+            wagers = {str(i): min(10, max(0, st["teams"][i]["score"])) for i in range(n)}
+            w_res = client.post("/api/game/final/wagers", json={"wagers": wagers})
+            assert w_res.status_code == 200
+            assert w_res.json()["phase"] == "final_question"
+
+            rev_f = client.post("/api/game/final/reveal")
+            assert rev_f.status_code == 200
+            assert rev_f.json()["phase"] == "final_answer"
+
+            results = {str(i): (i == 0) for i in range(n)}
+            fin_res = client.post("/api/game/final/score", json={"results": results})
+            assert fin_res.status_code == 200
+            final_state = fin_res.json()
+            assert final_state["phase"] == "winner"
+            assert len(final_state["teams"]) == n
+            assert final_state["winners"]
+            assert final_state["winners"][0]["name"] == team_names[0]
+
+
+def test_undo_last_score_reverts_points_streak_and_final_transition(tmp_path: Path):
+    """POST /api/game/undo-score reverts a misclick (either direction) and even rolls back from final_wagers."""
+    with _build_test_client(tmp_path) as client:
+        st = client.post(
+            "/api/game/start",
+            json={
+                "num_rounds": 1,
+                "team_names": ["Kelly", "Kasha"],
+                "categories": ["History"],
+                "difficulties": ["Medium"],
+                "format_mode": "classic",
+                "timer_seconds": 30,
+                "use_default_bank": True,
+            },
+        ).json()
+        assert st["can_undo_score"] is False
+        q1_id = st["question"]["id"]
+
+        # Turn 1 (Kelly): accidentally mark Incorrect, then Undo -> re-score Correct
+        client.post("/api/game/reveal", json={})
+        sc1 = client.post("/api/game/score", json={"correct": False}).json()["state"]
+        assert sc1["current_team_idx"] == 1
+        assert sc1["teams"][0]["score"] == 0
+        assert sc1["teams"][0]["attempted_count"] == 1
+        assert sc1["can_undo_score"] is True
+        assert sc1["undo_summary"]["team_label"] == "Kelly"
+        assert sc1["undo_summary"]["was_correct"] is False
+
+        undone = client.post("/api/game/undo-score").json()
+        assert undone["phase"] == "playing"
+        assert undone["current_team_idx"] == 0
+        assert undone["revealed"] is True
+        assert undone["question"]["id"] == q1_id
+        assert undone["teams"][0]["attempted_count"] == 0
+        assert undone["can_undo_score"] is False
+
+        # Re-score Kelly as Correct -> points & streak awarded cleanly
+        sc1_fixed = client.post("/api/game/score", json={"correct": True}).json()["state"]
+        assert sc1_fixed["current_team_idx"] == 1
+        assert sc1_fixed["teams"][0]["score"] > 0
+        assert sc1_fixed["teams"][0]["streak"] == 1
+        assert sc1_fixed["teams"][0]["correct_count"] == 1
+
+        # Turn 2 (Kasha — last turn before final_wagers): accidentally mark Correct -> enters final_wagers
+        client.post("/api/game/reveal", json={})
+        sc2 = client.post("/api/game/score", json={"correct": True}).json()["state"]
+        assert sc2["phase"] == "final_wagers"
+        assert sc2["teams"][1]["score"] > 0
+        assert sc2["can_undo_score"] is True
+
+        # Undo pulls back from final_wagers directly into Kasha's revealed turn
+        undone2 = client.post("/api/game/undo-score").json()
+        assert undone2["phase"] == "playing"
+        assert undone2["current_team_idx"] == 1
+        assert undone2["revealed"] is True
+        assert undone2["teams"][1]["score"] == 0
+
+        # Re-score Kasha as Incorrect -> re-enters final_wagers with 0 pts
+        sc2_fixed = client.post("/api/game/score", json={"correct": False}).json()["state"]
+        assert sc2_fixed["phase"] == "final_wagers"
+        assert sc2_fixed["teams"][1]["score"] == 0
+
+        # Locking final wagers clears undo capability
+        client.post("/api/game/final/wagers", json={"wagers": {"0": 5, "1": 0}})
+        assert client.post("/api/game/undo-score").status_code == 400

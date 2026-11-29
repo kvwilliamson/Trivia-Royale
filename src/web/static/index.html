@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia Royale — Broadcast Edition</title>
+  <link rel="icon" type="image/png" href="/assets/TriviaRoyalIcon(2).png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Broadcast HUD -->
+    <header id="studio-hud" class="hud hidden">
+      <div class="hud-left">
+        <button id="btn-home" class="brand-btn" title="Return to Setup">
+          <img src="/assets/TriviaRoyalIcon(2).png" alt="Trivia Royale" class="brand-icon" />
+          <span class="brand-title">TRIVIA ROYALE</span>
+        </button>
+        <div id="prefetch-pill" class="status-pill hidden">
+          <span class="pill-dot"></span>
+          <span id="prefetch-text">Studio Ready</span>
+        </div>
+        <button type="button" id="zero-token-pill" class="zero-token-pill hidden" title="Zero-Token Mode active — draft from the 42 built-in categories (or hit Next for a random mix). Custom typed topics are disabled. Click to turn off.">
+          🛡️ Zero-Token Mode
+        </button>
+        <label class="hud-bank-pill" title="Use Offline Default Question Bank (skips AI generation and pulls from bundled Easy / Medium / Hard JSON files)">
+          <input id="toggle-default-bank" type="checkbox" />
+          <span>📦 Offline Bank</span>
+        </label>
+        <button type="button" id="btn-undo-score" class="hud-undo-btn hidden" title="Go back to re-score the previous question">
+          ↩ <span id="undo-score-label">Undo Last Ruling</span>
+        </button>
+      </div>
+
+      <div class="hud-right">
+        <label class="hud-control voice-picker" title="Narrator Voice">
+          <span class="hud-label">🎙️ Voice</span>
+          <select id="select-voice">
+            <optgroup label="✨ Gemini 3.8 AI (Multilingual)">
+              <option value="gemini-kore">✨ Kore — Studio Host</option>
+              <option value="gemini-puck">✨ Puck — Upbeat MC</option>
+              <option value="gemini-fenrir">✨ Fenrir — Prime-Time</option>
+              <option value="gemini-aoede">✨ Aoede — Storyteller</option>
+              <option value="gemini-charon">✨ Charon — Quizmaster</option>
+            </optgroup>
+            <optgroup label="🖥️ Offline Local Studio">
+              <option value="princess">Princess (Offline)</option>
+              <option value="uncle-buck">Uncle Buck (Offline)</option>
+              <option value="british-host">Quizmaster George (Offline)</option>
+              <option value="piper">Piper (Offline)</option>
+            </optgroup>
+            <option value="off">Off</option>
+          </select>
+        </label>
+
+        <button id="btn-music-toggle" class="hud-icon-btn" title="Toggle Music (M)">
+          <span id="music-icon">🎵</span>
+          <span class="hud-btn-text">Music</span>
+        </button>
+
+        <button id="btn-sfx-toggle" class="hud-icon-btn" title="Toggle Sound Effects">
+          <span id="sfx-icon">🔊</span>
+          <span class="hud-btn-text">SFX</span>
+        </button>
+
+        <button id="btn-fullscreen" class="hud-icon-btn" title="Toggle Fullscreen (F)">
+          <span>⛶</span>
+        </button>
+
+        <button id="btn-settings" class="hud-icon-btn" title="AI & Studio Settings">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: INTRO STAGE -->
+    <section id="screen-intro" class="screen active">
+      <div class="intro-stage-bg"></div>
+      <div class="intro-vignette"></div>
+      <div class="intro-content">
+        <div class="intro-badge">LIVE AI EDITION • 2.0</div>
+        <div class="intro-subtitles">
+          <p id="intro-sub-1" class="intro-line-1">A more fun Trivia Game</p>
+          <p id="intro-sub-2" class="intro-line-2">by K2 — powered by Gemini &amp; Mistral</p>
+        </div>
+        <div class="intro-actions">
+          <button id="btn-start-music" class="btn btn-gold btn-lg hidden">🎬 Start Show Theme</button>
+          <button id="btn-enter-studio" class="btn btn-primary btn-xl pulse-glow">
+            Enter the Studio <span class="kbd">Enter</span>
+          </button>
+          <button id="btn-intro-settings" class="btn btn-ghost">⚙️ AI Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: SETUP WIZARD -->
+    <section id="screen-setup" class="screen">
+      <div class="setup-container">
+        <div class="setup-stepper">
+          <button class="step-tab active" data-step="1"><span class="step-num">1</span> Team &amp; Gameplay Setup</button>
+          <div class="step-connector"></div>
+          <button class="step-tab" data-step="2"><span class="step-num">2</span> Categories</button>
+          <div class="step-connector"></div>
+          <button class="step-tab" data-step="3"><span class="step-num">3</span> Difficulty &amp; Launch</button>
+        </div>
+
+        <!-- Step 1: Team & Gameplay Setup -->
+        <div id="setup-step-1" class="wizard-step active">
+          <div class="wizard-grid">
+            <div class="panel-card teams-panel-card">
+              <div class="panel-header-row">
+                <h2>Teams</h2>
+                <div class="toolbar-actions">
+                  <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
+                  <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label>How Many Teams?</label>
+                <div class="pill-row" id="team-count-pills">
+                  <button type="button" class="choice-pill" data-teams="1">1</button>
+                  <button type="button" class="choice-pill active" data-teams="2">2</button>
+                  <button type="button" class="choice-pill" data-teams="3">3</button>
+                  <button type="button" class="choice-pill" data-teams="4">4</button>
+                  <button type="button" class="choice-pill" data-teams="5">5</button>
+                  <button type="button" class="choice-pill" data-teams="6">6</button>
+                </div>
+              </div>
+              <div id="team-names-list" class="team-inputs-list"></div>
+            </div>
+
+            <div class="rules-cards-stack">
+              <div class="rule-card">
+                <div class="rule-card-head">
+                  <h3>Rounds</h3>
+                  <span class="muted">1 question per team each round</span>
+                </div>
+                <div class="pill-row" id="rounds-pills">
+                  <button type="button" class="choice-pill" data-rounds="3">3</button>
+                  <button type="button" class="choice-pill active" data-rounds="5">5</button>
+                  <button type="button" class="choice-pill" data-rounds="8">8</button>
+                  <button type="button" class="choice-pill" data-rounds="10">10</button>
+                  <button type="button" class="choice-pill" data-rounds="15">15</button>
+                  <label class="custom-num-label" for="input-rounds">
+                    <span class="muted">Custom:</span>
+                    <input id="input-rounds" type="number" min="1" max="25" value="5" class="mini-num-input" aria-label="Custom Rounds" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="rule-card">
+                <div class="rule-card-head">
+                  <h3>Question Format</h3>
+                </div>
+                <div class="toggle-cards" id="format-mode-cards">
+                  <button type="button" class="mode-card active" data-format="mixed">
+                    <span class="mode-title">Mixed Show Formats</span>
+                    <span class="mode-desc">Standard, Multiple Choice, 3-Clue &amp; Closest Guess</span>
+                  </button>
+                  <button type="button" class="mode-card" data-format="classic">
+                    <span class="mode-title">Classic Q&amp;A</span>
+                    <span class="mode-desc">Traditional open-ended questions only</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rule-card">
+                <div class="rule-card-head">
+                  <h3>Shot-Clock Timer</h3>
+                </div>
+                <div class="pill-row" id="timer-pills">
+                  <button type="button" class="choice-pill" data-timer="0">Off</button>
+                  <button type="button" class="choice-pill" data-timer="20">20s</button>
+                  <button type="button" class="choice-pill active" data-timer="30">30s</button>
+                  <button type="button" class="choice-pill" data-timer="45">45s</button>
+                  <button type="button" class="choice-pill" data-timer="60">60s</button>
+                </div>
+              </div>
+
+              <div class="rule-card rule-switch-card switch-row">
+                <div>
+                  <label for="toggle-grounding" class="rule-switch-title">Live Google Search Grounding</label>
+                  <div class="muted">Fact-checks answers &amp; includes current 2025–2026 events</div>
+                </div>
+                <input id="toggle-grounding" type="checkbox" class="switch-input" checked />
+              </div>
+
+              <div id="step1-show-preview" class="rule-card show-preview-card"></div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <div></div>
+            <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Categories -->
+        <div id="setup-step-2" class="wizard-step">
+          <div class="panel-card">
+            <div id="category-draft-workspace" class="category-draft-workspace">
+              <div id="team-draft-board" class="team-draft-board"></div>
+
+              <div id="custom-cats-row" class="chips-wrap hidden"></div>
+
+              <div id="categories-groups" class="categories-groups-grid"></div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" id="btn-step2-prev" class="btn btn-ghost">← Back</button>
+            <button type="button" id="btn-clear-cats" class="btn btn-ghost">Clear All</button>
+            <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg">Next: Difficulty →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Difficulty & Launch -->
+        <div id="setup-step-3" class="wizard-step">
+          <div class="panel-card launch-panel">
+            <h2>Select Difficulty</h2>
+            <p class="launch-subtitle">Pick one or more difficulty tiers for the round mix.</p>
+
+            <div class="difficulty-grid" id="difficulty-cards">
+              <button type="button" class="diff-card" data-diff="Easy">
+                <div class="diff-stars">⭐</div>
+                <div class="diff-name">Easy</div>
+                <div class="diff-pts-pill">10 pts</div>
+                <div class="diff-desc">Accessible warm-ups &amp; crowd-pleasers</div>
+              </button>
+              <button type="button" class="diff-card active" data-diff="Medium">
+                <div class="diff-stars">⭐⭐</div>
+                <div class="diff-name">Medium</div>
+                <div class="diff-pts-pill">15 pts</div>
+                <div class="diff-desc">Pub-trivia sweet spot with clever twists</div>
+              </button>
+              <button type="button" class="diff-card" data-diff="Hard">
+                <div class="diff-stars">⭐⭐⭐</div>
+                <div class="diff-name">Hard</div>
+                <div class="diff-pts-pill">20 pts</div>
+                <div class="diff-desc">Deep cuts &amp; championship challenge</div>
+              </button>
+            </div>
+
+            <div class="preset-row">
+              <span class="preset-label">Quick Preset:</span>
+              <button type="button" class="btn btn-ghost preset-btn" data-diffs="Easy,Medium,Hard">Balanced Mix</button>
+            </div>
+
+            <div id="setup-error" class="error-banner hidden"></div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" id="btn-step3-prev" class="btn btn-ghost">← Back</button>
+            <button type="button" id="btn-launch-game" class="btn btn-gold btn-xl">🚀 Launch Trivia Royale</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: LIVE GAMEPLAY STAGE -->
+    <section id="screen-play" class="screen">
+      <div class="play-container">
+        <!-- Team Podium Scoreboard -->
+        <div id="scoreboard-bar" class="scoreboard-grid"></div>
+
+        <!-- Progress & Metadata Strip -->
+        <div class="progress-strip">
+          <div class="progress-meta">
+            <span id="turn-indicator" class="turn-pill">Round 1/5 • Team 1's Turn</span>
+            <span id="question-progress-text" class="muted">Question 1 of 10</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- AI Fallback Diagnostic Banner -->
+        <div id="ai-fallback-banner" class="ai-fallback-banner hidden">
+          <div class="fallback-banner-body">
+            <strong>⚠️ Live AI Unavailable — Playing Offline Classic Bank</strong>
+            <div id="ai-fallback-reason" class="muted"></div>
+          </div>
+          <div class="fallback-banner-actions">
+            <button type="button" id="btn-fix-ai-keys" class="btn btn-sm btn-gold">⚙️ Fix API Keys / Model</button>
+            <button type="button" id="btn-dismiss-fallback" class="btn btn-sm btn-ghost" title="Dismiss">✕</button>
+          </div>
+        </div>
+
+        <!-- Main Question Stage Card -->
+        <div class="stage-card">
+          <div class="stage-card-header">
+            <div class="question-badges">
+              <span id="badge-category" class="q-badge badge-cat">Category</span>
+              <span id="badge-difficulty" class="q-badge badge-diff">Medium</span>
+              <span id="badge-format" class="q-badge badge-fmt">Standard</span>
+              <span id="badge-points" class="q-badge badge-pts">10 pts</span>
+            </div>
+
+            <!-- SVG Countdown Timer -->
+            <div id="timer-widget" class="timer-widget hidden">
+              <button id="btn-timer-pause" class="timer-ring-btn" title="Pause / Resume Timer (P)">
+                <svg class="timer-svg" viewBox="0 0 64 64">
+                  <circle class="timer-bg" cx="32" cy="32" r="27"></circle>
+                  <circle id="timer-arc" class="timer-arc" cx="32" cy="32" r="27"></circle>
+                </svg>
+                <span id="timer-value" class="timer-value">30</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Body -->
+          <div id="question-text" class="question-headline">Loading question...</div>
+
+          <!-- Format-Specific Interactive Panels -->
+          <div id="mc-choices-grid" class="mc-grid hidden"></div>
+
+          <div id="clues-container" class="clues-stack hidden"></div>
+
+          <div id="closest-guess-inputs" class="closest-inputs hidden"></div>
+
+          <!-- Pre-Reveal Action Controls -->
+          <div id="pre-reveal-actions" class="stage-actions">
+            <button id="btn-next-clue" class="btn btn-gold btn-lg hidden">💡 Next Clue <span class="kbd">C</span></button>
+            <button id="btn-reveal-answer" class="btn btn-primary btn-xl">✨ Reveal Answer <span class="kbd">Enter</span></button>
+            <button id="btn-replay-tts" class="btn btn-ghost" title="Replay Voice (R)">🔊 Replay <span class="kbd">R</span></button>
+            <button id="btn-skip-question" class="btn btn-ghost" title="Skip Question (X)">⏭️ Skip <span class="kbd">X</span></button>
+          </div>
+
+          <!-- Post-Reveal Answer & Scoring Panel -->
+          <div id="reveal-panel" class="reveal-panel hidden">
+            <div class="answer-box">
+              <div class="answer-kicker">OFFICIAL ANSWER</div>
+              <div id="answer-text" class="answer-headline"></div>
+              <div id="acceptable-answers-wrap" class="acceptable-wrap hidden"></div>
+            </div>
+
+            <div id="closest-eval-table" class="closest-eval hidden"></div>
+
+            <div id="fun-fact-box" class="fun-fact-card hidden">
+              <span class="fun-fact-icon">💡</span>
+              <div>
+                <div class="fun-fact-title">Did You Know?</div>
+                <div id="fun-fact-text" class="fun-fact-body"></div>
+                <div id="grounding-queries-wrap" class="grounding-queries hidden"></div>
+              </div>
+            </div>
+
+            <!-- Scoring Controls -->
+            <div id="standard-scoring-actions" class="scoring-actions">
+              <button id="btn-mark-correct" class="btn btn-success btn-xl">✓ Correct <span id="correct-pts-hint">(+10)</span> <span class="kbd">Y</span></button>
+              <button id="btn-mark-wrong" class="btn btn-danger btn-xl">✗ Incorrect <span class="kbd">N</span></button>
+              <button id="btn-google-check" class="btn btn-ghost btn-lg" title="Copy question &amp; open Google Search (G)">🔍 Google It <span class="kbd">G</span></button>
+            </div>
+
+            <div id="timeout-scoring-actions" class="scoring-actions hidden">
+              <span class="timeout-badge">⏰ Time's Up — Defaulted to 0 pts</span>
+              <button id="btn-give-it-to-them" class="btn btn-success btn-xl">🙌 Give it to them? <span id="timeout-pts-hint">(+10)</span> <span class="kbd">Y</span></button>
+              <button id="btn-confirm-timeout-zero" class="btn btn-danger btn-xl">Next Team → (0 pts) <span class="kbd">N</span></button>
+              <button id="btn-google-check-timeout" class="btn btn-ghost btn-lg" title="Copy question &amp; open Google Search (G)">🔍 Google It <span class="kbd">G</span></button>
+            </div>
+
+            <div id="auto-graded-scoring-actions" class="scoring-actions hidden">
+              <span id="auto-graded-badge" class="auto-graded-badge">✓ Auto-Scored</span>
+              <button id="btn-skip-fact-next" class="btn btn-primary btn-xl">⏭️ Skip Fact / Next → <span class="kbd">Enter</span></button>
+              <button id="btn-google-check-auto" class="btn btn-ghost btn-lg" title="Copy question &amp; open Google Search (G)">🔍 Google It <span class="kbd">G</span></button>
+            </div>
+
+            <div id="closest-scoring-actions" class="scoring-actions hidden">
+              <div id="closest-winner-buttons" class="closest-winner-picks"></div>
+              <button id="btn-closest-confirm" class="btn btn-success btn-lg">✓ Award Selected (+10)</button>
+              <button id="btn-closest-none" class="btn btn-danger">✗ No Winner <span class="kbd">N</span></button>
+              <button id="btn-google-check-closest" class="btn btn-ghost">🔍 Google It <span class="kbd">G</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: FINAL QUESTION WAGERS -->
+    <section id="screen-final-wagers" class="screen">
+      <div class="finale-spotlight-sweep" aria-hidden="true"></div>
+      <div class="final-container">
+        <div class="final-hero">
+          <div class="intro-badge finale-strobe-badge">⚡ GRAND FINALE ⚡</div>
+          <h1 class="finale-marquee-title">Final Question Round</h1>
+          <p class="muted">Lock in each team's wager before the final question appears!</p>
+          <div class="final-cat-reveal">
+            Category: <strong id="final-wager-category">Grand Finale</strong>
+          </div>
+        </div>
+
+        <div id="final-wagers-grid" class="wagers-grid"></div>
+
+        <div class="final-actions-center">
+          <button type="button" id="btn-toggle-wager-mask" class="btn btn-ghost btn-lg" title="Hide wager numbers on screen while teams decide">🙈 Hide Wagers</button>
+          <button id="btn-lock-wagers" class="btn btn-gold btn-xl finale-cta-strobe">🎬 Lock Wagers &amp; Reveal Final Question</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: FINAL QUESTION & SCORING -->
+    <section id="screen-final-stage" class="screen">
+      <div class="play-container">
+        <div id="final-scoreboard-bar" class="scoreboard-grid"></div>
+
+        <div class="stage-card final-stage-card">
+          <div class="stage-card-header">
+            <div class="question-badges">
+              <span class="q-badge badge-gold">🏆 FINAL QUESTION</span>
+              <span id="final-badge-cat" class="q-badge badge-cat">Category</span>
+              <span id="final-badge-diff" class="q-badge badge-diff">Hard</span>
+              <span id="final-badge-grounded" class="q-badge badge-grounded hidden">🔍 Search-Verified</span>
+            </div>
+          </div>
+
+          <div id="final-question-text" class="question-headline"></div>
+
+          <div id="final-pre-reveal" class="stage-actions">
+            <button id="btn-final-reveal" class="btn btn-gold btn-xl">✨ Reveal Final Answer <span class="kbd">Enter</span></button>
+            <button id="btn-final-replay" class="btn btn-ghost">🔊 Replay <span class="kbd">R</span></button>
+          </div>
+
+          <div id="final-reveal-panel" class="reveal-panel hidden">
+            <div class="answer-box">
+              <div class="answer-kicker">FINAL ANSWER</div>
+              <div id="final-answer-text" class="answer-headline"></div>
+              <div id="final-acceptable-wrap" class="acceptable-wrap hidden"></div>
+            </div>
+
+            <div id="final-fun-fact-box" class="fun-fact-card hidden">
+              <span class="fun-fact-icon">💡</span>
+              <div>
+                <div class="fun-fact-title">Did You Know?</div>
+                <div id="final-fun-fact-text" class="fun-fact-body"></div>
+              </div>
+            </div>
+
+            <div class="final-grading-section">
+              <h3>Score Final Wagers</h3>
+              <div id="final-grading-grid" class="final-grading-grid"></div>
+              <div class="final-actions-center">
+                <button id="btn-final-google" class="btn btn-ghost">🔍 Google It</button>
+                <button id="btn-crown-winner" class="btn btn-gold btn-xl">👑 Crown Champion</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: CHAMPION FINALE -->
+    <section id="screen-winner" class="screen">
+      <canvas id="confetti-canvas"></canvas>
+      <div class="winner-container">
+        <img src="/assets/TriviaRoyalIcon(2).png" alt="Crown" class="winner-crown" />
+        <div id="winner-kicker" class="intro-badge">CHAMPION CROWNED</div>
+        <h1 id="winner-headline" class="winner-title">Winner!</h1>
+        <div id="winner-podium" class="podium-grid"></div>
+        <div class="winner-actions">
+          <button id="btn-play-again-same" class="btn btn-gold btn-xl">🔁 Play Again (Same Teams &amp; Topics)</button>
+          <button id="btn-play-again-new-cats" class="btn btn-primary btn-lg">🎯 Same Teams, New Categories</button>
+          <button id="btn-new-setup" class="btn btn-ghost btn-lg">🎛️ New Setup</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERLAYS & MODALS -->
+    <div id="overlay-loading" class="fullscreen-overlay hidden">
+      <div id="loader-box" class="loader-box">
+        <button type="button" id="btn-skip-warmup" class="warmup-skip-link hidden" title="Skip warm-up and start Round 1">Skip ›</button>
+        <div id="loading-spinner" class="spinner-ring"></div>
+        <div id="loading-eq" class="loading-eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <h2 id="loading-title">Preparing the Studio...</h2>
+        <p id="loading-subtitle" class="muted">Generating fresh, unseen trivia questions with AI</p>
+        <div id="loading-tidbit-card" class="loading-tidbit-card hidden">
+          <div class="loading-tidbit-kicker">🔥 HOW ABOUT FOR A WARM-UP?</div>
+          <p id="loading-tidbit-q" class="loading-tidbit-q"></p>
+          <div id="loading-tidbit-timer" class="loading-tidbit-timer hidden" aria-hidden="true">
+            <div id="loading-tidbit-timer-fill" class="loading-tidbit-timer-fill"></div>
+          </div>
+          <p id="loading-tidbit-a" class="loading-tidbit-a hidden"></p>
+        </div>
+        <button type="button" id="btn-ready-to-begin" class="btn btn-gold btn-xl hidden">🎬 Ready to Begin! →</button>
+      </div>
+    </div>
+
+    <div id="overlay-round" class="fullscreen-overlay hidden">
+      <div class="round-banner">
+        <div class="round-kicker">GET READY</div>
+        <div id="round-banner-text" class="round-title">ROUND 2</div>
+      </div>
+    </div>
+
+    <div id="overlay-feedback" class="feedback-overlay hidden">
+      <img id="feedback-mascot" class="feedback-mascot hidden" alt="" />
+      <img id="feedback-img" src="/assets/images/ui/checkmark.png" alt="Feedback" class="feedback-icon" />
+      <div id="feedback-text" class="feedback-caption">+10 PTS!</div>
+    </div>
+
+    <!-- Mascot Zoom Lightbox -->
+    <div id="modal-mascot-zoom" class="modal-backdrop hidden">
+      <div id="mascot-zoom-card" class="mascot-zoom-card">
+        <div class="mascot-zoom-stage">
+          <button type="button" id="btn-mascot-zoom-prev" class="mascot-zoom-nav-btn hidden" aria-label="Previous mascot" title="Previous mascot (←)">◀</button>
+          <img id="mascot-zoom-img" class="mascot-zoom-img" alt="Team Mascot" />
+          <button type="button" id="btn-mascot-zoom-next" class="mascot-zoom-nav-btn hidden" aria-label="Next mascot" title="Next mascot (→)">▶</button>
+        </div>
+        <div id="mascot-zoom-name" class="mascot-zoom-name"></div>
+        <div id="mascot-zoom-picker-actions" class="mascot-zoom-actions hidden">
+          <button type="button" id="btn-mascot-zoom-accept" class="btn btn-gold btn-lg">✓ Use This Mascot</button>
+          <button type="button" id="btn-mascot-zoom-reject" class="btn btn-ghost btn-lg">✕ Try Another</button>
+        </div>
+        <div id="mascot-zoom-hint" class="muted">Click anywhere or press ESC to close</div>
+      </div>
+    </div>
+
+    <!-- Mascot Studio & Picker Modal (20 Default Mascots + Saved + Custom Description) -->
+    <div id="modal-mascot-picker" class="modal-backdrop hidden">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2 id="mascot-picker-title">Choose Team Mascot</h2>
+          <button type="button" id="btn-close-mascot-picker" class="btn btn-ghost btn-sm">✕</button>
+        </div>
+        <div class="modal-body mascot-picker-body">
+          <div class="mascot-custom-bar">
+            <img id="mascot-picker-preview" class="mascot-picker-preview" alt="Current mascot" title="Click to view large for the whole room" />
+            <div class="mascot-custom-controls">
+              <label for="mascot-custom-prompt">Custom Mascot Description (optional)</label>
+              <div class="mascot-custom-row">
+                <input
+                  id="mascot-custom-prompt"
+                  type="text"
+                  class="text-input"
+                  placeholder="e.g., friendly bearded man in sunglasses, tuxedo cat..."
+                  autocomplete="off"
+                />
+                <button type="button" id="btn-mascot-custom-gen" class="btn btn-primary">✨ Generate</button>
+                <button type="button" id="btn-mascot-picker-zoom" class="btn btn-ghost" title="Open huge room-sized mascot view">🔍 Zoom</button>
+                <button type="button" id="btn-mascot-reset-auto" class="btn btn-ghost" title="Revert to auto-generating from team name">↺ Auto</button>
+              </div>
+              <div id="mascot-picker-status" class="muted small-note"></div>
+            </div>
+          </div>
+
+          <div class="mascot-library-section">
+            <div class="settings-section-title">🎭 15 Studio Mascots (Click to Preview Large &amp; Select)</div>
+            <div id="mascot-builtin-grid" class="mascot-library-grid"></div>
+          </div>
+
+          <div id="mascot-saved-section" class="mascot-library-section hidden">
+            <div class="settings-section-title">💾 Previously Saved AI Mascots (Click to Preview Large &amp; Select)</div>
+            <div id="mascot-saved-grid" class="mascot-library-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h2>AI &amp; Studio Settings</h2>
+          <button id="btn-close-settings" class="btn btn-ghost btn-sm">✕</button>
+        </div>
+
+        <div class="modal-body settings-modal-body">
+          <!-- Always-Visible Hero Grid: Voice & Mascot Settings -->
+          <div class="settings-grid-2col">
+            <!-- Card 1: Voice & Announcer -->
+            <div class="settings-card">
+              <div class="settings-section-title">🎙️ Voice &amp; Announcer</div>
+
+              <div class="settings-pair-row">
+                <div class="field-group">
+                  <label for="cfg-tts-engine">Announcer Voice</label>
+                  <select id="cfg-tts-engine" class="text-input"></select>
+                </div>
+                <div class="field-group">
+                  <label for="cfg-host-personality">Host Personality</label>
+                  <select id="cfg-host-personality" class="text-input">
+                    <option value="wildcard">🎭 Wildcard Chaos (Default)</option>
+                    <option value="upbeat">😄 Upbeat &amp; Hype Host</option>
+                    <option value="funny">😏 Funny &amp; Roasty Host</option>
+                    <option value="stern">😤 Stern Quizmaster</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="cfg-tts-model">Voice Model (Gemini TTS)</label>
+                <select id="cfg-tts-model" class="text-input"></select>
+              </div>
+
+              <div class="field-group switch-row compact-switch">
+                <div>
+                  <label for="cfg-read-facts">Read "Did You Know?" Fun Facts Aloud</label>
+                  <div class="muted">Narrate host trivia notes after revealing the answer</div>
+                </div>
+                <input id="cfg-read-facts" type="checkbox" class="switch-input" />
+              </div>
+
+              <div class="voice-test-bar">
+                <button type="button" id="btn-test-voice" class="btn btn-sm btn-primary">🔊 Test Voice (EN + FR)</button>
+                <span id="voice-test-status" class="muted small-note">Tests bilingual English &amp; French pronunciation</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Mascot Artwork & Gameplay -->
+            <div class="settings-card">
+              <div class="settings-section-title">🎨 Mascot Artwork &amp; Gameplay</div>
+
+              <div class="field-group switch-row compact-switch zero-token-switch">
+                <div>
+                  <label for="cfg-zero-token">🛡️ Zero-Token / Offline Mode</label>
+                  <div class="muted">Saved question bank, saved/studio mascots &amp; local voice — 0 API tokens</div>
+                </div>
+                <input id="cfg-zero-token" type="checkbox" class="switch-input" />
+              </div>
+
+              <div class="field-group switch-row compact-switch">
+                <div>
+                  <label for="cfg-team-icons">AI Team Mascot Icons</label>
+                  <div class="muted">Generate custom team emblems from team names</div>
+                </div>
+                <input id="cfg-team-icons" type="checkbox" class="switch-input" />
+              </div>
+
+              <div class="field-group">
+                <label for="cfg-mascot-theme">Mascot Art Style</label>
+                <select id="cfg-mascot-theme" class="text-input">
+                  <option value="vintage_pub">🎨 Vintage Pub / Retro Poster</option>
+                  <option value="comic_book">💥 Bold Comic Book</option>
+                  <option value="oil_painting">👑 Royal Oil Painting</option>
+                  <option value="clay_3d">🧸 3D Vinyl / Clay Studio</option>
+                  <option value="sports_vector">⚡ Modern Sports Vector</option>
+                  <option value="watercolor">🖌️ Watercolor &amp; Ink</option>
+                  <option value="cinematic_photo">📸 Cinematic Studio Photo</option>
+                  <option value="neon_scifi">🤖 Neon Sci-Fi / Arcade</option>
+                </select>
+              </div>
+
+              <div class="field-group switch-row compact-switch">
+                <div>
+                  <label for="cfg-grounding">Live Google Search Grounding</label>
+                  <div class="muted">Fact-check current &amp; obscure answers via web search</div>
+                </div>
+                <input id="cfg-grounding" type="checkbox" class="switch-input" />
+              </div>
+
+              <div class="history-bar">
+                <span>Anti-Repeat History: <strong id="cfg-history-count">0</strong> questions</span>
+                <button type="button" id="btn-clear-history" class="btn btn-sm btn-danger">Clear History</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collapsible Advanced LLM Settings Drawer (Collapsed by Default) -->
+          <details id="llm-settings-drawer" class="settings-accordion">
+            <summary class="settings-accordion-summary">
+              <div class="accordion-title-group">
+                <span class="accordion-title">⚙️ AI &amp; LLM Settings</span>
+                <span id="llm-summary-pill" class="llm-summary-pill">Google Gemini • Keys Configured ✓</span>
+              </div>
+              <span class="accordion-chevron" aria-hidden="true">▾</span>
+            </summary>
+
+            <div class="settings-accordion-body">
+              <div class="settings-grid-2col">
+                <div class="settings-col">
+                  <div class="settings-pair-row">
+                    <div class="field-group">
+                      <label for="cfg-provider">Primary AI Provider</label>
+                      <select id="cfg-provider" class="text-input">
+                        <option value="gemini">Google Gemini (Recommended)</option>
+                        <option value="mistral">Mistral AI</option>
+                      </select>
+                    </div>
+                    <div class="field-group">
+                      <label for="cfg-mistral-model">Mistral Fallback Model</label>
+                      <select id="cfg-mistral-model" class="text-input"></select>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="settings-label-row">
+                      <label for="cfg-gemini-model">Gemini Question Model</label>
+                      <button type="button" id="btn-fetch-models" class="btn btn-xs btn-ghost">🔄 Fetch Live</button>
+                    </div>
+                    <select id="cfg-gemini-model" class="text-input"></select>
+                    <div id="live-models-status" class="muted small-note"></div>
+                  </div>
+                </div>
+
+                <div class="settings-col">
+                  <div class="settings-pair-row">
+                    <div class="field-group">
+                      <label for="cfg-gemini-key">Gemini API Key <span id="badge-gemini-key" class="key-status"></span></label>
+                      <input id="cfg-gemini-key" type="password" placeholder="Leave blank to keep existing" class="text-input" autocomplete="off" />
+                    </div>
+                    <div class="field-group">
+                      <label for="cfg-mistral-key">Mistral API Key <span id="badge-mistral-key" class="key-status"></span></label>
+                      <input id="cfg-mistral-key" type="password" placeholder="Leave blank to keep existing" class="text-input" autocomplete="off" />
+                    </div>
+                  </div>
+
+                  <div class="conn-test-section">
+                    <div class="panel-header-row">
+                      <span class="muted">Verify API keys &amp; model access before saving</span>
+                      <button type="button" id="btn-test-connections" class="btn btn-sm btn-primary">Test AI Connection</button>
+                    </div>
+                    <div id="connection-test-results" class="conn-test-box hidden"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Collapsible Offline Pronunciation Lab Drawer -->
+          <details id="pronunciation-lab-drawer" class="settings-accordion">
+            <summary class="settings-accordion-summary">
+              <div class="accordion-title-group">
+                <span class="accordion-title">🗣️ Offline Pronunciation Lab</span>
+                <span id="pron-summary-pill" class="llm-summary-pill">Preloaded + 0 Custom</span>
+              </div>
+              <span class="accordion-chevron" aria-hidden="true">▾</span>
+            </summary>
+
+            <div class="settings-accordion-body">
+              <div class="muted small-note pron-lab-hint">
+                Fix any word or phrase Kokoro mispronounces without changing displayed text. Audition with <strong>▶ Listen</strong> before saving.
+              </div>
+              <div class="pron-form-grid">
+                <input id="pron-source" type="text" class="text-input" placeholder="Word or phrase (e.g. does he live)" autocomplete="off" />
+                <input id="pron-spoken" type="text" class="text-input" placeholder="Spoken as (e.g. does he liv)" autocomplete="off" />
+                <select id="pron-scope" class="text-input" title="Which voices use this rule">
+                  <option value="offline">Offline Voices Only</option>
+                  <option value="all">All Voices (incl. Gemini)</option>
+                </select>
+              </div>
+              <div class="pron-test-row">
+                <input id="pron-sample" type="text" class="text-input" placeholder="Optional test sentence (defaults to your word/phrase)" autocomplete="off" />
+                <button type="button" id="btn-pron-listen" class="btn btn-sm btn-primary">▶ Listen</button>
+                <button type="button" id="btn-pron-save" class="btn btn-sm btn-gold">+ Save Rule</button>
+              </div>
+              <div id="pron-status" class="muted small-note"></div>
+              <div id="pron-rules-list" class="pron-rules-list"></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="modal-footer">
+          <span id="settings-save-status" class="muted"></span>
+          <button type="button" id="btn-save-settings" class="btn btn-gold btn-lg">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/static/host_banter.js"></script>
+  <script src="/static/sfx_studio_engine.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+"""Tests for GameSession state machine, spoiler protection, scoring, and final round."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+
+from src.ai.history import QuestionHistory
+from src.ai.schemas import TriviaQuestion
+from src.config import ConfigManager
+from src.game.session import GameSession
+
+
+class FakeGenerator:
+    def __init__(self):
+        self.last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": True}
+        self.calls = []
+
+    async def generate_batch(
+        self,
+        *,
+        categories,
+        difficulties,
+        count,
+        format_mode="mixed",
+        session_seen_fps=None,
+        session_avoid_items=(),
+        use_default_bank=False,
+        use_search_grounding=True,
+        is_final=False,
+    ):
+        self.calls.append((count, is_final))
+        if is_final:
+            q = TriviaQuestion(
+                question_type="standard",
+                category="History",
+                difficulty="Hard",
+                question="Final Question Text?",
+                answer="Final Secret Answer",
+                acceptable_answers=["Secret"],
+                fun_fact="Final fun fact!",
+                source="gemini",
+                model_used="gemini-4-hydrogen",
+                grounded=True,
+                is_final=True,
+            )
+            return [q], self.last_meta
+
+        items = [
+            TriviaQuestion(
+                question_type="three_clue",
+                category="Landmarks",
+                difficulty="Medium",
+                question="Name this landmark:",
+                clues=["Clue 1 hard", "Clue 2 medium", "Clue 3 easy"],
+                answer="Eiffel Tower",
+                fun_fact="It grows taller in summer.",
+                source="gemini",
+                model_used="gemini-4-hydrogen",
+                grounded=True,
+            ),
+            TriviaQuestion(
+                question_type="closest_guess",
+                category="Space",
+                difficulty="Medium",
+                question="What year did Apollo 11 land?",
+                answer="1969",
+                numeric_answer=1969.0,
+                unit="year",
+                fun_fact="July 20, 1969.",
+                source="gemini",
+                model_used="gemini-4-hydrogen",
+                grounded=True,
+            ),
+            TriviaQuestion(
+                question_type="multiple_choice",
+                category="Science",
+                difficulty="Easy",
+                question="Which planet has the Great Red Spot?",
+                choices=["Mars", "Jupiter", "Saturn", "Neptune"],
+                answer="Jupiter",
+                fun_fact="It is a giant storm.",
+                source="gemini",
+                model_used="gemini-4-hydrogen",
+                grounded=True,
+            ),
+            TriviaQuestion(
+                question_type="standard",
+                category="Music",
+                difficulty="Easy",
+                question="Who sang Purple Rain?",
+                answer="Prince",
+                fun_fact="Released in 1984.",
+                source="gemini",
+                model_used="gemini-4-hydrogen",
+                grounded=True,
+            ),
+        ]
+        # Pad if more requested
+        while len(items) < count:
+            idx = len(items) + 1
+            items.append(
+                TriviaQuestion(
+                    question_type="standard",
+                    category="General",
+                    difficulty="Medium",
+                    question=f"Extra Q {idx}?",
+                    answer=f"Extra A {idx}",
+                    source="gemini",
+                    model_used="gemini-4-hydrogen",
+                )
+            )
+        return items[:count], self.last_meta
+
+
+def test_full_game_session_spoiler_protection_scoring_and_final(tmp_path: Path):
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist.json")
+        gen = FakeGenerator()
+        session = GameSession(gen, hist)
+
+        state = await session.start(
+            num_rounds=2,
+            team_names=["Alpha", "Beta"],
+            categories=["Landmarks", "Space"],
+            difficulties=["Medium"],
+            format_mode="mixed",
+            timer_seconds=30,
+        )
+
+        # Wait briefly so background prefetch finishes
+        await asyncio.sleep(0.1)
+
+        # Turn 1: 3-clue question — spoiler check! (Always starts at 15 pts)
+        assert state["phase"] == "playing"
+        q1 = state["question"]
+        assert q1["question_type"] == "three_clue"
+        assert "answer" not in q1
+        assert "fun_fact" not in q1
+        assert q1["clues"] == ["Clue 1 hard"]
+        assert q1["current_points"] == 15
+
+        # Reveal clue 2 -> points drop to 10
+        state, new_clue = session.reveal_next_clue()
+        assert new_clue == "Clue 2 medium"
+        assert state["question"]["clues"] == ["Clue 1 hard", "Clue 2 medium"]
+        assert state["question"]["current_points"] == 10
+
+        # Reveal answer & mark Alpha correct (+10)
+        state = session.reveal_answer()
+        assert state["question"]["answer"] == "Eiffel Tower"
+        assert len(state["question"]["clues"]) == 3
+
+        state, fb = await session.score_question(correct=True)
+        assert fb["is_correct"] is True
+        assert fb["points_delta"] == 10
+        assert state["teams"][0]["score"] == 10
+
+        # Turn 2: closest_guess question (Medium = 15 pts) — Beta wins Head-to-Head!
+        assert state["question"]["question_type"] == "closest_guess"
+        assert "numeric_answer" not in state["question"]
+
+        state = session.reveal_answer(guesses={0: 1965, 1: 1968})
+        eval_info = state["closest_evaluation"]
+        assert eval_info["winner_indices"] == [1]  # 1968 is closer to 1969
+        state, fb = await session.score_question(correct=True)
+        assert fb["winner_indices"] == [1]
+        assert state["teams"][0]["score"] == 10  # Alpha did not win Head-to-Head
+        assert state["teams"][1]["score"] == 15  # Beta got all 15 Head-to-Head points
+
+        # Round 2 Turn 1 (Alpha): multiple choice -> skip!
+        assert state["current_round"] == 2
+        state = await session.skip_question()
+        assert state["current_team_idx"] == 1
+
+        # Round 2 Turn 2 (Beta, Easy = 10 pts): mark correct -> enters final_wagers
+        session.reveal_answer()
+        state, fb = await session.score_question(correct=True)
+        assert fb["entering_final"] is True
+        assert state["phase"] == "final_wagers"
+        assert state["final_question"]["category"] == "History"
+        assert "question" not in state["final_question"]
+        assert "answer" not in state["final_question"]
+
+        # Submit wagers (clamped to max score: Alpha=10, Beta=15 out of 25)
+        state = await session.submit_final_wagers({0: 999, 1: 15})
+        assert state["phase"] == "final_question"
+        assert state["teams"][0]["wager"] == 10  # Clamped to Alpha's score of 10
+        assert state["teams"][1]["wager"] == 15
+        assert "answer" not in state["final_question"]
+
+        state = session.reveal_final_answer()
+        assert state["phase"] == "final_answer"
+        assert state["final_question"]["answer"] == "Final Secret Answer"
+
+        # Alpha correct (+10 => 20), Beta wrong (-15 => 10)
+        state = session.score_final_round({0: True, 1: False})
+        assert state["phase"] == "winner"
+        assert state["is_tie"] is False
+        assert state["winners"][0]["name"] == "Alpha"
+        assert state["winners"][0]["score"] == 20
+        assert hist.count() >= 4
+
+    asyncio.run(scenario())
+
+
+def test_three_clue_points_15_10_5_added_to_score_across_difficulties(tmp_path: Path):
+    class ThreeClueGenerator:
+        last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="History",
+                        difficulty="Hard",
+                        question="Final Q?",
+                        answer="Final A",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            diffs = ["Easy", "Medium", "Hard"]
+            return [
+                TriviaQuestion(
+                    question_type="three_clue",
+                    category="Science",
+                    difficulty=diffs[i % 3],  # type: ignore[arg-type]
+                    question=f"Identify element #{i}:",
+                    clues=[f"Hard clue {i}", f"Medium clue {i}", f"Easy clue {i}"],
+                    answer=f"Element {i}",
+                )
+                for i in range(count)
+            ], self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_3clue.json")
+        session = GameSession(ThreeClueGenerator(), hist)  # type: ignore[arg-type]
+        state = await session.start(
+            num_rounds=3,
+            team_names=["Solo"],
+            categories=["Science"],
+            difficulties=["Easy", "Medium", "Hard"],
+            format_mode="mixed",
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        # Q1 (Easy 3-Clue): Solved on Clue 1 -> +15 pts (score: 15)
+        assert state["question"]["current_points"] == 15
+        session.reveal_answer()
+        state, fb = await session.score_question(correct=True)
+        assert fb["points_delta"] == 15
+        assert state["teams"][0]["score"] == 15
+
+        # Q2 (Medium 3-Clue): Take Clue 2 -> +10 pts (score: 25)
+        assert state["question"]["current_points"] == 15
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 10
+        session.reveal_answer()
+        state, fb = await session.score_question(correct=True)
+        assert fb["points_delta"] == 10
+        assert state["teams"][0]["score"] == 25
+
+        # Q3 (Hard 3-Clue): Take all 3 clues -> +5 pts (score: 30)
+        assert state["question"]["current_points"] == 15
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 10
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 5
+        session.reveal_answer()
+        state, fb = await session.score_question(correct=True)
+        assert fb["points_delta"] == 5
+        assert state["teams"][0]["score"] == 30
+
+    asyncio.run(scenario())
+
+
+def test_head_to_head_winner_scoring_and_15_percent_cap(tmp_path: Path):
+    class HeavyClosestGenerator:
+        def __init__(self):
+            self.last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+            self.seq = 0
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="History",
+                        difficulty="Medium",
+                        question="Final Showdown Question?",
+                        answer="Final Showdown Answer",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            out = []
+            for _ in range(count * 2):
+                self.seq += 1
+                n = self.seq
+                # Generator tries to flood 50% closest_guess questions!
+                if n % 2 == 1:
+                    out.append(
+                        TriviaQuestion(
+                            question_type="closest_guess",
+                            category="Geography",
+                            difficulty="Medium",
+                            question=f"How many miles long is fictional river #{n}?",
+                            answer=f"{1000 + n * 50}",
+                            numeric_answer=float(1000 + n * 50),
+                            unit="miles",
+                        )
+                    )
+                else:
+                    out.append(
+                        TriviaQuestion(
+                            question_type="standard",
+                            category="History",
+                            difficulty="Medium",
+                            question=f"Distinct historical question #{n}?",
+                            answer=f"Distinct historical answer {n}",
+                        )
+                    )
+            return out, self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_cg.json")
+        session = GameSession(HeavyClosestGenerator(), hist)  # type: ignore[arg-type]
+        await session.start(
+            num_rounds=10,  # 10 rounds * 2 teams = 20 turns -> 15% cap = 3 Head-to-Head max
+            team_names=["Kelly", "Sam"],
+            categories=["Geography", "History"],
+            difficulties=["Medium"],
+            format_mode="mixed",
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        first_20 = session.regular_questions[:20]
+        cg_indices = [i for i, q in enumerate(first_20) if q.question_type == "closest_guess"]
+
+        # 1. Capped at <= 15% (3 out of 20 turns) despite 50% generator supply
+        assert 1 <= len(cg_indices) <= 3
+        # 2. Never opens Turn 1 (index 0) and spaced apart (no consecutive Head-to-Head)
+        assert 0 not in cg_indices
+        for a, b in zip(cg_indices, cg_indices[1:]):
+            assert (b - a) >= 4
+
+        # 3. Verify manual verbal winner award on a Head-to-Head turn gives points ONLY to Sam (idx 1)
+        # even when Kelly (idx 0) is current_team_idx!
+        first_cg_idx = cg_indices[0]
+        session.question_cursor = first_cg_idx
+        session.current_team_idx = 0  # Kelly's turn slot
+        session.reveal_answer()  # No numeric guesses typed -> verbal host selection
+        state, fb = await session.score_question(correct=True, winner_indices=[1])
+        assert fb["winner_indices"] == [1]
+        assert fb["points_delta"] == 15
+        assert state["teams"][0]["score"] == 0   # Kelly gets 0
+        assert state["teams"][1]["score"] == 15  # Sam gets 15
+
+    asyncio.run(scenario())

@@ -1,0 +1,6022 @@
+(() => {
+  "use strict";
+
+  const FUN_TEAM_NAMES = [
+    "Quiztopher Walken",
+    "Trivia Newton-John",
+    "Les Quizerables",
+    "Risky Quizness",
+    "Smarty Pints",
+    "Brainy Bunch",
+    "Factastic Four",
+    "The Know-It-Alls",
+    "Ctrl+Alt+Defeat",
+    "Tequila Mockingbird",
+    "Quizzy Osbourne",
+    "The Quizard of Oz",
+    "Let's Get Quizzical",
+    "Quiz Khalifa",
+    "E=MC Hammered",
+    "Agatha Quiztie",
+    "Sherlock Homies",
+    "Lord of the Thinkers",
+    "The Fact Finders",
+    "Mind Over Platter",
+    "No Clue Crew",
+    "The Brain Trust",
+    "Witty Committee",
+    "Puns of Anarchy",
+    "The Smart Alecks",
+    "Trivia Pursuiters",
+    "Fact Checkers",
+    "The Think Tank",
+    "Cerebral Assassins",
+    "Master Minds",
+    "The Answer Key",
+    "Quiznos Subs",
+    "Trivial Matters",
+    "The Guessing Game",
+    "Lucky Guesses",
+    "Wildly Accurate",
+    "Mostly Harmless",
+    "We Thought This Was Bingo",
+    "Google It Later",
+    "No Phones Allowed",
+    "The Human Encyclopedias",
+    "Walking Wikipedias",
+    "The Dewey Decimators",
+    "Bookworms United",
+    "Page Turners",
+    "Plot Twisters",
+    "The Cliffhangers",
+    "Spoiler Alert",
+    "The Final Jeopardy",
+    "Double Downers",
+    "All In Always",
+    "The Underdogs",
+    "Dark Horse Syndicate",
+    "The Comeback Kids",
+    "Last Place Legends",
+    "Second Place Champions",
+    "Participation Trophies",
+    "Just Here For Snacks",
+    "Nacho Average Team",
+    "Taco Bout Smart",
+    "Brie-lliant Minds",
+    "Grate Expectations",
+    "Olive You Guys",
+    "The Brew Crew",
+    "Ale Yeah",
+    "Hoppy Thinkers",
+    "Wine Not Win",
+    "Merlot Expectations",
+    "Pinot Grigio Pros",
+    "Chardonnay All Day",
+    "Espresso Patronum",
+    "Caffeinated Geniuses",
+    "Tea-Rexes",
+    "The Cereal Killers",
+    "Avocado Toastmasters",
+    "Pizza My Mind",
+    "The Crust Fund",
+    "Donut Disturb",
+    "Smart Cookies",
+    "Tough Cookies",
+    "The Gingerbread Men",
+    "Spice Girls of Trivia",
+    "Salt and Pepper Shakers",
+    "The Hot Sauces",
+    "Sizzling Neurons",
+    "Atomic Brains",
+    "Quantum Leapers",
+    "Schrodinger's Cats",
+    "The Lab Rats",
+    "Periodic Table Dancers",
+    "Noble Gases",
+    "Ionic Bondage",
+    "The Big Bangers",
+    "Gravity Defiers",
+    "Rocket Scientists",
+    "Space Cadets",
+    "Astro Nuts",
+    "Cosmic Rays",
+    "Solar Flares",
+    "The Star Gazers",
+    "Moon Walkers",
+    "Mars Rovers",
+    "Galactic Guardians",
+    "Nebula Navigators",
+    "Black Hole Sun",
+    "The Time Travelers",
+    "History Buffs",
+    "Past Masters",
+    "Ancient Aliens",
+    "The Renaissance Men",
+    "Victorian Secrets",
+    "Roaring Twenties",
+    "Disco Infernos",
+    "The 80s Flashbacks",
+    "90s Nostalgia",
+    "Millennium Falcons",
+    "Y2K Survivors",
+    "The Classics",
+    "Old School Cool",
+    "Retro Rebels",
+    "Vintage Vibes",
+    "Golden Oldies",
+    "Silver Foxes",
+    "The Night Owls",
+    "Early Birds",
+    "Clever Foxes",
+    "Slytherin Scholars",
+    "Gryffindor Geeks",
+    "Ravenclaw Royalty",
+    "Hufflepuff Hustlers",
+    "The Hobbits of Trivia",
+    "Fellowship of the Ringers",
+    "Mordor Walkers",
+    "Winter Is Quizzing",
+    "House of Smarts",
+    "The Iron Throners",
+    "Jedi Mind Tricks",
+    "May the Facts Be With You",
+    "Rebel Alliance",
+    "The Droid Squad",
+    "Wookiee Mistakes",
+    "Avengers of Trivia",
+    "Justice League of Nerds",
+    "The Caped Crusaders",
+    "Gotham's Finest",
+    "Wakanda Forever",
+    "Guardians of the Scoreboard",
+    "The Mighty Ducks",
+    "Bad News Bears",
+    "Dream Team",
+    "Benchwarmers",
+    "The Hall of Famers",
+    "Buzzer Beaters",
+    "Hail Mary Passers",
+    "Home Run Hitters",
+    "Grand Slammers",
+    "Hat Trick Heroes",
+    "Checkmate Champs",
+    "The Rookies",
+    "Kingpins",
+    "Ace in the Hole",
+    "Royal Flush",
+    "Full House",
+    "Wild Cards",
+    "Jack of All Trades",
+    "The Jokers",
+    "Comedy Central",
+    "Dad Joke Dynasty",
+    "Pun Intended",
+    "Sarcasm Society",
+    "The Irony Curtain",
+    "Dry Humor Club",
+    "Laughing Matters",
+    "The Giggle Factory",
+    "Smiles Per Hour",
+    "Good Vibrations",
+    "Rock and Rollers",
+    "The Rolling Stones",
+    "Fleetwood Mac and Cheese",
+    "Queen Bees",
+    "Bohemian Rhapsodists",
+    "The Beatles Mania",
+    "Abbey Roadies",
+    "Purple Rainmakers",
+    "Smooth Criminals",
+    "Material Girls",
+    "Dancing Queens",
+    "The Jazz Hands",
+    "Blues Brothers",
+    "Country Roads",
+    "Hip Hop Horray",
+    "Pop Stars",
+    "The One Hit Wonders",
+    "Encore Performers",
+    "Standing Ovation",
+    "Curtain Call",
+    "Center Stage",
+    "Spotlight Stealers",
+    "Showstoppers",
+    "The Headliners",
+    "Trivia Titans",
+  ];
+
+  const TEAM_ACCENTS = [
+    "#fbbf24", // Gold
+    "#38bdf8", // Electric Blue
+    "#e879f9", // Magenta
+    "#22c55e", // Emerald
+    "#fb923c", // Coral Orange
+    "#a78bfa", // Violet
+  ];
+
+  function getTeamAccent(idx) {
+    return TEAM_ACCENTS[idx % TEAM_ACCENTS.length];
+  }
+
+  const TIMER_CIRCUMFERENCE = 2 * Math.PI * 27;
+
+  // --- Audio & TTS Controller ---
+  class AudioController {
+    constructor() {
+      this.musicAudio = new Audio();
+      this.musicAudio.volume = 0.35;
+      this.musicMuted = false;
+      this.sfxMuted = false;
+
+      this.ttsAudio = null;
+      this.ttsAbort = null;
+      this.ttsUrl = null;
+      this.voiceEngine = "gemini-kore";
+      this.speakingCallback = null;
+      this.prefetched = new Map();
+      this.lastFallbackToastAt = 0;
+
+      this.sfxPaths = {
+        button_click: "/assets/audio/sfx/button_click.wav",
+        correct: "/assets/audio/sfx/correct_answer.wav?v=3",
+        wrong: "/assets/audio/sfx/wrong_answer.wav?v=3",
+        round_transition: "/assets/audio/sfx/round_transition.wav",
+        achievement: "/assets/audio/sfx/achievement.wav",
+        score_change: "/assets/audio/sfx/score_change.wav",
+        timer_tick: "/assets/audio/sfx/timer_tick.wav",
+        timer_warning: "/assets/audio/sfx/timer_warning.wav",
+        head_to_head: "/assets/audio/sfx/head_to_head_alert.wav?v=3",
+        format_standard: "/assets/audio/sfx/format_standard.wav?v=1",
+        format_mc: "/assets/audio/sfx/format_mc.wav?v=1",
+        format_three_clue: "/assets/audio/sfx/format_three_clue.wav?v=1",
+      };
+      this.sfxCtx = null;
+      this.sfxBuffers = new Map();
+    }
+
+    _ensureSfxContext() {
+      if (this.sfxCtx) return this.sfxCtx;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        this.sfxCtx = new Ctx();
+      }
+      return this.sfxCtx;
+    }
+
+    playSfx(name, { gain = 0.72 } = {}) {
+      if (this.sfxMuted) return;
+      if (window.TriviaStudioSfx?.has(name)) {
+        try {
+          const ctx = this._ensureSfxContext();
+          if (ctx) {
+            if (ctx.state === "suspended") {
+              ctx.resume().then(() => window.TriviaStudioSfx.play(ctx, name, Math.min(1.1, gain))).catch(() => {});
+            } else {
+              window.TriviaStudioSfx.play(ctx, name, Math.min(1.1, gain));
+            }
+            return;
+          }
+        } catch (_) {}
+      }
+      const src = this.sfxPaths[name];
+      if (!src) return;
+      try {
+        const audio = new Audio(src);
+        audio.volume = Math.min(1, Math.max(0, gain));
+        audio.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    async playSfxAndWait(name, { gain = 1.75, gapMs = 110 } = {}) {
+      if (this.sfxMuted) return;
+      if (window.TriviaStudioSfx?.has(name)) {
+        try {
+          const ctx = this._ensureSfxContext();
+          if (ctx) {
+            if (ctx.state === "suspended") {
+              await ctx.resume().catch(() => {});
+            }
+            if (ctx.state === "running") {
+              const studioVol = gain >= 1.5 ? 1.05 : Math.min(1.05, Math.max(0.65, gain));
+              const durationMs = window.TriviaStudioSfx.play(ctx, name, studioVol);
+              if (durationMs > 0) {
+                await new Promise((resolve) => setTimeout(resolve, durationMs + gapMs));
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      const src = this.sfxPaths[name];
+      if (!src) return;
+
+      // Try Web Audio GainNode first so broadcast dings/buzzers match TTS loudness cleanly
+      try {
+        const ctx = this._ensureSfxContext();
+        if (ctx) {
+          if (ctx.state === "suspended") {
+            await ctx.resume().catch(() => {});
+          }
+          if (ctx.state === "running") {
+            let buffer = this.sfxBuffers.get(name);
+            if (!buffer) {
+              const resp = await fetch(src);
+              if (resp.ok) {
+                const arr = await resp.arrayBuffer();
+                buffer = await ctx.decodeAudioData(arr);
+                this.sfxBuffers.set(name, buffer);
+              }
+            }
+            if (buffer) {
+              await new Promise((resolve) => {
+                let settled = false;
+                const finish = () => {
+                  if (settled) return;
+                  settled = true;
+                  setTimeout(resolve, gapMs);
+                };
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                const gainNode = ctx.createGain();
+                gainNode.gain.value = gain;
+                if (typeof ctx.createDynamicsCompressor === "function") {
+                  const limiter = ctx.createDynamicsCompressor();
+                  limiter.threshold.value = -2;
+                  limiter.knee.value = 3;
+                  limiter.ratio.value = 12;
+                  limiter.attack.value = 0.002;
+                  limiter.release.value = 0.1;
+                  source.connect(gainNode);
+                  gainNode.connect(limiter);
+                  limiter.connect(ctx.destination);
+                } else {
+                  source.connect(gainNode);
+                  gainNode.connect(ctx.destination);
+                }
+                source.onended = finish;
+                source.start(0);
+                setTimeout(finish, Math.ceil((buffer.duration || 0.72) * 1000) + 180);
+              });
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+
+      // Standard HTMLAudio fallback at full volume
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          setTimeout(resolve, gapMs);
+        };
+        try {
+          const audioEl = new Audio(src);
+          audioEl.volume = 1.0;
+          audioEl.onended = finish;
+          audioEl.onerror = finish;
+          audioEl.play().catch(finish);
+          setTimeout(finish, 3200);
+        } catch (_) {
+          finish();
+        }
+      });
+    }
+
+    stopMusic() {
+      try {
+        this.musicAudio.pause();
+        this.musicAudio.currentTime = 0;
+        this.musicAudio.removeAttribute("src");
+      } catch (_) {}
+    }
+
+    async playMusic(src, loop = false, volume = 0.32) {
+      this.stopMusic();
+      if (this.musicMuted) return false;
+      try {
+        this.musicAudio.src = src;
+        this.musicAudio.loop = loop;
+        this.musicAudio.volume = volume;
+        await this.musicAudio.play();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    playIntroTheme() {
+      return this.playMusic("/assets/audio/TriviaRoyaleTheme(2).mp3", false, 0.4);
+    }
+
+    playThinkingTheme() {
+      const idx = Math.floor(Math.random() * 7) + 1;
+      return this.playMusic(`/assets/audio/TQ_music_${idx}.mp3`, true, 0.25);
+    }
+
+    playFinalWagerTheme() {
+      return this.playMusic("/assets/audio/FinalQuestionRound.mp3", true, 0.35);
+    }
+
+    playWinnerTheme() {
+      return this.playMusic("/assets/audio/TriviaChampion.mp3", false, 0.42);
+    }
+
+    toggleMusicMute() {
+      this.musicMuted = !this.musicMuted;
+      if (this.musicMuted) {
+        this.musicAudio.pause();
+      } else if (this.musicAudio.src) {
+        this.musicAudio.play().catch(() => {});
+      }
+      return this.musicMuted;
+    }
+
+    toggleSfxMute() {
+      this.sfxMuted = !this.sfxMuted;
+      return this.sfxMuted;
+    }
+
+    stopTts() {
+      if (this.ttsAbort) {
+        this.ttsAbort.abort();
+        this.ttsAbort = null;
+      }
+      if (this.ttsAudio) {
+        try {
+          this.ttsAudio.pause();
+          this.ttsAudio.src = "";
+        } catch (_) {}
+        this.ttsAudio = null;
+      }
+      if (this.ttsUrl) {
+        URL.revokeObjectURL(this.ttsUrl);
+        this.ttsUrl = null;
+      }
+      if (this.speakingCallback) {
+        this.speakingCallback(false);
+      }
+    }
+
+    prefetchTts(text) {
+      const cleaned = (text || "").trim();
+      if (!cleaned || this.voiceEngine === "off") return;
+      const key = `${this.voiceEngine}::${cleaned}`;
+      if (this.prefetched.has(key)) return;
+      if (this.prefetched.size >= 8) {
+        const oldestKey = this.prefetched.keys().next().value;
+        this.prefetched.delete(oldestKey);
+      }
+      const promise = fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: cleaned, engine: this.voiceEngine }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return null;
+          const source = res.headers.get("X-TTS-Source") || "";
+          const blob = await res.blob();
+          return { blob, source };
+        })
+        .catch(() => null);
+      this.prefetched.set(key, promise);
+    }
+
+    async speak(text, { onStart, onPlayStart, onDone } = {}) {
+      this.stopTts();
+      const cleaned = (text || "").trim();
+      if (!cleaned || this.voiceEngine === "off") {
+        if (onDone) onDone();
+        return;
+      }
+
+      const controller = new AbortController();
+      this.ttsAbort = controller;
+      if (onStart) onStart();
+      if (this.speakingCallback) this.speakingCallback(true);
+
+      try {
+        const cacheKey = `${this.voiceEngine}::${cleaned}`;
+        let blob = null;
+        let ttsSource = "";
+        if (this.prefetched.has(cacheKey)) {
+          const cached = await this.prefetched.get(cacheKey);
+          this.prefetched.delete(cacheKey);
+          if (cached && cached.blob) {
+            blob = cached.blob;
+            ttsSource = cached.source || "";
+          }
+        }
+        if (controller.signal.aborted) return;
+
+        if (!blob) {
+          let lastErr = null;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            if (controller.signal.aborted) return;
+            try {
+              const res = await fetch("/api/tts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text: cleaned, engine: this.voiceEngine }),
+                signal: controller.signal,
+              });
+              if (!res.ok) {
+                throw new Error(`TTS HTTP ${res.status}`);
+              }
+              ttsSource = res.headers.get("X-TTS-Source") || "";
+              blob = await res.blob();
+              if (controller.signal.aborted) return;
+              lastErr = null;
+              break;
+            } catch (fetchErr) {
+              if (controller.signal.aborted || fetchErr?.name === "AbortError") {
+                return;
+              }
+              lastErr = fetchErr;
+              if (attempt === 0) {
+                await new Promise((r) => setTimeout(r, 250));
+              }
+            }
+          }
+          if (lastErr || !blob) {
+            throw lastErr || new Error("TTS returned empty audio");
+          }
+        }
+
+        if (
+          ttsSource === "fallback" &&
+          this.voiceEngine.startsWith("gemini-") &&
+          Date.now() - this.lastFallbackToastAt > 30000
+        ) {
+          this.lastFallbackToastAt = Date.now();
+          showToast("⚠️ Gemini TTS had a brief outage — using offline fallback voice for this line", 3600);
+        }
+
+        const url = URL.createObjectURL(blob);
+        this.ttsUrl = url;
+        const audio = new Audio(url);
+        this.ttsAudio = audio;
+        if (onPlayStart) onPlayStart();
+
+        await new Promise((resolve) => {
+          const finish = () => {
+            if (this.speakingCallback) this.speakingCallback(false);
+            resolve();
+          };
+          audio.onended = finish;
+          audio.onerror = finish;
+          controller.signal.addEventListener("abort", finish, { once: true });
+          audio.play().catch(finish);
+        });
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          console.warn("TTS playback skipped:", err);
+        }
+      } finally {
+        if (this.speakingCallback) this.speakingCallback(false);
+        if (!controller.signal.aborted && onDone) {
+          onDone();
+        }
+      }
+    }
+  }
+
+  // --- App State ---
+  const audio = new AudioController();
+  const state = {
+    config: null,
+    categoriesData: { groups: [], all: [] },
+    setup: {
+      step: 1,
+      numRounds: 5,
+      numTeams: 2,
+      teamNames: ["Team 1", "Team 2"],
+      mascotPrompts: ["", ""],
+      pendingMascotPrompts: {},
+      formatMode: "mixed",
+      timerSeconds: 30,
+      useSearchGrounding: true,
+      teamPicks: [[], []],
+      activeDraftTeam: 0,
+      customCategories: [],
+      useDefaultBank: false,
+      difficulties: new Set(["Medium"]),
+    },
+    fallbackBannerDismissed: false,
+    game: null,
+    pickedMcIndex: null,
+    scoringInProgress: false,
+    closestWinnerPicks: new Set(),
+    finalResults: {},
+    wagersMasked: false,
+    timer: {
+      intervalId: null,
+      remaining: 0,
+      total: 0,
+      paused: false,
+    },
+    prefetchPollId: null,
+    confettiId: null,
+    introTimers: [],
+    lastQuestionIdSpoken: null,
+    teamIconVersions: {},
+    mascotPickerTeamIdx: 0,
+    mascotsGenerated: false,
+    funNamesGenerated: false,
+    pendingStep1Welcome: null,
+  };
+
+  // --- DOM Helpers ---
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg, durationMs = 2800) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add("hidden"), durationMs);
+  }
+
+  const _inFlightActions = new Set();
+
+  /**
+   * Standard re-entrancy / double-click guard for async UI actions.
+   * Guarantees a given action key never executes twice concurrently
+   * (from double-clicks, impatient taps, or rapid keyboard shortcuts)
+   * and temporarily disables associated buttons until the action settles.
+   */
+  async function runSingleFlight(key, fn, buttonIds = []) {
+    if (_inFlightActions.has(key)) return;
+    _inFlightActions.add(key);
+    const buttons = (Array.isArray(buttonIds) ? buttonIds : [buttonIds])
+      .map((b) => (typeof b === "string" ? $(b) : b))
+      .filter(Boolean);
+    const prevDisabled = buttons.map((b) => b.disabled);
+    buttons.forEach((b) => {
+      b.disabled = true;
+    });
+    try {
+      return await fn();
+    } finally {
+      buttons.forEach((b, i) => {
+        if (!prevDisabled[i]) b.disabled = false;
+      });
+      _inFlightActions.delete(key);
+    }
+  }
+
+  async function apiJson(url, options = {}) {
+    const res = await fetch(url, {
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+      ...options,
+    });
+    const text = await res.text();
+    let data = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch (_) {
+      data = { detail: text };
+    }
+    if (!res.ok) {
+      throw new Error(data.detail || `Request failed (${res.status})`);
+    }
+    return data;
+  }
+
+  function showScreen(screenId) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+    $(screenId).classList.add("active");
+    if (screenId === "screen-intro") {
+      $("studio-hud").classList.add("hidden");
+    } else {
+      $("studio-hud").classList.remove("hidden");
+    }
+  }
+
+  audio.speakingCallback = null;
+
+  // --- Intro Screen ---
+  function clearIntroTimers() {
+    state.introTimers.forEach((t) => clearTimeout(t));
+    state.introTimers = [];
+  }
+
+  async function startIntroSequence() {
+    clearIntroTimers();
+    showScreen("screen-intro");
+    $("intro-sub-1").classList.remove("visible");
+    $("intro-sub-2").classList.remove("visible");
+
+    const welcomeLine = hostLine("step1Welcomes");
+    state.pendingStep1Welcome = welcomeLine || null;
+    if (welcomeLine) {
+      audio.prefetchTts(welcomeLine);
+    }
+
+    const played = await audio.playIntroTheme();
+    $("btn-start-music").classList.toggle("hidden", played);
+
+    state.introTimers.push(setTimeout(() => $("intro-sub-1").classList.add("visible"), 1400));
+    state.introTimers.push(setTimeout(() => $("intro-sub-2").classList.add("visible"), 2900));
+  }
+
+  function enterStudioFromIntro() {
+    clearIntroTimers();
+    audio.stopMusic();
+    audio.playSfx("button_click");
+    showScreen("screen-setup");
+    setWizardStep(1);
+  }
+
+  // --- Setup Wizard & Dynamic Host Scripts ---
+  function getHostPersonality() {
+    return state.config?.settings?.host_personality || "wildcard";
+  }
+
+  function hostLine(category, vars = {}) {
+    if (window.HostBanter && typeof window.HostBanter.pick === "function") {
+      return window.HostBanter.pick(category, vars, getHostPersonality());
+    }
+    return "";
+  }
+
+  function formatSpokenList(items) {
+    const clean = (items || []).filter(Boolean);
+    if (clean.length === 0) return "";
+    if (clean.length === 1) return clean[0];
+    if (clean.length === 2) return `${clean[0]} and ${clean[1]}`;
+    return `${clean.slice(0, -1).join(", ")}, and ${clean[clean.length - 1]}`;
+  }
+
+  function formatRandomCategorySummary(teamName, topics, { multiTeam = false } = {}) {
+    const list = formatSpokenList(topics);
+    if (!list) return "";
+    const variants = multiTeam
+      ? [
+          `${teamName} added ${list}`,
+          `${teamName}'s picks are ${list}`,
+          `${teamName} puts ${list} into the mix`,
+        ]
+      : [
+          `${teamName} added ${list} to the pool`,
+          `${teamName}'s picks are ${list}`,
+          `${teamName} puts ${list} into the mix`,
+        ];
+    return variants[Math.floor(Math.random() * variants.length)];
+  }
+
+  function speakDifficultySelection() {
+    const ordered = ["Easy", "Medium", "Hard"].filter((d) =>
+      state.setup.difficulties.has(d)
+    );
+    if (ordered.length > 1) {
+      audio.speak(hostLine("diffMix", { levels: formatSpokenList(ordered) }));
+    } else if (ordered.length === 1) {
+      const diff = ordered[0];
+      audio.speak(hostLine(`diff${diff}`) || diff);
+    }
+  }
+
+  function buildScoreReactionSpeech({
+    isCorrect,
+    teamName,
+    pointsDelta,
+    question,
+    streakMilestone = false,
+    streakCount = 3,
+  }) {
+    if (window.HostBanter && typeof window.HostBanter.pickScoreReaction === "function") {
+      return window.HostBanter.pickScoreReaction({
+        isCorrect,
+        teamName,
+        pointsDelta,
+        question,
+        streakMilestone,
+        streakCount,
+        personality: getHostPersonality(),
+      });
+    }
+    return isCorrect ? `Correct, ${teamName}!` : `Incorrect, ${teamName}.`;
+  }
+
+  function getSetupTeamDisplayName(idx) {
+    return (state.setup.teamNames[idx] || "").trim() || `Team ${idx + 1}`;
+  }
+
+  function speakSetupStepPrompt(stepNum, { forceWelcome = false } = {}) {
+    if (stepNum === 1) {
+      const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
+      state.pendingStep1Welcome = null;
+      audio.speak(welcome);
+    } else if (stepNum === 2) {
+      syncTeamPicksArray();
+      const allNames = Array.from({ length: state.setup.numTeams }, (_, i) =>
+        getSetupTeamDisplayName(i)
+      );
+      const hasOpenSlots = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .some((picks) => (picks || []).length < 3);
+      if (forceWelcome || hasOpenSlots) {
+        const pool = allNames.length === 1 ? "step2OpenersSolo" : "step2Openers";
+        audio.speak(hostLine(pool, { teams: formatSpokenList(allNames) }));
+      }
+    } else if (stepNum === 3) {
+      audio.speak(hostLine("step3Prompts"));
+    }
+  }
+
+  function speakCategorySelection(spokenText, prevTeamIdx) {
+    const raw = (spokenText || "").trim();
+    if (!raw) return;
+    // Ensure terminal punctuation so short 1-word typed categories always synthesize cleanly
+    const cleanSpoken = /[.!?]$/.test(raw) ? raw : `${raw}.`;
+    const nextTeam = state.setup.activeDraftTeam;
+    const prevComplete = (state.setup.teamPicks[prevTeamIdx] || []).length >= 3;
+    const nextNeedsPicks =
+      nextTeam !== prevTeamIdx &&
+      prevComplete &&
+      (state.setup.teamPicks[nextTeam] || []).length < 3;
+
+    if (nextNeedsPicks) {
+      const nextName = getSetupTeamDisplayName(nextTeam);
+      audio.speak(cleanSpoken, {
+        onDone: () => {
+          if (state.setup.step === 2) {
+            audio.speak(hostLine("step2Handoffs", { team: nextName }));
+          }
+        },
+      });
+    } else {
+      audio.speak(cleanSpoken);
+    }
+  }
+
+  function setWizardStep(stepNum, { speakPrompt = true, fromStep1 = false } = {}) {
+    const prevStep = state.setup.step;
+    if (prevStep === 2 && stepNum !== 2) {
+      flushUncommittedDraftInputs({ announce: false });
+    }
+    state.setup.step = stepNum;
+    document.querySelectorAll(".step-tab").forEach((tab) => {
+      tab.classList.toggle("active", Number(tab.dataset.step) === stepNum);
+    });
+    document.querySelectorAll(".wizard-step").forEach((sec) => {
+      sec.classList.toggle("active", sec.id === `setup-step-${stepNum}`);
+    });
+    if (stepNum === 2) {
+      renderTeamDraftBoard();
+      updateCategoryDraftOfflineLock();
+    } else if (stepNum === 3) {
+      renderLaunchSummary();
+    }
+    if (speakPrompt) {
+      speakSetupStepPrompt(stepNum, { forceWelcome: fromStep1 || prevStep === 1 });
+    }
+  }
+
+  function syncTeamPicksArray() {
+    while (state.setup.teamPicks.length < state.setup.numTeams) {
+      state.setup.teamPicks.push([]);
+    }
+    if (state.setup.activeDraftTeam >= state.setup.numTeams) {
+      state.setup.activeDraftTeam = 0;
+    }
+  }
+
+  function isBuiltInCategory(cat) {
+    const low = (cat || "").trim().toLowerCase();
+    if (!low) return false;
+    return (state.categoriesData.all || []).some((c) => c.toLowerCase() === low);
+  }
+
+  function findBuiltInCategoryMatch(rawVal, { allowSingleFilterMatch = false } = {}) {
+    const clean = (rawVal || "").trim();
+    if (!clean) return "";
+    const low = clean.toLowerCase();
+    const all = state.categoriesData.all || [];
+    const exact = all.find((c) => c.toLowerCase() === low);
+    if (exact) return exact;
+    if (allowSingleFilterMatch) {
+      const partial = all.filter((c) => c.toLowerCase().includes(low));
+      if (partial.length === 1) return partial[0];
+    }
+    return "";
+  }
+
+  function getSelectedCategories() {
+    syncTeamPicksArray();
+    const offlineOnly = isEffectiveOfflineBank();
+    const result = [];
+    const seen = new Set();
+    for (let t = 0; t < state.setup.numTeams; t++) {
+      for (const cat of state.setup.teamPicks[t]) {
+        const clean = (cat || "").trim();
+        const low = clean.toLowerCase();
+        if (!clean || seen.has(low)) continue;
+        if (offlineOnly && !isBuiltInCategory(clean)) continue;
+        seen.add(low);
+        result.push(clean);
+      }
+    }
+    return result;
+  }
+
+  function findCategoryOwner(cat) {
+    const target = (cat || "").trim().toLowerCase();
+    for (let t = 0; t < state.setup.numTeams; t++) {
+      const picks = state.setup.teamPicks[t] || [];
+      const idx = picks.findIndex((p) => p.toLowerCase() === target);
+      if (idx !== -1) return { teamIdx: t, pickIdx: idx };
+    }
+    return null;
+  }
+
+  function canonicalizeCategoryName(rawVal) {
+    const clean = (rawVal || "").trim();
+    if (!clean) return "";
+    const low = clean.toLowerCase();
+    const builtInMatch = (state.categoriesData.all || []).find(
+      (c) => c.toLowerCase() === low
+    );
+    if (builtInMatch) return builtInMatch;
+    const customMatch = state.setup.customCategories.find(
+      (c) => c.toLowerCase() === low
+    );
+    if (customMatch) return customMatch;
+    state.setup.customCategories.push(clean);
+    return clean;
+  }
+
+  function addCategoryPick(cat, { targetTeamIdx = null } = {}) {
+    const clean = (cat || "").trim();
+    if (!clean) return false;
+    if (isEffectiveOfflineBank() && !isBuiltInCategory(clean)) {
+      showToast("🛡️ Built-in categories only in Offline / Zero-Token Mode — pick a topic below!");
+      return false;
+    }
+    syncTeamPicksArray();
+
+    const existingOwner = findCategoryOwner(clean);
+    if (existingOwner) {
+      const ownerName = getSetupTeamDisplayName(existingOwner.teamIdx);
+      showToast(`"${clean}" is already drafted by ${ownerName}!`);
+      return false;
+    }
+
+    let targetTeam =
+      targetTeamIdx !== null && targetTeamIdx >= 0 && targetTeamIdx < state.setup.numTeams
+        ? targetTeamIdx
+        : state.setup.activeDraftTeam;
+    if ((state.setup.teamPicks[targetTeam] || []).length >= 3) {
+      const openIdx = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .findIndex((arr) => arr.length < 3);
+      if (openIdx === -1) {
+        showToast("All team slots (3 per team) are filled — remove a pick to swap!");
+        return false;
+      }
+      targetTeam = openIdx;
+    }
+
+    state.setup.teamPicks[targetTeam].push(clean);
+    if (state.setup.teamPicks[targetTeam].length >= 3) {
+      const nextOpen = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .findIndex((arr) => arr.length < 3);
+      if (nextOpen !== -1) {
+        state.setup.activeDraftTeam = nextOpen;
+      }
+    } else {
+      state.setup.activeDraftTeam = targetTeam;
+    }
+    return true;
+  }
+
+  function suppressDraftBlurBriefly() {
+    state.suppressDraftBlurCommit = true;
+    clearTimeout(state._suppressDraftBlurTimer);
+    state._suppressDraftBlurTimer = setTimeout(() => {
+      state.suppressDraftBlurCommit = false;
+    }, 180);
+  }
+
+  function commitDraftSlotInput(
+    teamIdx,
+    inp,
+    { announce = true, rerender = true, nextFocus = null, nextActiveTeam = null, explicitEnter = false } = {}
+  ) {
+    if (!inp || inp.dataset.committed === "1" || inp.dataset.cancelled === "1") {
+      return false;
+    }
+    const raw = (inp.value || "").trim();
+    if (!raw) return false;
+
+    if (isEffectiveOfflineBank()) {
+      const matchedBuiltIn = findBuiltInCategoryMatch(raw, {
+        allowSingleFilterMatch: explicitEnter,
+      });
+      if (!matchedBuiltIn) {
+        if (explicitEnter) {
+          showToast("🛡️ Custom topics are disabled in Offline / Zero-Token Mode — click a built-in category below!");
+        }
+        inp.value = "";
+        state.setup.categoryFilter = "";
+        if (rerender) {
+          renderCategoryGroupsOnly("");
+        }
+        return false;
+      }
+      inp.dataset.committed = "1";
+      const added = addCategoryPick(matchedBuiltIn, { targetTeamIdx: teamIdx });
+      if (added) {
+        state.setup.categoryFilter = "";
+        if (nextFocus && Number.isInteger(nextFocus.teamIdx)) {
+          state.setup.activeDraftTeam = nextFocus.teamIdx;
+          state.pendingDraftFocus = nextFocus;
+        } else if (nextActiveTeam !== null && nextActiveTeam >= 0 && nextActiveTeam < state.setup.numTeams) {
+          state.setup.activeDraftTeam = nextActiveTeam;
+        }
+        if (rerender) renderCategories();
+        if (announce) speakCategorySelection(matchedBuiltIn, teamIdx);
+        return true;
+      }
+      inp.value = "";
+      inp.dataset.committed = "";
+      state.setup.categoryFilter = "";
+      if (rerender) renderCategoryGroupsOnly("");
+      return false;
+    }
+
+    inp.dataset.committed = "1";
+
+    const canonical = canonicalizeCategoryName(raw);
+    const added = addCategoryPick(canonical, { targetTeamIdx: teamIdx });
+    if (added) {
+      state.setup.categoryFilter = "";
+      if (nextFocus && Number.isInteger(nextFocus.teamIdx)) {
+        state.setup.activeDraftTeam = nextFocus.teamIdx;
+        state.pendingDraftFocus = nextFocus;
+      } else if (nextActiveTeam !== null && nextActiveTeam >= 0 && nextActiveTeam < state.setup.numTeams) {
+        state.setup.activeDraftTeam = nextActiveTeam;
+      }
+      if (rerender) {
+        renderCategories();
+      }
+      if (announce) {
+        speakCategorySelection(canonical, teamIdx);
+      }
+      return true;
+    }
+
+    // Duplicate or slots full — clear dead text & filter so the box stays clean
+    inp.value = "";
+    inp.dataset.committed = "";
+    state.setup.categoryFilter = "";
+    if (rerender) {
+      renderCategoryGroupsOnly("");
+    }
+    return false;
+  }
+
+  function flushUncommittedDraftInputs({ announce = false } = {}) {
+    const board = $("team-draft-board");
+    if (!board) return false;
+    let committedAny = false;
+    board.querySelectorAll(".draft-slot-input").forEach((inp) => {
+      const teamIdx = Number(inp.dataset.teamIdx);
+      if (Number.isInteger(teamIdx) && inp.value.trim()) {
+        if (commitDraftSlotInput(teamIdx, inp, { announce, rerender: false })) {
+          committedAny = true;
+        }
+      }
+    });
+    return committedAny;
+  }
+
+  function removeCategoryPick(teamIdx, pickIdx) {
+    flushUncommittedDraftInputs({ announce: false });
+    if (!state.setup.teamPicks[teamIdx]) return;
+    state.setup.teamPicks[teamIdx].splice(pickIdx, 1);
+    state.setup.activeDraftTeam = teamIdx;
+    renderCategories();
+  }
+
+  function renderTeamDraftBoard() {
+    if (state.setup.step !== 2) return;
+    syncTeamPicksArray();
+    const board = $("team-draft-board");
+    if (!board) return;
+    board.innerHTML = "";
+    const n = state.setup.numTeams;
+    board.classList.toggle("draft-teams-3", n === 3);
+    board.classList.toggle("draft-teams-4", n === 4);
+    board.classList.toggle("draft-teams-5-6", n >= 5);
+
+    let totalPicks = 0;
+    const targetTotal = state.setup.numTeams * 3;
+
+    for (let t = 0; t < state.setup.numTeams; t++) {
+      const picks = state.setup.teamPicks[t] || [];
+      totalPicks += picks.length;
+      const teamName = (state.setup.teamNames[t] || "").trim() || `Team ${t + 1}`;
+
+      const card = document.createElement("div");
+      card.className = "team-draft-card" + (state.setup.activeDraftTeam === t ? " active" : "");
+      card.style.setProperty("--team-accent", getTeamAccent(t));
+      card.addEventListener("mousedown", (e) => {
+        if (
+          e.target.closest(".draft-slot-input") ||
+          e.target.closest(".draft-slot-remove") ||
+          e.target.closest(".draft-random-btn") ||
+          e.target.closest(".draft-avatar")
+        ) {
+          return;
+        }
+        state.pendingDraftCardTeam = t;
+      });
+      card.addEventListener("click", () => {
+        state.pendingDraftCardTeam = null;
+        audio.playSfx("button_click");
+        flushUncommittedDraftInputs({ announce: true });
+        state.setup.activeDraftTeam = t;
+        renderTeamDraftBoard();
+      });
+
+      const head = document.createElement("div");
+      head.className = "draft-card-head";
+
+      const identity = document.createElement("div");
+      identity.className = "draft-team-identity";
+      const avatar = document.createElement("img");
+      avatar.className = "draft-avatar";
+      avatar.alt = `${teamName} mascot`;
+      avatar.title = "Click to zoom mascot";
+      avatar.dataset.teamAvatar = teamName;
+      avatar.src = getTeamIconUrl(teamName, false);
+      avatar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openMascotZoom(teamName);
+      });
+      const nameEl = document.createElement("span");
+      nameEl.className = "draft-team-name";
+      nameEl.textContent = teamName;
+      identity.appendChild(avatar);
+      identity.appendChild(nameEl);
+
+      const actions = document.createElement("div");
+      actions.className = "draft-card-actions";
+      const randBtn = document.createElement("button");
+      randBtn.type = "button";
+      randBtn.className = "draft-random-btn";
+      randBtn.textContent = "🎲";
+      randBtn.title = `Randomly fill remaining picks for ${teamName}`;
+      randBtn.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+      randBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        audio.playSfx("button_click");
+        flushUncommittedDraftInputs({ announce: false });
+        const allCats = (state.categoriesData && state.categoriesData.all) || [];
+        const available = allCats.filter((c) => !findCategoryOwner(c));
+        const newlyPicked = [];
+        while (state.setup.teamPicks[t].length < 3 && available.length > 0) {
+          const pickIdx = Math.floor(Math.random() * available.length);
+          const chosen = available.splice(pickIdx, 1)[0];
+          state.setup.teamPicks[t].push(chosen);
+          newlyPicked.push(chosen);
+        }
+        const nextOpen = state.setup.teamPicks
+          .slice(0, state.setup.numTeams)
+          .findIndex((arr) => arr.length < 3);
+        state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
+        renderCategories();
+        const quip = hostLine("randomFillQuips");
+        const spoken = newlyPicked.length
+          ? `${quip} ${formatRandomCategorySummary(teamName, newlyPicked)}.`
+          : quip;
+        speakCategorySelection(spoken, t);
+      });
+
+      const countEl = document.createElement("span");
+      countEl.className = "draft-count-pill";
+      countEl.textContent = `${picks.length}/3`;
+      actions.appendChild(randBtn);
+      actions.appendChild(countEl);
+
+      head.appendChild(identity);
+      head.appendChild(actions);
+      card.appendChild(head);
+
+      const slots = document.createElement("div");
+      slots.className = "draft-slots";
+      for (let s = 0; s < 3; s++) {
+        const slot = document.createElement("div");
+        if (picks[s]) {
+          slot.className = "draft-slot filled";
+          const label = document.createElement("span");
+          label.textContent = picks[s];
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.className = "draft-slot-remove";
+          rmBtn.textContent = "×";
+          rmBtn.title = `Remove ${picks[s]}`;
+          rmBtn.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+          rmBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            audio.playSfx("button_click");
+            removeCategoryPick(t, s);
+          });
+          slot.appendChild(label);
+          slot.appendChild(rmBtn);
+        } else {
+          slot.className = "draft-slot empty";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "draft-slot-input";
+          inp.dataset.teamIdx = String(t);
+          inp.dataset.slotIdx = String(s);
+          inp.placeholder = isEffectiveOfflineBank()
+            ? state.setup.activeDraftTeam === t
+              ? `Pick ${s + 1} (type to filter built-in...)`
+              : `Pick ${s + 1} (click topic below)`
+            : state.setup.activeDraftTeam === t
+            ? `Pick ${s + 1} (type to filter or add...)`
+            : `Pick ${s + 1}...`;
+          inp.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            state.pendingDraftFocus = { teamIdx: t, slotIdx: s };
+          });
+          inp.addEventListener("click", (e) => e.stopPropagation());
+          inp.addEventListener("focus", () => {
+            if (state.setup.activeDraftTeam !== t) {
+              state.setup.activeDraftTeam = t;
+              board.querySelectorAll(".team-draft-card").forEach((c, cIdx) => {
+                c.classList.toggle("active", cIdx === t);
+              });
+            }
+          });
+          inp.addEventListener("input", () => {
+            inp.dataset.committed = "";
+            inp.dataset.cancelled = "";
+            state.setup.categoryFilter = inp.value.trim().toLowerCase();
+            renderCategoryGroupsOnly(state.setup.categoryFilter);
+          });
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              const val = inp.value.trim();
+              if (!val) return;
+              audio.playSfx("button_click");
+              state.pendingDraftFocus = null;
+              state.pendingDraftCardTeam = null;
+              commitDraftSlotInput(t, inp, { announce: true, rerender: true, explicitEnter: true });
+            } else if (e.key === "Escape") {
+              inp.dataset.cancelled = "1";
+              inp.value = "";
+              state.setup.categoryFilter = "";
+              renderCategoryGroupsOnly("");
+              inp.blur();
+            }
+          });
+          inp.addEventListener("blur", () => {
+            const nextFocus = state.pendingDraftFocus;
+            const nextCardTeam = state.pendingDraftCardTeam;
+            state.pendingDraftFocus = null;
+            state.pendingDraftCardTeam = null;
+            if (state.suppressDraftBlurCommit) return;
+            if (inp.dataset.committed === "1" || inp.dataset.cancelled === "1") return;
+            if (!inp.value.trim()) return;
+            commitDraftSlotInput(t, inp, {
+              announce: true,
+              rerender: true,
+              nextFocus,
+              nextActiveTeam: nextCardTeam,
+            });
+          });
+          slot.appendChild(inp);
+        }
+        slots.appendChild(slot);
+      }
+
+      card.appendChild(slots);
+      board.appendChild(card);
+    }
+
+    if (state.pendingDraftFocus) {
+      const target = state.pendingDraftFocus;
+      state.pendingDraftFocus = null;
+      const exact = board.querySelector(
+        `.draft-slot-input[data-team-idx="${target.teamIdx}"][data-slot-idx="${target.slotIdx}"]`
+      );
+      const fallback = board.querySelector(
+        `.draft-slot-input[data-team-idx="${target.teamIdx}"]`
+      );
+      const toFocus = exact || fallback;
+      if (toFocus) {
+        setTimeout(() => toFocus.focus(), 0);
+      }
+    }
+  }
+
+  function getMascotHistoryKey(name) {
+    const clean = (name || "Team").trim() || "Team";
+    const theme = state.setup.mascotTheme || state.config?.settings?.mascot_theme || "vintage_pub";
+    return `${clean.toLowerCase()}::${theme}`;
+  }
+
+  function getMascotHistory(name) {
+    if (!state.teamIconHistory) state.teamIconHistory = {};
+    const hKey = getMascotHistoryKey(name);
+    if (!state.teamIconHistory[hKey]) {
+      state.teamIconHistory[hKey] = { urls: [], entries: [], idx: -1 };
+    }
+    if (!Array.isArray(state.teamIconHistory[hKey].entries)) {
+      state.teamIconHistory[hKey].entries = state.teamIconHistory[hKey].urls.map((u) => ({
+        url: u,
+        prompt: "",
+        iconKind: "",
+        iconId: "",
+      }));
+    }
+    return state.teamIconHistory[hKey];
+  }
+
+  function updateHistoryNavForTeam(teamName) {
+    const clean = (teamName || "").trim();
+    if (!clean) return;
+    const hist = getMascotHistory(clean);
+    const key = clean.toLowerCase();
+    document.querySelectorAll("[data-history-nav]").forEach((nav) => {
+      if ((nav.dataset.historyNav || "").toLowerCase() === key) {
+        nav.classList.toggle("hidden", hist.urls.length < 2);
+      }
+    });
+  }
+
+  function stepMascotHistory(teamIdx, delta) {
+    const targetName = getSetupTeamDisplayName(teamIdx);
+    const h = getMascotHistory(targetName);
+    if (h.urls.length < 2) return;
+    audio.playSfx("button_click");
+    h.idx = (h.idx + delta + h.urls.length) % h.urls.length;
+    if (state.setup.pendingMascotPrompts) {
+      state.setup.pendingMascotPrompts[teamIdx] = false;
+    }
+    refreshTeamAvatarImgs(targetName);
+    const chosen = h.entries?.[h.idx];
+    if (chosen && chosen.iconId && (chosen.iconKind === "builtin" || chosen.iconKind === "cache")) {
+      apiJson("/api/team-icons/assign", {
+        method: "POST",
+        body: JSON.stringify({
+          team_name: targetName,
+          builtin_id: chosen.iconKind === "builtin" ? chosen.iconId : null,
+          cache_key: chosen.iconKind === "cache" ? chosen.iconId : null,
+          prompt: chosen.prompt || "",
+        }),
+      }).catch(() => {});
+    }
+  }
+
+  async function fetchAndStoreMascot(teamName, refresh = false, customPrompt = "") {
+    const clean = (teamName || "Team").trim() || "Team";
+    const promptClean = (customPrompt || "").trim();
+    const theme = state.setup.mascotTheme || state.config?.settings?.mascot_theme || "vintage_pub";
+    const key = clean.toLowerCase();
+    if (!state.inFlightMascotFetches) state.inFlightMascotFetches = new Map();
+    const inflightKey = `${key}::${theme}::${promptClean}`;
+    if (!refresh && state.inFlightMascotFetches.has(inflightKey)) {
+      return state.inFlightMascotFetches.get(inflightKey);
+    }
+
+    const ver = (state.teamIconVersions[key] || 0) + (refresh || promptClean ? 1 : 0);
+    if (refresh || promptClean) state.teamIconVersions[key] = ver;
+    let url = `/api/team-icon?name=${encodeURIComponent(clean)}&theme=${encodeURIComponent(theme)}&v=${ver}${refresh ? "&refresh=true" : ""}`;
+    if (promptClean) {
+      url += `&prompt=${encodeURIComponent(promptClean)}`;
+    }
+    const workPromise = (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const iconKind = (res.headers.get("X-Icon-Kind") || "").trim();
+        const iconId = (res.headers.get("X-Icon-Id") || "").trim();
+        const blob = await res.blob();
+        const hist = getMascotHistory(clean);
+        const currentEntry = hist.idx >= 0 ? hist.entries?.[hist.idx] : null;
+        if (
+          !refresh &&
+          currentEntry &&
+          iconId &&
+          currentEntry.iconKind === iconKind &&
+          currentEntry.iconId === iconId
+        ) {
+          refreshTeamAvatarImgs(clean);
+          updateHistoryNavForTeam(clean);
+          return currentEntry.url;
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        hist.urls.push(blobUrl);
+        hist.entries.push({ url: blobUrl, prompt: promptClean, iconKind, iconId });
+        hist.idx = hist.urls.length - 1;
+        refreshTeamAvatarImgs(clean);
+        updateHistoryNavForTeam(clean);
+        return blobUrl;
+      } catch (_) {
+        return null;
+      } finally {
+        if (state.inFlightMascotFetches.get(inflightKey) === workPromise) {
+          state.inFlightMascotFetches.delete(inflightKey);
+        }
+      }
+    })();
+
+    if (!refresh) {
+      state.inFlightMascotFetches.set(inflightKey, workPromise);
+    }
+    return workPromise;
+  }
+
+  function getTeamIconUrl(name, refresh = false) {
+    const clean = (name || "Team").trim() || "Team";
+    if (!refresh) {
+      const hist = getMascotHistory(clean);
+      if (hist.idx >= 0 && hist.urls[hist.idx]) {
+        return hist.urls[hist.idx];
+      }
+    }
+    const key = clean.toLowerCase();
+    const ver = state.teamIconVersions[key] || 0;
+    const theme = state.setup.mascotTheme || state.config?.settings?.mascot_theme || "vintage_pub";
+    return `/api/team-icon?name=${encodeURIComponent(clean)}&theme=${encodeURIComponent(theme)}&v=${ver}${refresh ? "&refresh=true" : ""}`;
+  }
+
+  function renderMascotZoomCandidate() {
+    const ctx = state.mascotZoomCandidate;
+    if (!ctx || !Array.isArray(ctx.list) || !ctx.list.length) return;
+    const item = ctx.list[ctx.idx];
+    if (!item) return;
+    $("mascot-zoom-img").src = item.url;
+    const nameEl = $("mascot-zoom-name");
+    if (nameEl) {
+      // Only show generic Studio Mascot character titles; keep saved mascots completely free of old team names
+      const showLabel = Boolean(item.builtinId && item.label);
+      nameEl.textContent = showLabel ? item.label : "";
+      nameEl.classList.toggle("hidden", !showLabel);
+    }
+    const showNav = ctx.list.length > 1;
+    $("btn-mascot-zoom-prev")?.classList.toggle("hidden", !showNav);
+    $("btn-mascot-zoom-next")?.classList.toggle("hidden", !showNav);
+    $("mascot-zoom-picker-actions")?.classList.remove("hidden");
+    const hintEl = $("mascot-zoom-hint");
+    if (hintEl) {
+      hintEl.textContent = "Use ◀ / ▶ arrows to browse • Click outside or press ESC to go back";
+    }
+  }
+
+  function closeMascotZoom() {
+    state.mascotZoomCandidate = null;
+    $("modal-mascot-zoom")?.classList.add("hidden");
+  }
+
+  function stepMascotZoomCandidate(delta) {
+    const ctx = state.mascotZoomCandidate;
+    if (!ctx || !Array.isArray(ctx.list) || ctx.list.length < 2) return;
+    audio.playSfx("button_click");
+    ctx.idx = (ctx.idx + delta + ctx.list.length) % ctx.list.length;
+    renderMascotZoomCandidate();
+  }
+
+  async function acceptMascotZoomCandidate() {
+    const ctx = state.mascotZoomCandidate;
+    if (!ctx || !Array.isArray(ctx.list)) return;
+    const item = ctx.list[ctx.idx];
+    if (!item) return;
+    audio.playSfx("button_click");
+    if (item.builtinId || item.cacheKey) {
+      state.setup.mascotPrompts[ctx.teamIdx] = "";
+      const rowInp = document.querySelector(`.team-mascot-prompt-input[data-team-idx="${ctx.teamIdx}"]`);
+      if (rowInp) rowInp.value = "";
+      if ($("mascot-custom-prompt")) $("mascot-custom-prompt").value = "";
+    }
+    closeMascotZoom();
+    await assignPickedMascot(ctx.teamIdx, {
+      builtinId: item.builtinId || null,
+      cacheKey: item.cacheKey || null,
+      label: item.builtinId ? item.label || "" : "",
+    });
+  }
+
+  function openMascotZoom(teamName, imgSrc = "", pickerContext = null) {
+    if (pickerContext && Array.isArray(pickerContext.list) && pickerContext.list.length) {
+      state.mascotZoomCandidate = {
+        list: pickerContext.list,
+        idx: Math.max(0, Math.min(pickerContext.idx || 0, pickerContext.list.length - 1)),
+        teamIdx: pickerContext.teamIdx ?? (state.mascotPickerTeamIdx || 0),
+      };
+      renderMascotZoomCandidate();
+      $("modal-mascot-zoom").classList.remove("hidden");
+      return;
+    }
+
+    state.mascotZoomCandidate = null;
+    const clean = (teamName || "Team").trim() || "Team";
+    const safeSrc = imgSrc && !imgSrc.includes("refresh=true") ? imgSrc : getTeamIconUrl(clean, false);
+    $("mascot-zoom-img").src = safeSrc;
+    const zoomNameEl = $("mascot-zoom-name");
+    if (zoomNameEl) {
+      zoomNameEl.textContent = clean;
+      zoomNameEl.classList.remove("hidden");
+    }
+    $("btn-mascot-zoom-prev")?.classList.add("hidden");
+    $("btn-mascot-zoom-next")?.classList.add("hidden");
+    $("mascot-zoom-picker-actions")?.classList.add("hidden");
+    const hintEl = $("mascot-zoom-hint");
+    if (hintEl) hintEl.textContent = "Click anywhere or press ESC to close";
+    $("modal-mascot-zoom").classList.remove("hidden");
+  }
+
+  async function assignPickedMascot(teamIdx, { builtinId = null, cacheKey = null, label = "" } = {}) {
+    const teamName = getSetupTeamDisplayName(teamIdx);
+    const statusEl = $("mascot-picker-status");
+    if (statusEl) statusEl.textContent = "Applying mascot...";
+    try {
+      await apiJson("/api/team-icons/assign", {
+        method: "POST",
+        body: JSON.stringify({
+          team_name: teamName,
+          builtin_id: builtinId,
+          cache_key: cacheKey,
+        }),
+      });
+      const key = teamName.toLowerCase();
+      state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+      if (state.setup.pendingMascotPrompts) {
+        state.setup.pendingMascotPrompts[teamIdx] = false;
+      }
+      state.mascotsGenerated = true;
+      updateTeamActionLabels();
+      const newUrl = await fetchAndStoreMascot(teamName, false);
+      if (newUrl && $("mascot-picker-preview")) {
+        $("mascot-picker-preview").src = newUrl;
+      }
+      renderTeamDraftBoard();
+      showToast(
+        label
+          ? `🎨 Mascot set to ${label} for ${teamName}!`
+          : `🎨 Mascot updated for ${teamName}!`
+      );
+      $("modal-mascot-picker")?.classList.add("hidden");
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  async function openMascotPickerModal(teamIdx) {
+    state.mascotPickerTeamIdx = teamIdx;
+    const teamName = getSetupTeamDisplayName(teamIdx);
+    const modal = $("modal-mascot-picker");
+    if (!modal) return;
+    $("mascot-picker-title").textContent = `Choose Mascot — ${teamName}`;
+    $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
+    $("mascot-custom-prompt").value = state.setup.mascotPrompts[teamIdx] || "";
+    $("mascot-picker-status").textContent = "Click any mascot below to inspect it large before selecting, or describe your own.";
+    modal.classList.remove("hidden");
+
+    const builtinGrid = $("mascot-builtin-grid");
+    const savedGrid = $("mascot-saved-grid");
+    const savedSec = $("mascot-saved-section");
+    if (builtinGrid) builtinGrid.innerHTML = `<div class="muted">Loading mascot studio...</div>`;
+
+    try {
+      const lib = await apiJson("/api/mascots/library");
+      const builtins = lib.builtins || [];
+      const savedList = lib.saved || [];
+      const candidateList = [
+        ...builtins.map((item) => ({
+          builtinId: item.id,
+          cacheKey: null,
+          label: item.label,
+          url: item.url,
+        })),
+        ...savedList.map((item) => ({
+          builtinId: null,
+          cacheKey: item.cache_key,
+          label: "",
+          url: item.url,
+        })),
+      ];
+
+      if (builtinGrid) {
+        builtinGrid.innerHTML = "";
+        builtins.forEach((item, bIdx) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "mascot-choice-tile";
+          tile.innerHTML = `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}" loading="lazy" /><span class="mascot-choice-label">${escapeHtml(item.label)}</span>`;
+          tile.addEventListener("click", () => {
+            audio.playSfx("button_click");
+            openMascotZoom(teamName, item.url, {
+              list: candidateList,
+              idx: bIdx,
+              teamIdx,
+            });
+          });
+          builtinGrid.appendChild(tile);
+        });
+      }
+
+      if (savedGrid && savedSec) {
+        savedSec.classList.toggle("hidden", savedList.length === 0);
+        savedGrid.innerHTML = "";
+        savedList.forEach((item, sIdx) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "mascot-choice-tile mascot-saved-tile";
+          tile.title = "Click to preview full screen";
+          tile.innerHTML = `<img src="${escapeHtml(item.url)}" alt="Saved mascot" loading="lazy" />`;
+          tile.addEventListener("click", () => {
+            audio.playSfx("button_click");
+            openMascotZoom(teamName, item.url, {
+              list: candidateList,
+              idx: builtins.length + sIdx,
+              teamIdx,
+            });
+          });
+          savedGrid.appendChild(tile);
+        });
+      }
+    } catch (err) {
+      if (builtinGrid) {
+        builtinGrid.innerHTML = `<div class="muted">Could not load mascot library: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+  }
+
+  function buildSetupTeamIconItems() {
+    const items = [];
+    for (let i = 0; i < state.setup.numTeams; i++) {
+      items.push({
+        teamIdx: i,
+        name: getSetupTeamDisplayName(i),
+        prompt: (state.setup.mascotPrompts[i] || "").trim(),
+        hasPendingPrompt: Boolean(state.setup.pendingMascotPrompts?.[i]),
+      });
+    }
+    return items;
+  }
+
+  function refreshTeamAvatarImgs(teamName) {
+    const clean = (teamName || "").trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    document.querySelectorAll("[data-team-avatar]").forEach((img) => {
+      if ((img.dataset.teamAvatar || "").toLowerCase() === key) {
+        img.src = getTeamIconUrl(clean, false);
+      }
+    });
+  }
+
+  async function triggerTeamIconPrefetch(teamEntries, force = false) {
+    const normalizedItems = (teamEntries || [])
+      .map((entry, idx) =>
+        typeof entry === "string"
+          ? { teamIdx: idx, name: entry.trim(), prompt: "", hasPendingPrompt: false }
+          : {
+              teamIdx: Number.isInteger(entry?.teamIdx) ? entry.teamIdx : idx,
+              name: (entry?.name || "").trim(),
+              prompt: (entry?.prompt || "").trim(),
+              hasPendingPrompt: Boolean(entry?.hasPendingPrompt),
+            }
+      )
+      .filter((item) => item.name);
+    if (!normalizedItems.length) return;
+
+    const theme = state.setup.mascotTheme || state.config?.settings?.mascot_theme || "vintage_pub";
+    const itemsToFetch = force
+      ? normalizedItems
+      : normalizedItems.filter((item) => {
+          const inflightKey = `${item.name.toLowerCase()}::${theme}::${item.prompt}`;
+          if (state.inFlightMascotFetches?.has(inflightKey)) {
+            return false;
+          }
+          const hist = getMascotHistory(item.name);
+          return hist.urls.length === 0 || item.hasPendingPrompt;
+        });
+
+    if (!itemsToFetch.length) {
+      normalizedItems.forEach((item) => {
+        refreshTeamAvatarImgs(item.name);
+        updateHistoryNavForTeam(item.name);
+      });
+      return;
+    }
+
+    if (force) {
+      itemsToFetch.forEach((item) => {
+        const key = item.name.toLowerCase();
+        state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+      });
+    }
+    try {
+      const res = await apiJson("/api/team-icons/generate", {
+        method: "POST",
+        body: JSON.stringify({
+          items: itemsToFetch.map(({ name, prompt }) => ({ name, prompt })),
+          force,
+          theme,
+        }),
+      });
+      await Promise.all(
+        itemsToFetch.map(async (item) => {
+          if (state.setup.pendingMascotPrompts) {
+            state.setup.pendingMascotPrompts[item.teamIdx] = false;
+          }
+          await fetchAndStoreMascot(item.name, false, item.prompt);
+        })
+      );
+      normalizedItems.forEach((item) => {
+        if (!itemsToFetch.includes(item)) {
+          refreshTeamAvatarImgs(item.name);
+          updateHistoryNavForTeam(item.name);
+        }
+      });
+      if (res.icons?.some((item) => item.source === "ai" || item.source === "builtin")) {
+        state.mascotsGenerated = true;
+        updateTeamActionLabels();
+      }
+      if (force && res.icons?.length) {
+        const usedAi = res.icons.some((item) => item.source === "ai");
+        showToast(
+          isZeroTokenMode()
+            ? "🛡️ Zero-Token Mode active — using saved & studio mascots (0 API tokens)"
+            : usedAi
+            ? "✨ Custom AI team mascots generated!"
+            : "🛡️ Broadcast team emblems updated (add Gemini key in ⚙️ Settings for AI artwork)"
+        );
+      }
+    } catch (_) {}
+  }
+
+  function isZeroTokenMode() {
+    return Boolean(state.config?.settings?.zero_token_mode);
+  }
+
+  function isEffectiveOfflineBank() {
+    return Boolean(state.setup.useDefaultBank || isZeroTokenMode());
+  }
+
+  function updateCategoryDraftOfflineLock() {
+    const zeroToken = isZeroTokenMode();
+    const offlineBank = isEffectiveOfflineBank();
+
+    // Strip any previously typed custom (non-built-in) picks from team slots while in Offline / Zero-Token Mode
+    if (offlineBank && (state.categoriesData.all || []).length > 0) {
+      let strippedAny = false;
+      for (let t = 0; t < state.setup.teamPicks.length; t++) {
+        const before = state.setup.teamPicks[t] || [];
+        const kept = before.filter((c) => isBuiltInCategory(c));
+        if (kept.length !== before.length) {
+          state.setup.teamPicks[t] = kept;
+          strippedAny = true;
+        }
+      }
+      if (strippedAny && state.setup.step === 2) {
+        renderTeamDraftBoard();
+      }
+    }
+
+    const workspace = $("category-draft-workspace");
+    if (workspace) {
+      workspace.classList.remove("offline-locked");
+      workspace.classList.toggle("offline-builtin-only", offlineBank);
+      workspace.inert = false;
+      workspace.setAttribute("aria-disabled", "false");
+      workspace.querySelectorAll("input, button").forEach((el) => {
+        el.disabled = false;
+      });
+    }
+
+    const customRow = $("custom-cats-row");
+    if (customRow && offlineBank) {
+      customRow.classList.add("hidden");
+    }
+  }
+
+  function updateZeroTokenUi() {
+    const active = isZeroTokenMode();
+    const pill = $("zero-token-pill");
+    if (pill) pill.classList.toggle("hidden", !active);
+
+    const defaultBankToggle = $("toggle-default-bank");
+    if (defaultBankToggle) {
+      defaultBankToggle.checked = active ? true : Boolean(state.setup.useDefaultBank);
+      defaultBankToggle.disabled = active;
+      defaultBankToggle.title = active
+        ? "Managed by Zero-Token Mode (turn off in ⚙️ Settings or top bar)"
+        : "";
+    }
+
+    const groundingToggle = $("toggle-grounding");
+    if (groundingToggle) {
+      groundingToggle.checked = active ? false : Boolean(state.setup.useSearchGrounding);
+      groundingToggle.disabled = active;
+      groundingToggle.title = active
+        ? "Paused while Zero-Token Mode is active"
+        : "";
+    }
+
+    updateCategoryDraftOfflineLock();
+    renderStep1ShowPreview();
+    renderLaunchSummary();
+    updateLlmSummaryPill();
+    updateFallbackBanner();
+  }
+
+  async function handleZeroTokenPillClick() {
+    if (!isZeroTokenMode()) return;
+    if (
+      !confirm(
+        "Turn off Zero-Token Mode and re-enable live AI questions, mascots, and voices?"
+      )
+    ) {
+      return;
+    }
+    try {
+      const updated = await apiJson("/api/config", {
+        method: "POST",
+        body: JSON.stringify({ zero_token_mode: false }),
+      });
+      state.config = updated;
+      audio.prefetched.clear();
+      updateZeroTokenUi();
+      showToast("✨ Live AI re-enabled (Zero-Token Mode off)", 3200);
+    } catch (err) {
+      showToast(`Could not disable Zero-Token Mode: ${err.message}`, 3500);
+    }
+  }
+
+  function formatModelDisplayName(modelId) {
+    const raw = (modelId || "").trim();
+    if (!raw) return "Gemini 4 Hydrogen";
+    return raw
+      .split("-")
+      .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ""))
+      .join(" ");
+  }
+
+  function renderStep1ShowPreview() {
+    const preview = $("step1-show-preview");
+    if (!preview) return;
+    const s = state.setup;
+    const totalQuestions = s.numRounds * s.numTeams + 1;
+    const secPerTurn = s.timerSeconds > 0 ? s.timerSeconds + 20 : 45;
+    const estMinutes = Math.max(3, Math.round((totalQuestions * secPerTurn) / 60));
+    const cfg = state.config?.settings;
+    const zeroToken = isZeroTokenMode();
+    const rawModel =
+      cfg?.primary_provider === "mistral"
+        ? cfg.mistral_model
+        : cfg?.gemini_model || "gemini-4-hydrogen";
+    const aiLabel = zeroToken ? "🛡️ Zero-Token Bank" : formatModelDisplayName(rawModel);
+    const voiceSel = $("select-voice");
+    const rawVoiceText =
+      voiceSel && voiceSel.selectedIndex >= 0
+        ? voiceSel.options[voiceSel.selectedIndex].text
+        : audio.voiceEngine;
+    const baseVoiceClean = rawVoiceText
+      .replace(/^[^\wA-Za-z]+/, "")
+      .replace(/\s*\([^)]*\)\s*$/, "")
+      .trim();
+    const isCloudVoice =
+      (audio.voiceEngine || "").startsWith("gemini-") || audio.voiceEngine === "edge-tts";
+    const voiceClean = zeroToken && isCloudVoice ? `${baseVoiceClean} (Local)` : baseVoiceClean;
+
+    preview.innerHTML = `
+      <div class="show-preview-title">Tonight's Show Preview</div>
+      <div class="show-preview-grid">
+        <div class="preview-spec-item">
+          <span class="preview-spec-label">Questions</span>
+          <span class="preview-spec-val">${totalQuestions} <span class="preview-spec-sub">(incl. Final)</span></span>
+        </div>
+        <div class="preview-spec-item">
+          <span class="preview-spec-label">Est. Time</span>
+          <span class="preview-spec-val">~${estMinutes} min</span>
+        </div>
+        <div class="preview-spec-item">
+          <span class="preview-spec-label">AI Model</span>
+          <span class="preview-spec-val">${escapeHtml(aiLabel)}</span>
+        </div>
+        <div class="preview-spec-item">
+          <span class="preview-spec-label">Announcer</span>
+          <span class="preview-spec-val">${escapeHtml(voiceClean)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTeamInputs() {
+    syncTeamPicksArray();
+    const container = $("team-names-list");
+    container.innerHTML = "";
+    container.classList.remove("two-col");
+    container.classList.toggle("compact-teams", state.setup.numTeams === 3 || state.setup.numTeams === 4);
+    container.classList.toggle("dense-teams", state.setup.numTeams >= 5);
+    while (state.setup.teamNames.length < state.setup.numTeams) {
+      state.setup.teamNames.push(`Team ${state.setup.teamNames.length + 1}`);
+    }
+    while (state.setup.mascotPrompts.length < state.setup.numTeams) {
+      state.setup.mascotPrompts.push("");
+    }
+
+    for (let i = 0; i < state.setup.numTeams; i++) {
+      const currentName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+      const currentDesc = (state.setup.mascotPrompts[i] || "").trim();
+      const row = document.createElement("div");
+      row.className = "team-input-row";
+      row.style.setProperty("--team-accent", getTeamAccent(i));
+
+      const numBadge = document.createElement("span");
+      numBadge.className = "team-badge-num";
+      numBadge.textContent = String(i + 1);
+
+      const avatarBox = document.createElement("div");
+      avatarBox.className = "team-avatar-box";
+
+      const genBadge = document.createElement("span");
+      genBadge.className = "avatar-gen-badge";
+      genBadge.setAttribute("aria-hidden", "true");
+      genBadge.textContent = isZeroTokenMode() ? "🛡️ Matching…" : "✨ Creating…";
+
+      const avatar = document.createElement("img");
+      avatar.className = "team-avatar-setup";
+      avatar.alt = currentName;
+      avatar.dataset.teamAvatar = currentName;
+
+      const setAvatarGenerating = (active) => {
+        avatar.classList.toggle("loading", active);
+        avatarBox.classList.toggle("generating", active);
+        if (active) {
+          genBadge.textContent = isZeroTokenMode() ? "🛡️ Matching…" : "✨ Creating…";
+        }
+      };
+
+      const flashInputCommitted = (el) => {
+        if (!el) return;
+        el.classList.remove("input-committed");
+        void el.offsetWidth;
+        el.classList.add("input-committed");
+      };
+
+      const existingHist = getMascotHistory(currentName);
+      if (existingHist.urls.length > 0) {
+        avatar.src = existingHist.urls[existingHist.idx];
+      } else {
+        setAvatarGenerating(true);
+        fetchAndStoreMascot(currentName, false, currentDesc).then(() => setAvatarGenerating(false));
+      }
+      avatar.title = "Click to pick or customize mascot";
+      avatar.onclick = () => openMascotPickerModal(i);
+      avatar.onload = () => setAvatarGenerating(false);
+      avatar.onerror = () => setAvatarGenerating(false);
+
+      const zoomMascotBtn = document.createElement("button");
+      zoomMascotBtn.type = "button";
+      zoomMascotBtn.className = "avatar-zoom-badge";
+      zoomMascotBtn.textContent = "+";
+      zoomMascotBtn.title = "Zoom mascot large for the room";
+      zoomMascotBtn.setAttribute("aria-label", `Zoom ${currentName} mascot`);
+      zoomMascotBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        audio.playSfx("button_click");
+        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        openMascotZoom(targetName, avatar.src);
+      });
+
+      const rerollMascotBtn = document.createElement("button");
+      rerollMascotBtn.type = "button";
+      rerollMascotBtn.className = "avatar-reroll-badge";
+      rerollMascotBtn.textContent = "🎨";
+      rerollMascotBtn.title = "Regenerate this team's mascot";
+      rerollMascotBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        audio.playSfx("button_click");
+        state.mascotsGenerated = true;
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[i] = false;
+        }
+        updateTeamActionLabels();
+        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        const targetPrompt = (state.setup.mascotPrompts[i] || "").trim();
+        avatar.dataset.teamAvatar = targetName;
+        historyNav.dataset.historyNav = targetName;
+        setAvatarGenerating(true);
+        await triggerTeamIconPrefetch([{ teamIdx: i, name: targetName, prompt: targetPrompt }], true);
+        setAvatarGenerating(false);
+      });
+
+      avatarBox.appendChild(avatar);
+      avatarBox.appendChild(genBadge);
+      avatarBox.appendChild(zoomMascotBtn);
+      avatarBox.appendChild(rerollMascotBtn);
+
+      const historyNav = document.createElement("div");
+      historyNav.className = "avatar-history-nav" + (existingHist.urls.length < 2 ? " hidden" : "");
+      historyNav.dataset.historyNav = currentName;
+      const prevHistBtn = document.createElement("button");
+      prevHistBtn.type = "button";
+      prevHistBtn.className = "avatar-history-btn";
+      prevHistBtn.textContent = "▲";
+      prevHistBtn.title = "Previous mascot";
+      prevHistBtn.addEventListener("click", () => stepMascotHistory(i, -1));
+      const nextHistBtn = document.createElement("button");
+      nextHistBtn.type = "button";
+      nextHistBtn.className = "avatar-history-btn";
+      nextHistBtn.textContent = "▼";
+      nextHistBtn.title = "Next mascot";
+      nextHistBtn.addEventListener("click", () => stepMascotHistory(i, 1));
+      historyNav.appendChild(prevHistBtn);
+      historyNav.appendChild(nextHistBtn);
+
+      const nameStack = document.createElement("div");
+      nameStack.className = "team-name-stack";
+
+      const defaultTeamName = `Team ${i + 1}`;
+      const isDefaultTeamName = (val) => /^team\s*\d+$/i.test((val || "").trim());
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "text-input";
+      input.value = state.setup.teamNames[i] || defaultTeamName;
+      input.placeholder = `${defaultTeamName} Name`;
+
+      const descInput = document.createElement("input");
+      descInput.type = "text";
+      descInput.className = "text-input team-mascot-prompt-input";
+      descInput.dataset.teamIdx = String(i);
+      descInput.value = state.setup.mascotPrompts[i] || "";
+      descInput.placeholder = "Mascot description (optional — e.g., bearded man)";
+
+      let lastCommittedName = currentName;
+      let lastCommittedDesc = currentDesc;
+      let submittedViaEnter = false;
+
+      const commitTeamNameMascot = ({ explicit = false } = {}) => {
+        if (!input.value.trim()) {
+          input.value = defaultTeamName;
+          state.setup.teamNames[i] = defaultTeamName;
+        }
+        const nextName = (state.setup.teamNames[i] || "").trim() || defaultTeamName;
+        const promptOverride = (state.setup.mascotPrompts[i] || "").trim();
+        const h = getMascotHistory(nextName);
+        if (nextName === lastCommittedName && (h.urls.length > 0 || !promptOverride)) {
+          if (explicit) flashInputCommitted(input);
+          if (h.urls.length > 0) return;
+        }
+        lastCommittedName = nextName;
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[i] = false;
+        }
+        avatar.dataset.teamAvatar = nextName;
+        historyNav.dataset.historyNav = nextName;
+        avatar.alt = nextName;
+        flashInputCommitted(input);
+        updateTeamActionLabels();
+        if (!promptOverride && h.urls.length > 0) {
+          avatar.src = h.urls[h.idx];
+          setAvatarGenerating(false);
+          updateHistoryNavForTeam(nextName);
+        } else {
+          if (promptOverride) lastCommittedDesc = promptOverride;
+          setAvatarGenerating(true);
+          showToast(
+            isZeroTokenMode()
+              ? `🛡️ Loading studio mascot for "${nextName}"...`
+              : `🎨 Generating mascot for "${nextName}"...`,
+            2600
+          );
+          fetchAndStoreMascot(nextName, false, promptOverride).then(() => setAvatarGenerating(false));
+        }
+      };
+
+      input.addEventListener("focus", () => {
+        if (isDefaultTeamName(input.value)) {
+          input.value = "";
+          state.setup.teamNames[i] = "";
+        }
+      });
+      input.addEventListener("input", (e) => {
+        // Strictly update state while typing — never trigger mascot fetches until Return or blur
+        state.setup.teamNames[i] = e.target.value;
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          audio.playSfx("button_click");
+          submittedViaEnter = true;
+          input.blur();
+        }
+      });
+      input.addEventListener("blur", (e) => {
+        const wasEnter = submittedViaEnter;
+        submittedViaEnter = false;
+        // If user tabbed/clicked straight into this team's optional mascot description box, wait for that field
+        if (!wasEnter && e.relatedTarget === descInput) {
+          return;
+        }
+        commitTeamNameMascot({ explicit: wasEnter });
+      });
+
+      let descSubmittedViaEnter = false;
+      const runCustomDesc = ({ explicit = false } = {}) => {
+        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        const customPrompt = (state.setup.mascotPrompts[i] || "").trim();
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[i] = false;
+        }
+        if (!customPrompt || customPrompt === lastCommittedDesc) {
+          if (explicit) flashInputCommitted(descInput);
+          if (targetName !== lastCommittedName) {
+            commitTeamNameMascot({ explicit });
+          }
+          return;
+        }
+        lastCommittedName = targetName;
+        lastCommittedDesc = customPrompt;
+        state.mascotsGenerated = true;
+        updateTeamActionLabels();
+        avatar.dataset.teamAvatar = targetName;
+        historyNav.dataset.historyNav = targetName;
+        avatar.alt = targetName;
+        flashInputCommitted(descInput);
+        setAvatarGenerating(true);
+        showToast(
+          isZeroTokenMode()
+            ? `🛡️ Matching studio mascot for "${targetName}"...`
+            : `🎨 Generating custom mascot for "${targetName}"...`,
+          2600
+        );
+        fetchAndStoreMascot(targetName, false, customPrompt).then(() => setAvatarGenerating(false));
+      };
+      descInput.addEventListener("input", (e) => {
+        state.setup.mascotPrompts[i] = e.target.value;
+        const trimmed = e.target.value.trim();
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[i] = Boolean(trimmed && trimmed !== lastCommittedDesc);
+        }
+      });
+      descInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          audio.playSfx("button_click");
+          descSubmittedViaEnter = true;
+          descInput.blur();
+        }
+      });
+      descInput.addEventListener("blur", (e) => {
+        const wasEnter = descSubmittedViaEnter;
+        descSubmittedViaEnter = false;
+        if (!wasEnter && e.relatedTarget === input) {
+          return;
+        }
+        runCustomDesc({ explicit: wasEnter });
+      });
+
+      nameStack.appendChild(input);
+      nameStack.appendChild(descInput);
+
+      const rowActions = document.createElement("div");
+      rowActions.className = "team-row-actions";
+
+      const pickMascotBtn = document.createElement("button");
+      pickMascotBtn.type = "button";
+      pickMascotBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
+      pickMascotBtn.textContent = "🖼️";
+      pickMascotBtn.title = "Choose mascot from studio or saved gallery";
+      pickMascotBtn.dataset.tooltip = "Choose mascot";
+      pickMascotBtn.setAttribute("aria-label", "Choose mascot from studio or saved gallery");
+      pickMascotBtn.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        openMascotPickerModal(i);
+      });
+
+      const rerollNameBtn = document.createElement("button");
+      rerollNameBtn.type = "button";
+      rerollNameBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
+      rerollNameBtn.textContent = "🎲";
+      rerollNameBtn.title = "Shuffle fun team name";
+      rerollNameBtn.dataset.tooltip = "Shuffle team name";
+      rerollNameBtn.setAttribute("aria-label", "Shuffle fun team name");
+      rerollNameBtn.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        const usedLower = new Set(
+          state.setup.teamNames
+            .slice(0, state.setup.numTeams)
+            .map((n) => (n || "").trim().toLowerCase())
+        );
+        const candidates = FUN_TEAM_NAMES.filter((n) => !usedLower.has(n.toLowerCase()));
+        const pool = candidates.length ? candidates : FUN_TEAM_NAMES;
+        const newName = pool[Math.floor(Math.random() * pool.length)];
+        state.setup.teamNames[i] = newName;
+        state.funNamesGenerated = true;
+        state.mascotsGenerated = true;
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[i] = false;
+        }
+        input.value = newName;
+        lastCommittedName = newName;
+        avatar.dataset.teamAvatar = newName;
+        historyNav.dataset.historyNav = newName;
+        avatar.alt = newName;
+        setAvatarGenerating(true);
+        const promptOverride = (state.setup.mascotPrompts[i] || "").trim();
+        fetchAndStoreMascot(newName, false, promptOverride).then(() => setAvatarGenerating(false));
+        updateTeamActionLabels();
+      });
+
+      rowActions.appendChild(rerollNameBtn);
+      rowActions.appendChild(pickMascotBtn);
+
+      row.appendChild(numBadge);
+      row.appendChild(avatarBox);
+      row.appendChild(historyNav);
+      row.appendChild(nameStack);
+      row.appendChild(rowActions);
+      container.appendChild(row);
+    }
+    renderTeamDraftBoard();
+    renderStep1ShowPreview();
+    updateTeamActionLabels();
+  }
+
+  function updateTeamActionLabels() {
+    const mascotBtn = $("btn-generate-icons");
+    if (mascotBtn) {
+      mascotBtn.textContent = state.mascotsGenerated
+        ? "🔄 Regenerate Mascots"
+        : "🎨 Generate Mascots";
+    }
+    const namesBtn = $("btn-fun-names");
+    if (namesBtn) {
+      const hasNonDefaultName = state.setup.teamNames
+        .slice(0, state.setup.numTeams)
+        .some((n, idx) => (n || "").trim() && (n || "").trim() !== `Team ${idx + 1}`);
+      namesBtn.textContent =
+        state.funNamesGenerated || hasNonDefaultName
+          ? "🔄 Regenerate Names"
+          : "🎲 Fun Names";
+    }
+  }
+
+  function renderCategories() {
+    state.setup.categoryFilter = "";
+    renderTeamDraftBoard();
+    renderCategoryGroupsOnly("");
+    updateCategoryDraftOfflineLock();
+  }
+
+  function renderCategoryGroupsOnly(filterOverride = null) {
+    const filter = (
+      filterOverride !== null ? filterOverride : state.setup.categoryFilter || ""
+    )
+      .trim()
+      .toLowerCase();
+    const groupsContainer = $("categories-groups");
+    groupsContainer.innerHTML = "";
+
+    for (const group of state.categoriesData.groups || []) {
+      const matching = (group.categories || []).filter((c) =>
+        c.toLowerCase().includes(filter)
+      );
+      if (!matching.length) continue;
+
+      const box = document.createElement("div");
+      box.className = "cat-group-box";
+
+      const titleBtn = document.createElement("button");
+      titleBtn.type = "button";
+      titleBtn.className = "cat-group-title-btn";
+      titleBtn.title = `Randomly draft 1 topic from ${group.name}`;
+      const titleText = document.createElement("span");
+      titleText.textContent = `${group.icon || ""} ${group.name}`;
+      const randHint = document.createElement("span");
+      randHint.className = "group-rand-hint";
+      randHint.textContent = "🎲";
+      titleBtn.appendChild(titleText);
+      titleBtn.appendChild(randHint);
+      titleBtn.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        const available = matching.filter((c) => !findCategoryOwner(c));
+        if (!available.length) {
+          showToast(`All topics in ${group.name} are already drafted!`);
+          return;
+        }
+        const pick = available[Math.floor(Math.random() * available.length)];
+        const prevTeam = state.setup.activeDraftTeam;
+        if (addCategoryPick(pick)) {
+          renderCategories();
+          speakCategorySelection(pick, prevTeam);
+        }
+      });
+      box.appendChild(titleBtn);
+
+      const wrap = document.createElement("div");
+      wrap.className = "chips-wrap";
+
+      for (const cat of matching) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "cat-chip";
+        const owner = findCategoryOwner(cat);
+        if (owner) {
+          chip.classList.add("selected");
+          chip.style.setProperty("--team-accent", getTeamAccent(owner.teamIdx));
+        }
+        chip.textContent = cat;
+        chip.addEventListener("click", () => {
+          audio.playSfx("button_click");
+          const currentOwner = findCategoryOwner(cat);
+          if (currentOwner) {
+            removeCategoryPick(currentOwner.teamIdx, currentOwner.pickIdx);
+          } else {
+            const prevTeam = state.setup.activeDraftTeam;
+            if (addCategoryPick(cat)) {
+              renderCategories();
+              speakCategorySelection(cat, prevTeam);
+            }
+          }
+        });
+        wrap.appendChild(chip);
+      }
+
+      box.appendChild(wrap);
+      groupsContainer.appendChild(box);
+    }
+
+    // Custom categories row (hidden in Offline / Zero-Token Mode)
+    const customRow = $("custom-cats-row");
+    customRow.innerHTML = "";
+    if (!isEffectiveOfflineBank() && state.setup.customCategories.length > 0) {
+      customRow.classList.remove("hidden");
+      for (const customCat of state.setup.customCategories) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const owner = findCategoryOwner(customCat);
+        chip.className = "cat-chip" + (owner ? " selected" : "");
+        chip.textContent = `✨ ${customCat}`;
+        chip.addEventListener("click", () => {
+          audio.playSfx("button_click");
+          const currentOwner = findCategoryOwner(customCat);
+          if (currentOwner) {
+            removeCategoryPick(currentOwner.teamIdx, currentOwner.pickIdx);
+          } else {
+            const prevTeam = state.setup.activeDraftTeam;
+            if (addCategoryPick(customCat)) {
+              renderCategories();
+              speakCategorySelection(customCat, prevTeam);
+            }
+          }
+        });
+        customRow.appendChild(chip);
+      }
+    } else {
+      customRow.classList.add("hidden");
+    }
+  }
+
+  function renderLaunchSummary() {
+    const summaryEl = $("launch-summary");
+    if (!summaryEl) return;
+    const s = state.setup;
+    const cfg = state.config?.settings;
+    const picked = getSelectedCategories();
+    const zeroToken = isZeroTokenMode();
+    const offlineBank = Boolean(s.useDefaultBank || zeroToken);
+    const activeModel = zeroToken
+      ? "🛡️ Zero-Token Mode (0 API Tokens)"
+      : s.useDefaultBank
+      ? "Offline Classic Bank"
+      : cfg?.primary_provider === "mistral"
+      ? cfg.mistral_model
+      : cfg?.gemini_model || "gemini-4-hydrogen";
+
+    const items = [
+      `🎯 <strong>${s.numRounds}</strong> Rounds`,
+      `👥 <strong>${s.numTeams}</strong> Teams`,
+      `📚 <strong>${
+        picked.length > 0
+          ? `${picked.length} Drafted Topics`
+          : offlineBank
+          ? "All 42 Offline Topics"
+          : "0 Drafted Topics"
+      }</strong>`,
+      `⭐ <strong>${Array.from(s.difficulties).join(", ")}</strong>`,
+      `🎭 <strong>${s.formatMode === "mixed" ? "Mixed Formats" : "Classic Q&A"}</strong>`,
+      `⏱️ <strong>${s.timerSeconds === 0 ? "Timer Off" : `${s.timerSeconds}s`}</strong>`,
+      `🤖 <strong>${activeModel}</strong>`,
+    ];
+
+    let categoriesHtml = "";
+    if (picked.length > 0) {
+      const modePrefix = zeroToken
+        ? "🛡️ Zero-Token Bank — strictly from:"
+        : offlineBank
+        ? "📦 Offline Bank — strictly from:"
+        : "Strictly from:";
+      categoriesHtml = `<div class="launch-cat-pills"><span class="muted">${modePrefix}</span>${picked
+        .map((c) => `<span class="launch-cat-pill">${escapeHtml(c)}</span>`)
+        .join("")}</div>`;
+    } else if (zeroToken) {
+      categoriesHtml = `<div class="launch-cat-pills"><span class="launch-warn-note">🛡️ Zero-Token Mode active — pulling across all 42 built-in offline categories with saved/studio mascots &amp; local voice (0 API tokens).</span></div>`;
+    } else if (offlineBank) {
+      categoriesHtml = `<div class="launch-cat-pills"><span class="launch-warn-note">📦 Offline Question Bank enabled — no specific topics drafted, so questions will mix across all 42 built-in categories.</span></div>`;
+    } else {
+      categoriesHtml = `<div class="launch-cat-pills"><span class="launch-warn-note">No categories drafted yet — go back to Step 2 to pick topics.</span></div>`;
+    }
+
+    $("launch-summary").innerHTML = items.map((x) => `<span>${x}</span>`).join("") + categoriesHtml;
+  }
+
+  function stopConfetti() {
+    if (state.confettiId) {
+      cancelAnimationFrame(state.confettiId);
+      state.confettiId = null;
+    }
+    const canvas = $("confetti-canvas");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  async function launchGame(overrideTeams = null) {
+    return runSingleFlight(
+      "launchGame",
+      () => _launchGameImpl(overrideTeams),
+      ["btn-launch-game", "btn-play-again-same", "btn-play-again-new-cats"]
+    );
+  }
+
+  async function _launchGameImpl(overrideTeams = null) {
+    $("setup-error").classList.add("hidden");
+    state.fallbackBannerDismissed = false;
+    stopConfetti();
+
+    let teamNames;
+    if (Array.isArray(overrideTeams) && overrideTeams.length > 0) {
+      teamNames = overrideTeams.map((n, i) => (n || "").trim() || `Team ${i + 1}`);
+      state.setup.numTeams = teamNames.length;
+      state.setup.teamNames = [...teamNames];
+    } else {
+      teamNames = state.setup.teamNames
+        .slice(0, state.setup.numTeams)
+        .map((n, i) => (n || "").trim() || `Team ${i + 1}`);
+    }
+
+    const categories = getSelectedCategories();
+    const difficulties = Array.from(state.setup.difficulties);
+    const zeroToken = isZeroTokenMode();
+    const effectiveOfflineBank = isEffectiveOfflineBank();
+
+    if (!effectiveOfflineBank && categories.length === 0) {
+      const msg = "Please draft at least one category in Step 2 or enable the Offline Default Bank.";
+      $("setup-error").textContent = msg;
+      $("setup-error").classList.remove("hidden");
+      showToast(msg, 4000);
+      return;
+    }
+
+    const activeProvider = state.config?.settings?.primary_provider || "gemini";
+    const activeModel =
+      activeProvider === "mistral"
+        ? state.config?.settings?.mistral_model
+        : state.config?.settings?.gemini_model;
+
+    const loaderBox = $("loader-box");
+    const loadingSpinner = $("loading-spinner");
+    const loadingEq = $("loading-eq");
+    const tidbitCard = $("loading-tidbit-card");
+    const tidbitTimer = $("loading-tidbit-timer");
+    const tidbitTimerFill = $("loading-tidbit-timer-fill");
+    const readyBtn = $("btn-ready-to-begin");
+    const skipWarmupBtn = $("btn-skip-warmup");
+
+    if (loaderBox) {
+      loaderBox.classList.remove("ready");
+      loaderBox.style.position = "relative";
+    }
+    if (tidbitCard) tidbitCard.classList.add("hidden");
+    if (tidbitTimer) tidbitTimer.classList.add("hidden");
+    if ($("loading-tidbit-a")) $("loading-tidbit-a").classList.add("hidden");
+    if (readyBtn) readyBtn.classList.add("hidden");
+    if (skipWarmupBtn) skipWarmupBtn.classList.add("hidden");
+
+    let statusIntervalId = null;
+    if (!effectiveOfflineBank) {
+      if (loadingSpinner) loadingSpinner.classList.remove("hidden");
+      if (loadingEq) loadingEq.classList.remove("hidden");
+      $("loading-title").textContent = "Generating Live Trivia...";
+      const statusPool = [
+        `Connecting to ${activeProvider.toUpperCase()} (${activeModel || ""})${
+          state.setup.useSearchGrounding ? " with Google Search Grounding" : ""
+        }...`,
+        "Consulting the trivia vault...",
+        "Fact-checking answers...",
+        "Warming up the buzzers...",
+        "Polishing the championship trophy...",
+      ];
+      let statusIdx = 0;
+      $("loading-subtitle").textContent = statusPool[0];
+      statusIntervalId = setInterval(() => {
+        statusIdx = (statusIdx + 1) % statusPool.length;
+        $("loading-subtitle").textContent = statusPool[statusIdx];
+      }, 2600);
+      $("overlay-loading").classList.remove("hidden");
+    } else {
+      // Offline / Question Bank mode: skip all spinner/fetching filler completely
+      if (loadingSpinner) loadingSpinner.classList.add("hidden");
+      if (loadingEq) loadingEq.classList.add("hidden");
+    }
+
+    let gameReady = false;
+    let readyClicked = false;
+    let warmupAnswer = "";
+    let warmupSpeechPromise = null;
+    let warmupBeatTimer = null;
+    let resolveWarmupBeat = null;
+    let revealReadyTimer = null;
+
+    const startWarmupDisplayAndSpeech = (tidbit, { isOffline = false } = {}) => {
+      if (readyClicked || !tidbit || !tidbit.question || !tidbit.answer) {
+        return;
+      }
+      if (!isOffline && $("overlay-loading").classList.contains("hidden")) {
+        return;
+      }
+      warmupAnswer = tidbit.answer;
+      if ($("loading-tidbit-q")) $("loading-tidbit-q").textContent = tidbit.question;
+      if ($("loading-tidbit-a")) $("loading-tidbit-a").textContent = `Answer: ${tidbit.answer}`;
+      if (tidbitCard) tidbitCard.classList.remove("hidden");
+
+      if (isOffline) {
+        $("loading-title").textContent = "Quick Warm-Up!";
+        $("loading-subtitle").textContent = "Shout out your answer before we kick off Round 1!";
+        if (skipWarmupBtn) skipWarmupBtn.classList.remove("hidden");
+        $("overlay-loading").classList.remove("hidden");
+      }
+
+      const leadIn = isOffline
+        ? `Before we kick off Round 1, how about a quick warm-up? ${tidbit.question}`
+        : `While we get your custom questions ready, how about a quick warm-up? ${tidbit.question}`;
+
+      if (audio.voiceEngine !== "off") {
+        warmupSpeechPromise = audio.speak(leadIn, {
+          onDone: () => {
+            if (!isOffline && !gameReady && !readyClicked && !$("overlay-loading").classList.contains("hidden")) {
+              audio.playThinkingTheme();
+            }
+          },
+        });
+      } else if (!isOffline && !gameReady) {
+        audio.playThinkingTheme();
+      }
+    };
+
+    // Fetch a warm-up question for BOTH live AI mode and offline / Zero-Token mode
+    const tidbitPromise = apiJson(`/api/trivia-tidbit${effectiveOfflineBank ? "?offline=true" : ""}`).catch(
+      () => null
+    );
+
+    if (!effectiveOfflineBank) {
+      tidbitPromise.then((tidbit) => {
+        if (!gameReady && tidbit) {
+          startWarmupDisplayAndSpeech(tidbit, { isOffline: false });
+        } else if (!gameReady && !readyClicked) {
+          audio.playThinkingTheme();
+        }
+      });
+    }
+
+    try {
+      const makeStartGamePromise = () =>
+        apiJson("/api/game/start", {
+          method: "POST",
+          body: JSON.stringify({
+            num_rounds: state.setup.numRounds,
+            team_names: teamNames,
+            categories,
+            difficulties,
+            format_mode: state.setup.formatMode,
+            timer_seconds: state.setup.timerSeconds,
+            use_default_bank: effectiveOfflineBank,
+            use_search_grounding: zeroToken ? false : state.setup.useSearchGrounding,
+          }),
+        });
+
+      const transitionToStudioReady = () => {
+        if (readyClicked) return;
+        if (loaderBox) loaderBox.classList.add("ready");
+        if (loadingSpinner) loadingSpinner.classList.add("hidden");
+        if (loadingEq) loadingEq.classList.add("hidden");
+        if (tidbitTimer) tidbitTimer.classList.add("hidden");
+        if (skipWarmupBtn) skipWarmupBtn.classList.add("hidden");
+        $("loading-title").textContent = "Studio Ready!";
+        $("loading-subtitle").textContent = "Your questions are locked and loaded. Press Ready to Begin!";
+        if (readyBtn) readyBtn.classList.remove("hidden");
+      };
+
+      const runWarmupThinkingBar = (durationMs) => {
+        if (!tidbitTimer || !tidbitTimerFill) return;
+        tidbitTimer.classList.remove("hidden");
+        tidbitTimerFill.style.transition = "none";
+        tidbitTimerFill.style.transform = "scaleX(1)";
+        void tidbitTimerFill.offsetWidth;
+        tidbitTimerFill.style.transition = `transform ${durationMs}ms linear`;
+        tidbitTimerFill.style.transform = "scaleX(0)";
+      };
+
+      let resolveLaunchGate = null;
+      const launchGatePromise = new Promise((resolve) => {
+        resolveLaunchGate = resolve;
+      });
+
+      const finishAndStartRound1 = () => {
+        if (readyClicked) return;
+        readyClicked = true;
+        if (warmupBeatTimer) {
+          clearTimeout(warmupBeatTimer);
+          warmupBeatTimer = null;
+        }
+        if (revealReadyTimer) {
+          clearTimeout(revealReadyTimer);
+          revealReadyTimer = null;
+        }
+        if (resolveWarmupBeat) {
+          resolveWarmupBeat();
+          resolveWarmupBeat = null;
+        }
+        audio.stopTts();
+        audio.playSfx("button_click");
+        if (resolveLaunchGate) resolveLaunchGate();
+      };
+
+      if (readyBtn) readyBtn.addEventListener("click", finishAndStartRound1, { once: true });
+      if (skipWarmupBtn) skipWarmupBtn.addEventListener("click", finishAndStartRound1, { once: true });
+
+      let gameState = null;
+
+      if (effectiveOfflineBank) {
+        // 1) Fetch warm-up tidbit first (~5ms) so it appears immediately & is recorded in history
+        //    before Round 1 starts generating in the background.
+        const offlineTidbit = await tidbitPromise;
+        // 2) Kick off /api/game/start in the background while the warm-up plays!
+        const startGamePromise = makeStartGamePromise();
+        startGamePromise.then(
+          (gs) => {
+            gameState = gs;
+            gameReady = true;
+          },
+          () => {}
+        );
+
+        if (statusIntervalId) clearInterval(statusIntervalId);
+        audio.stopMusic();
+
+        if (offlineTidbit && offlineTidbit.question && offlineTidbit.answer) {
+          // Immediately open straight into Quick Warm-Up! & read aloud
+          startWarmupDisplayAndSpeech(offlineTidbit, { isOffline: true });
+
+          // Pre-build the exact reveal speech so we can prefetch Kokoro TTS during the thinking pause,
+          // ensuring 0ms lag when the progress bar hits zero.
+          const readyLine = `The warm-up answer was ${offlineTidbit.answer}. ${hostLine("studioReady")}`;
+
+          (async () => {
+            if (warmupSpeechPromise) {
+              await warmupSpeechPromise;
+              if (readyClicked) return;
+            }
+            // Start prefetching answer TTS right as the 5.0s thinking bar begins draining
+            if (audio.voiceEngine !== "off") {
+              audio.prefetchTts(readyLine);
+            }
+            const beatMs = 5000;
+            runWarmupThinkingBar(beatMs);
+            await new Promise((res) => {
+              resolveWarmupBeat = res;
+              warmupBeatTimer = setTimeout(res, beatMs);
+            });
+            warmupBeatTimer = null;
+            resolveWarmupBeat = null;
+            if (readyClicked) return;
+
+            // Ensure background /api/game/start has finished before transitioning to Studio Ready
+            try {
+              if (!gameState) gameState = await startGamePromise;
+            } catch (_) {
+              return;
+            }
+            if (readyClicked) return;
+
+            if (tidbitTimer) tidbitTimer.classList.add("hidden");
+
+            let revealed = false;
+            const revealAnswerAndReady = () => {
+              if (revealed || readyClicked) return;
+              revealed = true;
+              if ($("loading-tidbit-a") && warmupAnswer) {
+                $("loading-tidbit-a").classList.remove("hidden");
+              }
+              revealReadyTimer = setTimeout(() => {
+                revealReadyTimer = null;
+                transitionToStudioReady();
+              }, 450);
+            };
+
+            if (audio.voiceEngine !== "off") {
+              await audio.speak(readyLine, { onPlayStart: revealAnswerAndReady });
+              revealAnswerAndReady();
+            } else {
+              revealAnswerAndReady();
+            }
+          })();
+        } else {
+          // Fallback if tidbit unavailable
+          gameState = await startGamePromise;
+          gameReady = true;
+          $("overlay-loading").classList.remove("hidden");
+          transitionToStudioReady();
+        }
+
+        if (readyBtn) {
+          await launchGatePromise;
+        }
+        if (!gameState) {
+          gameState = await startGamePromise;
+        }
+      } else {
+        // Live AI Mode: show spinner/status while waiting on Gemini/Mistral
+        gameState = await makeStartGamePromise();
+        gameReady = true;
+        if (statusIntervalId) clearInterval(statusIntervalId);
+        audio.stopMusic();
+
+        if ($("overlay-loading").classList.contains("hidden")) {
+          $("overlay-loading").classList.remove("hidden");
+        }
+        transitionToStudioReady();
+
+        (async () => {
+          const readyLine = warmupAnswer
+            ? `The warm-up answer was ${warmupAnswer}. ${hostLine("studioReady")}`
+            : hostLine("studioReady");
+          if (warmupSpeechPromise) {
+            await warmupSpeechPromise;
+            if (readyClicked) return;
+            if (audio.voiceEngine !== "off") {
+              audio.prefetchTts(readyLine);
+            }
+            await new Promise((res) => {
+              resolveWarmupBeat = res;
+              warmupBeatTimer = setTimeout(res, 1500);
+            });
+            warmupBeatTimer = null;
+            resolveWarmupBeat = null;
+            if (readyClicked) return;
+          }
+          let revealed = false;
+          const revealAnswer = () => {
+            if (revealed || readyClicked) return;
+            revealed = true;
+            if ($("loading-tidbit-a") && warmupAnswer) {
+              $("loading-tidbit-a").classList.remove("hidden");
+            }
+          };
+          if (!readyClicked) {
+            if (audio.voiceEngine !== "off") {
+              await audio.speak(readyLine, { onPlayStart: revealAnswer });
+              revealAnswer();
+            } else {
+              revealAnswer();
+            }
+          }
+        })();
+
+        if (readyBtn) {
+          await launchGatePromise;
+        }
+      }
+
+      if (readyBtn) readyBtn.removeEventListener("click", finishAndStartRound1);
+      if (skipWarmupBtn) skipWarmupBtn.removeEventListener("click", finishAndStartRound1);
+      if (skipWarmupBtn) skipWarmupBtn.classList.add("hidden");
+      if (tidbitTimer) tidbitTimer.classList.add("hidden");
+
+      audio.stopMusic();
+      $("overlay-loading").classList.add("hidden");
+      state.lastQuestionIdSpoken = null;
+      state.timedOutReveal = false;
+      if (!effectiveOfflineBank && gameState.prefetch?.active_provider === "default") {
+        showToast("⚠️ AI keys rejected or unreachable — playing with Offline Bank. Update keys in ⚙️ Settings.", 5000);
+      }
+      applyGameState(gameState, { speakQuestion: true });
+      startPrefetchPolling();
+    } catch (err) {
+      if (statusIntervalId) clearInterval(statusIntervalId);
+      audio.stopMusic();
+      $("overlay-loading").classList.add("hidden");
+      const msg = `Could not start game: ${err.message}`;
+      $("setup-error").textContent = msg;
+      $("setup-error").classList.remove("hidden");
+      showToast(msg, 4500);
+    }
+  }
+
+  // --- Prefetch Status Polling ---
+  function startPrefetchPolling() {
+    stopPrefetchPolling();
+    updatePrefetchPill();
+    state.prefetchPollId = setInterval(async () => {
+      if (!state.game || state.game.phase === "idle" || state.game.phase === "winner") {
+        stopPrefetchPolling();
+        return;
+      }
+      try {
+        const fresh = await apiJson("/api/game/state");
+        state.game.prefetch = fresh.prefetch;
+        updatePrefetchPill();
+        updateFallbackBanner();
+        if (!fresh.prefetch?.prefetching && fresh.prefetch?.final_ready) {
+          stopPrefetchPolling();
+        }
+      } catch (_) {}
+    }, 2000);
+  }
+
+  function stopPrefetchPolling() {
+    if (state.prefetchPollId) {
+      clearInterval(state.prefetchPollId);
+      state.prefetchPollId = null;
+    }
+  }
+
+  function updatePrefetchPill() {
+    const pill = $("prefetch-pill");
+    const pf = state.game?.prefetch;
+    if (!pf || !state.game || state.game.phase === "idle") {
+      pill.classList.add("hidden");
+      return;
+    }
+    pill.classList.remove("hidden");
+    pill.classList.toggle("loading", Boolean(pf.prefetching));
+    const groundedTag = pf.grounded ? " • 🔍 Grounded" : "";
+    const modelTag = pf.active_model ? ` • ${pf.active_model}` : "";
+    if (pf.prefetching) {
+      $("prefetch-text").textContent = `Prefetching ${pf.ready}/${pf.needed}${modelTag}`;
+    } else {
+      $("prefetch-text").textContent = `Ready ${pf.ready}/${pf.needed}${modelTag}${groundedTag}`;
+    }
+  }
+
+  // --- Countdown Timer ---
+  function stopTimer() {
+    if (state.timer.intervalId) {
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+  }
+
+  function renderTimerRing() {
+    const { remaining, total } = state.timer;
+    const arc = $("timer-arc");
+    const val = $("timer-value");
+    if (!arc || !val || total <= 0) return;
+    const ratio = Math.max(0, Math.min(1, remaining / total));
+    arc.style.strokeDashoffset = String(TIMER_CIRCUMFERENCE * (1 - ratio));
+    arc.classList.toggle("warning", remaining <= 5);
+    val.textContent = state.timer.paused ? "❚❚" : String(remaining);
+  }
+
+  function startTimer(seconds) {
+    stopTimer();
+    const widget = $("timer-widget");
+    if (!seconds || seconds <= 0) {
+      widget.classList.add("hidden");
+      return;
+    }
+    widget.classList.remove("hidden");
+    state.timer.total = seconds;
+    state.timer.remaining = seconds;
+    state.timer.paused = false;
+    renderTimerRing();
+
+    state.timer.intervalId = setInterval(() => {
+      if (state.timer.paused) return;
+      if (state.timer.remaining <= 0) {
+        stopTimer();
+        return;
+      }
+      state.timer.remaining -= 1;
+      renderTimerRing();
+
+      if (state.timer.remaining > 3 && state.timer.remaining <= 10) {
+        audio.playSfx("timer_tick");
+      } else if (state.timer.remaining >= 0 && state.timer.remaining <= 3) {
+        audio.playSfx("timer_warning");
+      }
+      if (state.timer.remaining === 0) {
+        stopTimer();
+        if (state.game?.question?.question_type === "closest_guess") {
+          audio.stopMusic();
+          showToast(
+            "⏰ Time's up — pens down! Finish entering guesses, then click Reveal Answer.",
+            4500
+          );
+        } else {
+          showToast("⏰ Time's up! Defaulting to 0 pts.");
+          handleRevealAnswer({ timedOut: true });
+        }
+      }
+    }, 1000);
+  }
+
+  function toggleTimerPause() {
+    if (!state.timer.intervalId) return;
+    state.timer.paused = !state.timer.paused;
+    renderTimerRing();
+  }
+
+  // --- Gameplay Rendering ---
+  function renderScoreboard(containerId) {
+    const container = $(containerId);
+    const gs = state.game;
+    if (!container || !gs) return;
+    container.innerHTML = "";
+
+    const teamCount = (gs.teams || []).length;
+    container.classList.toggle("sb-teams-3", teamCount === 3);
+    container.classList.toggle("sb-teams-4", teamCount === 4);
+    container.classList.toggle("sb-teams-5-6", teamCount >= 5);
+    const playWrap = container.closest(".play-container");
+    if (playWrap) {
+      playWrap.classList.toggle("play-wide-teams", teamCount >= 3);
+    }
+
+    gs.teams.forEach((team, idx) => {
+      const card = document.createElement("div");
+      card.className = "team-podium";
+      card.dataset.teamIdx = String(idx);
+      card.style.setProperty("--team-accent", getTeamAccent(idx));
+      if (gs.phase === "playing") {
+        if (gs.question?.question_type === "closest_guess") {
+          const cgWinners = gs.closest_evaluation?.winner_indices || [];
+          if (!gs.revealed || cgWinners.includes(idx)) {
+            card.classList.add("active-turn");
+          }
+        } else if (idx === gs.current_team_idx) {
+          card.classList.add("active-turn");
+        }
+      }
+
+      const adj = document.createElement("div");
+      adj.className = "podium-adjust";
+      const minusBtn = document.createElement("button");
+      minusBtn.className = "adj-btn";
+      minusBtn.textContent = "-5";
+      minusBtn.title = "Subtract 5 points";
+      minusBtn.onclick = () => adjustTeamScore(idx, -5);
+      const plusBtn = document.createElement("button");
+      plusBtn.className = "adj-btn";
+      plusBtn.textContent = "+5";
+      plusBtn.title = "Add 5 points";
+      plusBtn.onclick = () => adjustTeamScore(idx, 5);
+      adj.appendChild(minusBtn);
+      adj.appendChild(plusBtn);
+      card.appendChild(adj);
+
+      const avatar = document.createElement("img");
+      avatar.className = "podium-avatar";
+      avatar.alt = team.name;
+      avatar.title = "Click to zoom mascot";
+      avatar.dataset.teamAvatar = team.name;
+      avatar.src = getTeamIconUrl(team.name, false);
+      avatar.onclick = () => openMascotZoom(team.name);
+      card.appendChild(avatar);
+
+      const info = document.createElement("div");
+      info.className = "podium-info";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "podium-name";
+      nameEl.textContent = team.name;
+      info.appendChild(nameEl);
+
+      const scoreEl = document.createElement("div");
+      scoreEl.className = "podium-score";
+      scoreEl.textContent = `${team.score} pts`;
+      info.appendChild(scoreEl);
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "podium-meta";
+      if (team.streak >= 2) {
+        const sb = document.createElement("span");
+        sb.className = "streak-badge";
+        sb.textContent = `🔥 ${team.streak} streak`;
+        metaEl.appendChild(sb);
+      }
+      info.appendChild(metaEl);
+      card.appendChild(info);
+
+      container.appendChild(card);
+    });
+  }
+
+  function getElementCenter(el) {
+    if (el && typeof el.getBoundingClientRect === "function") {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 || rect.height > 0) {
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      }
+    }
+    return {
+      x: (window.innerWidth || 1280) / 2,
+      y: Math.round((window.innerHeight || 720) * 0.72),
+    };
+  }
+
+  function setScoringActionsLocked(locked) {
+    [
+      "standard-scoring-actions",
+      "timeout-scoring-actions",
+      "closest-scoring-actions",
+    ].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.toggle("scoring-locked", Boolean(locked));
+    });
+  }
+
+  function rollPodiumScoreNumber(scoreEl, fromVal, toVal, durationMs = 340) {
+    if (!scoreEl) return;
+    if (
+      fromVal === toVal ||
+      typeof requestAnimationFrame !== "function" ||
+      typeof performance === "undefined"
+    ) {
+      scoreEl.textContent = `${toVal} pts`;
+      return;
+    }
+    const startTs = performance.now();
+    const diff = toVal - fromVal;
+    const step = (now) => {
+      const progress = Math.min(1, Math.max(0, (now - startTs) / durationMs));
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(fromVal + diff * eased);
+      scoreEl.textContent = `${current} pts`;
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        scoreEl.textContent = `${toVal} pts`;
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  function spawnScoreShockwave(x, y, isImpact = false) {
+    if (!document.body) return;
+    const ring = document.createElement("div");
+    ring.className = isImpact ? "fly-shockwave impact" : "fly-shockwave";
+    document.body.appendChild(ring);
+    if (typeof ring.animate === "function") {
+      const anim = ring.animate(
+        [
+          {
+            transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(0.35)`,
+            opacity: 0.95,
+          },
+          {
+            transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${isImpact ? 2.9 : 2.3})`,
+            opacity: 0,
+          },
+        ],
+        { duration: isImpact ? 560 : 440, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+      );
+      anim.onfinish = () => {
+        if (ring.parentNode) ring.remove();
+      };
+    } else if (ring.parentNode) {
+      ring.remove();
+    }
+  }
+
+  function spawnTrailSpark(x, y) {
+    if (!document.body) return;
+    const spark = document.createElement("div");
+    spark.className = "fly-spark";
+    const jitterX = (Math.random() - 0.5) * 18;
+    const jitterY = (Math.random() - 0.5) * 18;
+    const driftX = (Math.random() - 0.5) * 34;
+    const driftY = 14 + Math.random() * 26;
+    const size = 7 + Math.random() * 8;
+    spark.style.width = `${size}px`;
+    spark.style.height = `${size}px`;
+    document.body.appendChild(spark);
+    if (typeof spark.animate === "function") {
+      const anim = spark.animate(
+        [
+          {
+            transform: `translate(${x + jitterX}px, ${y + jitterY}px) translate(-50%, -50%) scale(1.1)`,
+            opacity: 0.95,
+          },
+          {
+            transform: `translate(${x + jitterX + driftX}px, ${y + jitterY + driftY}px) translate(-50%, -50%) scale(0.15)`,
+            opacity: 0,
+          },
+        ],
+        { duration: 380 + Math.random() * 180, easing: "ease-out", fill: "forwards" }
+      );
+      anim.onfinish = () => {
+        if (spark.parentNode) spark.remove();
+      };
+    } else if (spark.parentNode) {
+      spark.remove();
+    }
+  }
+
+  function spawnImpactBurst(x, y) {
+    if (!document.body) return;
+    const count = 16;
+    for (let i = 0; i < count; i += 1) {
+      const spark = document.createElement("div");
+      spark.className = "fly-burst-spark";
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const dist = 48 + Math.random() * 68;
+      const tx = x + Math.cos(angle) * dist;
+      const ty = y + Math.sin(angle) * dist;
+      const size = 7 + Math.random() * 7;
+      spark.style.width = `${size}px`;
+      spark.style.height = `${size}px`;
+      document.body.appendChild(spark);
+      if (typeof spark.animate === "function") {
+        const anim = spark.animate(
+          [
+            {
+              transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(1.25)`,
+              opacity: 1,
+            },
+            {
+              transform: `translate(${tx}px, ${ty}px) translate(-50%, -50%) scale(0.15)`,
+              opacity: 0,
+            },
+          ],
+          { duration: 520 + Math.random() * 200, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+        );
+        anim.onfinish = () => {
+          if (spark.parentNode) spark.remove();
+        };
+      } else if (spark.parentNode) {
+        spark.remove();
+      }
+    }
+  }
+
+  function animateScoreToScoreboard({
+    isCorrect,
+    pointsDelta,
+    targetTeamIndices = [],
+    prevScores = [],
+    originPoint = null,
+    originByTeamIdx = null,
+    onImpact = null,
+  }) {
+    renderScoreboard("scoreboard-bar");
+    if (!document.body) return;
+
+    const startFallback = originPoint || {
+      x: (window.innerWidth || 1280) / 2,
+      y: Math.round((window.innerHeight || 720) * 0.72),
+    };
+
+    if (isCorrect && pointsDelta > 0 && targetTeamIndices.length > 0) {
+      let impactNotified = false;
+      targetTeamIndices.forEach((teamIdx) => {
+        const podium = document.querySelector(
+          `#scoreboard-bar .team-podium[data-team-idx="${teamIdx}"]`
+        );
+        const scoreEl = podium?.querySelector(".podium-score");
+        const newScore = state.game?.teams?.[teamIdx]?.score ?? 0;
+        const oldScore =
+          typeof prevScores[teamIdx] === "number" ? prevScores[teamIdx] : newScore;
+
+        if (!podium || !scoreEl) return;
+
+        // Hold old score during the flight so players watch the flying number slam in and add up
+        scoreEl.textContent = `${oldScore} pts`;
+
+        const startPt =
+          (originByTeamIdx && originByTeamIdx[teamIdx]) || startFallback;
+        const endPt = getElementCenter(scoreEl);
+        const horizontalCurve = endPt.x >= startPt.x ? 95 : -95;
+        const ctrlPt = {
+          x: (startPt.x + endPt.x) / 2 + horizontalCurve,
+          y: Math.min(startPt.y, endPt.y) - 90,
+        };
+
+        spawnScoreShockwave(startPt.x, startPt.y, false);
+
+        const flyer = document.createElement("div");
+        flyer.className = "flying-points-hero";
+        flyer.textContent = `+${pointsDelta}`;
+        document.body.appendChild(flyer);
+
+        const applyImpact = () => {
+          if (flyer.parentNode) flyer.remove();
+          audio.playSfx("score_change");
+          spawnScoreShockwave(endPt.x, endPt.y, true);
+          spawnImpactBurst(endPt.x, endPt.y);
+
+          podium.classList.remove("score-landed");
+          void podium.offsetWidth;
+          podium.classList.add("score-landed");
+
+          scoreEl.classList.remove("score-bump");
+          void scoreEl.offsetWidth;
+          scoreEl.classList.add("score-bump");
+
+          rollPodiumScoreNumber(scoreEl, oldScore, newScore, 440);
+          if (!impactNotified && typeof onImpact === "function") {
+            impactNotified = true;
+            onImpact();
+          }
+        };
+
+        if (
+          typeof requestAnimationFrame === "function" &&
+          typeof performance !== "undefined"
+        ) {
+          const totalDuration = 960;
+          const popPhase = 0.18;
+          const startTs = performance.now();
+          let lastSparkTs = 0;
+
+          const tick = (now) => {
+            const rawT = Math.min(1, Math.max(0, (now - startTs) / totalDuration));
+            let x = startPt.x;
+            let y = startPt.y;
+            let scale = 1;
+            let rotDeg = 0;
+
+            if (rawT < popPhase) {
+              const p = rawT / popPhase;
+              const easedP = 1 - Math.pow(1 - p, 3);
+              x = startPt.x;
+              y = startPt.y - 26 * easedP;
+              scale = 0.45 + 0.98 * easedP;
+            } else {
+              const f = (rawT - popPhase) / (1 - popPhase);
+              const t = f < 0.5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2;
+              const inv = 1 - t;
+              const launchY = startPt.y - 26;
+              x = inv * inv * startPt.x + 2 * inv * t * ctrlPt.x + t * t * endPt.x;
+              y = inv * inv * launchY + 2 * inv * t * ctrlPt.y + t * t * endPt.y;
+              scale = 1.43 - 0.55 * t;
+              rotDeg = Math.sin(t * Math.PI) * (endPt.x >= startPt.x ? 10 : -10);
+
+              if (now - lastSparkTs >= 34 && t < 0.94) {
+                lastSparkTs = now;
+                spawnTrailSpark(x, y);
+              }
+            }
+
+            flyer.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale.toFixed(3)}) rotate(${rotDeg.toFixed(1)}deg)`;
+            flyer.style.opacity = rawT > 0.94 ? String(Math.max(0.2, (1 - rawT) / 0.06)) : "1";
+
+            if (rawT < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              applyImpact();
+            }
+          };
+          requestAnimationFrame(tick);
+        } else {
+          applyImpact();
+        }
+      });
+    } else {
+      // Incorrect / 0 pts: pulse active podium(s) immediately & show brief 0 PTS chip
+      targetTeamIndices.forEach((teamIdx) => {
+        const podium = document.querySelector(
+          `#scoreboard-bar .team-podium[data-team-idx="${teamIdx}"]`
+        );
+        if (podium) {
+          podium.classList.remove("score-missed");
+          void podium.offsetWidth;
+          podium.classList.add("score-missed");
+        }
+      });
+
+      const zeroChip = document.createElement("div");
+      zeroChip.className = "flying-zero-badge";
+      zeroChip.textContent = "0 PTS";
+      document.body.appendChild(zeroChip);
+      if (typeof zeroChip.animate === "function") {
+        const anim = zeroChip.animate(
+          [
+            {
+              transform: `translate(${startFallback.x}px, ${startFallback.y}px) translate(-50%, -50%) scale(0.85)`,
+              opacity: 0.95,
+            },
+            {
+              transform: `translate(${startFallback.x}px, ${startFallback.y - 48}px) translate(-50%, -50%) scale(1.04)`,
+              opacity: 1,
+              offset: 0.45,
+            },
+            {
+              transform: `translate(${startFallback.x}px, ${startFallback.y - 78}px) translate(-50%, -50%) scale(0.92)`,
+              opacity: 0,
+            },
+          ],
+          { duration: 540, easing: "ease-out", fill: "forwards" }
+        );
+        anim.onfinish = () => {
+          if (zeroChip.parentNode) zeroChip.remove();
+        };
+      } else if (zeroChip.parentNode) {
+        zeroChip.remove();
+      }
+    }
+  }
+
+  async function adjustTeamScore(teamIdx, delta) {
+    audio.playSfx("score_change");
+    try {
+      const updated = await apiJson("/api/game/adjust-score", {
+        method: "POST",
+        body: JSON.stringify({ team_idx: teamIdx, delta }),
+      });
+      state.game = updated;
+      renderScoreboard("scoreboard-bar");
+      renderScoreboard("final-scoreboard-bar");
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  function formatLabel(qType) {
+    return {
+      standard: "Standard Q&A",
+      multiple_choice: "Multiple Choice",
+      three_clue: "3-Clue Progressive",
+      closest_guess: "Closest Guess",
+    }[qType] || "Standard Q&A";
+  }
+
+  const DIFFICULTY_POINTS = { Easy: 10, Medium: 15, Hard: 20 };
+
+  function pointsLeadIn(q) {
+    const pts = DIFFICULTY_POINTS[q?.difficulty];
+    return pts ? `For ${pts} points, ` : "";
+  }
+
+  function buildQuestionSpeechText(q) {
+    if (!q) return "";
+    let qText = (q.question || "").trim();
+    const lead = pointsLeadIn(q);
+    if (lead && qText) {
+      // Lowercase the first letter only for ordinary words (keep "I", acronyms, "iPhone"-style as-is)
+      const looksOrdinary = /^[A-Z][a-z]/.test(qText) && !/^(I|I'm|I'll)\b/.test(qText);
+      qText = `${lead}${looksOrdinary ? qText[0].toLowerCase() + qText.slice(1) : qText}`;
+    }
+    const sep = /[.!?:]$/.test(qText) ? " " : ". ";
+    if (q.question_type === "three_clue" && q.clues?.length) {
+      return `${qText}${sep}Clue 1: ${q.clues[0]}`;
+    }
+    if (q.question_type === "multiple_choice" && q.choices?.length) {
+      const letters = ["A", "B", "C", "D"];
+      const opts = q.choices.map((c, i) => `${letters[i]}: ${c}`).join(". ");
+      return `${qText}${sep}${opts}`;
+    }
+    return qText;
+  }
+
+  function updateUndoScoreButton(highlightFresh = false) {
+    const btn = $("btn-undo-score");
+    if (!btn) return;
+    const gs = state.game;
+    const canUndo = Boolean(
+      gs &&
+        gs.can_undo_score &&
+        (gs.phase === "playing" || gs.phase === "final_wagers")
+    );
+    btn.classList.toggle("hidden", !canUndo);
+    if (!canUndo) {
+      btn.classList.remove("undo-fresh");
+      clearTimeout(state.undoFreshTimerId);
+      state.lastUndoKey = null;
+      return;
+    }
+    const sum = gs.undo_summary || {};
+    const labelEl = $("undo-score-label");
+    const teamTag = (sum.team_label || "Last Turn").trim();
+    const shortTeam = teamTag.length > 18 ? `${teamTag.slice(0, 17)}…` : teamTag;
+    const ptsTag = sum.was_correct ? `+${sum.points_delta || 0}` : "0 pts";
+    if (labelEl) {
+      labelEl.textContent = `Undo (${shortTeam} • ${ptsTag})`;
+    }
+    btn.title = `Revert ${teamTag} (${ptsTag}) and re-score the previous question`;
+
+    const undoKey = `${sum.question_id || ""}::${teamTag}::${ptsTag}`;
+    if (highlightFresh || state.lastUndoKey !== undoKey) {
+      state.lastUndoKey = undoKey;
+      btn.classList.add("undo-fresh");
+      clearTimeout(state.undoFreshTimerId);
+      state.undoFreshTimerId = setTimeout(() => {
+        btn.classList.remove("undo-fresh");
+      }, 8500);
+    }
+  }
+
+  function applyGameState(gameState, { speakQuestion = false } = {}) {
+    state.game = gameState;
+    updatePrefetchPill();
+    updateUndoScoreButton();
+
+    if (gameState.phase === "idle") {
+      stopTimer();
+      audio.stopTts();
+      audio.stopMusic();
+      showScreen("screen-setup");
+      return;
+    }
+
+    if (gameState.phase === "playing") {
+      showScreen("screen-play");
+      renderPlayingScreen(speakQuestion);
+      return;
+    }
+
+    if (gameState.phase === "final_wagers") {
+      stopTimer();
+      audio.stopTts();
+      showScreen("screen-final-wagers");
+      renderFinalWagersScreen();
+      audio.playFinalWagerTheme();
+      return;
+    }
+
+    if (gameState.phase === "final_question" || gameState.phase === "final_answer") {
+      stopTimer();
+      showScreen("screen-final-stage");
+      renderFinalStageScreen(speakQuestion);
+      return;
+    }
+
+    if (gameState.phase === "winner") {
+      stopTimer();
+      audio.stopTts();
+      showScreen("screen-winner");
+      renderWinnerScreen();
+    }
+  }
+
+  function updateFallbackBanner() {
+    const banner = $("ai-fallback-banner");
+    const reasonEl = $("ai-fallback-reason");
+    if (!banner || !reasonEl) return;
+
+    const gs = state.game;
+    const fellBack =
+      gs &&
+      gs.phase === "playing" &&
+      !gs.use_default_bank &&
+      !isZeroTokenMode() &&
+      gs.prefetch?.active_provider === "default" &&
+      !state.fallbackBannerDismissed;
+
+    banner.classList.toggle("hidden", !fellBack);
+    if (fellBack) {
+      const errors = gs.prefetch?.fallback_errors || [];
+      reasonEl.textContent = errors.length
+        ? errors.join(" | ")
+        : "No valid AI key/model responded — using bundled general trivia instead of drafted categories.";
+    }
+  }
+
+  function renderPlayingScreen(speakQuestion) {
+    const gs = state.game;
+    const q = gs.question;
+    if (!q) return;
+
+    updateFallbackBanner();
+    renderScoreboard("scoreboard-bar");
+
+    const activeTeam = gs.teams[gs.current_team_idx];
+    $("turn-indicator").textContent =
+      q.question_type === "closest_guess"
+        ? `Round ${gs.current_round}/${gs.num_rounds} • ⚔️ Head-to-Head (All Teams)`
+        : `Round ${gs.current_round}/${gs.num_rounds} • ${activeTeam.name}'s Turn`;
+    $("question-progress-text").textContent = `Turn ${gs.current_turn_num} of ${gs.total_turns}`;
+    const pct = gs.total_turns > 0 ? Math.min(100, Math.round((gs.current_turn_num / gs.total_turns) * 100)) : 0;
+    $("progress-fill").style.width = `${pct}%`;
+
+    $("badge-category").textContent = q.category;
+    $("badge-difficulty").textContent = q.difficulty;
+    $("badge-format").textContent = formatLabel(q.question_type);
+    $("badge-points").textContent = `${q.current_points} pts`;
+    if ($("badge-grounding")) {
+      $("badge-grounding").classList.toggle("hidden", !q.grounded);
+    }
+
+    $("question-text").textContent = q.question;
+
+    // Multiple Choice
+    const mcGrid = $("mc-choices-grid");
+    mcGrid.innerHTML = "";
+    if (q.question_type === "multiple_choice" && q.choices?.length) {
+      mcGrid.classList.remove("hidden");
+      const letters = ["A", "B", "C", "D"];
+      q.choices.forEach((choiceText, idx) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "mc-tile";
+        if (state.pickedMcIndex === idx) tile.classList.add("picked");
+        if (gs.revealed && q.answer) {
+          if (choiceText.toLowerCase() === q.answer.toLowerCase()) {
+            tile.classList.add("correct-reveal");
+          } else if (state.pickedMcIndex === idx) {
+            tile.classList.add("wrong-reveal");
+          }
+        }
+
+        const badge = document.createElement("span");
+        badge.className = "mc-letter";
+        badge.textContent = letters[idx] || String(idx + 1);
+        const span = document.createElement("span");
+        span.textContent = choiceText;
+
+        tile.appendChild(badge);
+        tile.appendChild(span);
+        if (!gs.revealed) {
+          tile.addEventListener("click", (e) => {
+            audio.playSfx("button_click");
+            handleMcPick(idx, e.currentTarget);
+          });
+        }
+        mcGrid.appendChild(tile);
+      });
+    } else {
+      mcGrid.classList.add("hidden");
+    }
+
+    // 3-Clue Progressive
+    const cluesEl = $("clues-container");
+    cluesEl.innerHTML = "";
+    if (q.question_type === "three_clue" && q.clues?.length && !gs.revealed) {
+      cluesEl.classList.remove("hidden");
+      q.clues.forEach((clueText, i) => {
+        const card = document.createElement("div");
+        card.className = "clue-card";
+        const tag = document.createElement("span");
+        tag.className = "clue-tag";
+        tag.textContent = `CLUE ${i + 1}`;
+        const body = document.createElement("span");
+        body.textContent = clueText;
+        card.appendChild(tag);
+        card.appendChild(body);
+        cluesEl.appendChild(card);
+      });
+    } else {
+      cluesEl.classList.add("hidden");
+    }
+
+    // Closest Guess Inputs
+    const cgEl = $("closest-guess-inputs");
+    if (q.question_type === "closest_guess" && !gs.revealed) {
+      if (cgEl.dataset.qid !== q.id) {
+        cgEl.dataset.qid = q.id;
+        cgEl.innerHTML = `<div class="muted">Optional: Enter each team's numerical guess${q.unit ? ` (${q.unit})` : ""} for automatic distance scoring, or judge verbally.</div><div class="closest-inputs-grid"></div>`;
+        const grid = cgEl.querySelector(".closest-inputs-grid");
+        const cgCount = (gs.teams || []).length;
+        grid.classList.toggle("cg-teams-3-4", cgCount === 3 || cgCount === 4);
+        grid.classList.toggle("cg-teams-5-6", cgCount >= 5);
+        gs.teams.forEach((t, idx) => {
+          const box = document.createElement("div");
+          box.className = "closest-team-box";
+          const lbl = document.createElement("label");
+          lbl.textContent = t.name;
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.step = "any";
+          inp.className = "text-input closest-team-input";
+          inp.dataset.teamIdx = String(idx);
+          inp.placeholder = q.unit ? `Guess (${q.unit})` : "Numeric guess";
+          box.appendChild(lbl);
+          box.appendChild(inp);
+          grid.appendChild(box);
+        });
+      }
+      cgEl.classList.remove("hidden");
+    } else {
+      cgEl.classList.add("hidden");
+    }
+
+    // Pre-reveal vs Reveal panels
+    const preActions = $("pre-reveal-actions");
+    const revealPanel = $("reveal-panel");
+    const nextClueBtn = $("btn-next-clue");
+
+    if (!gs.revealed) {
+      state.scoringInProgress = false;
+      setScoringActionsLocked(false);
+      preActions.classList.remove("hidden");
+      revealPanel.classList.add("hidden");
+      const canMoreClues = q.question_type === "three_clue" && q.clues_revealed < q.clues_total;
+      nextClueBtn.classList.toggle("hidden", !canMoreClues);
+      if (canMoreClues) {
+        const nextPts = Math.max(5, (q.current_points || 10) - 5);
+        nextClueBtn.innerHTML = `💡 Next Clue (${nextPts} pts) <span class="kbd">C</span>`;
+      }
+
+      if (speakQuestion && state.lastQuestionIdSpoken !== q.id) {
+        state.lastQuestionIdSpoken = q.id;
+        state.timedOutReveal = false;
+        state.pickedMcIndex = null;
+        state.closestWinnerPicks = new Set();
+        audio.stopMusic();
+        $("timer-widget").classList.toggle("hidden", gs.timer_seconds <= 0);
+        if (gs.timer_seconds > 0) {
+          state.timer.total = gs.timer_seconds;
+          state.timer.remaining = gs.timer_seconds;
+          state.timer.paused = false;
+          renderTimerRing();
+        }
+
+        const activeTeamName =
+          gs.teams?.[gs.current_team_idx]?.name || `Team ${(gs.current_team_idx || 0) + 1}`;
+        const isHeadToHead = q.question_type === "closest_guess";
+        const isFirstTurn =
+          gs.current_turn_num === 1 || (gs.current_round === 1 && gs.current_team_idx === 0);
+        const teamList = (gs.teams || []).map((t) => t.name).filter(Boolean);
+        const teamsLabel =
+          teamList.length === 2
+            ? `${teamList[0]} and ${teamList[1]}`
+            : "all teams";
+        const formatSpokenMap = {
+          standard: "Standard question.",
+          multiple_choice: "Multiple choice.",
+          three_clue: "Three-clue question.",
+        };
+        const formatCallout = formatSpokenMap[q.question_type] || "Standard question.";
+        const introPool = isFirstTurn ? "firstTurnIntros" : "turnIntros";
+        const introSpeech = isHeadToHead
+          ? hostLine("closestGuessIntros", { teams: teamsLabel })
+          : `${hostLine(introPool, { team: activeTeamName })} ${formatCallout}`;
+        const introHeadline = isHeadToHead
+          ? "🎙️ Head-to-head! Keep your answers secret!"
+          : isFirstTurn
+          ? `🎙️ First up: ${activeTeamName}!`
+          : `🎙️ ${activeTeamName}, you're up!`;
+        const introLabel = isHeadToHead
+          ? "Calling all teams..."
+          : `Calling ${activeTeamName}...`;
+
+        const showMc = !$("mc-choices-grid").classList.contains("hidden");
+        const showClues = !$("clues-container").classList.contains("hidden");
+        const showCg = !$("closest-guess-inputs").classList.contains("hidden");
+
+        $("question-text").textContent = introHeadline;
+        $("mc-choices-grid").classList.add("hidden");
+        $("clues-container").classList.add("hidden");
+        $("closest-guess-inputs").classList.add("hidden");
+        preActions.classList.add("hidden");
+
+        const runTurnIntroAndQuestion = async () => {
+          const qCard = $("question-card");
+          if (isHeadToHead) {
+            if (qCard) {
+              qCard.classList.remove("head-to-head-alert-flash");
+              void qCard.offsetWidth;
+              qCard.classList.add("head-to-head-alert-flash");
+            }
+            // Prefetch the Head-to-Head intro while the alert sound plays so the host comes in seamlessly
+            audio.prefetchTts(introSpeech);
+            await audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 550 });
+            if (
+              state.game?.phase !== "playing" ||
+              state.game.revealed ||
+              state.game.question?.id !== q.id
+            ) {
+              return;
+            }
+          } else {
+            const formatSfxMap = {
+              standard: "format_standard",
+              multiple_choice: "format_mc",
+              three_clue: "format_three_clue",
+            };
+            const cueName = formatSfxMap[q.question_type] || "format_standard";
+            audio.prefetchTts(introSpeech);
+            await audio.playSfxAndWait(cueName, { gain: 1.35, gapMs: 90 });
+            if (
+              state.game?.phase !== "playing" ||
+              state.game.revealed ||
+              state.game.question?.id !== q.id
+            ) {
+              return;
+            }
+          }
+
+          audio.speak(introSpeech, {
+            onPlayStart: () => {
+              // Prefetch the question text once intro audio has started playing (zero contention on Turn 1)
+              audio.prefetchTts(buildQuestionSpeechText(q));
+            },
+            onDone: () => {
+              setTimeout(() => {
+                if (
+                  state.game?.phase !== "playing" ||
+                  state.game.revealed ||
+                  state.game.question?.id !== q.id
+                ) {
+                  return;
+                }
+                $("question-text").textContent = q.question || "";
+                if (showMc) $("mc-choices-grid").classList.remove("hidden");
+                if (showClues) $("clues-container").classList.remove("hidden");
+                if (showCg) $("closest-guess-inputs").classList.remove("hidden");
+                preActions.classList.remove("hidden");
+                audio.speak(buildQuestionSpeechText(q), {
+                  onDone: () => {
+                    if (
+                      state.game?.phase === "playing" &&
+                      !state.game.revealed &&
+                      state.game.question?.id === q.id
+                    ) {
+                      audio.playThinkingTheme();
+                      startTimer(gs.timer_seconds);
+                    }
+                  },
+                });
+              }, 150);
+            },
+          });
+        };
+
+        runTurnIntroAndQuestion();
+      }
+    } else {
+      preActions.classList.add("hidden");
+      revealPanel.classList.remove("hidden");
+      stopTimer();
+
+      $("answer-text").textContent = q.answer || "";
+
+      // Acceptable aliases
+      const accWrap = $("acceptable-answers-wrap");
+      accWrap.innerHTML = "";
+      if (q.acceptable_answers && q.acceptable_answers.length > 0) {
+        accWrap.classList.remove("hidden");
+        const prefix = document.createElement("span");
+        prefix.className = "muted";
+        prefix.textContent = "Also accept:";
+        accWrap.appendChild(prefix);
+        q.acceptable_answers.forEach((alias) => {
+          const chip = document.createElement("span");
+          chip.className = "alias-chip";
+          chip.textContent = alias;
+          accWrap.appendChild(chip);
+        });
+      } else {
+        accWrap.classList.add("hidden");
+      }
+
+      // Fun Fact & grounding queries
+      const ffBox = $("fun-fact-box");
+      if (q.fun_fact) {
+        ffBox.classList.remove("hidden");
+        $("fun-fact-text").textContent = q.fun_fact;
+        const gqWrap = $("grounding-queries-wrap");
+        gqWrap.innerHTML = "";
+        if (q.grounding_queries && q.grounding_queries.length > 0) {
+          gqWrap.classList.remove("hidden");
+          gqWrap.textContent = `Verified via Google Search: ${q.grounding_queries.join(" • ")}`;
+        } else {
+          gqWrap.classList.add("hidden");
+        }
+      } else {
+        ffBox.classList.add("hidden");
+      }
+
+      // Closest-guess evaluation
+      const evalEl = $("closest-eval-table");
+      const stdScoring = $("standard-scoring-actions");
+      const timeoutScoring = $("timeout-scoring-actions");
+      const autoScoring = $("auto-graded-scoring-actions");
+      const cgScoring = $("closest-scoring-actions");
+
+      if (state.autoScored && autoScoring) {
+        stdScoring.classList.add("hidden");
+        if (timeoutScoring) timeoutScoring.classList.add("hidden");
+        cgScoring.classList.add("hidden");
+        autoScoring.classList.remove("hidden");
+        const autoBadge = $("auto-graded-badge");
+        if (autoBadge) {
+          autoBadge.classList.toggle("correct", Boolean(state.autoScored.isCorrect));
+          autoBadge.classList.toggle("wrong", !state.autoScored.isCorrect);
+          if (q.question_type === "closest_guess" && state.autoScored.isCorrect && state.autoScored.winnerLabel) {
+            autoBadge.textContent = `🏆 ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts)`;
+          } else {
+            autoBadge.textContent = state.autoScored.isCorrect
+              ? `✓ Correct! (+${state.autoScored.pointsDelta} pts)`
+              : "✗ Incorrect (0 pts)";
+          }
+        }
+        if (q.question_type === "closest_guess" && gs.closest_evaluation?.entries?.length) {
+          evalEl.classList.remove("hidden");
+          evalEl.innerHTML = gs.closest_evaluation.entries
+            .map(
+              (e) =>
+                `<div class="closest-eval-row ${e.is_winner ? "winner-row" : ""}">
+                  <span>${e.is_winner ? "🏆 " : ""}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
+                  <span>Off by ${e.distance}</span>
+                </div>`
+            )
+            .join("");
+        } else {
+          evalEl.classList.add("hidden");
+        }
+      } else if (q.question_type === "closest_guess") {
+        stdScoring.classList.add("hidden");
+        if (timeoutScoring) timeoutScoring.classList.add("hidden");
+        if (autoScoring) autoScoring.classList.add("hidden");
+        cgScoring.classList.remove("hidden");
+
+        if (gs.closest_evaluation?.entries?.length) {
+          evalEl.classList.remove("hidden");
+          evalEl.innerHTML = gs.closest_evaluation.entries
+            .map(
+              (e) =>
+                `<div class="closest-eval-row ${e.is_winner ? "winner-row" : ""}">
+                  <span>${e.is_winner ? "🏆 " : ""}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
+                  <span>Off by ${e.distance}</span>
+                </div>`
+            )
+            .join("");
+          state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
+        } else {
+          evalEl.classList.add("hidden");
+        }
+
+        if ($("btn-closest-confirm")) {
+          $("btn-closest-confirm").textContent = `✓ Award Selected (+${q.current_points})`;
+        }
+        const picksContainer = $("closest-winner-buttons");
+        picksContainer.innerHTML = "";
+        gs.teams.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-chip" + (state.closestWinnerPicks.has(idx) ? " selected" : "");
+          btn.textContent = `🏆 ${t.name}`;
+          btn.addEventListener("click", () => {
+            audio.playSfx("button_click");
+            if (state.closestWinnerPicks.has(idx)) {
+              state.closestWinnerPicks.delete(idx);
+            } else {
+              state.closestWinnerPicks.add(idx);
+            }
+            btn.classList.toggle("selected", state.closestWinnerPicks.has(idx));
+          });
+          picksContainer.appendChild(btn);
+        });
+      } else {
+        evalEl.classList.add("hidden");
+        cgScoring.classList.add("hidden");
+        if (autoScoring) autoScoring.classList.add("hidden");
+        if (state.timedOutReveal && timeoutScoring) {
+          stdScoring.classList.add("hidden");
+          timeoutScoring.classList.remove("hidden");
+          if ($("timeout-pts-hint")) $("timeout-pts-hint").textContent = `(+${q.current_points})`;
+        } else {
+          if (timeoutScoring) timeoutScoring.classList.add("hidden");
+          stdScoring.classList.remove("hidden");
+          $("correct-pts-hint").textContent = `(+${q.current_points})`;
+        }
+      }
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+  }
+
+  // --- Gameplay Actions ---
+  async function handleNextClue() {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    return runSingleFlight(
+      "nextClue",
+      async () => {
+        if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+        audio.playSfx("button_click");
+        const wasTimerRunning = Boolean(state.timer.intervalId) && !state.timer.paused;
+        if (wasTimerRunning) {
+          state.timer.paused = true;
+          renderTimerRing();
+        }
+        audio.stopMusic();
+
+        try {
+          const res = await apiJson("/api/game/clue", { method: "POST" });
+          state.game = res.state;
+          renderPlayingScreen(false);
+          const qId = res.state.question?.id;
+          if (res.new_clue) {
+            audio.speak(`Clue ${res.state.question.clues_revealed}: ${res.new_clue}`, {
+              onDone: () => {
+                if (
+                  state.game?.phase === "playing" &&
+                  !state.game.revealed &&
+                  state.game.question?.id === qId
+                ) {
+                  if (wasTimerRunning) {
+                    state.timer.paused = false;
+                    renderTimerRing();
+                  }
+                  audio.playThinkingTheme();
+                }
+              },
+            });
+          } else if (wasTimerRunning) {
+            state.timer.paused = false;
+            renderTimerRing();
+            audio.playThinkingTheme();
+          }
+        } catch (err) {
+          if (wasTimerRunning) {
+            state.timer.paused = false;
+            renderTimerRing();
+            audio.playThinkingTheme();
+          }
+          showToast(err.message);
+        }
+      },
+      ["btn-next-clue"]
+    );
+  }
+
+  function handleMcPick(idx, originEl = null) {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    const choices = state.game.question?.choices || [];
+    if (idx < 0 || idx >= choices.length) return;
+    state.pickedMcIndex = idx;
+    const tileEl =
+      originEl || document.querySelectorAll("#mc-choices-grid .mc-tile")?.[idx] || null;
+    handleRevealAnswer({ autoMcIdx: idx, originEl: tileEl });
+  }
+
+  function advanceAfterAutoScore() {
+    const pending = state.autoScored;
+    if (!pending || !pending.res) return;
+    state.autoScored = null;
+    audio.stopTts();
+    const res = pending.res;
+    const fb = res.feedback || {};
+    if (fb.round_changed && !fb.entering_final) {
+      const isFinalRegular = Boolean(
+        res.state?.num_rounds > 1 && fb.next_round === res.state.num_rounds
+      );
+      showRoundBanner(
+        fb.next_round,
+        () => applyGameState(res.state, { speakQuestion: true }),
+        isFinalRegular
+      );
+    } else {
+      applyGameState(res.state, { speakQuestion: true });
+    }
+  }
+
+  async function handleRevealAnswer(opts = {}) {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    return runSingleFlight(
+      "revealAnswer",
+      () => _handleRevealAnswerImpl(opts),
+      ["btn-reveal-answer"]
+    );
+  }
+
+  async function _handleRevealAnswerImpl(opts = {}) {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    const isDomEvent = Boolean(opts && typeof opts.preventDefault === "function");
+    const timedOut = !isDomEvent && Boolean(opts && opts.timedOut === true);
+    const autoMcIdx = !isDomEvent && typeof opts?.autoMcIdx === "number" ? opts.autoMcIdx : null;
+    const originEl = isDomEvent
+      ? opts.currentTarget || $("btn-reveal-answer")
+      : opts?.originEl || $("btn-reveal-answer");
+    const originPoint = getElementCenter(originEl);
+    const prevScores = (state.game.teams || []).map((t) => t.score);
+    const originByTeamIdx = {};
+    state.timedOutReveal = timedOut;
+    state.autoScored = null;
+    stopTimer();
+    audio.stopMusic();
+    audio.stopTts();
+    if (autoMcIdx === null) {
+      audio.playSfx(timedOut ? "wrong" : "button_click");
+    }
+
+    let guesses = null;
+    if (state.game.question?.question_type === "closest_guess") {
+      const parsed = {};
+      document.querySelectorAll(".closest-team-input").forEach((inp) => {
+        const tIdx = Number(inp.dataset.teamIdx);
+        originByTeamIdx[tIdx] = getElementCenter(inp);
+        const val = inp.value.trim();
+        if (val !== "" && !Number.isNaN(Number(val))) {
+          parsed[tIdx] = Number(val);
+        }
+      });
+      if (Object.keys(parsed).length > 0) guesses = parsed;
+    }
+
+    try {
+      const updated = await apiJson("/api/game/reveal", {
+        method: "POST",
+        body: JSON.stringify({ guesses }),
+      });
+      const q = updated.question;
+      let autoScorePayload = null;
+
+      if (q && autoMcIdx !== null && q.question_type === "multiple_choice") {
+        const pickedChoice = q.choices?.[autoMcIdx] || "";
+        const isRight = pickedChoice.trim().toLowerCase() === (q.answer || "").trim().toLowerCase();
+        autoScorePayload = { correct: isRight, winner_indices: null };
+      } else if (q && q.question_type === "closest_guess" && updated.closest_evaluation?.entries?.length) {
+        const winners = updated.closest_evaluation.winner_indices || [];
+        autoScorePayload = { correct: winners.length > 0, winner_indices: winners };
+      }
+
+      let revealSfxPromise = Promise.resolve();
+      if (autoScorePayload) {
+        const autoWinNames = Array.isArray(autoScorePayload.winner_indices)
+          ? autoScorePayload.winner_indices
+              .map((idx) => updated.teams?.[idx]?.name)
+              .filter(Boolean)
+          : [];
+        const scoringTeamName =
+          autoWinNames.length === 1
+            ? autoWinNames[0]
+            : autoWinNames.length > 1
+            ? ""
+            : updated.teams?.[updated.current_team_idx]?.name || "";
+        const scoreRes = await apiJson("/api/game/score", {
+          method: "POST",
+          body: JSON.stringify(autoScorePayload),
+        });
+        const fb = scoreRes.feedback || {};
+        updated.teams = scoreRes.state.teams;
+        updated.can_undo_score = Boolean(scoreRes.state?.can_undo_score);
+        updated.undo_summary = scoreRes.state?.undo_summary || null;
+        state.autoScored = {
+          isCorrect: Boolean(fb.is_correct),
+          pointsDelta: fb.points_delta || 0,
+          winnerLabel: autoWinNames.length ? formatSpokenList(autoWinNames) : "",
+          mascotName: scoringTeamName,
+          res: scoreRes,
+        };
+        if (!fb.is_correct) {
+          showVisualFeedback(false, 0, false, scoringTeamName);
+        }
+        // Play positive ding / negative buzzer between click and speech for non-Head-to-Head questions
+        if (q?.question_type !== "closest_guess") {
+          const sfxName = fb.is_correct
+            ? fb.streak_milestone
+              ? "achievement"
+              : "correct"
+            : "wrong";
+          revealSfxPromise = audio.playSfxAndWait(sfxName, {
+            gain: sfxName === "achievement" ? 1.85 : 1.05,
+            gapMs: 110,
+          });
+        }
+      }
+
+      applyGameState(updated);
+      if (state.autoScored) {
+        const autoTargets =
+          q?.question_type === "closest_guess" &&
+          updated.closest_evaluation?.winner_indices?.length
+            ? updated.closest_evaluation.winner_indices
+            : [updated.current_team_idx];
+        const autoFb = state.autoScored.res?.feedback || {};
+        animateScoreToScoreboard({
+          isCorrect: state.autoScored.isCorrect,
+          pointsDelta: state.autoScored.pointsDelta,
+          targetTeamIndices: autoTargets,
+          prevScores,
+          originPoint,
+          originByTeamIdx:
+            q?.question_type === "closest_guess" ? originByTeamIdx : null,
+          onImpact: autoFb.streak_milestone
+            ? () =>
+                showVisualFeedback(
+                  true,
+                  state.autoScored?.pointsDelta || 0,
+                  true,
+                  state.autoScored?.mascotName || ""
+                )
+            : null,
+        });
+      }
+      if (q) {
+        const readFacts = state.config?.settings?.read_fun_facts ?? true;
+        const speech = readFacts && q.fun_fact ? `${q.answer}. ${q.fun_fact}` : q.answer;
+        if (state.autoScored) {
+          const winIndices =
+            q.question_type === "closest_guess" &&
+            updated.closest_evaluation?.winner_indices?.length
+              ? updated.closest_evaluation.winner_indices
+              : [updated.current_team_idx];
+          let teamName = updated.teams?.[updated.current_team_idx]?.name || "";
+          if (
+            q.question_type === "closest_guess" &&
+            updated.closest_evaluation?.winner_indices?.length
+          ) {
+            const winNames = winIndices
+              .map((idx) => updated.teams?.[idx]?.name)
+              .filter(Boolean);
+            if (winNames.length) teamName = formatSpokenList(winNames);
+          }
+          const streakCount = Math.max(
+            3,
+            ...winIndices.map((idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0)
+          );
+          const reaction = buildScoreReactionSpeech({
+            isCorrect: state.autoScored.isCorrect,
+            teamName,
+            pointsDelta: state.autoScored.pointsDelta,
+            question: q,
+            streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
+            streakCount,
+          });
+          // Pre-fetch reaction while SFX finishes so voice starts cleanly after the ding/buzzer
+          audio.prefetchTts(speech);
+          audio.prefetchTts(reaction);
+          await revealSfxPromise;
+          if (!state.autoScored) return;
+          audio.speak(speech, {
+            onDone: () => {
+              if (!state.autoScored) return;
+              audio.speak(reaction, {
+                onDone: () => {
+                  setTimeout(() => advanceAfterAutoScore(), 200);
+                },
+              });
+            },
+          });
+        } else {
+          // Always speak the exact pre-warmed answer+fact string for zero-delay playback
+          audio.speak(speech);
+        }
+      } else if (state.autoScored) {
+        advanceAfterAutoScore();
+      }
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  async function handleScore(correct, winnerIndices = null, originEl = null) {
+    if (
+      !state.game ||
+      state.game.phase !== "playing" ||
+      !state.game.revealed ||
+      state.scoringInProgress
+    ) {
+      return;
+    }
+    state.scoringInProgress = true;
+    setScoringActionsLocked(true);
+    state.timedOutReveal = false;
+    state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
+    const myEpoch = state.scoreTransitionEpoch;
+    audio.stopTts();
+
+    const fallbackBtn =
+      originEl ||
+      (state.game.question?.question_type === "closest_guess"
+        ? $(correct ? "btn-closest-confirm" : "btn-closest-none")
+        : !$("timeout-scoring-actions")?.classList.contains("hidden")
+        ? $(correct ? "btn-give-it-to-them" : "btn-confirm-timeout-zero")
+        : $(correct ? "btn-mark-correct" : "btn-mark-wrong"));
+    const originPoint = getElementCenter(fallbackBtn);
+    const prevScores = (state.game.teams || []).map((t) => t.score);
+
+    const scoredQuestion = state.game.question;
+    const isHeadToHead = scoredQuestion?.question_type === "closest_guess";
+    const scoringTeamIdx = state.game.current_team_idx;
+
+    // Play positive ding or negative buzzer immediately on click (skipped for Head-to-Head)
+    // and strictly before the host speaks the scoring reaction.
+    const immediateStreak =
+      correct && ((state.game.teams?.[scoringTeamIdx]?.streak || 0) + 1 >= 3);
+    const sfxName = correct ? (immediateStreak ? "achievement" : "correct") : "wrong";
+    const sfxPromise = isHeadToHead
+      ? Promise.resolve()
+      : audio.playSfxAndWait(sfxName, {
+          gain: sfxName === "achievement" ? 1.85 : 1.05,
+          gapMs: 110,
+        });
+
+    const winNames =
+      Array.isArray(winnerIndices) && winnerIndices.length
+        ? winnerIndices.map((idx) => state.game.teams?.[idx]?.name).filter(Boolean)
+        : [];
+    const scoringTeamName = winNames.length
+      ? formatSpokenList(winNames)
+      : state.game.teams?.[scoringTeamIdx]?.name || "";
+    const mascotTeamName =
+      winNames.length === 1
+        ? winNames[0]
+        : winNames.length > 1
+        ? ""
+        : state.game.teams?.[scoringTeamIdx]?.name || "";
+
+    try {
+      const res = await apiJson("/api/game/score", {
+        method: "POST",
+        body: JSON.stringify({ correct, winner_indices: winnerIndices }),
+      });
+      const fb = res.feedback || {};
+      const scoredAt = Date.now();
+
+      // Update scoreboard immediately on click & fly points up to the winning podium(s)
+      if (res.state?.teams) {
+        state.game.teams = res.state.teams;
+      }
+      state.game.can_undo_score = Boolean(res.state?.can_undo_score);
+      state.game.undo_summary = res.state?.undo_summary || null;
+      updateUndoScoreButton(true);
+      const targetTeamIndices =
+        Array.isArray(fb.winner_indices) && fb.winner_indices.length
+          ? fb.winner_indices
+          : Array.isArray(winnerIndices) && winnerIndices.length
+          ? winnerIndices
+          : isHeadToHead
+          ? (state.game.teams || []).map((_, i) => i)
+          : [scoringTeamIdx];
+
+      if (
+        isHeadToHead &&
+        Array.isArray(fb.winner_indices)
+      ) {
+        state.game.closest_evaluation = {
+          ...(state.game.closest_evaluation || {}),
+          winner_indices: fb.winner_indices,
+        };
+      }
+
+      animateScoreToScoreboard({
+        isCorrect: Boolean(fb.is_correct),
+        pointsDelta: fb.points_delta || 0,
+        targetTeamIndices,
+        prevScores,
+        originPoint,
+        onImpact: fb.streak_milestone
+          ? () => showVisualFeedback(true, fb.points_delta, true, mascotTeamName)
+          : null,
+      });
+
+      // Visual X overlay on wrong answers (SFX already triggered immediately on click above)
+      if (!fb.is_correct) {
+        showVisualFeedback(false, 0, false, mascotTeamName);
+      }
+
+      const minDisplayMs = fb.is_correct && fb.points_delta > 0 ? 1800 : 750;
+      let advanced = false;
+      const proceed = () => {
+        if (advanced || state.scoreTransitionEpoch !== myEpoch) return;
+        const elapsed = Date.now() - scoredAt;
+        if (elapsed < minDisplayMs) {
+          setTimeout(proceed, minDisplayMs - elapsed);
+          return;
+        }
+        advanced = true;
+        state.scoringInProgress = false;
+        setScoringActionsLocked(false);
+        if (fb.round_changed && !fb.entering_final) {
+          const isFinalRegular = Boolean(
+            res.state?.num_rounds > 1 && fb.next_round === res.state.num_rounds
+          );
+          showRoundBanner(
+            fb.next_round,
+            () => {
+              if (state.scoreTransitionEpoch !== myEpoch) return;
+              applyGameState(res.state, { speakQuestion: true });
+            },
+            isFinalRegular
+          );
+        } else {
+          applyGameState(res.state, { speakQuestion: true });
+        }
+      };
+
+      const streakIndices =
+        Array.isArray(winnerIndices) && winnerIndices.length
+          ? winnerIndices
+          : [scoringTeamIdx];
+      const streakCount = Math.max(
+        3,
+        ...streakIndices.map((idx) => res.state?.teams?.[idx]?.streak || 0)
+      );
+      const reaction = buildScoreReactionSpeech({
+        isCorrect: Boolean(fb.is_correct),
+        teamName: scoringTeamName,
+        pointsDelta: fb.points_delta || 0,
+        question: scoredQuestion,
+        streakMilestone: Boolean(fb.streak_milestone),
+        streakCount,
+      });
+
+      if (audio.voiceEngine === "off") {
+        await sfxPromise;
+        if (state.scoreTransitionEpoch !== myEpoch) return;
+        setTimeout(proceed, minDisplayMs);
+      } else {
+        // Pre-fetch TTS while the ding/buzzer plays so speech begins crisply right after it ends
+        audio.prefetchTts(reaction);
+        await sfxPromise;
+        if (state.scoreTransitionEpoch !== myEpoch) return;
+        audio.speak(reaction, {
+          onDone: () => setTimeout(proceed, 250),
+        });
+      }
+    } catch (err) {
+      state.scoringInProgress = false;
+      setScoringActionsLocked(false);
+      showToast(err.message);
+    }
+  }
+
+  async function handleUndoScore() {
+    if (!state.game || !state.game.can_undo_score) return;
+    return runSingleFlight(
+      "undoScore",
+      async () => {
+        if (!state.game || !state.game.can_undo_score) return;
+        state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
+        state.scoringInProgress = false;
+        setScoringActionsLocked(false);
+        state.autoScored = null;
+        state.timedOutReveal = false;
+        stopTimer();
+        audio.stopMusic();
+        audio.stopTts();
+        audio.playSfx("button_click");
+        $("overlay-round-banner")?.classList.add("hidden");
+        $("overlay-feedback")?.classList.add("hidden");
+        try {
+          const updated = await apiJson("/api/game/undo-score", { method: "POST" });
+          state.lastQuestionIdSpoken = updated.question?.id || null;
+          applyGameState(updated, { speakQuestion: false });
+          showToast("↩ Reverted last ruling — choose the new score below.", 3200);
+        } catch (err) {
+          showToast(err.message);
+        }
+      },
+      ["btn-undo-score"]
+    );
+  }
+
+  async function handleSkipQuestion() {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    return runSingleFlight(
+      "skipQuestion",
+      async () => {
+        if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+        stopTimer();
+        audio.stopMusic();
+        audio.stopTts();
+        audio.playSfx("button_click");
+        try {
+          const updated = await apiJson("/api/game/skip", { method: "POST" });
+          state.lastQuestionIdSpoken = null;
+          if (audio.voiceEngine === "off") {
+            applyGameState(updated, { speakQuestion: true });
+          } else {
+            await audio.speak(hostLine("skipQuips"));
+            applyGameState(updated, { speakQuestion: true });
+          }
+        } catch (err) {
+          showToast(err.message);
+        }
+      },
+      ["btn-skip-question"]
+    );
+  }
+
+  function showVisualFeedback(isCorrect, pointsDelta, streakMilestone, teamName = "") {
+    const overlay = $("overlay-feedback");
+    const mascot = $("feedback-mascot");
+    const img = $("feedback-img");
+    const txt = $("feedback-text");
+    if (mascot) {
+      if (isCorrect && teamName) {
+        mascot.src = getTeamIconUrl(teamName, false);
+        mascot.classList.remove("hidden");
+      } else {
+        mascot.classList.add("hidden");
+      }
+    }
+    img.src = isCorrect ? "/assets/images/ui/checkmark.png" : "/assets/images/ui/x_mark.png";
+    if (isCorrect) {
+      txt.textContent = streakMilestone
+        ? `🔥 STREAK! +${pointsDelta} PTS`
+        : `+${pointsDelta} PTS!`;
+    } else {
+      txt.textContent = "NO POINTS";
+    }
+    overlay.classList.remove("hidden");
+    clearTimeout(overlay._timer);
+    overlay._timer = setTimeout(() => overlay.classList.add("hidden"), 950);
+  }
+
+  function showRoundBanner(roundNum, onComplete, isFinalRegular = false) {
+    const overlay = $("overlay-round");
+    $("round-banner-text").textContent = isFinalRegular
+      ? `FINAL ROUND • ROUND ${roundNum}`
+      : `ROUND ${roundNum}`;
+    overlay.classList.remove("hidden");
+    audio.playSfx("round_transition");
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      overlay.classList.add("hidden");
+      onComplete();
+    };
+    if (audio.voiceEngine === "off") {
+      setTimeout(done, 1250);
+    } else {
+      const pool = isFinalRegular ? "finalRegularRoundTransitions" : "roundTransitions";
+      audio.speak(hostLine(pool, { round: roundNum }), {
+        onDone: () => setTimeout(done, 250),
+      });
+    }
+  }
+
+  function openGoogleFactCheck(questionText) {
+    if (!questionText) return;
+    audio.playSfx("button_click");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(questionText).catch(() => {});
+    }
+    window.open(`https://www.google.com/search?q=${encodeURIComponent(questionText)}`, "_blank", "noopener");
+    showToast("Question copied & opened in Google Search");
+  }
+
+  // --- Final Question Round ---
+  function syncWagerCardVisuals(card, teamScore, rawVal) {
+    const maxWager = Math.max(0, teamScore);
+    const val = Math.max(0, Math.min(maxWager, parseInt(rawVal || "0", 10) || 0));
+    const pct = maxWager > 0 ? Math.round((val / maxWager) * 100) : 0;
+    const isAllIn = maxWager > 0 && val === maxWager;
+
+    const consoleEl = card?.querySelector(".wager-console");
+    if (consoleEl) {
+      consoleEl.classList.toggle("is-masked", Boolean(state.wagersMasked));
+      consoleEl.classList.toggle("is-all-in", !state.wagersMasked && isAllIn);
+    }
+
+    const slider = card?.querySelector(".wager-slider");
+    if (slider) {
+      slider.value = String(val);
+      slider.style.setProperty("--wager-pct", state.wagersMasked ? "0%" : `${pct}%`);
+    }
+
+    const quickBtns = card?.querySelectorAll(".wager-quick") || [];
+    quickBtns.forEach((btn) => {
+      const targetVal = Number(btn.dataset.val);
+      const isMatch = !state.wagersMasked && maxWager > 0 && val === targetVal;
+      // Avoid lighting up both 25% and 0 or 50% and All In on tiny scores (e.g. 1 pt)
+      btn.classList.toggle("active", isMatch);
+    });
+    // If multiple presets share the same integer value on tiny scores, keep only the highest-specificity match
+    if (!state.wagersMasked && maxWager > 0) {
+      const activeBtns = Array.from(quickBtns).filter((b) => b.classList.contains("active"));
+      if (activeBtns.length > 1) {
+        activeBtns.forEach((b, i) => {
+          if (i < activeBtns.length - 1) b.classList.remove("active");
+        });
+      }
+    }
+
+    const stakesEl = card?.querySelector(".wager-stakes-preview");
+    if (!stakesEl) return;
+    if (state.wagersMasked) {
+      stakesEl.innerHTML = `<span class="stake-masked">🔒 Wager Hidden</span>`;
+      return;
+    }
+    const winTotal = teamScore + val;
+    const lossTotal = teamScore - val;
+    stakesEl.innerHTML = `<span class="stake-win">✓ Correct → ${winTotal} pts</span><span class="stake-loss">✗ Miss → ${lossTotal} pts</span>`;
+  }
+
+  function applyWagerMaskState() {
+    const maskBtn = $("btn-toggle-wager-mask");
+    if (maskBtn) {
+      maskBtn.textContent = state.wagersMasked ? "👁️ Show Wagers" : "🙈 Hide Wagers";
+    }
+    document.querySelectorAll(".wager-card").forEach((card) => {
+      const inp = card.querySelector(".final-wager-input");
+      if (inp && inp.type !== "hidden") {
+        inp.type = state.wagersMasked ? "password" : "number";
+      }
+      const score = Number(card.dataset.teamScore || "0");
+      syncWagerCardVisuals(card, score, inp?.value || "0");
+    });
+  }
+
+  function renderFinalWagersScreen() {
+    const gs = state.game;
+    $("final-wager-category").textContent = gs.final_question?.category || "Grand Finale";
+    state.wagersMasked = false;
+    const maskBtn = $("btn-toggle-wager-mask");
+    if (maskBtn) maskBtn.textContent = "🙈 Hide Wagers";
+    const grid = $("final-wagers-grid");
+    grid.innerHTML = "";
+    const wagerCount = (gs.teams || []).length;
+    grid.classList.toggle("wagers-teams-3", wagerCount === 3);
+    grid.classList.toggle("wagers-teams-4", wagerCount === 4);
+    grid.classList.toggle("wagers-teams-5-6", wagerCount >= 5);
+    $("screen-final-wagers")?.classList.toggle("final-multi-team", wagerCount >= 3);
+
+    gs.teams.forEach((team, idx) => {
+      const maxWager = Math.max(0, team.score);
+      const quarterVal = Math.floor(maxWager * 0.25);
+      const halfVal = Math.floor(maxWager / 2);
+      const initialVal = maxWager > 0 ? halfVal : 0;
+      const card = document.createElement("div");
+      card.className = maxWager > 0 ? "wager-card" : "wager-card wager-card-zero";
+      card.dataset.teamScore = String(team.score);
+      card.style.setProperty("--team-accent", getTeamAccent(idx));
+
+      const controlsHtml = maxWager > 0
+        ? `
+          <div class="wager-control-row">
+            <button type="button" class="wager-quick wager-zero-btn" data-val="0">0</button>
+            <label class="wager-input-row" title="Click to type wager (0–${maxWager} pts)">
+              <span class="wager-input-eyebrow">WAGER</span>
+              <input type="number" inputmode="numeric" min="0" max="${maxWager}" value="${initialVal}" class="text-input final-wager-input" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
+            </label>
+            <button type="button" class="wager-quick wager-allin" data-val="${maxWager}">All In</button>
+          </div>
+          <div class="wager-slider-wrap">
+            <input type="range" class="wager-slider" min="0" max="${maxWager}" step="1" value="${initialVal}" aria-label="${escapeHtml(team.name)} wager slider" />
+          </div>
+        `
+        : `
+          <input type="hidden" class="final-wager-input" data-team-idx="${idx}" value="0" />
+          <div class="wager-zero-banner">
+            <span>0 pts available to wager — playing for pride!</span>
+          </div>
+        `;
+
+      card.innerHTML = `
+        <div class="wager-team-header">
+          <img class="wager-avatar" src="${getTeamIconUrl(team.name, false)}" alt="${escapeHtml(team.name)}" data-team-avatar="${escapeHtml(team.name)}" />
+          <div class="wager-team-meta">
+            <h3>${escapeHtml(team.name)}</h3>
+            <div class="wager-score-pill">
+              <span class="wager-score-num">${team.score}</span>
+              <span class="wager-score-unit">PTS</span>
+            </div>
+          </div>
+        </div>
+        <div class="wager-console">
+          ${controlsHtml}
+          <div class="wager-stakes-preview"></div>
+        </div>
+      `;
+      const input = card.querySelector(".final-wager-input");
+      const slider = card.querySelector(".wager-slider");
+      syncWagerCardVisuals(card, team.score, input.value);
+
+      if (maxWager > 0) {
+        input.addEventListener("focus", () => {
+          input.select();
+        });
+        input.addEventListener("input", () => {
+          syncWagerCardVisuals(card, team.score, input.value);
+        });
+        input.addEventListener("change", () => {
+          const clamped = Math.max(0, Math.min(maxWager, parseInt(input.value || "0", 10) || 0));
+          input.value = String(clamped);
+          syncWagerCardVisuals(card, team.score, clamped);
+        });
+        if (slider) {
+          slider.addEventListener("input", () => {
+            input.value = slider.value;
+            syncWagerCardVisuals(card, team.score, slider.value);
+          });
+        }
+        card.querySelectorAll(".wager-quick").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            audio.playSfx("button_click");
+            input.value = btn.dataset.val;
+            syncWagerCardVisuals(card, team.score, input.value);
+          });
+        });
+      }
+      grid.appendChild(card);
+    });
+
+    const finalCategory = gs.final_question?.category || "Grand Finale";
+    const sortedTeams = [...(gs.teams || [])].sort((a, b) => b.score - a.score);
+    let standings = "";
+    if (sortedTeams.length > 0) {
+      const topScore = sortedTeams[0].score;
+      const leaders = sortedTeams.filter((t) => t.score === topScore);
+      const rest = sortedTeams.filter((t) => t.score < topScore);
+      const ptsWord = (n) => (Math.abs(n) === 1 ? "point" : "points");
+      if (leaders.length === sortedTeams.length) {
+        standings = `All teams are tied at ${topScore} ${ptsWord(topScore)}`;
+      } else {
+        const leadPart =
+          leaders.length > 1
+            ? `${formatSpokenList(leaders.map((t) => t.name))} are tied for the lead with ${topScore} ${ptsWord(topScore)}`
+            : `${leaders[0].name} leads with ${topScore} ${ptsWord(topScore)}`;
+        const restParts = rest.map((t) => `${t.name} has ${t.score}`);
+        if (restParts.length === 1) {
+          standings = `${leadPart}, and ${restParts[0]}`;
+        } else if (restParts.length > 1) {
+          standings = `${leadPart}, ${restParts.slice(0, -1).join(", ")}, and ${restParts[restParts.length - 1]}`;
+        } else {
+          standings = leadPart;
+        }
+      }
+    }
+    audio.speak(hostLine("finalWagerIntros", { category: finalCategory, standings }));
+  }
+
+  async function handleLockWagers() {
+    return runSingleFlight(
+      "lockWagers",
+      async () => {
+        audio.playSfx("button_click");
+        audio.stopMusic();
+        const wagers = {};
+        document.querySelectorAll(".final-wager-input").forEach((inp) => {
+          const idx = Number(inp.dataset.teamIdx);
+          const val = Math.max(0, parseInt(inp.value || "0", 10) || 0);
+          wagers[idx] = val;
+        });
+
+        try {
+          const updated = await apiJson("/api/game/final/wagers", {
+            method: "POST",
+            body: JSON.stringify({ wagers }),
+          });
+          state.finalResults = {};
+          applyGameState(updated, { speakQuestion: true });
+        } catch (err) {
+          showToast(err.message);
+        }
+      },
+      ["btn-lock-wagers"]
+    );
+  }
+
+  function renderFinalStageScreen(speakQuestion) {
+    const gs = state.game;
+    const fq = gs.final_question;
+    if (!fq) return;
+
+    renderScoreboard("final-scoreboard-bar");
+    $("final-badge-cat").textContent = fq.category;
+    $("final-badge-diff").textContent = fq.difficulty;
+    $("final-badge-grounded").classList.toggle("hidden", !fq.grounded);
+    $("final-question-text").textContent = fq.question || "";
+
+    if (!gs.final_revealed) {
+      $("final-reveal-panel").classList.add("hidden");
+
+      if (speakQuestion) {
+        audio.stopMusic();
+        $("final-pre-reveal").classList.add("hidden");
+        $("final-question-text").textContent =
+          "🎙️ Head-to-head Final Showdown! Consult quietly with your teammates...";
+        audio.prefetchTts(fq.question);
+        audio.speak(hostLine("finalRuleIntros"), {
+          onDone: () => {
+              if (state.game?.phase !== "final_question" || state.game.final_revealed) return;
+              $("final-question-text").textContent = fq.question || "";
+              $("final-pre-reveal").classList.remove("hidden");
+              audio.speak(fq.question, {
+                onDone: () => {
+                  if (state.game?.phase === "final_question" && !state.game.final_revealed) {
+                    audio.playThinkingTheme();
+                  }
+                },
+              });
+            },
+          }
+        );
+      } else {
+        $("final-pre-reveal").classList.remove("hidden");
+      }
+    } else {
+      $("final-pre-reveal").classList.add("hidden");
+      $("final-reveal-panel").classList.remove("hidden");
+      $("final-answer-text").textContent = fq.answer || "";
+
+      const accWrap = $("final-acceptable-wrap");
+      accWrap.innerHTML = "";
+      if (fq.acceptable_answers?.length) {
+        accWrap.classList.remove("hidden");
+        accWrap.innerHTML = `<span class="muted">Also accept:</span>` + fq.acceptable_answers.map((a) => `<span class="alias-chip">${escapeHtml(a)}</span>`).join("");
+      } else {
+        accWrap.classList.add("hidden");
+      }
+
+      const ffBox = $("final-fun-fact-box");
+      if (fq.fun_fact) {
+        ffBox.classList.remove("hidden");
+        $("final-fun-fact-text").textContent = fq.fun_fact;
+      } else {
+        ffBox.classList.add("hidden");
+      }
+
+      const grid = $("final-grading-grid");
+      grid.innerHTML = "";
+      const gradeCount = (gs.teams || []).length;
+      grid.classList.toggle("grading-teams-3-4", gradeCount === 3 || gradeCount === 4);
+      grid.classList.toggle("grading-teams-5-6", gradeCount >= 5);
+
+      const updateCrownChampionButton = () => {
+        const crownBtn = $("btn-crown-winner");
+        if (!crownBtn) return;
+        const total = (gs.teams || []).length;
+        let scored = 0;
+        for (let i = 0; i < total; i++) {
+          if (typeof state.finalResults[i] === "boolean") scored++;
+        }
+        const allScored = total > 0 && scored === total;
+        crownBtn.disabled = !allScored;
+        crownBtn.textContent = allScored
+          ? "👑 Crown Champion"
+          : `👑 Score All Teams (${scored}/${total})`;
+      };
+
+      gs.teams.forEach((team, idx) => {
+        const resVal = state.finalResults[idx];
+        const card = document.createElement("div");
+        card.className = "final-grade-card";
+        card.style.setProperty("--team-accent", getTeamAccent(idx));
+        card.innerHTML = `
+          <div class="wager-team-header">
+            <img class="wager-avatar" src="${getTeamIconUrl(team.name, false)}" alt="${escapeHtml(team.name)}" data-team-avatar="${escapeHtml(team.name)}" />
+            <div class="podium-name">${escapeHtml(team.name)}</div>
+          </div>
+          <div class="muted">Wager: <strong>${team.wager} pts</strong></div>
+          <div class="grade-toggle-row">
+            <button type="button" class="grade-btn yes ${resVal === true ? "active" : ""}">✓ +${team.wager}</button>
+            <button type="button" class="grade-btn no ${resVal === false ? "active" : ""}">✗ -${team.wager}</button>
+          </div>
+        `;
+        const yesBtn = card.querySelector(".grade-btn.yes");
+        const noBtn = card.querySelector(".grade-btn.no");
+        yesBtn.onclick = () => {
+          audio.playSfx("button_click");
+          state.finalResults[idx] = true;
+          yesBtn.classList.add("active");
+          noBtn.classList.remove("active");
+          updateCrownChampionButton();
+        };
+        noBtn.onclick = () => {
+          audio.playSfx("button_click");
+          state.finalResults[idx] = false;
+          noBtn.classList.add("active");
+          yesBtn.classList.remove("active");
+          updateCrownChampionButton();
+        };
+        grid.appendChild(card);
+      });
+      updateCrownChampionButton();
+    }
+  }
+
+  async function handleFinalReveal() {
+    return runSingleFlight(
+      "finalReveal",
+      async () => {
+        if (!state.game || state.game.phase !== "final_question" || state.game.final_revealed) return;
+        audio.stopMusic();
+        audio.stopTts();
+        audio.playSfx("button_click");
+        try {
+          const updated = await apiJson("/api/game/final/reveal", { method: "POST" });
+          applyGameState(updated);
+          const fq = updated.final_question;
+          if (fq) {
+            const readFacts = state.config?.settings?.read_fun_facts ?? true;
+            const speech = readFacts && fq.fun_fact ? `${fq.answer}. ${fq.fun_fact}` : fq.answer;
+            audio.speak(`${hostLine("finalRevealLeadIns")} ${speech}`);
+          }
+        } catch (err) {
+          showToast(err.message);
+        }
+      },
+      ["btn-final-reveal"]
+    );
+  }
+
+  async function handleCrownWinner() {
+    const total = (state.game?.teams || []).length;
+    for (let i = 0; i < total; i++) {
+      if (typeof state.finalResults[i] !== "boolean") {
+        showToast("Please mark every team right or wrong before crowning the champion!", 3000);
+        return;
+      }
+    }
+    return runSingleFlight(
+      "crownWinner",
+      async () => {
+        audio.stopTts();
+        audio.playSfx("achievement");
+        try {
+          const updated = await apiJson("/api/game/final/score", {
+            method: "POST",
+            body: JSON.stringify({ results: state.finalResults }),
+          });
+          applyGameState(updated);
+        } catch (err) {
+          showToast(err.message);
+        }
+      },
+      ["btn-crown-winner"]
+    );
+  }
+
+  // --- Winner Finale & Confetti ---
+  function renderWinnerScreen() {
+    const gs = state.game;
+    audio.stopMusic();
+
+    const winners = gs.winners || [];
+    let finaleSpeech = "What a match! Congratulations to everyone!";
+    if (gs.is_tie && winners.length > 1) {
+      const names = formatSpokenList(winners.map((w) => w.name));
+      $("winner-kicker").textContent = "CO-CHAMPIONS CROWNED";
+      $("winner-headline").textContent = `Tie: ${winners.map((w) => w.name).join(" & ")} (${winners[0].score} pts)!`;
+      finaleSpeech = hostLine("winnerTie", { winners: names, score: winners[0].score });
+    } else if (winners.length === 1) {
+      $("winner-kicker").textContent = "TRIVIA ROYALE CHAMPION";
+      $("winner-headline").textContent = `${winners[0].name} Wins with ${winners[0].score} pts!`;
+      finaleSpeech = hostLine("winnerSingle", {
+        winner: winners[0].name,
+        score: winners[0].score,
+      });
+    } else {
+      $("winner-headline").textContent = "Game Complete!";
+    }
+
+    audio.speak(finaleSpeech, {
+      onDone: () => {
+        if (state.game?.phase === "winner") {
+          audio.playWinnerTheme();
+        }
+      },
+    });
+
+    const sorted = [...gs.teams].sort((a, b) => b.score - a.score);
+    const topScore = sorted.length ? sorted[0].score : 0;
+    const podium = $("winner-podium");
+    podium.classList.toggle("podium-teams-3", sorted.length === 3);
+    podium.classList.toggle("podium-teams-4", sorted.length === 4);
+    podium.classList.toggle("podium-teams-5-6", sorted.length >= 5);
+    podium.innerHTML = sorted
+      .map((t, idx) => {
+        const isFirst = t.score === topScore;
+        const medal = isFirst ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        return `
+          <div class="podium-result-card ${isFirst ? "rank-1" : ""}">
+            <div style="font-size: 1.8rem;">${medal}</div>
+            <img class="podium-result-avatar" src="${getTeamIconUrl(t.name, false)}" alt="${escapeHtml(t.name)}" data-team-avatar="${escapeHtml(t.name)}" />
+            <div class="podium-name">${escapeHtml(t.name)}</div>
+            <div class="podium-score">${t.score} pts</div>
+            <div class="muted" style="margin-top: 6px;">Accuracy: ${t.accuracy}% • Best Streak: ${t.best_streak}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    launchConfetti();
+  }
+
+  function launchConfetti() {
+    const canvas = $("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const palette = ["#fbbf24", "#38bdf8", "#e879f9", "#22c55e", "#f97316", "#ffffff"];
+    const pieces = Array.from({ length: 130 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      w: 6 + Math.random() * 8,
+      h: 4 + Math.random() * 6,
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 2 + Math.random() * 4,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.14,
+    }));
+
+    cancelAnimationFrame(state.confettiId);
+    const tick = () => {
+      if (!$("screen-winner").classList.contains("active")) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        state.confettiId = null;
+        return;
+      }
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > canvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+      state.confettiId = requestAnimationFrame(tick);
+    };
+    state.confettiId = requestAnimationFrame(tick);
+  }
+
+  // --- Settings Modal ---
+  function populateModelSelects(geminiList, mistralList) {
+    const gSel = $("cfg-gemini-model");
+    const mSel = $("cfg-mistral-model");
+    const currentG = state.config?.settings?.gemini_model;
+    const currentM = state.config?.settings?.mistral_model;
+
+    gSel.innerHTML = "";
+    const gOptions = [...(geminiList || [])];
+    if (currentG && !gOptions.some((o) => o.id === currentG)) {
+      gOptions.unshift({ id: currentG, label: currentG });
+    }
+    gOptions.forEach((opt) => {
+      const o = document.createElement("option");
+      o.value = opt.id;
+      o.textContent = opt.label || opt.id;
+      gSel.appendChild(o);
+    });
+    if (currentG) gSel.value = currentG;
+
+    mSel.innerHTML = "";
+    const mOptions = [...(mistralList || [])];
+    if (currentM && !mOptions.some((o) => o.id === currentM)) {
+      mOptions.unshift({ id: currentM, label: currentM });
+    }
+    mOptions.forEach((opt) => {
+      const o = document.createElement("option");
+      o.value = opt.id;
+      o.textContent = opt.label || opt.id;
+      mSel.appendChild(o);
+    });
+    if (currentM) mSel.value = currentM;
+
+    const tSel = $("cfg-tts-model");
+    if (tSel) {
+      const currentT = state.config?.settings?.tts_model;
+      tSel.innerHTML = "";
+      const tOptions = [...(state.config?.tts_model_presets || [])];
+      if (currentT && !tOptions.some((o) => o.id === currentT)) {
+        tOptions.unshift({ id: currentT, label: currentT });
+      }
+      tOptions.forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt.id;
+        o.textContent = opt.label || opt.id;
+        tSel.appendChild(o);
+      });
+      if (currentT) tSel.value = currentT;
+    }
+  }
+
+  function updateLlmSummaryPill() {
+    const pill = $("llm-summary-pill");
+    if (!pill) return;
+    const modalOpen = !$("modal-settings")?.classList.contains("hidden");
+    const zeroToken = modalOpen && $("cfg-zero-token")
+      ? Boolean($("cfg-zero-token").checked)
+      : isZeroTokenMode();
+    if (zeroToken) {
+      pill.textContent = "🛡️ Zero-Token Mode Active • Live AI Paused";
+      return;
+    }
+    const provider = $("cfg-provider")?.value || state.config?.settings?.primary_provider || "gemini";
+    const modelId =
+      provider === "mistral"
+        ? $("cfg-mistral-model")?.value || state.config?.settings?.mistral_model
+        : $("cfg-gemini-model")?.value || state.config?.settings?.gemini_model;
+    const providerLabel = provider === "mistral" ? "Mistral" : "Google Gemini";
+    const hasKey =
+      provider === "mistral"
+        ? Boolean(state.config?.has_mistral_key || $("cfg-mistral-key")?.value.trim())
+        : Boolean(state.config?.has_gemini_key || $("cfg-gemini-key")?.value.trim());
+    pill.textContent = `${providerLabel} • ${formatModelDisplayName(modelId)} • ${hasKey ? "Key ✓" : "Key Missing"}`;
+  }
+
+  async function testBilingualVoice() {
+    const statusEl = $("voice-test-status");
+    const btn = $("btn-test-voice");
+    const engine = $("cfg-tts-engine")?.value || audio.voiceEngine || "gemini-kore";
+    if (engine === "off") {
+      if (statusEl) statusEl.textContent = "Voice is muted — pick an announcer voice above to test.";
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = "Generating bilingual English & French sample...";
+    try {
+      // Save chosen TTS model first if changed so the live test reflects it
+      const chosenModel = $("cfg-tts-model")?.value;
+      if (chosenModel && chosenModel !== state.config?.settings?.tts_model) {
+        const updated = await apiJson("/api/config", {
+          method: "POST",
+          body: JSON.stringify({ tts_model: chosenModel }),
+        });
+        state.config = updated;
+      }
+
+      const sampleText =
+        'Next up in French Culture: Which Parisian museum houses the Mona Lisa — le "Musée du Louvre", or the "Château de Versailles"?';
+      const resp = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: sampleText, engine }),
+      });
+      if (!resp.ok) {
+        throw new Error(`TTS error (${resp.status})`);
+      }
+      const source = resp.headers.get("X-TTS-Source") || "local";
+      const modelUsed = resp.headers.get("X-TTS-Model") || source;
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      audio.stopTts();
+      const el = new Audio(url);
+      el.onended = () => URL.revokeObjectURL(url);
+      el.onerror = () => URL.revokeObjectURL(url);
+      await el.play();
+
+      if (statusEl) {
+        if (source === "ai") {
+          statusEl.textContent = `✓ Played via ${modelUsed} (Bilingual AI)`;
+        } else if (source === "fallback") {
+          statusEl.textContent = "⚠️ Gemini TTS unavailable — fell back to English-only Kokoro";
+        } else if (isZeroTokenMode()) {
+          statusEl.textContent = "🛡️ Zero-Token Mode active — played via local offline Kokoro (0 API tokens)";
+        } else {
+          statusEl.textContent = "Played via Offline Local Voice (English-only — pick a Gemini AI voice for French!)";
+        }
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `✗ Voice test failed: ${err.message}`;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function openSettingsModal(opts = {}) {
+    const cfg = state.config;
+    if (!cfg) return;
+    const expandLlm = Boolean(opts && opts.expandLlm === true);
+    $("cfg-provider").value = cfg.settings.primary_provider;
+    populateModelSelects(cfg.gemini_presets, cfg.mistral_presets);
+    const voiceSel = $("cfg-tts-engine");
+    const navVoiceSel = $("select-voice");
+    if (voiceSel && navVoiceSel) {
+      voiceSel.innerHTML = navVoiceSel.innerHTML;
+      voiceSel.value = audio.voiceEngine || cfg.settings.tts_engine || "gemini-kore";
+    }
+    $("cfg-grounding").checked = Boolean(cfg.settings.use_search_grounding);
+    $("cfg-read-facts").checked = Boolean(cfg.settings.read_fun_facts);
+    $("cfg-team-icons").checked = cfg.settings.enable_team_icons !== false;
+    if ($("cfg-zero-token")) {
+      $("cfg-zero-token").checked = Boolean(cfg.settings.zero_token_mode);
+    }
+    const themeSel = $("cfg-mascot-theme");
+    if (themeSel) {
+      if (Array.isArray(cfg.mascot_themes) && cfg.mascot_themes.length) {
+        themeSel.innerHTML = cfg.mascot_themes
+          .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.label)}</option>`)
+          .join("");
+      }
+      themeSel.value = cfg.settings.mascot_theme || "vintage_pub";
+    }
+    const hostSel = $("cfg-host-personality");
+    if (hostSel) {
+      if (Array.isArray(cfg.host_personalities) && cfg.host_personalities.length) {
+        hostSel.innerHTML = cfg.host_personalities
+          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
+          .join("");
+      }
+      hostSel.value = cfg.settings.host_personality || "wildcard";
+    }
+    $("cfg-gemini-key").value = "";
+    $("cfg-mistral-key").value = "";
+    $("badge-gemini-key").textContent = cfg.has_gemini_key ? "Configured ✓" : "Not set";
+    $("badge-gemini-key").className = `key-status ${cfg.has_gemini_key ? "ok" : "missing"}`;
+    $("badge-mistral-key").textContent = cfg.has_mistral_key ? "Configured ✓" : "Not set";
+    $("badge-mistral-key").className = `key-status ${cfg.has_mistral_key ? "ok" : "missing"}`;
+    $("cfg-history-count").textContent = String(cfg.history_count || 0);
+    $("live-models-status").textContent = "";
+    $("settings-save-status").textContent = "";
+    if ($("voice-test-status")) {
+      $("voice-test-status").textContent = "Tests bilingual English & French pronunciation";
+    }
+    $("connection-test-results").classList.add("hidden");
+    $("connection-test-results").innerHTML = "";
+    const drawer = $("llm-settings-drawer");
+    if (drawer) drawer.open = expandLlm;
+    const pronDrawer = $("pronunciation-lab-drawer");
+    if (pronDrawer) pronDrawer.open = false;
+    loadPronunciationRules();
+    updateLlmSummaryPill();
+    $("modal-settings").classList.remove("hidden");
+  }
+
+  async function loadPronunciationRules() {
+    try {
+      const data = await apiJson("/api/pronunciations");
+      renderPronunciationRules(data);
+    } catch (_) {}
+  }
+
+  function renderPronunciationRules(data) {
+    const userRules = Array.isArray(data?.user_rules) ? data.user_rules : [];
+    const builtinCount = Number(data?.builtin_offline_count || 0) + Number(data?.builtin_all_count || 0);
+    const pill = $("pron-summary-pill");
+    if (pill) {
+      pill.textContent = `${builtinCount} Preloaded • ${userRules.length} Custom`;
+    }
+    const list = $("pron-rules-list");
+    if (!list) return;
+    if (!userRules.length) {
+      list.innerHTML = `<div class="muted small-note">No custom overrides added yet — ${builtinCount} audited offline rules are already active.</div>`;
+      return;
+    }
+    list.innerHTML = "";
+    userRules.forEach((rule) => {
+      const row = document.createElement("div");
+      row.className = "pron-rule-item";
+      const scopeLabel = rule.scope === "all" ? "All Voices" : "Offline";
+      row.innerHTML = `
+        <div class="pron-rule-meta">
+          <strong>${escapeHtml(rule.source)}</strong>
+          <span class="muted">→</span>
+          <span>${escapeHtml(rule.spoken)}</span>
+          <span class="pron-rule-scope">${scopeLabel}</span>
+        </div>
+        <div class="pron-rule-actions">
+          <button type="button" class="btn btn-xs btn-ghost pron-play-btn" title="Listen in Kokoro">▶</button>
+          <button type="button" class="btn btn-xs btn-danger pron-del-btn" title="Remove rule">✕</button>
+        </div>
+      `;
+      row.querySelector(".pron-play-btn").addEventListener("click", () => {
+        previewPronunciation({ text: rule.source, source: rule.source, spoken: rule.spoken, scope: rule.scope });
+      });
+      row.querySelector(".pron-del-btn").addEventListener("click", async () => {
+        try {
+          const updated = await apiJson(`/api/pronunciations?source=${encodeURIComponent(rule.source)}`, {
+            method: "DELETE",
+          });
+          audio.prefetched.clear();
+          renderPronunciationRules(updated);
+          if ($("pron-status")) $("pron-status").textContent = `Removed "${rule.source}".`;
+        } catch (err) {
+          if ($("pron-status")) $("pron-status").textContent = `Error: ${err.message}`;
+        }
+      });
+      list.appendChild(row);
+    });
+  }
+
+  async function previewPronunciation(override = null) {
+    const statusEl = $("pron-status");
+    const source = override ? override.source : ($("pron-source")?.value || "").trim();
+    const spoken = override ? override.spoken : ($("pron-spoken")?.value || "").trim();
+    const scope = override ? override.scope : ($("pron-scope")?.value || "offline");
+    const sample = override ? override.text : ($("pron-sample")?.value || "").trim() || source || spoken;
+    if (!sample) {
+      if (statusEl) statusEl.textContent = "Enter a word, phrase, or test sentence first.";
+      return;
+    }
+    if (statusEl) statusEl.textContent = "Synthesizing Kokoro preview...";
+    try {
+      const resp = await fetch("/api/pronunciations/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: sample,
+          source,
+          spoken,
+          scope,
+          engine: $("cfg-tts-engine")?.value || audio.voiceEngine || "uncle-buck",
+        }),
+      });
+      if (!resp.ok) throw new Error(`Preview error (${resp.status})`);
+      const spokenHeader = decodeURIComponent(resp.headers.get("X-Spoken-Preview") || "");
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      audio.stopTts();
+      const el = new Audio(url);
+      el.onended = () => URL.revokeObjectURL(url);
+      el.onerror = () => URL.revokeObjectURL(url);
+      await el.play();
+      if (statusEl) {
+        statusEl.textContent = spokenHeader ? `▶ Spoke: "${spokenHeader}"` : "▶ Played preview.";
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `✗ ${err.message}`;
+    }
+  }
+
+  async function savePronunciationRule() {
+    const statusEl = $("pron-status");
+    const source = ($("pron-source")?.value || "").trim();
+    const spoken = ($("pron-spoken")?.value || "").trim();
+    const scope = $("pron-scope")?.value || "offline";
+    if (!source || !spoken) {
+      if (statusEl) statusEl.textContent = "Enter both a word/phrase and how it should be spoken.";
+      return;
+    }
+    try {
+      const updated = await apiJson("/api/pronunciations", {
+        method: "POST",
+        body: JSON.stringify({ source, spoken, scope }),
+      });
+      audio.prefetched.clear();
+      renderPronunciationRules(updated);
+      if ($("pron-source")) $("pron-source").value = "";
+      if ($("pron-spoken")) $("pron-spoken").value = "";
+      if ($("pron-sample")) $("pron-sample").value = "";
+      if (statusEl) statusEl.textContent = `✓ Saved "${source}" → "${spoken}" (active immediately).`;
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `✗ ${err.message}`;
+    }
+  }
+
+  async function testConnections() {
+    const box = $("connection-test-results");
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="muted">Testing Gemini and Mistral connections...</div>`;
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    const payload = {
+      gemini_model: $("cfg-gemini-model").value,
+      mistral_model: $("cfg-mistral-model").value,
+    };
+    const gKey = $("cfg-gemini-key").value.trim();
+    const mKey = $("cfg-mistral-key").value.trim();
+    if (gKey) payload.GEMINI_API_KEY = gKey;
+    if (mKey) payload.MISTRAL_API_KEY = mKey;
+
+    try {
+      const res = await apiJson("/api/config/test", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      const rows = [
+        { name: "Gemini", info: res.gemini },
+        { name: "Mistral", info: res.mistral },
+      ];
+      box.innerHTML = rows
+        .map(({ name, info }) => {
+          const ok = Boolean(info?.ok);
+          const statusCls = ok ? "conn-ok" : "conn-err";
+          const icon = ok ? "✓" : "✗";
+          return `<div class="conn-test-row">
+            <span class="${statusCls}">${icon} ${name} (${escapeHtml(info?.model || "")})</span>
+            <span class="muted">${escapeHtml(info?.detail || "")}</span>
+          </div>`;
+        })
+        .join("");
+    } catch (err) {
+      box.innerHTML = `<div class="conn-err">✗ Connection test failed: ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function saveSettings() {
+    const chosenVoice = $("cfg-tts-engine")?.value;
+    const prevZeroToken = isZeroTokenMode();
+    const payload = {
+      primary_provider: $("cfg-provider").value,
+      gemini_model: $("cfg-gemini-model").value,
+      mistral_model: $("cfg-mistral-model").value,
+      tts_engine: chosenVoice || audio.voiceEngine,
+      tts_model: $("cfg-tts-model")?.value,
+      use_search_grounding: $("cfg-grounding").checked,
+      read_fun_facts: $("cfg-read-facts").checked,
+      enable_team_icons: $("cfg-team-icons").checked,
+      mascot_theme: $("cfg-mascot-theme")?.value,
+      host_personality: $("cfg-host-personality")?.value,
+      zero_token_mode: Boolean($("cfg-zero-token")?.checked),
+    };
+    const gKey = $("cfg-gemini-key").value.trim();
+    const mKey = $("cfg-mistral-key").value.trim();
+    if (gKey) payload.GEMINI_API_KEY = gKey;
+    if (mKey) payload.MISTRAL_API_KEY = mKey;
+
+    try {
+      const updated = await apiJson("/api/config", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      state.config = updated;
+      if (chosenVoice) {
+        audio.voiceEngine = chosenVoice;
+        if ($("select-voice")) $("select-voice").value = chosenVoice;
+      }
+      audio.prefetched.clear();
+      state.setup.useSearchGrounding = updated.settings.use_search_grounding;
+      const prevTheme = state.setup.mascotTheme;
+      state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
+      $("toggle-grounding").checked = state.setup.useSearchGrounding;
+      updateZeroTokenUi();
+      if (prevTheme !== state.setup.mascotTheme && !updated.settings.zero_token_mode) {
+        triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
+      }
+      if (prevZeroToken !== Boolean(updated.settings.zero_token_mode)) {
+        showToast(
+          updated.settings.zero_token_mode
+            ? "🛡️ Zero-Token Mode enabled (0 API tokens)"
+            : "✨ Live AI re-enabled (Zero-Token Mode off)",
+          3200
+        );
+      }
+      $("settings-save-status").textContent = "Saved ✓";
+      setTimeout(() => $("modal-settings").classList.add("hidden"), 450);
+    } catch (err) {
+      $("settings-save-status").textContent = `Error: ${err.message}`;
+    }
+  }
+
+  async function fetchLiveModels() {
+    $("live-models-status").textContent = "Querying Gemini API for available models...";
+    try {
+      const res = await apiJson("/api/models?refresh=true");
+      if (res.live_error) {
+        $("live-models-status").textContent = res.live_error;
+        return;
+      }
+      const merged = [...(res.live_gemini || [])];
+      (res.gemini_presets || []).forEach((p) => {
+        if (!merged.some((m) => m.id === p.id)) merged.push(p);
+      });
+      populateModelSelects(merged, res.mistral_presets);
+      $("live-models-status").textContent = `Loaded ${res.live_gemini.length} live Gemini models.`;
+    } catch (err) {
+      $("live-models-status").textContent = `Failed: ${err.message}`;
+    }
+  }
+
+  // --- Wire Events & Initialize ---
+  function bindEvents() {
+    // Intro
+    $("btn-start-music").addEventListener("click", async () => {
+      const ok = await audio.playIntroTheme();
+      if (ok) $("btn-start-music").classList.add("hidden");
+    });
+    $("btn-enter-studio").addEventListener("click", enterStudioFromIntro);
+    $("btn-intro-settings").addEventListener("click", openSettingsModal);
+
+    // HUD
+    $("btn-home").addEventListener("click", async () => {
+      audio.playSfx("button_click");
+      if (state.game && state.game.phase !== "idle" && state.game.phase !== "winner") {
+        if (!confirm("Return to setup and end the current match?")) return;
+      }
+      stopTimer();
+      stopPrefetchPolling();
+      audio.stopTts();
+      audio.stopMusic();
+      await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
+      state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
+      state.game = null;
+      updateUndoScoreButton();
+      showScreen("screen-setup");
+      setWizardStep(1);
+    });
+
+    $("btn-undo-score")?.addEventListener("click", handleUndoScore);
+    $("zero-token-pill")?.addEventListener("click", handleZeroTokenPillClick);
+    $("cfg-zero-token")?.addEventListener("change", updateLlmSummaryPill);
+
+    $("select-voice").addEventListener("change", async (e) => {
+      audio.voiceEngine = e.target.value;
+      audio.prefetched.clear();
+      audio.playSfx("button_click");
+      await apiJson("/api/config", {
+        method: "POST",
+        body: JSON.stringify({ tts_engine: audio.voiceEngine }),
+      }).catch(() => {});
+      showToast(`Voice set to ${e.target.options[e.target.selectedIndex].text}`);
+      renderStep1ShowPreview();
+    });
+
+    $("btn-music-toggle").addEventListener("click", () => {
+      const muted = audio.toggleMusicMute();
+      $("music-icon").textContent = muted ? "🔇" : "🎵";
+      $("btn-music-toggle").classList.toggle("muted-off", muted);
+    });
+
+    $("btn-sfx-toggle").addEventListener("click", () => {
+      const muted = audio.toggleSfxMute();
+      $("sfx-icon").textContent = muted ? "🔕" : "🔊";
+      $("btn-sfx-toggle").classList.toggle("muted-off", muted);
+    });
+
+    $("btn-fullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    $("btn-settings").addEventListener("click", () => openSettingsModal({ expandLlm: false }));
+    $("btn-fix-ai-keys").addEventListener("click", () => openSettingsModal({ expandLlm: true }));
+    if ($("btn-test-voice")) {
+      $("btn-test-voice").addEventListener("click", testBilingualVoice);
+    }
+    $("btn-pron-listen")?.addEventListener("click", () => previewPronunciation());
+    $("btn-pron-save")?.addEventListener("click", savePronunciationRule);
+    ["cfg-provider", "cfg-gemini-model", "cfg-mistral-model"].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("change", updateLlmSummaryPill);
+    });
+    $("btn-dismiss-fallback").addEventListener("click", () => {
+      state.fallbackBannerDismissed = true;
+      $("ai-fallback-banner").classList.add("hidden");
+    });
+    $("btn-close-settings").addEventListener("click", () => $("modal-settings").classList.add("hidden"));
+    $("modal-mascot-zoom").addEventListener("click", closeMascotZoom);
+    $("mascot-zoom-card")?.addEventListener("click", (e) => {
+      if (state.mascotZoomCandidate) {
+        e.stopPropagation();
+      }
+    });
+    $("btn-mascot-zoom-prev")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepMascotZoomCandidate(-1);
+    });
+    $("btn-mascot-zoom-next")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepMascotZoomCandidate(1);
+    });
+    $("btn-mascot-zoom-accept")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      acceptMascotZoomCandidate();
+    });
+    $("btn-mascot-zoom-reject")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.playSfx("button_click");
+      closeMascotZoom();
+    });
+    const openPickerZoom = () => {
+      const idx = state.mascotPickerTeamIdx || 0;
+      const teamName = getSetupTeamDisplayName(idx);
+      const previewSrc = $("mascot-picker-preview")?.src || "";
+      openMascotZoom(teamName, previewSrc);
+    };
+    $("mascot-picker-preview")?.addEventListener("click", openPickerZoom);
+    $("btn-mascot-picker-zoom")?.addEventListener("click", openPickerZoom);
+    if ($("btn-close-mascot-picker")) {
+      $("btn-close-mascot-picker").addEventListener("click", () => $("modal-mascot-picker").classList.add("hidden"));
+    }
+    if ($("btn-mascot-custom-gen")) {
+      $("btn-mascot-custom-gen").addEventListener("click", async () => {
+        const idx = state.mascotPickerTeamIdx || 0;
+        const teamName = getSetupTeamDisplayName(idx);
+        const customPrompt = ($("mascot-custom-prompt")?.value || "").trim();
+        state.setup.mascotPrompts[idx] = customPrompt;
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[idx] = false;
+        }
+        const rowInp = document.querySelector(`.team-mascot-prompt-input[data-team-idx="${idx}"]`);
+        if (rowInp) rowInp.value = customPrompt;
+        const statusEl = $("mascot-picker-status");
+        if (statusEl) statusEl.textContent = "Generating custom mascot...";
+        $("mascot-picker-preview").classList.add("loading");
+        await triggerTeamIconPrefetch([{ teamIdx: idx, name: teamName, prompt: customPrompt }], true);
+        $("mascot-picker-preview").classList.remove("loading");
+        $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
+        if (statusEl) statusEl.textContent = "✓ Mascot updated & saved to this team!";
+      });
+    }
+    if ($("mascot-custom-prompt")) {
+      $("mascot-custom-prompt").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("btn-mascot-custom-gen")?.click();
+        }
+      });
+    }
+    if ($("btn-mascot-reset-auto")) {
+      $("btn-mascot-reset-auto").addEventListener("click", async () => {
+        const idx = state.mascotPickerTeamIdx || 0;
+        const teamName = getSetupTeamDisplayName(idx);
+        state.setup.mascotPrompts[idx] = "";
+        if (state.setup.pendingMascotPrompts) {
+          state.setup.pendingMascotPrompts[idx] = false;
+        }
+        if ($("mascot-custom-prompt")) $("mascot-custom-prompt").value = "";
+        const rowInp = document.querySelector(`.team-mascot-prompt-input[data-team-idx="${idx}"]`);
+        if (rowInp) rowInp.value = "";
+        await apiJson("/api/team-icons/assign", {
+          method: "POST",
+          body: JSON.stringify({ team_name: teamName, clear: true }),
+        }).catch(() => {});
+        const key = teamName.toLowerCase();
+        state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+        await fetchAndStoreMascot(teamName, false);
+        $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
+        $("mascot-picker-status").textContent = `Reverted to auto mascot for ${teamName}.`;
+      });
+    }
+    $("btn-save-settings").addEventListener("click", saveSettings);
+    $("btn-test-connections").addEventListener("click", testConnections);
+    $("btn-fetch-models").addEventListener("click", fetchLiveModels);
+    $("btn-clear-history").addEventListener("click", async () => {
+      const res = await apiJson("/api/history", { method: "DELETE" });
+      $("cfg-history-count").textContent = String(res.history_count || 0);
+      showToast("Question history cleared");
+    });
+
+    // Stepper & Setup Step 1
+    document.querySelectorAll(".step-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        const nextStep = Number(tab.dataset.step);
+        if (nextStep === 2 && state.setup.step === 1) {
+          triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
+        }
+        setWizardStep(nextStep);
+      });
+    });
+
+    document.querySelectorAll("#rounds-pills .choice-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        document.querySelectorAll("#rounds-pills .choice-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        const val = Number(pill.dataset.rounds);
+        state.setup.numRounds = val;
+        $("input-rounds").value = String(val);
+        renderStep1ShowPreview();
+      });
+    });
+
+    $("input-rounds").addEventListener("input", (e) => {
+      const val = Math.max(1, Math.min(25, Number(e.target.value) || 5));
+      state.setup.numRounds = val;
+      document.querySelectorAll("#rounds-pills .choice-pill").forEach((p) => {
+        p.classList.toggle("active", Number(p.dataset.rounds) === val);
+      });
+      renderStep1ShowPreview();
+    });
+
+    document.querySelectorAll("#team-count-pills .choice-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        document.querySelectorAll("#team-count-pills .choice-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.setup.numTeams = Number(pill.dataset.teams);
+        renderTeamInputs();
+      });
+    });
+
+    $("btn-generate-icons").addEventListener("click", async () => {
+      audio.playSfx("button_click");
+      state.mascotsGenerated = true;
+      updateTeamActionLabels();
+      document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.add("loading"));
+      document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.add("generating"));
+      try {
+        await triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
+      } finally {
+        document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
+        document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
+      }
+    });
+
+    $("btn-fun-names").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      state.funNamesGenerated = true;
+      state.mascotsGenerated = true;
+      const shuffled = [...FUN_TEAM_NAMES].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < state.setup.numTeams; i++) {
+        state.setup.teamNames[i] = shuffled[i % shuffled.length];
+      }
+      renderTeamInputs();
+    });
+
+    document.querySelectorAll("#format-mode-cards .mode-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        document.querySelectorAll("#format-mode-cards .mode-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        state.setup.formatMode = card.dataset.format;
+      });
+    });
+
+    document.querySelectorAll("#timer-pills .choice-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        document.querySelectorAll("#timer-pills .choice-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.setup.timerSeconds = Number(pill.dataset.timer);
+        renderStep1ShowPreview();
+      });
+    });
+
+    $("toggle-grounding").addEventListener("change", (e) => {
+      state.setup.useSearchGrounding = e.target.checked;
+    });
+
+    $("btn-step1-next").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
+      setWizardStep(2, { fromStep1: true });
+    });
+
+    // Setup Step 2
+    // Suppress slot blur-commit when clicking category chips/buttons so live filtering never commits partial filter text
+    $("categories-groups")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("custom-cats-row")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-random-team-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-random-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-clear-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-step2-prev")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-step2-next")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+
+    $("btn-random-team-cats")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      flushUncommittedDraftInputs({ announce: false });
+      syncTeamPicksArray();
+      const t = state.setup.activeDraftTeam;
+      const teamName = getSetupTeamDisplayName(t);
+      const allCats = (state.categoriesData && state.categoriesData.all) || [];
+      const available = allCats.filter((c) => !findCategoryOwner(c));
+      const newlyPicked = [];
+      while (state.setup.teamPicks[t].length < 3 && available.length > 0) {
+        const pickIdx = Math.floor(Math.random() * available.length);
+        const chosen = available.splice(pickIdx, 1)[0];
+        state.setup.teamPicks[t].push(chosen);
+        newlyPicked.push(chosen);
+      }
+      const nextOpen = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .findIndex((arr) => arr.length < 3);
+      state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
+      renderCategories();
+      const quip = hostLine("randomFillQuips");
+      const spoken = newlyPicked.length
+        ? `${quip} ${formatRandomCategorySummary(teamName, newlyPicked)}.`
+        : `${teamName} already has 3 selections.`;
+      speakCategorySelection(spoken, t);
+    });
+
+    $("btn-random-cats")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      flushUncommittedDraftInputs({ announce: false });
+      syncTeamPicksArray();
+      const beforeCounts = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .map((arr) => arr.length);
+      const pool = [...(state.categoriesData.all || [])].sort(() => Math.random() - 0.5);
+      for (const candidate of pool) {
+        const allFilled = state.setup.teamPicks
+          .slice(0, state.setup.numTeams)
+          .every((arr) => arr.length >= 3);
+        if (allFilled) break;
+        if (!findCategoryOwner(candidate)) {
+          addCategoryPick(candidate);
+        }
+      }
+      renderCategories();
+      const teamSummaries = [];
+      for (let t = 0; t < state.setup.numTeams; t++) {
+        const added = (state.setup.teamPicks[t] || []).slice(beforeCounts[t]);
+        if (added.length > 0) {
+          teamSummaries.push(
+            formatRandomCategorySummary(getSetupTeamDisplayName(t), added, {
+              multiTeam: state.setup.numTeams > 1,
+            })
+          );
+        }
+      }
+      const quip = hostLine("randomFillQuips");
+      const poolOutro =
+        teamSummaries.length > 1 ? " All shuffled into tonight's shared pool." : "";
+      audio.speak(
+        teamSummaries.length ? `${quip} ${teamSummaries.join(". ")}.${poolOutro}` : quip
+      );
+    });
+
+    $("btn-clear-cats").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      state.setup.teamPicks = Array.from({ length: state.setup.numTeams }, () => []);
+      state.setup.activeDraftTeam = 0;
+      renderCategories();
+    });
+
+    $("toggle-default-bank").addEventListener("change", (e) => {
+      state.setup.useDefaultBank = e.target.checked;
+      updateCategoryDraftOfflineLock();
+      renderCategories();
+      renderLaunchSummary();
+    });
+
+    $("btn-step2-prev").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(1);
+    });
+    $("btn-step2-next").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(3);
+    });
+
+    // Setup Step 3
+    document.querySelectorAll("#difficulty-cards .diff-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        const diff = card.dataset.diff;
+        if (state.setup.difficulties.has(diff)) {
+          if (state.setup.difficulties.size > 1) {
+            state.setup.difficulties.delete(diff);
+          }
+        } else {
+          state.setup.difficulties.add(diff);
+        }
+        document.querySelectorAll("#difficulty-cards .diff-card").forEach((c) => {
+          c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
+        });
+        renderLaunchSummary();
+        speakDifficultySelection();
+      });
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        state.setup.difficulties = new Set(btn.dataset.diffs.split(","));
+        document.querySelectorAll("#difficulty-cards .diff-card").forEach((c) => {
+          c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
+        });
+        renderLaunchSummary();
+        speakDifficultySelection();
+      });
+    });
+
+    $("btn-step3-prev").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(2);
+    });
+    $("btn-launch-game").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
+      launchGame();
+    });
+
+    // Gameplay Controls
+    $("btn-timer-pause").addEventListener("click", toggleTimerPause);
+    $("btn-next-clue").addEventListener("click", handleNextClue);
+    $("btn-reveal-answer").addEventListener("click", handleRevealAnswer);
+    $("btn-skip-question").addEventListener("click", handleSkipQuestion);
+    $("btn-replay-tts").addEventListener("click", () => {
+      const q = state.game?.question;
+      if (!q) return;
+      const text = state.game.revealed ? q.answer : buildQuestionSpeechText(q);
+      audio.speak(text);
+    });
+
+    $("btn-mark-correct").addEventListener("click", (e) => handleScore(true, null, e.currentTarget));
+    $("btn-mark-wrong").addEventListener("click", (e) => handleScore(false, null, e.currentTarget));
+    $("btn-google-check").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+    $("btn-give-it-to-them").addEventListener("click", (e) => handleScore(true, null, e.currentTarget));
+    $("btn-confirm-timeout-zero").addEventListener("click", (e) => handleScore(false, null, e.currentTarget));
+    $("btn-google-check-timeout").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+    $("btn-skip-fact-next").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      advanceAfterAutoScore();
+    });
+    $("btn-google-check-auto").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+    $("btn-google-check-closest").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+
+    $("btn-closest-confirm").addEventListener("click", (e) => {
+      const picks = Array.from(state.closestWinnerPicks);
+      if (picks.length === 0) {
+        showToast("Select the winning team above first (or click No Winner)!");
+        return;
+      }
+      handleScore(true, picks, e.currentTarget);
+    });
+    $("btn-closest-none").addEventListener("click", (e) => handleScore(false, [], e.currentTarget));
+
+    // Final Round
+    if ($("btn-toggle-wager-mask")) {
+      $("btn-toggle-wager-mask").addEventListener("click", () => {
+        audio.playSfx("button_click");
+        state.wagersMasked = !state.wagersMasked;
+        applyWagerMaskState();
+      });
+    }
+    $("btn-lock-wagers").addEventListener("click", handleLockWagers);
+    $("btn-final-reveal").addEventListener("click", handleFinalReveal);
+    $("btn-final-replay").addEventListener("click", () => {
+      const fq = state.game?.final_question;
+      if (!fq) return;
+      audio.speak(state.game.final_revealed ? fq.answer : fq.question);
+    });
+    $("btn-final-google").addEventListener("click", () => openGoogleFactCheck(state.game?.final_question?.question));
+    $("btn-crown-winner").addEventListener("click", handleCrownWinner);
+
+    // Winner Finale
+    $("btn-play-again-same").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      audio.stopMusic();
+      const names = (state.game?.teams || []).map((t) => t.name);
+      launchGame(names.length ? names : null);
+    });
+    $("btn-play-again-new-cats").addEventListener("click", async () => {
+      audio.playSfx("button_click");
+      audio.stopMusic();
+      stopConfetti();
+      const names = (state.game?.teams || []).map((t) => t.name);
+      if (names.length) {
+        state.setup.numTeams = names.length;
+        state.setup.teamNames = [...names];
+      }
+      state.setup.teamPicks = Array.from({ length: state.setup.numTeams }, () => []);
+      state.setup.activeDraftTeam = 0;
+      await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
+      state.game = null;
+      renderTeamInputs();
+      renderCategories();
+      showScreen("screen-setup");
+      setWizardStep(2);
+    });
+    $("btn-new-setup").addEventListener("click", async () => {
+      audio.playSfx("button_click");
+      audio.stopMusic();
+      stopConfetti();
+      await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
+      state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
+      state.game = null;
+      updateUndoScoreButton();
+      showScreen("screen-setup");
+      setWizardStep(1);
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = (document.activeElement?.tagName || "").toUpperCase();
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (!$("modal-mascot-zoom").classList.contains("hidden")) {
+        if (e.key === "Escape") {
+          closeMascotZoom();
+        } else if (state.mascotZoomCandidate) {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepMascotZoomCandidate(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepMascotZoomCandidate(1);
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            acceptMascotZoomCandidate();
+          }
+        }
+        return;
+      }
+      if (!$("modal-mascot-picker").classList.contains("hidden")) {
+        if (e.key === "Escape") $("modal-mascot-picker").classList.add("hidden");
+        return;
+      }
+      if (!$("modal-settings").classList.contains("hidden")) {
+        if (e.key === "Escape") $("modal-settings").classList.add("hidden");
+        return;
+      }
+
+      if ($("screen-intro").classList.contains("active")) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          enterStudioFromIntro();
+        }
+        return;
+      }
+
+      if (inInput) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "m") {
+        $("btn-music-toggle").click();
+      } else if (key === "f") {
+        $("btn-fullscreen").click();
+      } else if (state.game?.phase === "playing") {
+        if (!state.game.revealed) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleRevealAnswer();
+          } else if (
+            state.game.question?.question_type === "multiple_choice" &&
+            ["a", "b", "c", "d"].includes(key)
+          ) {
+            const mcIdx = ["a", "b", "c", "d"].indexOf(key);
+            audio.playSfx("button_click");
+            handleMcPick(mcIdx);
+          } else if (key === "c" && !$("btn-next-clue").classList.contains("hidden")) {
+            handleNextClue();
+          } else if (key === "x") {
+            handleSkipQuestion();
+          } else if (key === "r") {
+            $("btn-replay-tts").click();
+          } else if (key === "p") {
+            toggleTimerPause();
+          }
+        } else {
+          if (state.autoScored && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            advanceAfterAutoScore();
+          } else if (!state.autoScored && key === "y" && state.game.question?.question_type !== "closest_guess") {
+            handleScore(true);
+          } else if (!state.autoScored && key === "n") {
+            if (state.game.question?.question_type === "closest_guess") {
+              handleScore(false, []);
+            } else {
+              handleScore(false);
+            }
+          } else if (key === "g") {
+            openGoogleFactCheck(state.game.question?.question);
+          } else if (key === "r") {
+            $("btn-replay-tts").click();
+          }
+        }
+      } else if (state.game?.phase === "final_question" && !state.game.final_revealed) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleFinalReveal();
+        } else if (key === "r") {
+          $("btn-final-replay").click();
+        }
+      }
+    });
+  }
+
+  async function init() {
+    bindEvents();
+    try {
+      const [cfg, cats] = await Promise.all([
+        apiJson("/api/config"),
+        apiJson("/api/categories"),
+      ]);
+      state.config = cfg;
+      state.categoriesData = cats;
+
+      const voiceAlias = { "Kokoro-82M": "uncle-buck", "Piper": "piper", "edge-tts": "princess" };
+      const rawVoice = cfg.settings.tts_engine || "gemini-kore";
+      audio.voiceEngine = voiceAlias[rawVoice] || rawVoice;
+      $("select-voice").value = audio.voiceEngine;
+      state.setup.timerSeconds = cfg.settings.default_timer_seconds ?? 30;
+      state.setup.useSearchGrounding = Boolean(cfg.settings.use_search_grounding);
+      state.setup.mascotTheme = cfg.settings.mascot_theme || "vintage_pub";
+      $("toggle-grounding").checked = state.setup.useSearchGrounding;
+
+      document.querySelectorAll("#timer-pills .choice-pill").forEach((pill) => {
+        pill.classList.toggle("active", Number(pill.dataset.timer) === state.setup.timerSeconds);
+      });
+
+      renderTeamInputs();
+      renderCategories();
+      updateZeroTokenUi();
+    } catch (err) {
+      showToast(`Startup warning: ${err.message}`);
+    }
+
+    startIntroSequence();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
