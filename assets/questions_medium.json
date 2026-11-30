@@ -7038,5 +7038,68 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "The word 'etymology' itself comes from the ancient Greek 'etymon,' meaning 'true sense,' combined with '-logia,' meaning 'study of.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Identify this island nation.",
+    "clues": [
+      "Separated from the southeastern coast of Africa by the Mozambique Channel, it broke away from the Indian subcontinent roughly 88 million years ago.",
+      "Roughly 90 percent of its native wildlife—including ring-tailed lemurs and the cat-like fossa—is found nowhere else on Earth.",
+      "Located in the Indian Ocean, this country is the fourth-largest island in the world."
+    ],
+    "choices": [],
+    "answer": "Madagascar",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Madagascar's giant baobab trees—often called 'upside-down trees' because their sparse branches resemble roots—can store more than 30,000 gallons of water inside their thick trunks."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "In feet, how tall is the stainless-steel Gateway Arch overlooking the riverfront in St. Louis, Missouri?",
+    "clues": [],
+    "choices": [],
+    "answer": "630 feet",
+    "numeric_answer": 630,
+    "unit": "feet",
+    "acceptable_answers": [],
+    "fun_fact": "Designed by Finnish-American architect Eero Saarinen and completed in 1965, the Gateway Arch is exactly as wide at its base (630 feet) as it is tall."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "What famous Finn-Dorset ewe—born at Scotland's Roslin Institute in July 1996—became the first mammal ever cloned from an adult somatic cell?",
+    "clues": [],
+    "choices": [],
+    "answer": "Dolly",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Dolly the sheep"
+    ],
+    "fun_fact": "Scientists named Dolly after country singer Dolly Parton because the adult mammary gland cell used to clone her came from a sheep's udder."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "Which famous ethical thought experiment—first introduced by British philosopher Philippa Foot in 1967—asks whether you should pull a lever to divert a runaway train car onto a track where one person stands to save five people on the main track?",
+    "clues": [],
+    "choices": [
+      "Trolley problem",
+      "Prisoner's dilemma",
+      "Experience machine",
+      "Chinese room"
+    ],
+    "answer": "Trolley problem",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Philosopher Judith Jarvis Thomson later expanded Philippa Foot's scenario with the 'footbridge' variant, revealing why most people feel pulling a switch is moral while pushing someone off a bridge is not."
   }
 ]

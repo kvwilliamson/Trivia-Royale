@@ -7350,5 +7350,84 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "The schwa appears in unstressed syllables regardless of spelling—it is the 'a' in 'about,' the 'e' in 'taken,' the 'i' in 'pencil,' the 'o' in 'memory,' and the 'u' in 'supply.'"
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "What set of three nineteenth-century ciphertexts—only the second of which has ever been decoded using the U.S. Declaration of Independence—allegedly reveals the location of a buried treasure in Bedford County, Virginia?",
+    "clues": [],
+    "choices": [],
+    "answer": "Beale ciphers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Beale ciphers",
+      "Beale papers"
+    ],
+    "fun_fact": "Published in an 1885 pamphlet by James B. Ward, the decoded second Beale cipher describes a cache of gold, silver, and jewels allegedly buried by frontiersman Thomas J. Beale in the 1820s."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Hard",
+    "question": "In Babylonian creation mythology, what primordial dragon-goddess of the salt sea is slain by the storm god Marduk, who splits her body in two to form heaven and earth?",
+    "clues": [],
+    "choices": [],
+    "answer": "Tiamat",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Recorded on seven cuneiform clay tablets in the epic 'Enuma Elish,' Marduk crafted the Tigris and Euphrates rivers from the weeping eyes of Tiamat."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Hard",
+    "question": "Which legendary University of Illinois halfback—nicknamed 'The Galloping Ghost'—scored four touchdowns in the first twelve minutes during the October 1924 dedication game of Memorial Stadium?",
+    "clues": [],
+    "choices": [],
+    "answer": "Red Grange",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Harold 'Red' Grange",
+      "Harold Grange"
+    ],
+    "fun_fact": "Red Grange finished that October 1924 afternoon against Michigan with five rushing touchdowns, a passing touchdown, and 402 total yards of offense."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gardening",
+    "difficulty": "Hard",
+    "question": "Which plant condition—characterized by yellowing leaves with contrasting dark green veins—commonly occurs when alkaline soil prevents roots from absorbing iron?",
+    "clues": [],
+    "choices": [
+      "Chlorosis",
+      "Etiolation",
+      "Fasciation",
+      "Bolting"
+    ],
+    "answer": "Chlorosis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Acid-loving garden plants such as blueberries, azaleas, and gardenias frequently develop iron chlorosis when planted in alkaline soil with a pH above 7.0."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "What linguistic term—named after an Oxford University clergyman notorious for slips of the tongue—describes accidentally swapping the initial consonant sounds of two words, such as saying 'blushing crow' instead of 'crushing blow'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Spoonerism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A spoonerism",
+      "Spoonerisms"
+    ],
+    "fun_fact": "Reverend William Archibald Spooner was an Oxford scholar whose legendary verbal slips—like reportedly toasting 'the queer old dean' instead of 'the dear old queen'—made his surname a dictionary word by 1900."
   }
 ]
