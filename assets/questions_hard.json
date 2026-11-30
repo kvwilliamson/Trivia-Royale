@@ -5516,5 +5516,363 @@
       "Eight queens problem"
     ],
     "fun_fact": "Out of the 92 valid arrangements on an 8-by-8 board, only 12 are fundamentally distinct once rotations and reflections are factored out."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Space Exploration",
+    "difficulty": "Hard",
+    "question": "Which Soviet lunar rover became the first remote-controlled wheeled robot to travel across the surface of another celestial body during the Cold War space race?",
+    "clues": [],
+    "choices": [
+      "Lunokhod 1",
+      "Luna 9",
+      "Zond 5",
+      "Mars 3"
+    ],
+    "answer": "Lunokhod 1",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Powered by a solar panel lid and a polonium-210 radioisotope heater, Lunokhod 1 operated for over ten months and traveled more than six miles across Mare Imbrium."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Which potent neurotoxin derived from the skin of South American poison dart frogs prevents voltage-gated sodium channels from closing, causing irreversible muscle contraction?",
+    "clues": [],
+    "choices": [
+      "Batrachotoxin",
+      "Saxitoxin",
+      "Domoic acid",
+      "Muscarine"
+    ],
+    "answer": "Batrachotoxin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Captive-bred poison dart frogs do not produce batrachotoxin because wild frogs synthesize or sequester the toxin from alkaloids in their diet of native beetles and mites."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "World Capitals",
+    "difficulty": "Hard",
+    "question": "At approximately how many feet above sea level does La Paz, Bolivia—the highest administrative capital city in the world—sit?",
+    "clues": [],
+    "choices": [],
+    "answer": "11,975 feet",
+    "numeric_answer": 11975,
+    "unit": "feet",
+    "acceptable_answers": [],
+    "fun_fact": "Because La Paz's thin high-altitude air reduces oxygen levels by roughly a third, visiting soccer teams frequently struggle against Bolivia's national squad."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Hard",
+    "question": "What prestigious state decoration—featuring a white-enameled five-armed Maltese asterisk suspended from a red ribbon—was established by Napoleon Bonaparte in 1802?",
+    "clues": [],
+    "choices": [],
+    "answer": "Legion of Honor",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Légion d'honneur",
+      "Ordre national de la Légion d'honneur"
+    ],
+    "fun_fact": "Created to reward both military bravery and civilian merit regardless of noble birth, the Legion of Honor remains France's highest order of merit."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "In what year was Mammoth Cave National Park in Kentucky—home to the world's longest known cave system—officially established as a U.S. national park?",
+    "clues": [],
+    "choices": [],
+    "answer": "1941",
+    "numeric_answer": 1941,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Explorers have surveyed more than 426 miles of interconnected underground passageways inside Mammoth Cave, with new tunnels still being mapped."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "Identify this landmark 2020s cryptocurrency and blockchain milestone.",
+    "clues": [
+      "Completed in the early 2020s, it cut the network's total electrical energy consumption by roughly 99.95 percent overnight.",
+      "It replaced energy-intensive proof-of-work mining with a proof-of-stake validator consensus mechanism.",
+      "Known as 'The Merge,' this software upgrade transformed the world's second-largest blockchain network."
+    ],
+    "choices": [],
+    "answer": "Ethereum",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Engineers spent more than six years testing and coordinating 'The Merge' so Ethereum could switch consensus engines without pausing live transactions."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "In what year did SpaceX's Super Heavy booster achieve its first midair 'chopstick' catch by the Mechazilla launch tower arms in Texas during Starship Flight 5?",
+    "clues": [],
+    "choices": [],
+    "answer": "2024",
+    "numeric_answer": 2024,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Standing roughly 232 feet tall, the Super Heavy booster decelerated from supersonic speeds to hover between the Starbase tower arms on October 13, 2024."
+  },
+  {
+    "question_type": "standard",
+    "category": "Movies",
+    "difficulty": "Hard",
+    "question": "Which 1941 Orson Welles masterpiece—famous for its deep-focus cinematography by Gregg Toland and nonlinear 'Rosebud' mystery—topped Sight & Sound's critics' poll of the greatest films ever made for fifty years?",
+    "clues": [],
+    "choices": [],
+    "answer": "Citizen Kane",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Orson Welles was only 25 years old when he co-wrote, produced, directed, and starred as media magnate Charles Foster Kane."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "Identify this acclaimed television drama series.",
+    "clues": [
+      "Created by Vince Gilligan and Peter Gould, its black-and-white flash-forward scenes depict a fugitive hiding out as a Cinnabon manager in Omaha.",
+      "Its title character—born Jimmy McGill—operates a strip-mall law office out of the back of a nail salon in Albuquerque.",
+      "Starring Bob Odenkirk, this 2015–2022 AMC prequel chronicles the moral transformation of Walter White's future criminal lawyer."
+    ],
+    "choices": [],
+    "answer": "Better Call Saul",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Across six seasons, 'Better Call Saul' earned 53 Primetime Emmy nominations without winning a single trophy, setting an all-time Emmy record."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1970s Culture",
+    "difficulty": "Hard",
+    "question": "Which iconic 1970s portable synthesizer, designed by Robert Moog and released at the start of the decade, became the first synth sold in retail music stores and shaped funk and progressive rock?",
+    "clues": [],
+    "choices": [
+      "Minimoog",
+      "DX7",
+      "Prophet-5",
+      "Jupiter-8"
+    ],
+    "answer": "Minimoog",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Before the compact Minimoog, synthesizers were room-sized modular cabinets; its pitch-bend wheel became an industry standard."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1980s Culture",
+    "difficulty": "Hard",
+    "question": "Which pioneering 1980s portable Macintosh computer—released at the close of the decade with a built-in handle, active-matrix LCD screen, and lead-acid battery—weighed nearly 16 pounds and cost $6,500?",
+    "clues": [],
+    "choices": [
+      "Macintosh Portable",
+      "Macintosh 128K",
+      "PowerBook 100",
+      "Apple IIc"
+    ],
+    "answer": "Macintosh Portable",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In August 1991, astronauts aboard Space Shuttle Atlantis used a modified Macintosh Portable to send the first email from space."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Hard",
+    "question": "Which avant-garde mid-1990s filmmaking manifesto—co-founded by Danish directors Lars von Trier and Thomas Vinterberg—vowed to strip away artificial lighting, props, and post-production sound effects?",
+    "clues": [],
+    "choices": [
+      "Dogme 95",
+      "New Queer Cinema",
+      "Mumblecore",
+      "Stuckism"
+    ],
+    "answer": "Dogme 95",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Directors following Dogme 95's 'Vow of Chastity' had to shoot exclusively on location with handheld cameras and refrain from taking a directorial credit."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Folklore",
+    "difficulty": "Hard",
+    "question": "Identify this mythological creature from Scottish and Northern Isles folklore.",
+    "clues": [
+      "In Orkney and Shetland tales, fishermen sometimes deliberately dropped seven tears into the ocean at high tide to summon one.",
+      "If a mortal steals and hides its discarded animal pelt, the creature is forced to live on land as a human spouse until the skin is found.",
+      "In the water, these gentle shape-shifters appear as seals before shedding their pelts on moonlit shores to dance in human form."
+    ],
+    "choices": [],
+    "answer": "Selkie",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Selkies",
+      "Silkies"
+    ],
+    "fun_fact": "Selkie legends likely arose from encounters with gray and harbor seals, whose soulful dark eyes and expressive faces appear remarkably human."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Hard",
+    "question": "Which Hall of Fame offensive tackle—drafted first overall by the St. Louis Rams out of Ohio State—popularized the term 'pancake block' for flattening a defender onto his back?",
+    "clues": [],
+    "choices": [],
+    "answer": "Orlando Pace",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "At Ohio State in 1996, Orlando Pace became the first offensive lineman since 1982 to finish as a top-four finalist for the Heisman Trophy."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Hard",
+    "question": "Name this legendary NFL head coach.",
+    "clues": [
+      "He began his NFL coaching career in 1963 as the youngest head coach in modern league history when hired by the Baltimore Colts at age 33.",
+      "He coached the only franchise to finish an entire regular season and postseason undefeated and untied.",
+      "He retired after the 1995 season with an NFL-record 347 career coaching victories, including two Super Bowl titles with Miami."
+    ],
+    "choices": [],
+    "answer": "Don Shula",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Across 33 seasons as an NFL head coach, Don Shula suffered only two losing seasons."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "College Football (NCAA)",
+    "difficulty": "Hard",
+    "question": "Which pioneering University of Chicago coach—nicknamed 'The Grand Old Man of the Midway'—invented the tackling dummy, the huddle, and the numbered jersey?",
+    "clues": [],
+    "choices": [
+      "Amos Alonzo Stagg",
+      "Pop Warner",
+      "Fielding Yost",
+      "Knute Rockne"
+    ],
+    "answer": "Amos Alonzo Stagg",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Amos Alonzo Stagg coached college football for an astonishing 71 seasons across Springfield College, Chicago, and College of the Pacific."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "What term in equestrian sport refers to the horizontal wooden poles suspended between upright standards that horses leap over in show jumping?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rails",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rail",
+      "Jump rails"
+    ],
+    "fun_fact": "Show jumping rails sit in shallow cups so they fall easily when struck, preventing horses from tripping and incurring four penalty faults for the rider."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "In what year was the very first Run for the Roses contested at Churchill Downs in Louisville, won by a chestnut colt named Aristides?",
+    "clues": [],
+    "choices": [],
+    "answer": "1875",
+    "numeric_answer": 1875,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Thirteen of the fifteen jockeys who rode in the inaugural 1875 race were African American, including winning rider Oliver Lewis."
+  },
+  {
+    "question_type": "standard",
+    "category": "Food and Drink",
+    "difficulty": "Hard",
+    "question": "What Italian culinary term—meaning 'cooked cream'—names a silky Piedmontese dessert made by simmering sweetened cream with gelatin and molding it until chilled?",
+    "clues": [],
+    "choices": [],
+    "answer": "Panna cotta",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Traditional Piedmontese recipes before commercial gelatin sheets used simmered fish bones or isinglass to set the cream."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "Identify this renowned Italian red wine appellation.",
+    "clues": [
+      "Produced in the Langhe hills of Piedmont, it must be aged for at least 38 months before release, including 18 months in wood.",
+      "Often called 'the king of wines and the wine of kings,' it is famed for aromas of dried roses, tar, truffles, and cherries.",
+      "Like its neighbor Barbaresco, it is made 100 percent from the late-ripening Nebbiolo grape."
+    ],
+    "choices": [],
+    "answer": "Barolo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In the mid-19th century, oenologist Louis Oudart helped transform Barolo from a slightly sweet, fizzy wine into the dry, age-worthy powerhouse known today."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Knitting",
+    "difficulty": "Hard",
+    "question": "In standard knitting, how many double-pointed needles (DPNs) typically come in a complete set used for knitting small tubes like sock cuffs and glove fingers?",
+    "clues": [],
+    "choices": [],
+    "answer": "5 needles",
+    "numeric_answer": 5,
+    "unit": "needles",
+    "acceptable_answers": [],
+    "fun_fact": "Knitters usually hold the active stitches across three or four needles in a triangle or square while using the remaining needle to knit."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Real Estate",
+    "difficulty": "Hard",
+    "question": "In U.S. real estate finance, how many basis points equal one full percentage point (1.00%) of an interest rate or loan fee?",
+    "clues": [],
+    "choices": [],
+    "answer": "100 basis points",
+    "numeric_answer": 100,
+    "unit": "basis points",
+    "acceptable_answers": [],
+    "fun_fact": "One basis point equals 0.01 percent (one-hundredth of a percentage point), allowing lenders and bond traders to quote tiny rate shifts without ambiguity."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Hard",
+    "question": "In the classic birthday paradox probability puzzle, how many people must be in a room so that the probability of at least two of them sharing the same birthday exceeds 50 percent?",
+    "clues": [],
+    "choices": [],
+    "answer": "23 people",
+    "numeric_answer": 23,
+    "unit": "people",
+    "acceptable_answers": [],
+    "fun_fact": "With 23 people, there are 253 distinct pairs of individuals to compare, pushing the shared-birthday odds to 50.7 percent—and with 70 people, the probability tops 99.9 percent."
   }
 ]

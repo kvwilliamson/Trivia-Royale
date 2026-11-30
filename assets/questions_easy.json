@@ -5955,5 +5955,451 @@
       "A jacket"
     ],
     "fun_fact": "Buttons on men's shirts were placed on the right side so right-handed men could fasten them easily while holding a weapon in the other hand."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Space Exploration",
+    "difficulty": "Easy",
+    "question": "Which NASA spacecraft became the only probe to complete a grand tour of all four giant outer planets in our solar system?",
+    "clues": [],
+    "choices": [
+      "Voyager 2",
+      "Pioneer 10",
+      "Mariner 4",
+      "Viking 1"
+    ],
+    "answer": "Voyager 2",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Voyager 2 flew past Jupiter, Saturn, Uranus, and Neptune between 1979 and 1989 and also carries a gold-plated phonograph record of Earth sounds and images."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "What naturally occurring alkaloid poison found in tobacco leaves acts as a potent neurotoxin and was historically used as an agricultural insecticide?",
+    "clues": [],
+    "choices": [],
+    "answer": "Nicotine",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Named after diplomat Jean Nicot, who introduced tobacco seeds to Europe in 1560, nicotine binds directly to cholinergic receptors in the nervous system."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "Which Italian-born physicist and inventor built the voltaic pile in 1800—the first true electric battery—and gave his name to the unit of electrical potential?",
+    "clues": [],
+    "choices": [],
+    "answer": "Alessandro Volta",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Volta"
+    ],
+    "fun_fact": "Volta constructed his pioneering battery by stacking alternating discs of zinc and copper separated by cardboard soaked in saltwater brine."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which river flowing northward through northeastern Africa into the Mediterranean Sea is widely recognized as the longest river in Africa?",
+    "clues": [],
+    "choices": [
+      "Nile River",
+      "Congo River",
+      "Zambezi River",
+      "Niger River"
+    ],
+    "answer": "Nile River",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Fed by two major tributaries—the White Nile and the Blue Nile—the Nile stretches roughly 4,130 miles across eleven African countries."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Easy",
+    "question": "Which bustling metropolis situated along the Han River serves as the capital city of South Korea?",
+    "clues": [],
+    "choices": [],
+    "answer": "Seoul",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Founded more than two thousand years ago, Seoul served as the royal capital of the Joseon dynasty for over five centuries."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "What thin, delicate pancake—traditionally cooked on a wide circular griddle and served sweet with sugar or savory with buckwheat flour—is celebrated across France on Candlemas every February 2?",
+    "clues": [],
+    "choices": [],
+    "answer": "Crêpe",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Crepe",
+      "Crêpes",
+      "Crepes"
+    ],
+    "fun_fact": "In Brittany, savory galettes are traditionally made with naturally gluten-free buckwheat flour and paired with a bowl of dry apple cider."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Established in 1872 across parts of Wyoming, Montana, and Idaho, what was the very first national park on Earth?",
+    "clues": [],
+    "choices": [],
+    "answer": "Yellowstone National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Yellowstone"
+    ],
+    "fun_fact": "Sitting atop an active volcanic caldera, Yellowstone contains roughly half of all the world's known hydrothermal features."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Which towering Utah national park—named by Mormon pioneers for its sanctuary-like red rock cliffs—features the Virgin River Narrows?",
+    "clues": [],
+    "choices": [
+      "Zion National Park",
+      "Sequoia National Park",
+      "Joshua Tree National Park",
+      "Shenandoah National Park"
+    ],
+    "answer": "Zion National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In parts of the Zion Narrows, sheer Navajo Sandstone canyon walls soar more than 1,000 feet above a riverbed barely 20 feet wide."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Easy",
+    "question": "What viral daily five-letter word-guessing browser game created by software engineer Josh Wardle was purchased by The New York Times early in the 2020s?",
+    "clues": [],
+    "choices": [],
+    "answer": "Wordle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Josh Wardle originally built Wordle as a private game for his partner Palak Shah, who loved word puzzles, before releasing it publicly in October 2021."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Easy",
+    "question": "Which notorious 1930s American outlaw couple—whose crime spree across the central states ended in a 1934 Louisiana ambush—became folkloric symbols of Depression-era bank robbery?",
+    "clues": [],
+    "choices": [
+      "Bonnie and Clyde",
+      "Butch Cassidy and the Sundance Kid",
+      "Al Capone and Bugsy Siegel",
+      "John Dillinger and Baby Face Nelson"
+    ],
+    "answer": "Bonnie and Clyde",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bonnie Parker and Clyde Barrow were killed on May 23, 1934, on a rural road in Bienville Parish, Louisiana, by a posse of Texas and Louisiana officers."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "What long-running animated sitcom created by Matt Groening features Bart, Lisa, and Maggie as children in a yellow-skinned family?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Simpsons",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Debuting as a half-hour series in December 1989 after starting as shorts on 'The Tracey Ullman Show,' 'The Simpsons' is the longest-running American scripted primetime television series."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "What colorful, decorative 1960s and 1970s lamp—invented by British entrepreneur Edward Craven Walker—features blobs of colored wax rising and falling inside a glass vessel?",
+    "clues": [],
+    "choices": [],
+    "answer": "Lava lamp",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Astro lamp"
+    ],
+    "fun_fact": "Originally named the 'Astro Lamp' in 1963, the mesmerizing fixture became a staple of 1970s bedrooms and lounges."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "What lightweight, ripstop-nylon trousers covered in zippered pockets became a signature 1980s breakdancing fashion staple?",
+    "clues": [],
+    "choices": [],
+    "answer": "Parachute pants",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Designed to let breakdancers spin smoothly on cardboard mats without snagging, parachute pants surged in popularity during the 1983–1984 street-dance boom."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "What high-pressure motorized water blaster—invented by former NASA aerospace engineer Lonnie Johnson and launched nationwide in 1990—became one of the decade's bestselling summer toys?",
+    "clues": [],
+    "choices": [],
+    "answer": "Super Soaker",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Lonnie Johnson accidentally conceived the air-pressurized water gun in 1982 while testing a homemade heat-pump nozzle in his bathroom sink."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "What supersonic blue hedgehog mascot debuted on the Sega Genesis in 1991 to rival Nintendo's Mario?",
+    "clues": [],
+    "choices": [],
+    "answer": "Sonic the Hedgehog",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Sonic"
+    ],
+    "fun_fact": "Character designer Naoto Ohshima colored Sonic cobalt blue to match Sega's corporate logo and gave him red-and-white shoes inspired by Santa Claus and Michael Jackson."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "In American frontier folklore, what eccentric orchardist—born John Chapman—walked barefoot across Pennsylvania, Ohio, and Indiana planting apple nurseries?",
+    "clues": [],
+    "choices": [],
+    "answer": "Johnny Appleseed",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Rather than scattering seeds randomly, John Chapman carefully fenced in apple nurseries and sold young trees to arriving settlers."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "How many points is a standard placekick field goal worth in the NFL?",
+    "clues": [],
+    "choices": [],
+    "answer": "3 points",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "3",
+      "Three",
+      "Three points"
+    ],
+    "fun_fact": "Until 1909, a field goal in American football was worth four points—and prior to 1904, it actually scored five points."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "Which Notre Dame quarterback—nicknamed 'Joe Cool'—led the Fighting Irish to a famous 1979 Cotton Bowl comeback win after warming up on the sidelines with chicken soup?",
+    "clues": [],
+    "choices": [],
+    "answer": "Joe Montana",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Battling hypothermia in freezing Dallas sleet, Joe Montana threw a game-winning touchdown pass on the final play to beat Houston 35–34."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "Which lightweight, collapsible walking poles help hikers maintain balance on steep descents and reduce impact stress on their knees?",
+    "clues": [],
+    "choices": [
+      "Trekking poles",
+      "Crampons",
+      "Gaiters",
+      "Carabiners"
+    ],
+    "answer": "Trekking poles",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Studies show that using trekking poles properly on downhill trails can reduce compressive forces on the knees by up to 25 percent."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "Identify this essential piece of hiking navigation gear.",
+    "clues": [
+      "Hikers adjust its rotating bezel to account for magnetic declination between true north and magnetic north.",
+      "Its magnetized needle floats inside a liquid-filled housing to damp wobbling while you walk.",
+      "Paired with a paper topographic map, it always points toward Earth's magnetic north pole."
+    ],
+    "choices": [],
+    "answer": "Compass",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Magnetic compass",
+      "Baseplate compass"
+    ],
+    "fun_fact": "Unlike a smartphone GPS, a baseplate magnetic compass never runs out of battery power and works beneath dense forest canopies or deep canyons."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "What cylindrical tree-bark stopper—harvested primarily from evergreen oak forests across the Iberian Peninsula—is traditionally used to seal wine bottles?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cork",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Wine cork",
+      "Natural cork"
+    ],
+    "fun_fact": "Cork oak trees are never cut down during harvest; skilled workers strip only the outer bark every nine to twelve years while the tree continues growing for centuries."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "What term describes a garden plant—such as a marigold, petunia, or zinnia—that completes its entire life cycle from seed to bloom and dies within a single growing season?",
+    "clues": [],
+    "choices": [],
+    "answer": "Annual",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Annual plant",
+      "Annuals"
+    ],
+    "fun_fact": "Because annuals have only one season to reproduce, they channel their energy into producing continuous waves of bright flowers."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "Which natural animal fiber—sheared primarily from sheep—is the classic, elastic, warm yarn material used in traditional winter sweaters?",
+    "clues": [],
+    "choices": [
+      "Wool",
+      "Linen",
+      "Bamboo",
+      "Acrylic"
+    ],
+    "answer": "Wool",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Tiny overlapping scales and natural crimp give wool fibers built-in elasticity, allowing knitted garments to bounce back into shape."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "Which popular small pet rodent—known for stuffing seeds into expandable cheek pouches and running on exercise wheels at night—originated in arid regions of Syria and Central Asia?",
+    "clues": [],
+    "choices": [
+      "Hamster",
+      "Chinchilla",
+      "Ferret",
+      "Guinea pig"
+    ],
+    "answer": "Hamster",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Almost all pet Syrian hamsters worldwide descend from a single wild mother and her litter captured near Aleppo, Syria, in 1930."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "What term describes the final meeting or step in a real estate transaction where documents are signed, funds are transferred, and property ownership officially passes from seller to buyer?",
+    "clues": [],
+    "choices": [],
+    "answer": "Closing",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Settlement",
+      "Real estate closing"
+    ],
+    "fun_fact": "In some western U.S. states, closing is commonly referred to as 'settlement' or 'the close of escrow.'"
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "What upfront good-faith deposit does a homebuyer submit along with a purchase offer to prove they are serious about buying the property?",
+    "clues": [],
+    "choices": [
+      "Earnest money",
+      "Amortization",
+      "Origination fee",
+      "Assessed value"
+    ],
+    "answer": "Earnest money",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Earnest money typically ranges from 1 to 3 percent of the purchase price and is credited toward the buyer's down payment or closing costs."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Linguistics",
+    "difficulty": "Easy",
+    "question": "What word describes a pair of words—such as 'hot' and 'cold' or 'fast' and 'slow'—that have opposite meanings?",
+    "clues": [],
+    "choices": [
+      "Antonym",
+      "Synonym",
+      "Homophone",
+      "Acronym"
+    ],
+    "answer": "Antonym",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Linguists divide antonyms into categories such as gradable pairs (hot/cold), complementary pairs (alive/dead), and relational pairs (buy/sell)."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "What has to be broken before you can use it?",
+    "clues": [],
+    "choices": [
+      "An egg",
+      "A promise",
+      "A mirror",
+      "A window"
+    ],
+    "answer": "An egg",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "An eggshell's arched dome shape distributes pressure evenly, making an intact egg surprisingly hard to crush lengthwise in one hand."
   }
 ]

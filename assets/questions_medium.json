@@ -5725,5 +5725,249 @@
       "Fence"
     ],
     "fun_fact": "Dry-stone fences built without mortar can stand for centuries because their interlocking rocks flex slightly during freeze-thaw cycles."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "What machine learning phenomenon occurs when an AI model memorizes noise and specific details in its training data so closely that it performs poorly on new, unseen examples?",
+    "clues": [],
+    "choices": [],
+    "answer": "Overfitting",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Engineers combat overfitting using techniques like dropout, early stopping, and regularization so neural networks learn general patterns rather than memorizing answers."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "Identify this autonomous driving company.",
+    "clues": [
+      "It originated in 2009 as Project Chauffeur inside Google's secretive X moonshot lab before spinning out as an independent Alphabet subsidiary.",
+      "Its all-electric Jaguar I-PACE vehicles rely on a rooftop dome housing custom optical cameras, radar, and spinning laser sensors.",
+      "Operating commercial driverless robotaxi fleets in Phoenix, San Francisco, and Los Angeles, its name stands for 'a new way forward in mobility.'"
+    ],
+    "choices": [],
+    "answer": "Waymo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "By late 2024, Waymo's fully autonomous robotaxis were completing more than 150,000 paid passenger trips every week across U.S. cities."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Which African mammal—closely related to horses and tapirs—is famous for its distinctive black-and-white striped coat pattern that is unique to every individual?",
+    "clues": [],
+    "choices": [
+      "Zebra",
+      "Okapi",
+      "Bongo",
+      "Tapir"
+    ],
+    "answer": "Zebra",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Research shows that a zebra's high-contrast stripes dazzle and confuse biting horseflies and tsetse flies, reducing insect landings."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Name this European capital city.",
+    "clues": [
+      "Standing beside the River Liffey near the Irish Sea, its name derives from a Gaelic phrase meaning 'black pool.'",
+      "Its historic Trinity College Library houses the illuminated medieval manuscript known as the Book of Kells.",
+      "It is the capital and largest city of the Republic of Ireland."
+    ],
+    "choices": [],
+    "answer": "Dublin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Dublin has produced four Nobel Prize winners in literature: William Butler Yeats, George Bernard Shaw, Samuel Beckett, and Seamus Heaney."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Name this iconic ancient landmark.",
+    "clues": [
+      "Originally known as the Flavian Amphitheater, its underground hypogeum held cages, trapdoors, and pulley elevators.",
+      "Completed in 80 CE under Emperor Titus, its travertine stone facade could hold at least 50,000 spectators.",
+      "Standing in the center of the Italian capital, it is the largest ancient amphitheater ever built."
+    ],
+    "choices": [],
+    "answer": "Colosseum",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Colosseum",
+      "Flavian Amphitheater"
+    ],
+    "fun_fact": "A retractable canvas awning called the velarium, operated by sailors from the Roman navy, shaded spectators from the summer sun."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which California national park protects General Sherman—the largest living single-stem tree on Earth by volume?",
+    "clues": [],
+    "choices": [],
+    "answer": "Sequoia National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Sequoia"
+    ],
+    "fun_fact": "Standing 275 feet tall with a trunk base exceeding 36 feet in diameter, General Sherman is estimated to be between 2,200 and 2,700 years old."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Which Nordic country formally became the 31st member of NATO in April 2023, ending decades of military non-alignment?",
+    "clues": [],
+    "choices": [],
+    "answer": "Finland",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Finland's accession more than doubled NATO's direct land border on its northeastern flank, adding roughly 830 miles."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Greek mythology, what monster with the head of a bull and the body of a man dwelt at the center of King Minos's Cretan Labyrinth until Theseus slew him?",
+    "clues": [],
+    "choices": [],
+    "answer": "Minotaur",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Minotaur",
+      "Asterion"
+    ],
+    "fun_fact": "Theseus escaped the twisting Labyrinth after defeating the Minotaur by following a ball of thread given to him by King Minos's daughter, Ariadne."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "What nickname—inspired by a booming steel industry and a dominant 1970s defensive front four of Joe Greene, L. C. Greenwood, Ernie Holmes, and Dwight White—belonged to the Pittsburgh Steelers' legendary defense?",
+    "clues": [],
+    "choices": [],
+    "answer": "Steel Curtain",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Steel Curtain"
+    ],
+    "fun_fact": "Anchored by the Steel Curtain defense, the Pittsburgh Steelers won four Super Bowls in six seasons between 1975 and 1980."
+  },
+  {
+    "question_type": "standard",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Which brutal one-day spring classic—nicknamed 'The Hell of the North'—forces riders across roughly 30 sectors of jarring 19th-century farm cobblestones before finishing inside an outdoor velodrome?",
+    "clues": [],
+    "choices": [],
+    "answer": "Paris-Roubaix",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Paris–Roubaix"
+    ],
+    "fun_fact": "Since 1977, the winner of Paris-Roubaix has received a mounted granite cobblestone as the race's iconic trophy."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "What is the equestrian term for an adult intact male horse that has not been castrated?",
+    "clues": [],
+    "choices": [],
+    "answer": "Stallion",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "By contrast, a castrated male horse is called a gelding, while a young male horse under four years old is a colt."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Name this famous American Thoroughbred racehorse.",
+    "clues": [
+      "Nicknamed 'Big Red'—a moniker later shared by another legendary chestnut—he lost only one race in 21 career starts, to a horse fittingly named Upset.",
+      "Because handicappers assigned him crushing weights, his owner refused to enter him in the 1920 Run for the Roses.",
+      "Foaled in Kentucky in 1917, this towering chestnut stallion is widely ranked as one of the two greatest racehorses of the 20th century."
+    ],
+    "choices": [],
+    "answer": "Man o' War",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Man o' War's massive stride measured roughly 28 feet, and his grandson Seabiscuit became a Depression-era racing legend."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "Identify this common garden insect.",
+    "clues": [
+      "Its larval stage—resembling a tiny black-and-orange alligator—is an even more voracious predator than the adult.",
+      "Gardeners intentionally release them in greenhouses because a single adult can devour up to 5,000 sap-sucking pests in its lifetime.",
+      "Recognizable by its domed red or orange wing covers dotted with black spots, it is considered a symbol of good luck."
+    ],
+    "choices": [],
+    "answer": "Ladybug",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ladybird",
+      "Lady beetle",
+      "Ladybird beetle"
+    ],
+    "fun_fact": "When threatened, a ladybug secretes a foul-tasting yellowish fluid from its leg joints to deter birds and other predators."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Identify this popular companion bird.",
+    "clues": [
+      "Native to the arid outback of Australia, it is the smallest member of the cockatoo family.",
+      "Males typically develop bright yellow faces with vivid orange cheek patches, while females retain softer gray barring.",
+      "It is easily recognized by the expressive, spiky crest of feathers atop its head that rises when startled or excited."
+    ],
+    "choices": [],
+    "answer": "Cockatiel",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Male cockatiels are talented whistlers capable of learning complex melodies and ringing phone imitations."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "Identify this real estate financing term.",
+    "clues": [
+      "In the early years of a standard 30-year fixed home loan, the vast majority of each payment goes toward interest rather than principal.",
+      "Lenders generate a multi-page schedule showing the exact month-by-month breakdown of principal and interest until the balance reaches zero.",
+      "Derived from a Latin root meaning 'to bring to death,' it refers to gradually paying off a debt through regular scheduled installments."
+    ],
+    "choices": [],
+    "answer": "Amortization",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Making just one extra principal payment per year on a 30-year loan can shave roughly four to five years off the repayment timeline."
   }
 ]
