@@ -550,9 +550,40 @@ class TeamIconService:
     def _call_single_image_model(
         self, client: Any, model_name: str, prompt: str
     ) -> bytes:
-        # Path A: Interactions API (recommended for Nano Banana image models)
-        try:
-            interaction = client.interactions.create(
+        # Path A: models.generate_content (standard non-deprecated GenAI image API)
+        models_api = getattr(client, "models", None)
+        if hasattr(models_api, "generate_content"):
+            try:
+                config_kwargs: dict[str, Any] = {"response_modalities": ["IMAGE"]}
+                if hasattr(types, "ImageConfig"):
+                    config_kwargs["image_config"] = types.ImageConfig(aspect_ratio="1:1")
+                response = models_api.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(**config_kwargs),
+                )
+                for cand in getattr(response, "candidates", None) or []:
+                    content = getattr(cand, "content", None)
+                    for part in getattr(content, "parts", None) or []:
+                        inline = getattr(part, "inline_data", None)
+                        raw = _extract_image_bytes(getattr(inline, "data", None)) if inline else None
+                        if raw:
+                            return _normalize_png(raw)
+            except Exception as exc:
+                if _is_auth_error(exc) or _is_model_not_found_error(exc):
+                    raise
+                if not hasattr(getattr(client, "interactions", None), "create"):
+                    raise
+                logger.debug(
+                    "generate_content image generation on %s failed (%s); trying interactions fallback.",
+                    model_name,
+                    exc,
+                )
+
+        # Path B: Interactions API fallback (for legacy/mocked clients without models.generate_content)
+        interactions_api = getattr(client, "interactions", None)
+        if hasattr(interactions_api, "create"):
+            interaction = interactions_api.create(
                 model=model_name,
                 input=prompt,
                 response_modalities=["IMAGE"],
@@ -562,28 +593,6 @@ class TeamIconService:
             raw = _extract_image_bytes(getattr(out_img, "data", None)) if out_img else None
             if raw:
                 return _normalize_png(raw)
-        except Exception as exc:
-            if _is_auth_error(exc) or _is_model_not_found_error(exc):
-                raise
-            logger.debug(
-                "Interactions image generation on %s failed (%s); trying generate_content.",
-                model_name,
-                exc,
-            )
-
-        # Path B: models.generate_content fallback
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(response_modalities=["IMAGE"]),
-        )
-        for cand in getattr(response, "candidates", None) or []:
-            content = getattr(cand, "content", None)
-            for part in getattr(content, "parts", None) or []:
-                inline = getattr(part, "inline_data", None)
-                raw = _extract_image_bytes(getattr(inline, "data", None)) if inline else None
-                if raw:
-                    return _normalize_png(raw)
 
         raise RuntimeError(f"Model '{model_name}' returned no image bytes.")
 
