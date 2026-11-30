@@ -4691,5 +4691,216 @@
     "question_type": "standard",
     "question": "Which fragrant purple flowering herb from the mint family is famously grown in vast fields across Provence?",
     "answer": "Lavender"
+  },
+  {
+    "question_type": "standard",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "What is the name of the hypothetical boundary around a black hole beyond which nothing can escape?",
+    "clues": [],
+    "choices": [],
+    "answer": "Event horizon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Schwarzschild radius"
+    ],
+    "fun_fact": "For a non-rotating black hole, the distance from the center to the event horizon is called the Schwarzschild radius."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Which planet in our solar system rotates on its side with an axial tilt of about 98 degrees?",
+    "clues": [],
+    "choices": [
+      "Uranus",
+      "Neptune",
+      "Saturn",
+      "Venus"
+    ],
+    "answer": "Uranus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Astronomers believe a colossal collision with an Earth-sized protoplanet early in the solar system's history knocked Uranus onto its side."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "What is the SI unit of electrical capacitance?",
+    "clues": [],
+    "choices": [
+      "Farad",
+      "Henry",
+      "Tesla",
+      "Weber"
+    ],
+    "answer": "Farad",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Named after Michael Faraday, one farad is so large that most everyday electronic components are measured in microfarads or picofarads."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Identify this astronomical phenomenon.",
+    "clues": [
+      "It is caused by the rapid collapse and violent explosion of a massive star at the end of its life cycle.",
+      "Type Ia versions of this event serve as standard candles for measuring cosmic distances.",
+      "It can briefly outshine an entire galaxy and leaves behind a neutron star or black hole."
+    ],
+    "choices": [],
+    "answer": "Supernova",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Supernovae"
+    ],
+    "fun_fact": "Heavy elements like gold and uranium are forged in the extreme heat and pressure of supernovae and neutron star mergers."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "In what year did the Voyager 1 spacecraft launch?",
+    "clues": [],
+    "choices": [],
+    "answer": "1977",
+    "numeric_answer": 1977,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Voyager 1 actually launched 16 days after Voyager 2, but its faster trajectory allowed it to reach Jupiter and Saturn first."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "What is the standard abbreviation for the median lethal dose of a substance?",
+    "clues": [],
+    "choices": [],
+    "answer": "LD50",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "LD-50"
+    ],
+    "fun_fact": "LD50 represents the dose required to kill 50 percent of a test population, usually expressed in milligrams per kilogram of body weight."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "What is the standard legal blood alcohol concentration (BAC) limit for driving in most U.S. states, expressed as a percentage?",
+    "clues": [],
+    "choices": [],
+    "answer": "0.08%",
+    "numeric_answer": 0.08,
+    "unit": "percent",
+    "acceptable_answers": [
+      "0.08"
+    ],
+    "fun_fact": "Utah became the first U.S. state to lower its legal BAC limit to 0.05% in December 2018."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which programming language was created by Guido van Rossum and first released in 1991?",
+    "clues": [],
+    "choices": [
+      "Python",
+      "Java",
+      "Ruby",
+      "C++"
+    ],
+    "answer": "Python",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Guido van Rossum named Python after the British comedy troupe Monty Python, not the snake."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What type of memory loses all stored data when electrical power is turned off?",
+    "clues": [],
+    "choices": [
+      "Volatile memory",
+      "Read-only memory",
+      "Flash memory",
+      "Optical storage"
+    ],
+    "answer": "Volatile memory",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "RAM"
+    ],
+    "fun_fact": "Random-access memory (RAM) is volatile because it stores bits as tiny electrical charges that fade instantly without power."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "What neural network architecture, introduced in the 2017 paper 'Attention Is All You Need', powers most modern generative AI?",
+    "clues": [],
+    "choices": [],
+    "answer": "Transformer",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Transformers"
+    ],
+    "fun_fact": "Transformers replaced recurrent neural networks in NLP by processing entire sequences in parallel using self-attention."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "Identify this brain-computer interface company.",
+    "clues": [
+      "It developed a coin-sized implant called the N1 connected to ultra-thin flexible electrode threads.",
+      "In January 2024, it implanted its first human patient, Noland Arbaugh, who used it to play chess.",
+      "It was co-founded by Elon Musk in 2016."
+    ],
+    "choices": [],
+    "answer": "Neuralink",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The surgical robot built by Neuralink can insert microscopic threads into the brain while avoiding tiny blood vessels."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Who invented the cotton gin in 1793, dramatically accelerating cotton processing?",
+    "clues": [],
+    "choices": [],
+    "answer": "Eli Whitney",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Whitney"
+    ],
+    "fun_fact": "Whitney also popularized the use of interchangeable parts in manufacturing, laying groundwork for the assembly line."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "In what year did Samuel Morse send the first official telegraph message, 'What hath God wrought'?",
+    "clues": [],
+    "choices": [],
+    "answer": "1844",
+    "numeric_answer": 1844,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The message traveled 40 miles from the U.S. Supreme Court chamber in Washington, D.C., to Baltimore."
   }
 ]

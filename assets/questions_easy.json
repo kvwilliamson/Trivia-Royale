@@ -5244,5 +5244,133 @@
       "54"
     ],
     "fun_fact": "Hungarian architecture professor Ernő Rubik invented the cube in 1974 as a teaching aid to help students visualize three-dimensional movement."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "Which heavy metal was historically added to paint and gasoline before being phased out due to neurotoxicity?",
+    "clues": [],
+    "choices": [],
+    "answer": "Lead",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pb"
+    ],
+    "fun_fact": "Lead mimics calcium in the body, allowing it to cross the blood-brain barrier and accumulate in bones for decades."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "What common household substance is the primary active ingredient in antifreeze that is highly toxic if ingested?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ethylene glycol",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Ethylene glycol itself is mildly toxic, but the liver converts it into oxalic acid, which forms crystals that damage the kidneys."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "What is the term for a quantum computer's basic unit of information, analogous to a classical bit?",
+    "clues": [],
+    "choices": [],
+    "answer": "Qubit",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Quantum bit"
+    ],
+    "fun_fact": "Thanks to superposition, a qubit can represent a combination of 0 and 1 simultaneously until it is measured."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "Which computer scientist proposed the 'Imitation Game' in 1950 to test machine intelligence?",
+    "clues": [],
+    "choices": [
+      "Alan Turing",
+      "John von Neumann",
+      "Claude Shannon",
+      "Marvin Minsky"
+    ],
+    "answer": "Alan Turing",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The test is now universally known as the Turing test and evaluates whether a machine can exhibit human-like conversational behavior."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "Identify this chipmaker central to the 2020s AI boom.",
+    "clues": [
+      "It was co-founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem.",
+      "Its proprietary parallel computing platform, CUDA, became the standard for training neural networks.",
+      "Originally famous for gaming GPUs, it briefly became the world's most valuable public company in 2024."
+    ],
+    "choices": [],
+    "answer": "Nvidia",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The company's name derives from 'invidia,' the Latin word for envy, which also inspired its green eye logo."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "Which two brothers achieved the first powered, controlled airplane flight at Kitty Hawk in 1903?",
+    "clues": [],
+    "choices": [],
+    "answer": "Wright brothers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Orville and Wilbur Wright",
+      "Wilbur and Orville Wright"
+    ],
+    "fun_fact": "Orville Wright piloted the first flight, which lasted just 12 seconds and covered 120 feet."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "Identify this American inventor and statesman.",
+    "clues": [
+      "He invented the glass armonica, a musical instrument composed of spinning glass bowls.",
+      "He also created bifocal spectacles and an efficient iron fireplace stove.",
+      "His famous 1752 kite experiment led to the invention of the lightning rod."
+    ],
+    "choices": [],
+    "answer": "Benjamin Franklin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Franklin"
+    ],
+    "fun_fact": "Franklin never patented any of his inventions, believing they should be freely shared for the public good."
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which river is the longest in South America?",
+    "clues": [],
+    "choices": [],
+    "answer": "Amazon River",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Amazon"
+    ],
+    "fun_fact": "The Amazon discharges more water into the ocean than the next seven largest rivers in the world combined."
   }
 ]

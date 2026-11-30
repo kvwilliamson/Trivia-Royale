@@ -4161,5 +4161,323 @@
       "17"
     ],
     "fun_fact": "Mathematician Gary McGuire's team used over seven million CPU hours in 2012 to prove no 16-clue Sudoku can have a unique solution."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "General Science",
+    "difficulty": "Hard",
+    "question": "What is the name of the phenomenon where a liquid's boiling point is raised by dissolving a non-volatile solute in it?",
+    "clues": [],
+    "choices": [
+      "Ebullioscopy",
+      "Cryoscopy",
+      "Osmosis",
+      "Sublimation"
+    ],
+    "answer": "Ebullioscopy",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Boiling-point elevation"
+    ],
+    "fun_fact": "Ebullioscopy is a colligative property, meaning it depends on the number of solute particles rather than their chemical identity."
+  },
+  {
+    "question_type": "standard",
+    "category": "Physics and Astronomy",
+    "difficulty": "Hard",
+    "question": "Which subatomic particle mediates the strong nuclear force between quarks?",
+    "clues": [],
+    "choices": [],
+    "answer": "Gluon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Gluons"
+    ],
+    "fun_fact": "Unlike photons, gluons carry color charge themselves, allowing them to interact directly with other gluons."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Physics and Astronomy",
+    "difficulty": "Hard",
+    "question": "Identify this law of physics.",
+    "clues": [
+      "Formulated in 1927, it arises from the wave-particle duality of matter in quantum mechanics.",
+      "Its mathematical form relates the standard deviations of position and momentum via the reduced Planck constant.",
+      "It states that you cannot simultaneously know a particle's exact position and exact momentum."
+    ],
+    "choices": [],
+    "answer": "Heisenberg uncertainty principle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Uncertainty principle"
+    ],
+    "fun_fact": "This principle is an inherent property of quantum systems, not merely a limitation of measurement instruments."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Physics and Astronomy",
+    "difficulty": "Hard",
+    "question": "In what year was the Higgs boson's discovery officially announced at CERN?",
+    "clues": [],
+    "choices": [],
+    "answer": "2012",
+    "numeric_answer": 2012,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The announcement on July 4, 2012 confirmed a theoretical prediction made nearly 50 years earlier in 1964."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Medicine",
+    "difficulty": "Hard",
+    "question": "What is the medical term for the surgical removal of the gallbladder?",
+    "clues": [],
+    "choices": [
+      "Cholecystectomy",
+      "Appendectomy",
+      "Gastrectomy",
+      "Nephrectomy"
+    ],
+    "answer": "Cholecystectomy",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Today, most cholecystectomies are performed laparoscopically through tiny incisions, allowing patients to go home the same day."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Which class of fungal toxins, produced by Aspergillus species on stored peanuts and corn, is a potent liver carcinogen?",
+    "clues": [],
+    "choices": [],
+    "answer": "Aflatoxins",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Aflatoxin"
+    ],
+    "fun_fact": "Aflatoxin B1 is among the most potent naturally occurring hepatocarcinogens known to science."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Which neurotransmitter's breakdown is blocked by organophosphate nerve agents like sarin?",
+    "clues": [],
+    "choices": [
+      "Acetylcholine",
+      "Dopamine",
+      "Serotonin",
+      "GABA"
+    ],
+    "answer": "Acetylcholine",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "By inhibiting acetylcholinesterase, nerve agents cause continuous stimulation of muscles and glands, leading to respiratory failure."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Hard",
+    "question": "What does the 'RLHF' training technique stand for in aligning AI models with human preferences?",
+    "clues": [],
+    "choices": [],
+    "answer": "Reinforcement learning from human feedback",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "RLHF uses human rankings of model outputs to train a reward model that guides the AI toward helpful, safe responses."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Hard",
+    "question": "What is the name of the technique that retrieves external documents to ground an LLM's response in up-to-date facts?",
+    "clues": [],
+    "choices": [],
+    "answer": "Retrieval-augmented generation",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "RAG"
+    ],
+    "fun_fact": "RAG allows AI systems to cite specific, current sources without needing to retrain the underlying model weights."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "AI & Future Tech",
+    "difficulty": "Hard",
+    "question": "Which U.S. national laboratory achieved nuclear fusion ignition with net energy gain in December 2022?",
+    "clues": [],
+    "choices": [
+      "Lawrence Livermore National Laboratory",
+      "Los Alamos National Laboratory",
+      "Oak Ridge National Laboratory",
+      "Fermilab"
+    ],
+    "answer": "Lawrence Livermore National Laboratory",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "LLNL",
+      "National Ignition Facility"
+    ],
+    "fun_fact": "Scientists at the National Ignition Facility fired 192 lasers at a tiny fuel pellet, producing 3.15 megajoules from 2.05 megajoules of laser energy."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Inventors",
+    "difficulty": "Hard",
+    "question": "Which Scottish engineer dramatically improved the steam engine in the 1760s by adding a separate condenser?",
+    "clues": [],
+    "choices": [],
+    "answer": "James Watt",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Watt"
+    ],
+    "fun_fact": "Watt also coined the term 'horsepower' to help potential customers understand the output of his steam engines."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Inventors",
+    "difficulty": "Hard",
+    "question": "Identify this pioneering computer scientist.",
+    "clues": [
+      "She wrote the first compiler, known as A-0, in 1952.",
+      "Her work directly inspired the creation of the COBOL programming language.",
+      "A U.S. Navy Rear Admiral, she popularized the term 'debugging' after a moth was found in a Harvard Mark II computer."
+    ],
+    "choices": [],
+    "answer": "Grace Hopper",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Hopper"
+    ],
+    "fun_fact": "The actual moth taped into the Harvard Mark II logbook in 1947 is preserved at the Smithsonian Institution."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Inventors",
+    "difficulty": "Hard",
+    "question": "In what year did Swiss engineer George de Mestral patent Velcro after inspecting burrs on his dog's fur?",
+    "clues": [],
+    "choices": [],
+    "answer": "1955",
+    "numeric_answer": 1955,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The name Velcro is a portmanteau of the French words 'velours' (velvet) and 'crochet' (hook)."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Nature & Wildlife",
+    "difficulty": "Hard",
+    "question": "Which venomous marine snail hunts fish using a harpoon-like modified tooth?",
+    "clues": [],
+    "choices": [
+      "Cone snail",
+      "Nautilus",
+      "Sea hare",
+      "Abalone"
+    ],
+    "answer": "Cone snail",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Cone snail venom contains hundreds of peptides called conotoxins, one of which was developed into the potent painkiller ziconotide."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Nature & Wildlife",
+    "difficulty": "Hard",
+    "question": "What is the name of the symbiotic relationship between tree roots and underground fungi that exchanges nutrients?",
+    "clues": [],
+    "choices": [
+      "Mycorrhiza",
+      "Commensalism",
+      "Photosynthesis",
+      "Lichenization"
+    ],
+    "answer": "Mycorrhiza",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mycorrhizal network"
+    ],
+    "fun_fact": "Often called the 'Wood Wide Web,' mycorrhizal networks connect roughly 90 percent of land plants."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Nature & Wildlife",
+    "difficulty": "Hard",
+    "question": "Approximately how many hearts does an octopus have?",
+    "clues": [],
+    "choices": [],
+    "answer": "3",
+    "numeric_answer": 3,
+    "unit": "hearts",
+    "acceptable_answers": [
+      "3 hearts"
+    ],
+    "fun_fact": "Two branchial hearts pump blood to the gills, while a third systemic heart pumps it to the rest of the body—and stops beating when the octopus swims."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Nature & Wildlife",
+    "difficulty": "Hard",
+    "question": "What is the top diving speed of a peregrine falcon in miles per hour?",
+    "clues": [],
+    "choices": [],
+    "answer": "240 mph",
+    "numeric_answer": 240,
+    "unit": "mph",
+    "acceptable_answers": [
+      "240"
+    ],
+    "fun_fact": "Peregrine falcons have special bony tubercles inside their nostrils that regulate air pressure during high-speed dives."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Identify this ancient empire.",
+    "clues": [
+      "Its administrative language was Quechua, and it kept records using knotted strings called quipu.",
+      "It built a vast 25,000-mile road system across the Andes Mountains without using wheeled vehicles.",
+      "Its capital was Cusco, and its last independent ruler, Atahualpa, was captured by Francisco Pizarro in 1532."
+    ],
+    "choices": [],
+    "answer": "Inca Empire",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Inca",
+      "Incan Empire"
+    ],
+    "fun_fact": "At its peak in the early 1500s, the Inca Empire was the largest empire in pre-Columbian America."
+  },
+  {
+    "question_type": "standard",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Which narrow strait separates the Asian and European sides of Istanbul, Turkey?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bosphorus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bosporus",
+      "Bosphorus Strait"
+    ],
+    "fun_fact": "At its narrowest point, the Bosphorus is only about 700 meters wide, making it one of the world's busiest and tightest maritime chokepoints."
   }
 ]
