@@ -5372,5 +5372,117 @@
       "Amazon"
     ],
     "fun_fact": "The Amazon discharges more water into the ocean than the next seven largest rivers in the world combined."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "Which iconic long, crusty loaf made solely from flour, water, yeast, and salt was inscribed on UNESCO's Intangible Cultural Heritage list in 2022?",
+    "clues": [],
+    "choices": [
+      "Baguette",
+      "Brioche",
+      "Fougasse",
+      "Pain de campagne"
+    ],
+    "answer": "Baguette",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Baguette de tradition"
+    ],
+    "fun_fact": "Under a 1993 decree in France, an authentic baguette de tradition may not be frozen at any point and must contain no additives or preservatives."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Which Montana national park is renowned for the scenic Going-to-the-Sun Road and dozens of shrinking alpine icefields?",
+    "clues": [],
+    "choices": [],
+    "answer": "Glacier National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Glacier"
+    ],
+    "fun_fact": "Together with Canada's Waterton Lakes National Park across the border, it formed the world's first International Peace Park in 1932."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "In the Disney+ sci-fi series 'The Mandalorian,' what is the actual name of the small, Force-sensitive character widely nicknamed Baby Yoda?",
+    "clues": [],
+    "choices": [],
+    "answer": "Grogu",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Din Grogu"
+    ],
+    "fun_fact": "His true name was kept secret until the fifth episode of season two, when former Jedi Ahsoka Tano communicated with him telepathically."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "What flared-leg trousers—originally worn by 19th-century naval sailors—became a defining fashion silhouette of the 1970s?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bell-bottoms",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bell bottoms",
+      "Flares"
+    ],
+    "fun_fact": "Sailors originally favored wide cuffs so trousers could be rolled up easily while swabbing decks or pulled off quickly over boots if someone fell overboard."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "What portable, battery-powered stereo radio and cassette player became a cultural emblem of 1980s urban street life and early hip-hop?",
+    "clues": [],
+    "choices": [],
+    "answer": "Boombox",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ghetto blaster",
+      "Jambox"
+    ],
+    "fun_fact": "High-end models required up to ten heavy D-cell batteries at a time and were famously immortalized in the 1989 films 'Do the Right Thing' and 'Say Anything...'"
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "What animatronic owl-like toy released by Tiger Electronics in 1998 spoke its own gibberish language called 'Furbish' and sparked chaotic holiday shopping lines?",
+    "clues": [],
+    "choices": [],
+    "answer": "Furby",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Furbies"
+    ],
+    "fun_fact": "In 1999, the National Security Agency banned Furbies from its headquarters out of concern that the toys might repeat classified conversations, even though they lacked recording capability."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "What five-letter term describes a painted mark or emblem on a tree or rock used to guide hikers along a woodland trail?",
+    "clues": [],
+    "choices": [],
+    "answer": "Blaze",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Trail blaze"
+    ],
+    "fun_fact": "Historically, frontiersmen 'blazed' a trail by chopping a pale patch of bark off tree trunks with an axe so the exposed wood would stand out in dim forest light."
   }
 ]

@@ -4479,5 +4479,257 @@
       "Bosphorus Strait"
     ],
     "fun_fact": "At its narrowest point, the Bosphorus is only about 700 meters wide, making it one of the world's busiest and tightest maritime chokepoints."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "World Capitals",
+    "difficulty": "Hard",
+    "question": "Which planned city on the Ishim River replaced Almaty as the capital of Kazakhstan in 1997 and was briefly renamed Nur-Sultan from 2019 to 2022?",
+    "clues": [],
+    "choices": [
+      "Astana",
+      "Bishkek",
+      "Dushanbe",
+      "Tashkent"
+    ],
+    "answer": "Astana",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Nur-Sultan"
+    ],
+    "fun_fact": "Astana is the second-coldest national capital in the world after Ulaanbaatar, with winter temperatures regularly plunging below -30°C."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "Which South Carolina national park protects the largest intact expanse of old-growth bottomland hardwood forest in the southeastern coastal plain?",
+    "clues": [],
+    "choices": [],
+    "answer": "Congaree National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Congaree"
+    ],
+    "fun_fact": "Each May and June, the park's floodplain hosts a rare display of synchronous fireflies whose males flash in unison during mating season."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "Following the December 2020 redesignation of West Virginia's New River Gorge, how many officially designated National Parks are managed by the National Park Service?",
+    "clues": [],
+    "choices": [],
+    "answer": "63 parks",
+    "numeric_answer": 63,
+    "unit": "parks",
+    "acceptable_answers": [
+      "63"
+    ],
+    "fun_fact": "California leads all states with nine National Parks, followed closely by Alaska with eight and Utah with five."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "What four-letter acronym named the NASA planetary defense spacecraft that intentionally slammed into asteroid moonlet Dimorphos in September 2022 to alter its orbit?",
+    "clues": [],
+    "choices": [],
+    "answer": "DART",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Double Asteroid Redirection Test"
+    ],
+    "fun_fact": "The kinetic impact shortened Dimorphos's orbit around its parent asteroid Didymos by 32 minutes—far exceeding NASA's minimum success threshold of 73 seconds."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "Originally scheduled for an eight-day Boeing Starliner test flight in June 2024, how many total days did astronauts Butch Wilmore and Suni Williams spend in space before splashing down in March 2025?",
+    "clues": [],
+    "choices": [],
+    "answer": "286 days",
+    "numeric_answer": 286,
+    "unit": "days",
+    "acceptable_answers": [
+      "286"
+    ],
+    "fun_fact": "After NASA elected to return Starliner uncrewed, the pair folded into Crew-9 aboard the orbital station and returned home on a SpaceX Dragon capsule."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "In December 1900, three keepers vanished without explanation from which remote Scottish lighthouse off the Outer Hebrides, leaving an untouched meal and a stopped clock behind?",
+    "clues": [],
+    "choices": [
+      "Flannan Isles Lighthouse",
+      "Fastnet Rock Lighthouse",
+      "Eddystone Lighthouse",
+      "Bell Rock Lighthouse"
+    ],
+    "answer": "Flannan Isles Lighthouse",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Eilean Mòr Lighthouse",
+      "Flannan Isles"
+    ],
+    "fun_fact": "Official investigators concluded that a rogue storm wave likely swept all three men off the western landing platform while they were securing gear."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "Which critically acclaimed 2017–2020 Netflix sci-fi thriller set in the fictional town of Winden became the streaming service's first German-language original series?",
+    "clues": [],
+    "choices": [],
+    "answer": "Dark",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Its intricate time-travel mystery spans multiple 33-year cycles—a number chosen to mirror the lunisolar cycle when solar and lunar calendars align."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "How many total episodes aired across all seven seasons of AMC's acclaimed 1960s advertising drama 'Mad Men' from 2007 to 2015?",
+    "clues": [],
+    "choices": [],
+    "answer": "92 episodes",
+    "numeric_answer": 92,
+    "unit": "episodes",
+    "acceptable_answers": [
+      "92"
+    ],
+    "fun_fact": "The first six seasons each ran exactly 13 episodes, while the seventh and final season was split into two seven-episode halves totaling 14."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Hard",
+    "question": "What four-letter Manhattan music club, opened by Hilly Kristal on the Bowery in 1973, became the cradle of punk and new wave bands like Ramones, Blondie, and Talking Heads?",
+    "clues": [],
+    "choices": [],
+    "answer": "CBGB",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "CBGB & OMFUG"
+    ],
+    "fun_fact": "The initials originally stood for 'Country, BlueGrass, and Blues,' reflecting the acoustic roots music Kristal had intended to book before punk bands took over."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Hard",
+    "question": "Which affordable, brightly colored Swiss plastic wristwatch brand debuted in 1983 with just 51 parts and helped rescue Switzerland's watch industry from the quartz crisis?",
+    "clues": [],
+    "choices": [],
+    "answer": "Swatch",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The brand's name is actually a contraction of 'Second Watch,' marketed as a playful, collectible fashion accessory rather than a once-in-a-lifetime heirloom."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "1980s Culture",
+    "difficulty": "Hard",
+    "question": "In what year did the Motion Picture Association of America introduce the PG-13 movie rating following parent complaints over 'Indiana Jones and the Temple of Doom' and 'Gremlins'?",
+    "clues": [],
+    "choices": [],
+    "answer": "1984",
+    "numeric_answer": 1984,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Steven Spielberg personally suggested a middle-ground rating to MPAA chief Jack Valenti, and the Cold War action movie 'Red Dawn' became the very first film released with a PG-13 label."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Hard",
+    "question": "Which pioneering 1994 web hosting service organized millions of early personal homepages into themed virtual neighborhoods such as Area51, Heartland, and SiliconValley?",
+    "clues": [],
+    "choices": [],
+    "answer": "GeoCities",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "At the time of its $3.57 billion acquisition in 1999, GeoCities was the third-most-visited website on the entire internet."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Hard",
+    "question": "What horned, shaggy, goat-like creature from Central European Alpine folklore accompanies Saint Nicholas in early December to punish misbehaving children?",
+    "clues": [],
+    "choices": [],
+    "answer": "Krampus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Each year on December 5—known as Krampusnacht—towns across Austria and Bavaria host lively street parades called Krampusläufe featuring revelers in hand-carved wooden masks."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Folklore",
+    "difficulty": "Hard",
+    "question": "In what year did brothers Jacob and Wilhelm Grimm publish the first volume of their landmark German folk-tale collection, 'Children's and Household Tales'?",
+    "clues": [],
+    "choices": [],
+    "answer": "1812",
+    "numeric_answer": 1812,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The original 1812 edition contained 86 stories with scholarly footnotes and was aimed at academics rather than children, retaining far darker endings than later revisions."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Hard",
+    "question": "What tongue-in-cheek nickname, coined in 1976 by former receiver Paul Salata, is bestowed annually upon the very last player selected in the NFL Draft?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mr. Irrelevant",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mister Irrelevant"
+    ],
+    "fun_fact": "Quarterback Brock Purdy became the most celebrated Mr. Irrelevant in history after being picked 262nd overall in 2022 and leading the San Francisco 49ers to Super Bowl LVIII."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Hard",
+    "question": "What three-word name identifies the oldest rivalry trophy in FBS college football, contested between the universities of Michigan and Minnesota since 1903?",
+    "clues": [],
+    "choices": [],
+    "answer": "Little Brown Jug",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Little Brown Jug"
+    ],
+    "fun_fact": "The tradition began when coach Fielding Yost bought a 30-cent earthenware water jug in Minneapolis—distrusting the local tap water—and accidentally left it behind after a 6–6 tie."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "College Football (NCAA)",
+    "difficulty": "Hard",
+    "question": "In what year did University of Chicago halfback Jay Berwanger win the inaugural Downtown Athletic Club player-of-the-year trophy?",
+    "clues": [],
+    "choices": [],
+    "answer": "1935",
+    "numeric_answer": 1935,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Berwanger never played a down in the NFL—despite being the first-ever NFL Draft pick in 1936—and reportedly let his aunt use the bronze statue as a doorstop."
   }
 ]

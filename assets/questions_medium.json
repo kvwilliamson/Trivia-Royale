@@ -4902,5 +4902,295 @@
     "unit": "year",
     "acceptable_answers": [],
     "fun_fact": "The message traveled 40 miles from the U.S. Supreme Court chamber in Washington, D.C., to Baltimore."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which Oregon national park preserves the deepest lake in America, formed roughly 7,700 years ago inside the collapsed caldera of Mount Mazama?",
+    "clues": [],
+    "choices": [],
+    "answer": "Crater Lake National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Crater Lake"
+    ],
+    "fun_fact": "Because no rivers flow into or out of the caldera, Crater Lake is fed entirely by rain and snowmelt, giving its water extraordinary clarity and deep blue color."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which New Mexico national park is celebrated for its massive limestone cavern chambers and summer sunset flights of hundreds of thousands of Mexican free-tailed bats?",
+    "clues": [],
+    "choices": [
+      "Carlsbad Caverns National Park",
+      "Mammoth Cave National Park",
+      "Wind Cave National Park",
+      "Great Basin National Park"
+    ],
+    "answer": "Carlsbad Caverns National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Carlsbad Caverns"
+    ],
+    "fun_fact": "Its centerpiece chamber, the Big Room, spans more than eight acres underground and is the largest single cave chamber by volume in North America."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Which major Baltimore harbor bridge collapsed into the Patapsco River in March 2024 after the container ship Dali lost power and struck a support pier?",
+    "clues": [],
+    "choices": [],
+    "answer": "Francis Scott Key Bridge",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Key Bridge"
+    ],
+    "fun_fact": "The 1.6-mile steel arch truss bridge opened in 1977 and was named for the author of 'The Star-Spangled Banner,' who wrote the poem near that very harbor in 1814."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Identify this 2020s social media platform.",
+    "clues": [
+      "It began in 2019 as a decentralized research initiative inside Twitter and operates on the open-source AT Protocol.",
+      "Led by CEO Jay Graber, it dropped its invite-only waitlist in February 2024 and uses a butterfly silhouette as its logo.",
+      "It surged past 20 million users in late 2024 as an alternative microblogging rival to X and Threads."
+    ],
+    "choices": [],
+    "answer": "Bluesky",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bluesky Social"
+    ],
+    "fun_fact": "Because its protocol supports custom domain handles, organizations and individuals can verify their identity simply by linking their own website domain."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "Identify this acclaimed HBO drama series.",
+    "clues": [
+      "Created by British writer Jesse Armstrong, its baroque hip-hop theme music was composed by Nicholas Britell.",
+      "Its four seasons chronicle cutthroat corporate maneuvering inside the fictional media conglomerate Waystar Royco.",
+      "Brian Cox stars as aging patriarch Logan Roy, whose four adult children—Kendall, Shiv, Roman, and Connor—battle to inherit his empire."
+    ],
+    "choices": [],
+    "answer": "Succession",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The series swept the Primetime Emmy Award for Outstanding Drama Series three times, winning for its second, third, and fourth seasons."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Which NBC late-night sketch comedy show premiered on October 11, 1975, with stand-up comic George Carlin as its inaugural host?",
+    "clues": [],
+    "choices": [
+      "Saturday Night Live",
+      "SCTV",
+      "Fridays",
+      "Rowan & Martin's Laugh-In"
+    ],
+    "answer": "Saturday Night Live",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "SNL",
+      "NBC's Saturday Night"
+    ],
+    "fun_fact": "During its first season it was officially titled 'NBC's Saturday Night' because ABC was already airing a prime-time variety show called 'Saturday Night Live with Howard Cosell.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Identify this iconic 1970s consumer audio format.",
+    "clues": [
+      "Developed in the mid-1960s by a consortium led by aviation inventor Bill Lear, it used a continuous endless loop of quarter-inch magnetic tape.",
+      "Ford Motor Company helped popularize it by offering factory-installed dashboard players in its cars starting with the 1966 Mustang.",
+      "Listeners in the 1970s knew its loud mechanical 'ker-chunk' click as tracks abruptly faded out and resumed across four stereo programs."
+    ],
+    "choices": [],
+    "answer": "8-track tape",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "8-track",
+      "Eight-track tape",
+      "Stereo 8"
+    ],
+    "fun_fact": "Because the endless loop could not be rewound, listeners who missed a favorite song had to wait for the entire program to cycle around again."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Which dual-venue July 1985 benefit concert organized by Bob Geldof and Midge Ure raised funds for Ethiopian famine relief via satellite broadcasts from Wembley and JFK stadiums?",
+    "clues": [],
+    "choices": [
+      "Live Aid",
+      "Farm Aid",
+      "Band Aid",
+      "Sun City"
+    ],
+    "answer": "Live Aid",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Queen's electrifying 20-minute set at Wembley Stadium is regularly voted the greatest live rock performance in music history."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Identify this blockbuster 1980s board game.",
+    "clues": [
+      "Canadian journalists Chris Haney and Scott Abbott conceived it in Montreal in December 1979 after finding pieces missing from their Scrabble set.",
+      "Its circular track divides knowledge into six color-coded categories, awarding colored plastic wedges for correct answers at headquarters spaces.",
+      "In 1984 alone, North American shoppers bought more than 20 million copies of its original Genus Edition."
+    ],
+    "choices": [],
+    "answer": "Trivial Pursuit",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The founders initially ran out of money while developing the game and raised $40,000 by selling shares to 32 friends and family members."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Which peer-to-peer MP3 file-sharing service launched in June 1999 by college student Shawn Fanning and Sean Parker disrupted the global recording industry?",
+    "clues": [],
+    "choices": [
+      "Napster",
+      "LimeWire",
+      "Kazaa",
+      "Winamp"
+    ],
+    "answer": "Napster",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "At its peak in early 2001, Napster boasted roughly 80 million registered users before copyright lawsuits forced the original free service offline."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Identify this 1990s pop music phenomenon.",
+    "clues": [
+      "Assembled in 1994 through an audition ad in 'The Stage' newspaper, the five-member group briefly performed under the name Touch.",
+      "Their 1996 debut single 'Wannabe' topped the charts in more than 30 countries and popularized the catchphrase 'Girl Power.'",
+      "Each member adopted a distinct persona—Scary, Sporty, Baby, Ginger, and Posh—before starring in a 1997 musical comedy film."
+    ],
+    "choices": [],
+    "answer": "Spice Girls",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Spice Girls"
+    ],
+    "fun_fact": "Their iconic nicknames were not invented by their record label, but playfully assigned by music magazine 'Top of the Pops' in 1996 and embraced by the group."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "Identify this supernatural figure from Celtic folklore.",
+    "clues": [
+      "Her name derives from the Old Irish phrase 'bean sí,' meaning 'woman of the fairy mound.'",
+      "Traditional accounts describe her combing her long hair or washing blood-stained linen at a lonely stream.",
+      "She is most famous for letting out a piercing, mournful wail—known as keening—to foretell an imminent death in a family."
+    ],
+    "choices": [],
+    "answer": "Banshee",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Bean sí"
+    ],
+    "fun_fact": "Unlike many monsters, the banshee does not cause the death she announces; traditionally she was attached only to noble Gaelic families whose surnames began with O' or Mac."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "What two-word name was given to the dramatic December 1972 AFC playoff play in which Pittsburgh Steelers running back Franco Harris scooped up a deflected pass just above the turf to defeat the Oakland Raiders?",
+    "clues": [],
+    "choices": [],
+    "answer": "Immaculate Reception",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Immaculate Reception"
+    ],
+    "fun_fact": "Pittsburgh sportscaster Myron Cope coined the phrase on the air after a fan phoned the studio to suggest the pun on the Immaculate Conception."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Name this Hall of Fame NFL defensive legend.",
+    "clues": [
+      "Drafted second overall out of North Carolina in 1981, his relentless edge pass-rushing forced offenses to invent the specialized left tackle role and the H-back.",
+      "He won two Super Bowl rings while spending his entire 13-season career wearing number 56 for the New York Giants.",
+      "In 1986, he recorded 20.5 sacks to become the most recent defensive player ever to win the AP NFL Most Valuable Player Award."
+    ],
+    "choices": [],
+    "answer": "Lawrence Taylor",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "LT"
+    ],
+    "fun_fact": "He and Minnesota Vikings defensive tackle Alan Page remain the only two defensive players in league history to capture the AP NFL MVP award."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "What nickname designates the fierce annual college football rivalry game between the University of Alabama and Auburn University?",
+    "clues": [],
+    "choices": [
+      "The Iron Bowl",
+      "The Egg Bowl",
+      "The Red River Rivalry",
+      "The Civil War"
+    ],
+    "answer": "The Iron Bowl",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Iron Bowl"
+    ],
+    "fun_fact": "The name honors Birmingham's historic iron and steel industry, because the rivalry was played for decades at Birmingham's neutral Legion Field."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Name this legendary college football running back.",
+    "clues": [
+      "Playing under head coach Woody Hayes, he rushed for at least 100 yards in an NCAA-record 31 consecutive regular-season games.",
+      "He starred for the Ohio State Buckeyes from 1972 to 1975 before spending eight NFL seasons with the Cincinnati Bengals.",
+      "He remains the only player in college football history to win the sport's most famous bronze player-of-the-year award twice, in 1974 and 1975."
+    ],
+    "choices": [],
+    "answer": "Archie Griffin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "He is also the only player ever to start in four consecutive editions of Pasadena's New Year's Day bowl game."
   }
 ]
