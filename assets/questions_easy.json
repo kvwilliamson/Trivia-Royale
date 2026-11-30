@@ -7312,5 +7312,323 @@
       "Synonym"
     ],
     "fun_fact": "Because English absorbed vocabulary from Old Norse, Norman French, and Latin alongside Anglo-Saxon, it is unusually rich in near-synonyms like 'kingly,' 'royal,' and 'regal.'"
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Space Exploration",
+    "difficulty": "Easy",
+    "question": "In what year was NASA (the National Aeronautics and Space Administration) officially established by President Dwight D. Eisenhower?",
+    "clues": [],
+    "choices": [],
+    "answer": "1958",
+    "numeric_answer": 1958,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "NASA officially began operations on October 1, 1958, absorbing the 46-year-old National Advisory Committee for Aeronautics (NACA)."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "What branch of artificial intelligence enables computers to understand, interpret, and generate human text and speech?",
+    "clues": [],
+    "choices": [],
+    "answer": "Natural language processing",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "NLP"
+    ],
+    "fun_fact": "Early natural language processing experiments in the 1954 Georgetown-IBM demonstration attempted to automatically translate 60 Russian sentences into English."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Nature & Wildlife",
+    "difficulty": "Easy",
+    "question": "Which tree-dwelling lizard is famous for its independently rotating eyes, long sticky tongue, and ability to change skin color?",
+    "clues": [],
+    "choices": [
+      "Chameleon",
+      "Iguana",
+      "Gecko",
+      "Komodo dragon"
+    ],
+    "answer": "Chameleon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Chameleons change color primarily to regulate body temperature and signal mood or territory to other chameleons rather than solely to match background scenery."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Identify this massive island.",
+    "clues": [
+      "Although geographically part of the North American continent, it has been politically and culturally associated with Europe for over a millennium.",
+      "Roughly 80 percent of its surface is buried beneath an ice sheet up to two miles thick.",
+      "An autonomous territory within the Kingdom of Denmark, it is the world's largest island that is not a continent."
+    ],
+    "choices": [],
+    "answer": "Greenland",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite spanning more than 836,000 square miles, Greenland has fewer than 60,000 residents and no roads or railways connecting its towns."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "What colorful, delicate French almond-meringue sandwich cookie—filled with ganache, buttercream, or jam—is famously sold in pastel rows at Parisian patisseries like Ladurée?",
+    "clues": [],
+    "choices": [],
+    "answer": "Macaron",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Macarons",
+      "French macaron"
+    ],
+    "fun_fact": "Early macarons were simple single almond cookies introduced to France in the 16th century before Parisian pastry chefs began sandwiching two shells together in the 1830s."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "What nickname—derived from its vertical bands of blue, white, and red—is given to the national flag of France?",
+    "clues": [],
+    "choices": [
+      "Tricolore",
+      "Oriflamme",
+      "Croix de Lorraine",
+      "Cocarde"
+    ],
+    "answer": "Tricolore",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Adopted during the French Revolution in 1794, the Tricolore combines the traditional colors of Paris (blue and red) with the royal white of the House of Bourbon."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "Identify this 1970s musical phenomenon.",
+    "clues": [
+      "Formed in Stockholm in 1972 by Agnetha, Björn, Benny, and Anni-Frid, their name is an acronym of their four first initials.",
+      "They launched to international stardom after winning the 1974 Eurovision Song Contest with 'Waterloo.'",
+      "This Swedish pop supergroup dominated 1970s dance floors with hits including 'Dancing Queen' and 'Mamma Mia.'"
+    ],
+    "choices": [],
+    "answer": "ABBA",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "ABBA's extravagant sequined stage costumes were partly chosen because Swedish tax laws allowed deductions for outfits so flamboyant they could not be worn on the street."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "What 8-bit home video game console—launched in North America in 1985 alongside 'Super Mario Bros.'—revitalized the American gaming industry after the 1983 crash?",
+    "clues": [],
+    "choices": [],
+    "answer": "Nintendo Entertainment System",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "NES",
+      "Nintendo"
+    ],
+    "fun_fact": "To win over skeptical U.S. toy retailers in 1985, Nintendo designed the NES to resemble a front-loading VCR and bundled it with R.O.B., a plastic toy robot."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "What Japanese media franchise—launched in 1996 with video games, trading cards, and an anime starring Ash Ketchum and Pikachu—became a global 1990s phenomenon?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pokémon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pokemon"
+    ],
+    "fun_fact": "Creator Satoshi Tajiri conceived Pokémon from his childhood hobby of collecting insects and tadpoles in the fields outside Tokyo."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "Which bestselling life-simulation video game series—created by Will Wright and first released in 2000—lets players build houses and guide virtual people speaking 'Simlish'?",
+    "clues": [],
+    "choices": [
+      "The Sims",
+      "SimCity",
+      "Animal Crossing",
+      "Second Life"
+    ],
+    "answer": "The Sims",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Voice actors improvised the gibberish language 'Simlish' by blending fragments of Ukrainian, Tagalog, and Navajo so players would not grow tired of repeated dialogue."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Easy",
+    "question": "In Greek mythology, which goddess of wisdom, warfare strategy, and crafts sprang fully grown and armored from the forehead of the king of the Olympian gods?",
+    "clues": [],
+    "choices": [],
+    "answer": "Athena",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pallas Athena"
+    ],
+    "fun_fact": "Athena won patronage of the city of Athens over the sea god by gifting the citizens the first domesticated olive tree."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "In traditional folk tales about a genie released from a magic lamp, how many wishes is the person who frees the genie typically granted?",
+    "clues": [],
+    "choices": [],
+    "answer": "3 wishes",
+    "numeric_answer": 3,
+    "unit": "wishes",
+    "acceptable_answers": [],
+    "fun_fact": "In the original 18th-century 'Aladdin' text from 'One Thousand and One Nights,' the genie of the lamp actually granted unlimited wishes—the three-wish rule merged in from later Western folktales."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "Which NFL franchise—based in Pennsylvania and wearing black and gold—was the first team to win six Super Bowl championships?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pittsburgh Steelers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Steelers",
+      "Pittsburgh"
+    ],
+    "fun_fact": "Founded by Art Rooney in 1933 as the Pittsburgh Pirates, the team renamed itself the Steelers in 1940 to honor the city's steelworkers."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "Which southeastern university's football team—nicknamed the Crimson Tide—plays its home games at Bryant-Denny Stadium in Tuscaloosa?",
+    "clues": [],
+    "choices": [],
+    "answer": "University of Alabama",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Alabama",
+      "Alabama Crimson Tide"
+    ],
+    "fun_fact": "Sportswriter Hugh Roberts coined the 'Crimson Tide' nickname after Alabama's crimson jerseys became stained red by the muddy Birmingham field during a 1907 game against Auburn."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "Which Pacific Northwest university's football team—nicknamed the Ducks—is famous for wearing hundreds of different neon-green, yellow, and silver uniform combinations?",
+    "clues": [],
+    "choices": [
+      "Oregon",
+      "Washington",
+      "Oregon State",
+      "UCLA"
+    ],
+    "answer": "Oregon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Oregon's innovative uniform program grew out of its close ties to Nike co-founder Phil Knight, a former University of Oregon track athlete."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Cycling",
+    "difficulty": "Easy",
+    "question": "What single-wheeled pedal cycle—commonly used by circus performers and trials riders—requires the rider to balance continuously without handlebars?",
+    "clues": [],
+    "choices": [
+      "Unicycle",
+      "Tricycle",
+      "Penny-farthing",
+      "Recumbent bicycle"
+    ],
+    "answer": "Unicycle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because unicycles lack a freewheel mechanism, riders pedal backward to ride in reverse and apply continuous back-pressure to slow down."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "What spiked metal traction frames strap onto the soles of hiking or mountaineering boots to grip steep ice and hard-packed snow?",
+    "clues": [],
+    "choices": [],
+    "answer": "Crampons",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Crampon"
+    ],
+    "fun_fact": "English climber Oscar Eckenstein invented the modern ten-point hinged crampon in 1908, revolutionizing ice climbing by eliminating the need to chop steps with an ice axe."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "What general equestrian term refers to a baby horse of either sex that is under one year old?",
+    "clues": [],
+    "choices": [],
+    "answer": "Foal",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A foal"
+    ],
+    "fun_fact": "Once a foal reaches one year of age, it is called a yearling until it turns two."
+  },
+  {
+    "question_type": "standard",
+    "category": "Food and Drink",
+    "difficulty": "Easy",
+    "question": "What soft, white, mild Italian pasta filata cheese—traditionally stretched and kneaded in hot whey—is the classic melting cheese on Neapolitan pizza?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mozzarella",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Traditional Mozzarella di Bufala Campana is made from the rich milk of domestic water buffalo raised in southern Italy."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "In basic knitting, what stitch is worked with the working yarn held in front of the needle, creating a horizontal bump on the front side of the fabric?",
+    "clues": [],
+    "choices": [],
+    "answer": "Purl stitch",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Purl",
+      "The purl stitch"
+    ],
+    "fun_fact": "A purl stitch is structurally the exact reverse of a knit stitch—looking at the back of a purl stitch reveals the smooth 'V' of a knit stitch."
   }
 ]

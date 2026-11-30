@@ -7001,5 +7001,354 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "First conjectured by Francis Guthrie in 1852 while coloring a map of English counties, the Four Color Theorem became the first major theorem proved with the aid of a computer in 1976."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Physics and Astronomy",
+    "difficulty": "Hard",
+    "question": "Which eerie blue glow is emitted when a charged particle, such as an electron, travels through a dielectric medium like water faster than the phase velocity of light in that medium?",
+    "clues": [],
+    "choices": [
+      "Cherenkov radiation",
+      "Synchrotron radiation",
+      "Bremsstrahlung",
+      "Hawking radiation"
+    ],
+    "answer": "Cherenkov radiation",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Named after Soviet physicist Pavel Cherenkov, who won the 1958 Nobel Prize in Physics for its discovery, this blue glow is famously visible in the cooling water of nuclear reactors."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Medicine",
+    "difficulty": "Hard",
+    "question": "Identify this vital anatomical structure in the human heart.",
+    "clues": [
+      "Located in the upper wall of the right atrium near the entrance of the superior vena cava, its specialized myocytes spontaneously depolarize without external neural input.",
+      "It sends electrical impulses through internodal pathways to the atrioventricular node, coordinating atrial contraction before ventricular pumping.",
+      "Commonly known as the heart's natural pacemaker, it sets the normal resting sinus rhythm of 60 to 100 beats per minute."
+    ],
+    "choices": [],
+    "answer": "Sinoatrial node",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "SA node",
+      "Sinus node"
+    ],
+    "fun_fact": "Scottish anatomist Arthur Keith and medical student Martin Flack discovered the sinoatrial node in 1907 while examining mole and human hearts."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "What neurotoxic amino acid—produced by marine diatoms of the genus Pseudo-nitzschia and concentrated in filter-feeding shellfish—causes amnesic shellfish poisoning by overstimulating glutamate receptors in the brain?",
+    "clues": [],
+    "choices": [],
+    "answer": "Domoic acid",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In August 1961, domoic acid poisoning caused flocks of disoriented seabirds to crash into windows and streets in Capitola, California—an event that helped inspire Alfred Hitchcock's film 'The Birds.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Inventors",
+    "difficulty": "Hard",
+    "question": "Name this prolific African American inventor.",
+    "clues": [
+      "In 1916, he used his newly patented canvas safety hood to rescue trapped workers from a smoke- and gas-filled tunnel beneath Lake Erie.",
+      "Born in Kentucky in 1877, he built a successful tailoring and hair-care product business in Cleveland, Ohio, before turning to mechanical engineering.",
+      "In 1923, he patented an improved three-position automated traffic signal featuring a warning light between stop and go."
+    ],
+    "choices": [],
+    "answer": "Garrett Morgan",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Garrett Morgan sold the rights to his three-position traffic signal patent to General Electric for $40,000 in 1923."
+  },
+  {
+    "question_type": "standard",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "What dramatic 1618 incident—in which Protestant Bohemian nobles threw two Catholic imperial governors out of a third-floor castle window—sparked the Thirty Years' War?",
+    "clues": [],
+    "choices": [],
+    "answer": "Defenestration of Prague",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Second Defenestration of Prague",
+      "The Defenestration of Prague"
+    ],
+    "fun_fact": "All three men thrown from the 70-foot-high Prague Castle window survived—Catholics credited angels with catching them, while Protestants claimed they landed on a soft dung heap."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "Which water-based northern Minnesota national park—named after the 18th- and 19th-century French-Canadian fur-trade canoeists who paddled its interconnected lakes—can be explored primarily by boat, kayak, or snowmobile?",
+    "clues": [],
+    "choices": [],
+    "answer": "Voyageurs National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Voyageurs"
+    ],
+    "fun_fact": "Nearly 40 percent of Voyageurs National Park's 218,000 acres consists of water across four major lakes along the Canadian border."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "What NASA spacecraft launched in October 2024 aboard a SpaceX Falcon Heavy rocket on a five-and-a-half-year voyage to conduct dozens of close flybys of Jupiter's icy, ocean-bearing moon?",
+    "clues": [],
+    "choices": [],
+    "answer": "Europa Clipper",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Measuring over 100 feet across with its massive solar arrays deployed, Europa Clipper is the largest spacecraft NASA has ever built for a planetary mission."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "Which ultra-low-frequency underwater sound recorded by NOAA hydrophones in the South Pacific in 1997 sparked theories of a giant unknown sea creature before scientists traced it to massive Antarctic icequakes?",
+    "clues": [],
+    "choices": [
+      "Bloop",
+      "Wow! signal",
+      "Upsweep",
+      "Taos Hum"
+    ],
+    "answer": "Bloop",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Detected by hydrophones more than 3,000 miles apart, the Bloop matched the exact acoustic signature of fracturing icebergs breaking away from Antarctic glaciers."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Art and Literature",
+    "difficulty": "Hard",
+    "question": "Which centuries-old Japanese ceramic repair art—literally meaning 'golden joinery'—mends broken pottery with lacquer dusted with powdered gold, silver, or platinum?",
+    "clues": [],
+    "choices": [
+      "Kintsugi",
+      "Ukiyo-e",
+      "Raku",
+      "Origami"
+    ],
+    "answer": "Kintsugi",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Rooted in the Japanese aesthetic philosophy of wabi-sabi, kintsugi treats breakage and repair as part of an object's history rather than something to disguise."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Music",
+    "difficulty": "Hard",
+    "question": "Which early electronic musical instrument—patented in 1928 by a Russian physicist—is played entirely without physical contact by moving both hands near two metal antennas?",
+    "clues": [],
+    "choices": [
+      "Theremin",
+      "Ondes Martenot",
+      "Mellotron",
+      "Trautonium"
+    ],
+    "answer": "Theremin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "One antenna on a theremin controls pitch while the other controls volume, producing the eerie wavering sound heard in 1950s sci-fi films and the Beach Boys' 'Good Vibrations.'"
+  },
+  {
+    "question_type": "standard",
+    "category": "Movies",
+    "difficulty": "Hard",
+    "question": "Which landmark 1948 Italian neorealist film directed by Vittorio De Sica follows a desperate postwar Roman father searching the streets with his young son after his livelihood-saving transport is stolen?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bicycle Thieves",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ladri di biciclette",
+      "The Bicycle Thief"
+    ],
+    "fun_fact": "Vittorio De Sica cast entirely non-professional actors in 'Bicycle Thieves,' including factory worker Lamberto Maggiorani in the lead role."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "What classic 1970s BBC sitcom created by and starring John Cleese and Connie Booth produced only 12 episodes across two series set in a chaotic Torquay seaside hotel?",
+    "clues": [],
+    "choices": [],
+    "answer": "Fawlty Towers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "John Cleese based the irascible hotelier Basil Fawlty on Donald Sinclair, an eccentric Torquay hotel owner Cleese encountered while filming 'Monty Python's Flying Circus.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1980s Culture",
+    "difficulty": "Hard",
+    "question": "Identify this beloved 1987 fantasy-adventure film.",
+    "clues": [
+      "Directed by Rob Reiner from William Goldman's own screenplay, it earned modest box-office returns in 1987 before becoming a home-video classic.",
+      "Its cast features André the Giant as gentle giant Fezzik and Wallace Shawn repeatedly exclaiming 'Inconceivable!'",
+      "Framed as a grandfather reading a fairy tale to his sick grandson, it stars Cary Elwes as Westley and Mandy Patinkin as swordsman Inigo Montoya."
+    ],
+    "choices": [],
+    "answer": "The Princess Bride",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Cary Elwes and Mandy Patinkin trained for months with legendary swordmaster Bob Anderson so they could perform their entire cliffside duel themselves without stunt doubles."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Mythology",
+    "difficulty": "Hard",
+    "question": "Name this major ancient Egyptian goddess.",
+    "clues": [
+      "Her hieroglyphic name literally means 'throne,' and she was frequently depicted wearing a throne-shaped headdress or solar disk between cow horns.",
+      "According to myth, she searched across Egypt to reassemble the scattered body parts of her murdered husband Osiris and breathed life back into him.",
+      "Mother of the falcon-headed sky god Horus, she was revered across Egypt and the Greco-Roman world as the supreme goddess of magic and motherhood."
+    ],
+    "choices": [],
+    "answer": "Isis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Worship of Isis spread far beyond Egypt during the Roman Empire, with major temples dedicated to her in Pompeii, Rome, and even Roman London."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Hard",
+    "question": "Name this Hall of Fame NFL running back.",
+    "clues": [
+      "An All-American lacrosse midfielder at Syracuse University, he retired from football at age 29 after the 1965 season to pursue an acting career.",
+      "He led the NFL in rushing yards in eight of his nine professional seasons, all played with the Cleveland Browns.",
+      "Averaging an NFL-record 104.3 rushing yards per game over his career, he won three AP NFL MVP awards and the 1964 NFL Championship."
+    ],
+    "choices": [],
+    "answer": "Jim Brown",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Jim Brown never missed a single regular-season or playoff game during his entire nine-year NFL career, appearing in 118 consecutive games."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "Identify this historic European horse breed.",
+    "clues": [
+      "Originating in the northern Dutch province of Friesland, its ancestors carried medieval knights into battle in heavy armor.",
+      "In the 20th century, the breed nearly went extinct when farm mechanization reduced its purebred breeding stallions to just three.",
+      "Instantly recognizable by its jet-black coat, high-stepping trot, and long flowing mane, tail, and lower-leg feathering."
+    ],
+    "choices": [],
+    "answer": "Friesian",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Friesian horse"
+    ],
+    "fun_fact": "Strict breed registry rules require purebred Friesians to be solid black, with white markings on the legs or face strictly disqualifying stallions from breeding approval."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Food and Drink",
+    "difficulty": "Hard",
+    "question": "Identify this fundamental culinary taste.",
+    "clues": [
+      "Japanese chemist Kikunae Ikeda identified and named it in 1908 after isolating glutamic acid from kombu kelp broth.",
+      "Human taste buds detect it through specialized T1R1 and T1R3 G-protein-coupled receptors sensitive to L-glutamate and ribonucleotides.",
+      "Translating roughly from Japanese as 'pleasant savory taste,' it joins sweet, sour, salty, and bitter as the fifth basic taste."
+    ],
+    "choices": [],
+    "answer": "Umami",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Aged Parmesan cheese, ripe tomatoes, dried shiitake mushrooms, and soy sauce are all naturally packed with free glutamates that deliver intense umami depth."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "What intensely sweet dessert wine—known as Eiswein in Germany and Austria—is pressed from grapes left on the vine until they freeze solid at minus 7 degrees Celsius or colder, concentrating sugars and acidity?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ice wine",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Eiswein",
+      "Icewine"
+    ],
+    "fun_fact": "Because water inside the frozen grapes stays locked as ice crystals during pressing, only a few drops of thick, nectar-like juice emerge from each cluster."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Knitting",
+    "difficulty": "Hard",
+    "question": "Identify this traditional Scandinavian knitting technique.",
+    "clues": [
+      "Known in Sweden as 'tvåändsstickning,' it dates back to at least the 17th century and creates a dense, windproof fabric ideal for mittens and stockings.",
+      "Knitters work with two separate strands of yarn—often pulled from both ends of the same ball—twisting them around each other between every single stitch.",
+      "Named after the way its two working yarn strands twist together like rope as you knit, it produces a distinctive braided texture on the wrong side."
+    ],
+    "choices": [],
+    "answer": "Twined knitting",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Tvåändsstickning",
+      "Two-end knitting"
+    ],
+    "fun_fact": "Because twisting two yarn strands adds extra twist with every stitch, twined knitters periodically let the yarn ball dangle and spin freely to untwist the strands."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "What famous 17th-century philosophical argument—proposed in the posthumous 'Pensées'—contends that rational self-interest favors believing in God because the potential infinite reward outweighs any finite earthly loss?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pascal's wager",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "French mathematician and philosopher Blaise Pascal framed his wager using expected-value probability theory, helping lay the groundwork for modern decision theory."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "Which unstressed, mid-central vowel sound—represented by an upside-down 'e' (ə) in the International Phonetic Alphabet—is the most common vowel phoneme in spoken English?",
+    "clues": [],
+    "choices": [
+      "Schwa",
+      "Diphthong",
+      "Glottal stop",
+      "Umlaut"
+    ],
+    "answer": "Schwa",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The schwa appears in unstressed syllables regardless of spelling—it is the 'a' in 'about,' the 'e' in 'taken,' the 'i' in 'pencil,' the 'o' in 'memory,' and the 'u' in 'supply.'"
   }
 ]

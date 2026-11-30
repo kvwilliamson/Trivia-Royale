@@ -6746,5 +6746,297 @@
       "A cold virus"
     ],
     "fun_fact": "More than 200 different viral strains—most commonly rhinoviruses—can cause the common cold."
+  },
+  {
+    "question_type": "standard",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "What astrophysical term describes the minimum speed an unpowered object needs to break free from the gravitational pull of a planet or moon?",
+    "clues": [],
+    "choices": [],
+    "answer": "Escape velocity",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Escape speed"
+    ],
+    "fun_fact": "Earth's surface escape velocity is roughly 25,000 miles per hour (11.2 kilometers per second), regardless of the mass of the departing spacecraft."
+  },
+  {
+    "question_type": "standard",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "What computer storage device uses non-volatile integrated circuit assemblies rather than spinning magnetic platters to store persistent data silently and rapidly?",
+    "clues": [],
+    "choices": [],
+    "answer": "Solid-state drive",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "SSD",
+      "Solid state drive"
+    ],
+    "fun_fact": "Because solid-state drives contain no moving read/write heads or spinning discs, they are far more resistant to physical shock and boot operating systems in seconds."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "What foundational machine learning paradigm trains an algorithm on labeled input-output pairs so it can predict outcomes on new data?",
+    "clues": [],
+    "choices": [],
+    "answer": "Supervised learning",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Spam email filters, medical image classifiers, and speech-to-text systems all rely heavily on supervised learning trained on human-annotated examples."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which blind French educator and inventor developed a tactile six-dot reading and writing system for visually impaired people in 1824?",
+    "clues": [],
+    "choices": [
+      "Louis Braille",
+      "Valentin Haüy",
+      "Charles Barbier",
+      "Samuel Gridley Howe"
+    ],
+    "answer": "Louis Braille",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Louis Braille was only 15 years old when he adapted a 12-dot military 'night writing' code into his streamlined six-dot tactile alphabet."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "In what year did Germany officially move its federal parliament and seat of government back from Bonn to reunified Berlin?",
+    "clues": [],
+    "choices": [],
+    "answer": "1999",
+    "numeric_answer": 1999,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Following the Bundestag's narrow 1991 vote in favor of Berlin, the newly renovated Reichstag building opened for parliamentary sessions in April 1999."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "Identify this famous French cheese.",
+    "clues": [
+      "Legend credits Normandy farmer Marie Harel with creating it in 1791 with advice from a refractory priest from Brie.",
+      "Traditionally packaged inside a thin round poplar-wood box, it develops a bloomy white rind of Penicillium camemberti mold.",
+      "Named after a village in Normandy, this soft, creamy cow's-milk cheese rivals Brie as France's most iconic wheel cheese."
+    ],
+    "choices": [],
+    "answer": "Camembert",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Camembert de Normandie"
+    ],
+    "fun_fact": "Engineer Eugène Ridel invented Camembert's signature thin wooden box in 1890, allowing the delicate cheese to survive long-distance rail shipments."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "What record-breaking 2023–2024 global stadium concert tour became the first tour in music history to surpass $1 billion and $2 billion in gross ticket revenue?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Eras Tour",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Eras Tour"
+    ],
+    "fun_fact": "Spanning 149 shows across five continents between March 2023 and December 2024, The Eras Tour drew more than 10 million attendees."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What small privately owned island off the south shore of Nova Scotia, Canada, has drawn treasure hunters for over two centuries to excavate its legendary 'Money Pit'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Oak Island",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Since 1795, diggers on Oak Island have speculated that the shaft hides Captain Kidd's pirate gold, Shakespeare manuscripts, or the Ark of the Covenant."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Which colorful 1980s plush bear franchise—originally created as greeting-card illustrations by Elena Kucharik—featured distinct 'belly badges' such as rainbows, clovers, and hearts?",
+    "clues": [],
+    "choices": [
+      "Care Bears",
+      "Popples",
+      "My Little Pony",
+      "Pound Puppies"
+    ],
+    "answer": "Care Bears",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Launched as plush toys by Kenner in 1983, the Care Bears sold over 40 million bears during the 1980s alone."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Which 1994 Robert Zemeckis comedy-drama—starring Tom Hanks as an Alabama man who witnesses defining moments of 20th-century U.S. history—won six Academy Awards including Best Picture?",
+    "clues": [],
+    "choices": [
+      "Forrest Gump",
+      "Saving Private Ryan",
+      "Cast Away",
+      "Apollo 13"
+    ],
+    "answer": "Forrest Gump",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pioneering digital visual effects allowed Tom Hanks to appear shaking hands with President John F. Kennedy and sitting beside John Lennon in archival footage."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "Identify this landmark 1991 arcade fighting game.",
+    "clues": [
+      "Developed by Capcom, its accidental combo system—discovered when players canceled normal moves into special attacks—defined the entire competitive fighting genre.",
+      "Its eight playable World Warriors included Ryu, Ken, Chun-Li, Guile, and Blanka.",
+      "Players competed head-to-head on twin-stick arcade cabinets using quarter-circle joystick motions to launch 'Hadouken' fireballs."
+    ],
+    "choices": [],
+    "answer": "Street Fighter II",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Street Fighter 2"
+    ],
+    "fun_fact": "Street Fighter II sparked a global arcade renaissance in the early 1990s, grossing billions of dollars in quarters worldwide."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Greek mythology, which youth ignored his father Daedalus's warning and flew too close to the sun, melting the wax holding his feathered wings together?",
+    "clues": [],
+    "choices": [
+      "Icarus",
+      "Phaethon",
+      "Bellerophon",
+      "Perseus"
+    ],
+    "answer": "Icarus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Daedalus had warned his son Icarus not to fly too low—where sea spray would dampen the feathers—or too high, where the sun's heat would melt the beeswax."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Which Hall of Fame Miami Dolphins quarterback became the first player in NFL history to throw for over 5,000 passing yards in a single season, reaching 5,084 yards in 1984?",
+    "clues": [],
+    "choices": [
+      "Dan Marino",
+      "Joe Montana",
+      "John Elway",
+      "Warren Moon"
+    ],
+    "answer": "Dan Marino",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Dan Marino's 1984 single-season passing yardage record stood unbroken for 27 years until Drew Brees surpassed it in 2011."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Identify this specialized cycling race format.",
+    "clues": [
+      "Nicknamed 'the race of truth,' it bans drafting behind teammates or rivals, testing pure individual aerodynamics and sustained power.",
+      "Riders use teardrop-shaped helmets, disc rear wheels, and forward-extending aero bars to slice through wind resistance.",
+      "Instead of starting together in a mass pack, cyclists launch down a starting ramp one by one at fixed intervals against the clock."
+    ],
+    "choices": [],
+    "answer": "Time trial",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Individual time trial",
+      "ITT"
+    ],
+    "fun_fact": "Tour de France organizer Henri Desgrange introduced the first individual time trial stage in 1934 to eliminate tactical drafting alliances."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "What is the equestrian term for a castrated male horse, prized in riding and sport for its calm, steady temperament?",
+    "clues": [],
+    "choices": [],
+    "answer": "Gelding",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The word 'gelding' derives from the Old Norse 'geldr,' meaning barren, and geldings frequently compete successfully at the highest levels of Olympic equestrian sport."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Which traditional Korean side dish is made by salting and fermenting napa cabbage and Korean radishes with chili powder, garlic, ginger, and jeotgal?",
+    "clues": [],
+    "choices": [
+      "Kimchi",
+      "Sauerkraut",
+      "Tsukemono",
+      "Achar"
+    ],
+    "answer": "Kimchi",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Historians have documented more than 200 regional varieties of kimchi across Korea, and the communal autumn tradition of making winter kimchi ('gimjang') is recognized by UNESCO."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What contrasting scrap piece of smooth yarn do knitters thread through an active row of stitches so they can safely rip back mistakes to a known good row?",
+    "clues": [],
+    "choices": [],
+    "answer": "Lifeline",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A lifeline"
+    ],
+    "fun_fact": "Many interchangeable circular knitting needles include a tiny pinhole near the cord join specifically designed to pull a lifeline through every stitch automatically as you knit."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "What branch of linguistics studies the historical origin of words and how their forms and meanings have changed over time?",
+    "clues": [],
+    "choices": [],
+    "answer": "Etymology",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The word 'etymology' itself comes from the ancient Greek 'etymon,' meaning 'true sense,' combined with '-logia,' meaning 'study of.'"
   }
 ]
