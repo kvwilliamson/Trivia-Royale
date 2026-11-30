@@ -5341,5 +5341,389 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "Pinot Noir is one of the oldest cultivated grape varieties in the world and is also genetically prone to mutation, giving rise to both Pinot Gris and Pinot Blanc."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "Identify this naturally occurring toxin found in certain plant seeds and fruit pits.",
+    "clues": [
+      "Inside the human body, enzymes metabolize this cyanogenic glycoside into hydrogen cyanide.",
+      "Often marketed under the semi-synthetic trade name Laetrile, it was promoted in the 1970s as an unproven cancer treatment.",
+      "It occurs naturally in the bitter kernels of apricots, peaches, plums, and raw bitter almonds."
+    ],
+    "choices": [],
+    "answer": "Amygdalin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Laetrile"
+    ],
+    "fun_fact": "Eating just a few dozen raw bitter apricot kernels can release enough cyanide in the digestive tract to cause acute poisoning."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which Washington State national park encompasses three distinct ecosystems: glaciated mountains, rugged Pacific coastline, and temperate rainforest?",
+    "clues": [],
+    "choices": [
+      "Olympic National Park",
+      "Mount Rainier National Park",
+      "North Cascades National Park",
+      "Crater Lake National Park"
+    ],
+    "answer": "Olympic National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Hoh Rain Forest inside Olympic National Park receives an average of 140 to 170 inches of rain every year."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "In February 2024, which Houston-based aerospace company's Odysseus lander became the first private spacecraft to achieve a soft landing on the Moon?",
+    "clues": [],
+    "choices": [
+      "Intuitive Machines",
+      "Astrobotic Technology",
+      "Firefly Aerospace",
+      "Blue Origin"
+    ],
+    "answer": "Intuitive Machines",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Odysseus touched down near the lunar south pole on February 22, 2024, marking the first U.S. soft lunar landing since Apollo 17 in 1972."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "In the NBC comedy 'Parks and Recreation,' what is the name of the fictional Indiana town where Leslie Knope works?",
+    "clues": [],
+    "choices": [
+      "Pawnee",
+      "Eagleton",
+      "Muncie",
+      "Greendale"
+    ],
+    "answer": "Pawnee",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pawnee's fictional rivalry with its wealthy neighbor Eagleton was inspired by real-life civic rivalries researched by the show's writers."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "What 1977 disco-fueled drama starring John Travolta as Brooklyn dancer Tony Manero sparked a worldwide dance craze?",
+    "clues": [],
+    "choices": [],
+    "answer": "Saturday Night Fever",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The film's soundtrack, anchored by the Bee Gees, sold over 40 million copies worldwide and won Album of the Year at the 1979 Grammys."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "What 1984 comedic fantasy film stars Bill Murray, Dan Aykroyd, Harold Ramis, and Ernie Hudson as spectral exterminators in New York City?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ghostbusters",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Ray Parker Jr.'s theme song for Ghostbusters spent three weeks at number one on the Billboard Hot 100 in August 1984."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "What 1996 teen slasher film directed by Wes Craven revitalized the horror genre with self-aware characters who knew horror-movie rules?",
+    "clues": [],
+    "choices": [],
+    "answer": "Scream",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The iconic Ghostface mask was discovered by a producer inside a California house while scouting filming locations and was inspired by Edvard Munch's 'The Scream.'"
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "In German folklore, what subterranean spirit guards underground mines and treasures, lending its name to a silvery-blue metal?",
+    "clues": [],
+    "choices": [
+      "Kobold",
+      "Nixie",
+      "Erlking",
+      "Lindworm"
+    ],
+    "answer": "Kobold",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Medieval miners blamed mischievous kobolds for toxic arsenic-bearing ores that ruined silver smelting—and that ore gave us the element cobalt."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Which historic college football rivalry between Harvard and Yale, first played in 1875, is traditionally referred to simply by what two-word title?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Game",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In 1968, Harvard scored 16 points in the final 42 seconds to tie Yale 29–29, inspiring the famous Harvard Crimson headline 'Harvard Beats Yale, 29–29.'"
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "What topographic line on a hiking map connects points of equal elevation above sea level?",
+    "clues": [],
+    "choices": [],
+    "answer": "Contour line",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Contour lines",
+      "Contour"
+    ],
+    "fun_fact": "Closely spaced contour lines indicate steep cliffs or ridges, whereas widely spaced lines signal gentle terrain."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Which American horse breed, famous for sprinting a quarter mile faster than any other breed, is the most popular breed in the United States?",
+    "clues": [],
+    "choices": [
+      "American Quarter Horse",
+      "Morgan",
+      "Tennessee Walking Horse",
+      "Appaloosa"
+    ],
+    "answer": "American Quarter Horse",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Clocked at speeds up to 55 mph over short distances, the Quarter Horse combines compact muscular hindquarters with calm cattle-herding agility."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Identify this classic white wine grape.",
+    "clues": [
+      "It is the sole permitted grape in the Loire Valley appellations of Sancerre and Pouilly-Fumé.",
+      "Its name derives from the French words for 'wild' and 'white,' reflecting its vigorous vine canopy.",
+      "New Zealand's Marlborough region made its zesty, grapefruit-and-grass-scented style a global phenomenon."
+    ],
+    "choices": [],
+    "answer": "Sauvignon Blanc",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "DNA profiling revealed that Sauvignon Blanc crossed naturally with Cabernet Franc in 17th-century France to produce Cabernet Sauvignon."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What knitting technique uses two short needles connected by a flexible cord so you can knit seamless tubes like hats and sweaters?",
+    "clues": [],
+    "choices": [],
+    "answer": "Knitting in the round",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Circular knitting"
+    ],
+    "fun_fact": "Because you never turn the work around when knitting in the round, knitting every single round produces smooth stockinette fabric."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What is the term for washing, wetting, or steaming a finished knitted garment and pinning it to exact dimensions while it dries?",
+    "clues": [],
+    "choices": [
+      "Blocking",
+      "Felting",
+      "Fulling",
+      "Swinging"
+    ],
+    "answer": "Blocking",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Blocking relaxes uneven stitch tension and opens up intricate lace motifs so they lie flat and crisp."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What lightweight, worsted-spun yarn thickness sits right between fingering weight and DK (double knitting) weight?",
+    "clues": [],
+    "choices": [
+      "Sport weight",
+      "Bulky weight",
+      "Lace weight",
+      "Aran weight"
+    ],
+    "answer": "Sport weight",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Sport weight yarn typically knits up at around 23 to 26 stitches per 4 inches on US size 3 to 5 needles."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Which large, gentle-giant cat breed—the official state cat of Maine—is prized for its tufted ears, bushy tail, and dog-like sociability?",
+    "clues": [],
+    "choices": [
+      "Maine Coon",
+      "Ragdoll",
+      "Norwegian Forest Cat",
+      "Siberian"
+    ],
+    "answer": "Maine Coon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Maine Coons hold the Guinness World Record for the longest domestic cat, with individuals measuring over four feet from nose to tail tip."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Why must pet guinea pigs receive vitamin C daily through fresh vegetables or fortified pellets?",
+    "clues": [],
+    "choices": [
+      "Their bodies cannot synthesize vitamin C on their own",
+      "It prevents their front teeth from growing continuously",
+      "It dissolves calcium stones in their kidneys",
+      "It helps them digest hay fiber"
+    ],
+    "answer": "Their bodies cannot synthesize vitamin C on their own",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Like humans and other primates, guinea pigs lack the enzyme needed to produce vitamin C internally and can develop scurvy without it."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "What legal search and insurance policy protects a buyer and lender against hidden ownership claims, unpaid liens, or forged deeds from a property's past?",
+    "clues": [],
+    "choices": [],
+    "answer": "Title insurance",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Title search and title insurance"
+    ],
+    "fun_fact": "Unlike auto or health insurance that covers future accidents, title insurance is paid once at closing to protect against past defects."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "In residential real estate, what does the abbreviation 'CMA' stand for when an agent estimates a home's listing price using recent nearby sales?",
+    "clues": [],
+    "choices": [
+      "Comparative Market Analysis",
+      "Certified Mortgage Assessment",
+      "Collateral Market Appraisal",
+      "Commercial Management Agreement"
+    ],
+    "answer": "Comparative Market Analysis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A CMA typically examines three to six comparable properties ('comps') sold within the past three to six months in the same neighborhood."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "Which type of co-ownership—available only to married couples in certain U.S. states—automatically transfers full title to the surviving spouse upon death and shields the home from one spouse's individual creditors?",
+    "clues": [],
+    "choices": [
+      "Tenancy by the entirety",
+      "Tenancy in common",
+      "Fee simple determinable",
+      "Life estate"
+    ],
+    "answer": "Tenancy by the entirety",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Under tenancy by the entirety, neither spouse can sell or mortgage their share of the property without the other spouse's consent."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "Feed me and I live, yet give me a drink and I die. What am I?",
+    "clues": [],
+    "choices": [],
+    "answer": "Fire",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A fire"
+    ],
+    "fun_fact": "Unlike solids, liquids, and gases, a candle flame is a zone of glowing hot gases and tiny soot particles undergoing combustion."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "I have branches, yet I have no fruit, trunk, or leaves. What am I?",
+    "clues": [],
+    "choices": [
+      "A bank",
+      "A river",
+      "A family tree",
+      "A lightning bolt"
+    ],
+    "answer": "A bank",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The English word 'bank' comes from the Italian 'banca,' referring to the benches where medieval moneychangers conducted business."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "Solve this three-clue riddle: What am I?",
+    "clues": [
+      "I can run around an entire yard without ever moving an inch.",
+      "I have posts yet deliver no letters, and rails yet carry no trains.",
+      "I surround properties to mark boundaries and keep pets safely inside."
+    ],
+    "choices": [],
+    "answer": "A fence",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Fence"
+    ],
+    "fun_fact": "Dry-stone fences built without mortar can stand for centuries because their interlocking rocks flex slightly during freeze-thaw cycles."
   }
 ]

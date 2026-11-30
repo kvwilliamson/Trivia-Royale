@@ -4949,5 +4949,572 @@
     "unit": "year",
     "acceptable_answers": [],
     "fun_fact": "Under the International Code of Nomenclature for algae, fungi, and plants, May 1, 1753—the publication date of 'Species Plantarum'—still serves as the official starting point for valid botanical names."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Identify this potent marine neurotoxin.",
+    "clues": [
+      "Produced by dinoflagellates of the genus Gambierdiscus, it bioaccumulates up tropical coral reef food webs.",
+      "A hallmark neurological symptom of poisoning by this toxin is cold allodynia, where cold objects feel painfully hot.",
+      "It causes ciguatera fish poisoning when humans eat contaminated reef predators such as barracuda, grouper, or moray eel."
+    ],
+    "choices": [],
+    "answer": "Ciguatoxin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ciguatoxins"
+    ],
+    "fun_fact": "Ciguatoxin is colorless, odorless, and heat-stable, meaning normal cooking, freezing, or marinating cannot destroy it."
+  },
+  {
+    "question_type": "standard",
+    "category": "Nature & Wildlife",
+    "difficulty": "Hard",
+    "question": "What specialized heat-sensing facial pits allow pit vipers such as rattlesnakes and copperheads to detect warm-blooded prey in total darkness?",
+    "clues": [],
+    "choices": [],
+    "answer": "Loreal pits",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Loreal pit",
+      "Pit organs",
+      "Infrared-sensing pits"
+    ],
+    "fun_fact": "Positioned between each eye and nostril, loreal pits can detect temperature differences as tiny as 0.003 degrees Celsius."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Approximately how many square miles is the Caspian Sea, the world's largest inland body of water?",
+    "clues": [],
+    "choices": [],
+    "answer": "143,200 square miles",
+    "numeric_answer": 143200,
+    "unit": "square miles",
+    "acceptable_answers": [],
+    "fun_fact": "Bordered by five countries, the Caspian Sea accounts for roughly 40 to 44 percent of all lacustrine waters on Earth."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "World Capitals",
+    "difficulty": "Hard",
+    "question": "Name this Asian national capital.",
+    "clues": [
+      "Standing at roughly 7,710 feet above sea level, it is the third-highest national capital city in the world.",
+      "Its Old City is home to the Jokhang Temple and the sprawling red-and-white Potala Palace.",
+      "Wait—actually, in modern sovereign states, this Himalayan capital lies in a valley along the Bagmati River and serves as the gateway to Mount Everest."
+    ],
+    "choices": [],
+    "answer": "Kathmandu",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Kathmandu sits at about 4,600 feet in a bowl-shaped valley in central Nepal and contains seven UNESCO World Heritage monument zones."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Landmarks",
+    "difficulty": "Hard",
+    "question": "In what year was construction officially completed on the Hoover Dam along the border of Nevada and Arizona?",
+    "clues": [],
+    "choices": [],
+    "answer": "1936",
+    "numeric_answer": 1936,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Completed two years ahead of schedule during the Great Depression, the dam impounds Lake Mead, the largest reservoir by volume in the United States."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "Name this U.S. national park.",
+    "clues": [
+      "Created by Congress in 1986, it is the only national park located entirely within the state of Nevada.",
+      "Its slopes preserve groves of ancient bristlecone pines that are more than 4,000 years old.",
+      "It takes its name from the vast arid region between the Sierra Nevada and Wasatch Range and features Lehman Caves and Wheeler Peak."
+    ],
+    "choices": [],
+    "answer": "Great Basin National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Great Basin"
+    ],
+    "fun_fact": "Great Basin National Park boasts some of the darkest night skies in the contiguous United States, making it a premier stargazing destination."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "In what year was the infamous Boston Strangler active, committing the first of 13 attributed murders in June of that year?",
+    "clues": [],
+    "choices": [],
+    "answer": "1962",
+    "numeric_answer": 1962,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "In 2013, familial DNA testing linked Albert DeSalvo to the final victim, Mary Sullivan, nearly fifty years after the crimes."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Movies",
+    "difficulty": "Hard",
+    "question": "Which 1974 Roman Polanski neo-noir mystery starring Jack Nicholson and Faye Dunaway centers on water rights corruption in 1930s Los Angeles?",
+    "clues": [],
+    "choices": [
+      "Chinatown",
+      "The Conversation",
+      "The Long Goodbye",
+      "Night Moves"
+    ],
+    "answer": "Chinatown",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Screenwriter Robert Towne won the Academy Award for Best Original Screenplay for Chinatown, whose script is widely taught as a model of dramatic structure."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "In what year did the long-running BBC science-fiction series 'Doctor Who' first air on British television?",
+    "clues": [],
+    "choices": [],
+    "answer": "1963",
+    "numeric_answer": 1963,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The debut episode, 'An Unearthly Child,' aired on November 23, 1963—just one day after the assassination of President John F. Kennedy."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Gaming & Esports",
+    "difficulty": "Hard",
+    "question": "In what year was the classic real-time strategy game 'StarCraft' first released by Blizzard Entertainment for Windows?",
+    "clues": [],
+    "choices": [],
+    "answer": "1998",
+    "numeric_answer": 1998,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "StarCraft and its Brood War expansion became the foundational pillar of professional televised esports in South Korea."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Folklore",
+    "difficulty": "Hard",
+    "question": "In what year did Washington Irving publish 'The Sketch Book of Geoffrey Crayon, Gent.,' introducing 'Rip Van Winkle' and 'The Legend of Sleepy Hollow'?",
+    "clues": [],
+    "choices": [],
+    "answer": "1819",
+    "numeric_answer": 1819,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Serialized in installments between 1819 and 1820, Irving's tales helped establish an enduring American folkloric tradition in New York's Hudson Valley."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Hard",
+    "question": "Which NFL running back broke the single-season rushing touchdown record by scoring 28 rushing touchdowns (31 total) for the San Diego Chargers in 2006?",
+    "clues": [],
+    "choices": [
+      "LaDainian Tomlinson",
+      "Shaun Alexander",
+      "Priest Holmes",
+      "Marshall Faulk"
+    ],
+    "answer": "LaDainian Tomlinson",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Tomlinson also threw two touchdown passes in 2006, accounting for 33 total touchdowns on the season."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Hiking",
+    "difficulty": "Hard",
+    "question": "Identify this famous long-distance trail.",
+    "clues": [
+      "Its southern terminus lies at Springer Mountain in Georgia, while its northern end is inside Canada's Parc national de la Gaspésie in Quebec.",
+      "Completed in 1994, it extends the classic East Coast footpath northward beyond Mount Katahdin in Maine.",
+      "Running roughly 1,900 miles across Maine, New Brunswick, and Quebec, its name adds a global adjective to a famous U.S. trail."
+    ],
+    "choices": [],
+    "answer": "International Appalachian Trail",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "IAT"
+    ],
+    "fun_fact": "The International Appalachian Trail traces the ancient mountain chain that once connected North America and Europe before Pangaea broke apart."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "In three-day Olympic eventing, which three phases must the same horse and rider combination complete?",
+    "clues": [],
+    "choices": [
+      "Dressage, cross-country, and show jumping",
+      "Dressage, steeplechase, and polo",
+      "Reining, cross-country, and endurance",
+      "Vaulting, show jumping, and barrel racing"
+    ],
+    "answer": "Dressage, cross-country, and show jumping",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Originally developed to test cavalry officers' mounts, eventing rewards obedience on day one, stamina on day two, and precision on day three."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "Name this famous racehorse.",
+    "clues": [
+      "Foaled in New Zealand in 1926, he won 37 of his 51 starts, including the 1930 Melbourne Cup under a heavy handicap.",
+      "His name comes from a Sinhalese phrase meaning 'Lightning' or 'Meteor.'",
+      "After his mysterious 1932 death in California, his preserved hide was displayed in Melbourne while his heart—weighing 14 pounds—went to Canberra."
+    ],
+    "choices": [],
+    "answer": "Phar Lap",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Phar Lap's heart weighed roughly 14 pounds—more than one and a half times the weight of an average Thoroughbred's heart."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "How many standard 750 mL bottles of wine are held inside a giant Nebuchadnezzar bottle?",
+    "clues": [],
+    "choices": [],
+    "answer": "20 bottles",
+    "numeric_answer": 20,
+    "unit": "bottles",
+    "acceptable_answers": [],
+    "fun_fact": "Named after the ancient Babylonian king, a 15-liter Nebuchadnezzar pours roughly 100 standard glasses of wine."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Gardening",
+    "difficulty": "Hard",
+    "question": "Identify this classic gardening companion-planting system.",
+    "clues": [
+      "Developed over centuries by Indigenous peoples of Mesoamerica and North America, it balances nitrogen fixation with physical trellising.",
+      "Broad squash leaves shade the soil to retain moisture and suppress weeds while prickly stems deter pests.",
+      "It pairs corn, climbing beans, and winter squash together in the same mounded bed."
+    ],
+    "choices": [],
+    "answer": "Three Sisters",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Three Sisters"
+    ],
+    "fun_fact": "Together, corn, beans, and squash also form a nutritionally complete dietary combination of complex carbohydrates, amino acids, and vitamins."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Hard",
+    "question": "What short, double-pointed auxiliary needle holds a small group of stitches in front of or behind the work so you can twist stitches into braided patterns?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cable needle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A cable needle"
+    ],
+    "fun_fact": "Many cable needles feature a U-bend or textured ridge in the center to stop slippery wool stitches from sliding off mid-row."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Hard",
+    "question": "What Norwegian-origin method of holding the working yarn in your left hand allows many knitters to pick stitches faster than throwing with the right hand?",
+    "clues": [],
+    "choices": [],
+    "answer": "Continental knitting",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Continental style",
+      "German knitting",
+      "Picking"
+    ],
+    "fun_fact": "Holding yarn in the left hand (Continental) and right hand (English) at the same time is a popular way to manage two colors in stranded colorwork."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Knitting",
+    "difficulty": "Hard",
+    "question": "Identify this specialized sock-knitting construction technique.",
+    "clues": [
+      "It relies on pairs of wrapped or twin stitches worked back and forth over half the needles without breaking the yarn.",
+      "Named after the 19th-century century-old shape of a particular heel style, it avoids picking up gusset stitches along a heel flap.",
+      "Examples include the Fish Lips Kiss, German, and Shadow-Wrap methods used to turn the corner of a sock."
+    ],
+    "choices": [],
+    "answer": "Short-row heel",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Short row heel",
+      "Short rows"
+    ],
+    "fun_fact": "Short rows add extra fabric height to just one section of a knitted piece, shaping everything from sock heels to sweater bust darts."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Hard",
+    "question": "What surgical or medical microchip standard—operating at 134.2 kHz worldwide—ensures a shelter scanner in Europe can read a pet's ID chip implanted in North America?",
+    "clues": [],
+    "choices": [],
+    "answer": "ISO standard",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "ISO 11784/11785",
+      "ISO 11784",
+      "ISO"
+    ],
+    "fun_fact": "Modern universal veterinary scanners automatically cycle through 125 kHz, 128 kHz, and 134.2 kHz frequencies to detect older non-ISO chips too."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Hard",
+    "question": "What digestive behavior in pet rabbits involves eating nutrient-rich soft pellets called cecotropes directly from their hind end to absorb B vitamins and amino acids?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cecotrophy",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Coprophagy",
+      "Refection"
+    ],
+    "fun_fact": "Unlike hard round droppings, cecotropes are fermented in the rabbit's cecum and wrapped in a mucus coating so they survive stomach acid."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pets",
+    "difficulty": "Hard",
+    "question": "Identify this distinctive dog breed.",
+    "clues": [
+      "Originating in northern China over two thousand years ago, it is one of the oldest genetically distinct dog breeds.",
+      "Its name may derive from Cantonese slang for 'edible' or from 19th-century British merchant pidgin for miscellaneous Asian cargo.",
+      "It is immediately recognizable by its lion-like ruff, straight hind legs, and blue-black tongue."
+    ],
+    "choices": [],
+    "answer": "Chow Chow",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Chow Chows are born with pink tongues that gradually turn blue-black between eight and ten weeks of age."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Hard",
+    "question": "What municipal zoning mechanism allows a property owner to use land in a way that deviates from current zoning rules due to unique physical hardship on the parcel?",
+    "clues": [],
+    "choices": [],
+    "answer": "Variance",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Zoning variance"
+    ],
+    "fun_fact": "Zoning boards distinguish between an 'area variance' (such as building closer to a lot line) and a stricter 'use variance.'"
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Hard",
+    "question": "What commercial lease structure requires the tenant to pay base rent plus all three major operating expenses: property taxes, building insurance, and maintenance?",
+    "clues": [],
+    "choices": [],
+    "answer": "Triple net lease",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "NNN lease",
+      "Net-net-net lease"
+    ],
+    "fun_fact": "Triple net leases are standard for standalone drugstores, fast-food restaurants, and bank branches because they give landlords predictable passive income."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Real Estate",
+    "difficulty": "Hard",
+    "question": "Identify this real estate valuation concept.",
+    "clues": [
+      "It refers to the extra value created when two or more adjacent parcels of land are combined into a single larger tract.",
+      "Developers often pay an 'assemblage' premium to acquire contiguous lots so they can unlock this combined boost.",
+      "Its name derives from a word meaning 'the act of plowing,' reflecting the increased productivity of working one unified field."
+    ],
+    "choices": [],
+    "answer": "Plottage",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Plottage value"
+    ],
+    "fun_fact": "In dense urban centers like Manhattan, assembling three narrow townhouse lots into one skyscraper footprint can multiply total land value."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "What paradox of free will and decision-making—named after a 14th-century French philosopher—imagines a starving donkey placed equidistant between two identical bales of hay?",
+    "clues": [],
+    "choices": [],
+    "answer": "Buridan's ass",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Buridan's donkey"
+    ],
+    "fun_fact": "Ironically, Jean Buridan never used the donkey example in his surviving writings; Aristotle had posed a similar dilemma involving a hungry man."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "Which Ancient Greek philosopher founded the skeptical school of Pyrrhonism and advocated 'ataraxia'—untroubled tranquility achieved by suspending judgment?",
+    "clues": [],
+    "choices": [
+      "Pyrrho of Elis",
+      "Epicurus",
+      "Zeno of Citium",
+      "Diogenes of Sinope"
+    ],
+    "answer": "Pyrrho of Elis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pyrrho traveled to India with Alexander the Great's campaign, where encounters with Indian ascetics shaped his philosophy of detachment."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "In what year was Søren Kierkegaard's influential philosophical work 'Fear and Trembling' first published in Copenhagen?",
+    "clues": [],
+    "choices": [],
+    "answer": "1843",
+    "numeric_answer": 1843,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Kierkegaard published 'Fear and Trembling' under the pseudonym Johannes de silentio ('John of Silence')."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "What linguistic phenomenon occurs when two distinct grammatical meanings share the exact same sequence of words—as in Groucho Marx's joke 'I shot an elephant in my pajamas'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Syntactic ambiguity",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Structural ambiguity",
+      "Amphiboly"
+    ],
+    "fun_fact": "Unlike lexical ambiguity (which hinges on a single word having two meanings), syntactic ambiguity arises from two different parse trees for the same sentence."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "What linguistic term describes a word like 'cleave' or 'sanction' that has two opposite meanings depending on context?",
+    "clues": [],
+    "choices": [
+      "Contronym",
+      "Heteronym",
+      "Eponym",
+      "Metonym"
+    ],
+    "answer": "Contronym",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Contronyms are also called auto-antonyms or Janus words, named after the two-faced Roman god of doorways."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "How many basic syllabic characters are in each of the modern Japanese kana scripts, Hiragana and Katakana?",
+    "clues": [],
+    "choices": [],
+    "answer": "46 characters",
+    "numeric_answer": 46,
+    "unit": "characters",
+    "acceptable_answers": [],
+    "fun_fact": "Two historical kana characters—'wi' and 'we'—were officially retired from standard modern Japanese orthography in 1946."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Hard",
+    "question": "What English word of eight letters can have one letter removed at a time—leaving a valid English word at every single step—all the way down to a single letter?",
+    "clues": [],
+    "choices": [],
+    "answer": "Starting",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Starling"
+    ],
+    "fun_fact": "Removing letters one by one from 'starting' yields staring, string, sting, sing, sin, in, and finally I."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Hard",
+    "question": "In a classic river-crossing logic puzzle, a farmer must ferry a wolf, a goat, and a cabbage across a river in a boat that holds only the farmer and one passenger. Which item must the farmer take across on the very first trip?",
+    "clues": [],
+    "choices": [],
+    "answer": "The goat",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Goat"
+    ],
+    "fun_fact": "This puzzle appears in the 9th-century Latin manuscript 'Propositiones ad Acuendos Juvenes,' attributed to the English scholar Alcuin of York."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Hard",
+    "question": "Identify this famous mathematical board puzzle.",
+    "clues": [
+      "For a standard 8-by-8 board, mathematician Carl Friedrich Gauss initially miscounted its solutions before Franz Nauck found all 92.",
+      "In computer science, it serves as the textbook benchmark problem for demonstrating recursive backtracking algorithms.",
+      "The goal is to place eight of chess's most powerful pieces on a chessboard so that no two pieces can attack each other."
+    ],
+    "choices": [],
+    "answer": "Eight queens puzzle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "8 queens puzzle",
+      "Eight queens problem"
+    ],
+    "fun_fact": "Out of the 92 valid arrangements on an 8-by-8 board, only 12 are fundamentally distinct once rotations and reflections are factored out."
   }
 ]

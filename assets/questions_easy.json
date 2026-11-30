@@ -5807,5 +5807,153 @@
       "Bind off"
     ],
     "fun_fact": "North American patterns usually call this step 'binding off,' while British and Commonwealth patterns traditionally refer to the exact same motion as 'casting off.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Landmarks",
+    "difficulty": "Easy",
+    "question": "Name this famous ancient landmark.",
+    "clues": [
+      "Its original outer casing of smooth white Tura limestone was largely stripped away over the centuries to build mosques and fortresses in Cairo.",
+      "Built around 2560 BCE as a tomb for a Fourth Dynasty pharaoh, it remained the tallest man-made structure on Earth for more than 3,800 years.",
+      "It is the largest and oldest of the three iconic pyramids standing on the Giza plateau in Egypt."
+    ],
+    "choices": [],
+    "answer": "Great Pyramid of Giza",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Pyramid of Khufu",
+      "Pyramid of Cheops",
+      "The Great Pyramid"
+    ],
+    "fun_fact": "Constructed from an estimated 2.3 million stone blocks, the Great Pyramid is the only surviving Wonder of the Ancient World."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "In Nintendo's 'Super Mario' series, what kind of creature is Bowser, the main antagonist?",
+    "clues": [],
+    "choices": [
+      "Koopa",
+      "Goomba",
+      "Yoshi",
+      "Shy Guy"
+    ],
+    "answer": "Koopa",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In Japan, Bowser is known as Daimaō Kuppa—Great Demon King Koopa—named after a Korean soup dish."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "What is the name of the strap that passes under a horse's belly to hold a saddle securely in place?",
+    "clues": [],
+    "choices": [],
+    "answer": "Girth",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Cinch"
+    ],
+    "fun_fact": "English riders call the strap a girth, while Western riders typically refer to it as a cinch."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "What curved, hooked needle tool do knitters commonly keep on hand to pick up and rescue a dropped stitch?",
+    "clues": [],
+    "choices": [],
+    "answer": "Crochet hook",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A crochet hook"
+    ],
+    "fun_fact": "A crochet hook lets a knitter ladder a dropped stitch cleanly back up column by column without unraveling the whole row."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "What everyday allium vegetables—including onions, garlic, and chives—can damage a dog's or cat's red blood cells and cause hemolytic anemia if eaten?",
+    "clues": [],
+    "choices": [],
+    "answer": "Onions and garlic",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Onions",
+      "Garlic",
+      "Alliums"
+    ],
+    "fun_fact": "Cats are even more sensitive to allium toxicity than dogs, and concentrated onion or garlic powders are especially hazardous."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "What smooth-coated, long-bodied German hound breed has a name that literally translates to 'badger dog'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Dachshund",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Dachshunds were bred with short, sturdy legs and paddle-shaped paws specifically to dig into underground badger burrows."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "What monthly or annual fee do homeowners pay in a condominium or planned community to fund shared amenities, landscaping, and exterior upkeep?",
+    "clues": [],
+    "choices": [],
+    "answer": "HOA fee",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Homeowners association fee",
+      "Condo fee"
+    ],
+    "fun_fact": "Homeowners associations trace their modern U.S. boom to post-World War II suburban developments like Levittown."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "What has keys that open no locks, space without room, and lets you enter without going outside?",
+    "clues": [],
+    "choices": [],
+    "answer": "A keyboard",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Keyboard",
+      "A computer keyboard"
+    ],
+    "fun_fact": "The standard QWERTY keyboard layout was patented by Christopher Latham Sholes in 1878 to prevent mechanical typewriter bars from jamming."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "What has a neck without a head, two arms without hands, and a body without legs?",
+    "clues": [],
+    "choices": [],
+    "answer": "A shirt",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Shirt",
+      "A sweater",
+      "A jacket"
+    ],
+    "fun_fact": "Buttons on men's shirts were placed on the right side so right-handed men could fasten them easily while holding a weapon in the other hand."
   }
 ]
