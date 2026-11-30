@@ -5484,5 +5484,328 @@
       "Trail blaze"
     ],
     "fun_fact": "Historically, frontiersmen 'blazed' a trail by chopping a pale patch of bark off tree trunks with an axe so the exposed wood would stand out in dim forest light."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "World Capitals",
+    "difficulty": "Easy",
+    "question": "Name this historic European capital city.",
+    "clues": [
+      "Named after the patron goddess of wisdom, it hosted the first modern Olympic Games in 1896.",
+      "Its ancient rocky citadel, the Acropolis, rises above the modern city skyline.",
+      "It is the national capital of Greece."
+    ],
+    "choices": [],
+    "answer": "Athens",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Athina"
+    ],
+    "fun_fact": "Athens is one of the world's oldest continuously inhabited cities, with recorded human presence stretching back more than 3,400 years."
+  },
+  {
+    "question_type": "standard",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "What stylized three-petaled lily emblem served for centuries as the royal heraldic symbol of the monarchy of France?",
+    "clues": [],
+    "choices": [],
+    "answer": "Fleur-de-lis",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Fleur de lis",
+      "Fleur-de-lys",
+      "Fleur de lys"
+    ],
+    "fun_fact": "Although its name translates to 'lily flower,' many historians believe the motif was originally inspired by the yellow iris that grows along northern European rivers."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Landmarks",
+    "difficulty": "Easy",
+    "question": "Which prehistoric ring of massive standing stones on Salisbury Plain in southern England aligns with the solstices?",
+    "clues": [],
+    "choices": [
+      "Stonehenge",
+      "Avebury",
+      "Carnac Stones",
+      "Newgrange"
+    ],
+    "answer": "Stonehenge",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Geological testing revealed that the smaller bluestones at Stonehenge were transported roughly 150 miles from the Preseli Hills in southwest Wales."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Current Events & 2020s",
+    "difficulty": "Easy",
+    "question": "Name this viral 2023 pop-culture phenomenon.",
+    "clues": [
+      "It sparked online when moviegoers noticed two starkly contrasting major studio films shared a July 21 theatrical release date.",
+      "Fans organized double-feature outings wearing bright pink attire alongside somber mid-century suits.",
+      "Its blended nickname combined Greta Gerwig's doll comedy with Christopher Nolan's atomic-bomb biopic."
+    ],
+    "choices": [],
+    "answer": "Barbenheimer",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Together, the two films generated more than $2.4 billion at the global box office and turned a counterprogramming gamble into one of cinema's biggest weekends."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "Name this long-running animated television series.",
+    "clues": [
+      "Created by marine science educator Stephen Hillenburg, it premiered on Nickelodeon in May 1999.",
+      "Its optimistic title character flips Krabby Patties at the Krusty Krab alongside his grumpy neighbor Squidward.",
+      "Set in the undersea town of Bikini Bottom, it follows a cheerful yellow sea sponge who lives inside a pineapple."
+    ],
+    "choices": [],
+    "answer": "SpongeBob SquarePants",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "SpongeBob"
+    ],
+    "fun_fact": "Hillenburg originally drew the cast as comic-book characters in the 1980s to teach tide-pool biology to students at the Ocean Institute in California."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "What casual, double-knit polyester jacket-and-trousers ensemble—often worn unbuttoned over a wide-collared shirt—became a signature men's fashion trend of the mid-1970s?",
+    "clues": [],
+    "choices": [],
+    "answer": "Leisure suit",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Leisure suits"
+    ],
+    "fun_fact": "Marketed as a comfortable, wrinkle-free alternative to formal wool suits, the pastel polyester leisure suit faded almost overnight by the start of the 1980s."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "What knitted, footless sleeves—popularized by aerobics videos and the 1983 movie 'Flashdance'—were worn bunched around the ankles throughout the 1980s?",
+    "clues": [],
+    "choices": [],
+    "answer": "Leg warmers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Legwarmer",
+      "Legwarmers",
+      "Leg warmer"
+    ],
+    "fun_fact": "Originally designed for ballet dancers to keep their calf muscles warm between rehearsals, leg warmers crossed over into mainstream streetwear in bright neon colors."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "What giggling, vibrating Sesame Street plush toy released by Tyco in 1996 sparked nationwide holiday shopping stampedes?",
+    "clues": [],
+    "choices": [],
+    "answer": "Tickle Me Elmo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Retailing for around $29, Tickle Me Elmo became so scarce in December 1996 after Rosie O'Donnell featured it on her talk show that resellers demanded hundreds of dollars."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "Name this famous cryptid from North American folklore.",
+    "clues": [
+      "Its alternate name, Sasquatch, derives from a word in the Halkomelem language of southwestern British Columbia.",
+      "A famous 1967 short film shot by Roger Patterson and Bob Gimlin in Northern California purports to show one striding across a creek bed.",
+      "This legendary ape-like woodland creature is named for the enormous footprints it allegedly leaves behind."
+    ],
+    "choices": [],
+    "answer": "Bigfoot",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Sasquatch"
+    ],
+    "fun_fact": "The nickname 'Bigfoot' entered national newspapers in 1958 after bulldozer operator Jerry Crew made plaster casts of 16-inch tracks found at a Northern California logging camp."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "What desperate, high-arcing last-second pass into the end zone—popularized by quarterback Roger Staubach in 1975—is named after a traditional prayer?",
+    "clues": [],
+    "choices": [
+      "Hail Mary",
+      "Flea Flicker",
+      "Hook and Ladder",
+      "Statue of Liberty"
+    ],
+    "answer": "Hail Mary",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Hail Mary pass"
+    ],
+    "fun_fact": "After throwing a 50-yard game-winning touchdown to Drew Pearson in a 1975 playoff game, Staubach told reporters he simply closed his eyes and said a Hail Mary."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "What color-coded term describes a college football player who sits out a season of competition to preserve a year of athletic eligibility?",
+    "clues": [],
+    "choices": [],
+    "answer": "Redshirt",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Redshirting",
+      "Red-shirt"
+    ],
+    "fun_fact": "The term originated in the 1930s when Nebraska's Warren Alfson wore a red practice jersey without a number while practicing with the varsity team without playing in games."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "What numerical nickname honors the student body at Texas A&M University, rooted in a 1922 game when a student came down from the stands to suit up on the sideline?",
+    "clues": [],
+    "choices": [],
+    "answer": "12th Man",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The 12th Man",
+      "Twelfth Man",
+      "The Twelfth Man"
+    ],
+    "fun_fact": "E. King Gill stood ready on the sideline throughout the 1922 Dixie Classic after injuries depleted the Aggies' bench, inspiring a tradition where students stand for the entire game."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "What compound word refers to the designated starting point of a hiking trail, often equipped with a parking area and information kiosk?",
+    "clues": [],
+    "choices": [],
+    "answer": "Trailhead",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Trail head"
+    ],
+    "fun_fact": "Many wilderness trailheads include a waterproof sign-in register that helps park rangers track visitor traffic and locate overdue hikers during search-and-rescue operations."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "In equestrian terminology, what is a young female horse—typically under the age of four—called?",
+    "clues": [],
+    "choices": [
+      "Filly",
+      "Colt",
+      "Gelding",
+      "Mare"
+    ],
+    "answer": "Filly",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In Thoroughbred racing, a filly officially becomes a mare on January 1 of her fifth year, regardless of the exact month she was foaled."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "What wine term printed on a bottle's label indicates the specific calendar year in which the grapes were harvested?",
+    "clues": [],
+    "choices": [],
+    "answer": "Vintage",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Vintage year"
+    ],
+    "fun_fact": "Bottles labeled 'NV' (non-vintage) are blends of wines from multiple harvest years, a common practice in sparkling wine houses to keep their flavor profile consistent."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "What is the traditional name for a large wine bottle holding 1.5 liters—exactly twice the volume of a standard bottle?",
+    "clues": [],
+    "choices": [
+      "Magnum",
+      "Jeroboam",
+      "Nebuchadnezzar",
+      "Split"
+    ],
+    "answer": "Magnum",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Collectors prize magnums for long-term cellaring because the smaller ratio of air in the neck to wine volume allows the bottle to age more slowly and gracefully."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "What protective layer of organic material—such as wood chips, straw, or shredded leaves—is spread over garden soil to retain moisture and suppress weeds?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mulch",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In addition to moderating soil temperature, organic mulch slowly decomposes over the seasons, feeding earthworms and improving soil structure from the top down."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "What fertile, crumbly garden soil type is prized by growers for its balanced mixture of sand, silt, and clay?",
+    "clues": [],
+    "choices": [
+      "Loam",
+      "Peat",
+      "Chalk",
+      "Humus"
+    ],
+    "answer": "Loam",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Loamy soil"
+    ],
+    "fun_fact": "Ideal garden loam typically contains roughly 40 percent sand, 40 percent silt, and 20 percent clay, combining brisk drainage with strong moisture and nutrient retention."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "What final knitting step secures the last row of active loops so a finished scarf or sweater will not unravel?",
+    "clues": [],
+    "choices": [],
+    "answer": "Binding off",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Cast off",
+      "Casting off",
+      "Bind off"
+    ],
+    "fun_fact": "North American patterns usually call this step 'binding off,' while British and Commonwealth patterns traditionally refer to the exact same motion as 'casting off.'"
   }
 ]

@@ -4731,5 +4731,223 @@
     "unit": "year",
     "acceptable_answers": [],
     "fun_fact": "Berwanger never played a down in the NFL—despite being the first-ever NFL Draft pick in 1936—and reportedly let his aunt use the bronze statue as a doorstop."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Hard",
+    "question": "What small planned settlement on Babeldaob Island replaced Koror in 2006 to become the national capital of Palau?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ngerulmud",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "With virtually no permanent residential population of its own, Ngerulmud is widely considered the least populous national capital of any sovereign country."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "France & French Culture",
+    "difficulty": "Hard",
+    "question": "In what year did King Louis XIV officially move the royal court and seat of government to the Palace of Versailles?",
+    "clues": [],
+    "choices": [],
+    "answer": "1682",
+    "numeric_answer": 1682,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "What began as Louis XIII's modest brick-and-stone hunting lodge was expanded under Louis XIV into a gilded complex housing thousands of courtiers and servants."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Landmarks",
+    "difficulty": "Hard",
+    "question": "Identify this monumental Southeast Asian temple.",
+    "clues": [
+      "Constructed in the ninth century under the Shailendra dynasty, it lay buried beneath volcanic ash and jungle growth until its 1814 rediscovery.",
+      "Its nine stacked platforms are crowned by a central dome encircled by 72 perforated stupas containing seated Buddha statues.",
+      "Located on the island of Java in Indonesia, it is the largest Buddhist temple in the world."
+    ],
+    "choices": [],
+    "answer": "Borobudur",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Borobudur Temple"
+    ],
+    "fun_fact": "Borobudur was assembled from roughly two million blocks of interlocking volcanic stone without a single drop of mortar."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "What copper-and-granite sculpture by artist Jim Sanborn, installed at CIA headquarters in 1990, contains a fourth encrypted passage that remains officially unsolved?",
+    "clues": [],
+    "choices": [],
+    "answer": "Kryptos",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Three of the sculpture's four cipher panels were cracked by the late 1990s, but the final 97-character section—known as K4—has baffled professional cryptanalysts for decades."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "1970s Culture",
+    "difficulty": "Hard",
+    "question": "Identify this 1975 cult-classic musical film.",
+    "clues": [
+      "Adapted from Richard O'Brien's 1973 stage show, it flopped in its initial theatrical release before midnight screenings at New York's Waverly Theater revived it.",
+      "Devoted audiences created call-and-response scripts and brought props such as toast, rice, and newspapers into theaters.",
+      "Starring Tim Curry as Dr. Frank-N-Furter, it holds the record for the longest-running theatrical release in cinema history."
+    ],
+    "choices": [],
+    "answer": "The Rocky Horror Picture Show",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rocky Horror Picture Show",
+      "Rocky Horror"
+    ],
+    "fun_fact": "The film has remained in continuous limited theatrical release since 1975 and was selected for preservation in the Library of Congress National Film Registry in 2005."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "1990s Culture",
+    "difficulty": "Hard",
+    "question": "In what year did eBay launch as 'AuctionWeb' on Labor Day weekend, with a broken laser pointer selling as its very first item?",
+    "clues": [],
+    "choices": [],
+    "answer": "1995",
+    "numeric_answer": 1995,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Founder Pierre Omidyar was so surprised when someone paid $14.83 for his broken laser pointer that he emailed the buyer to verify they knew it didn't work—the buyer replied that he collected broken laser pointers."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Mythology",
+    "difficulty": "Hard",
+    "question": "In the Sanskrit epic 'Mahabharata,' for how many days did the cataclysmic Kurukshetra War between the Pandavas and Kauravas last?",
+    "clues": [],
+    "choices": [],
+    "answer": "18 days",
+    "numeric_answer": 18,
+    "unit": "days",
+    "acceptable_answers": [
+      "18"
+    ],
+    "fun_fact": "The number 18 recurs symbolically throughout the epic: the text itself is divided into 18 books (parvas), 18 armies fought in the battle, and the Bhagavad Gita contains 18 chapters."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Hard",
+    "question": "What alphanumeric designation identifies the rugged 112-mile trail traversing the granite spine of Corsica, widely regarded as Europe's toughest long-distance hike?",
+    "clues": [],
+    "choices": [],
+    "answer": "GR20",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "GR 20"
+    ],
+    "fun_fact": "Short for Grande Randonnée 20, the route involves more than 35,000 feet of cumulative elevation gain and requires hand-over-hand scrambling on steep rocky ridges."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Hiking",
+    "difficulty": "Hard",
+    "question": "Which roughly 1,860-mile long-distance trail, officially opened in 2011, runs the entire length of New Zealand from Cape Reinga to Bluff?",
+    "clues": [],
+    "choices": [
+      "Te Araroa",
+      "Routeburn Track",
+      "Kepler Track",
+      "Bibbulmun Track"
+    ],
+    "answer": "Te Araroa",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Te Araroa means 'The Long Pathway' in Māori and links beaches, volcanoes, alpine passes, and even a mandatory multi-day canoe section along the Whanganui River."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Food and Drink",
+    "difficulty": "Hard",
+    "question": "On the Scoville heat scale, how many Scoville Heat Units (SHU) does pure capsaicin—the chemical compound that makes chili peppers hot—register?",
+    "clues": [],
+    "choices": [],
+    "answer": "16,000,000 SHU",
+    "numeric_answer": 16000000,
+    "unit": "SHU",
+    "acceptable_answers": [
+      "16000000",
+      "16 million"
+    ],
+    "fun_fact": "Pharmacist Wilbur Scoville devised his scale in 1912 by diluting pepper extracts in sugar water until a panel of tasters could no longer detect any burn."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "What fractional blending system of stacked oak barrels—used in producing Sherry in Jerez—continuously mixes younger wines into older ones to maintain a consistent house style?",
+    "clues": [],
+    "choices": [],
+    "answer": "Solera",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Solera system"
+    ],
+    "fun_fact": "Named for the Spanish word for 'floor,' the solera row sits at the bottom of the stack; only a fraction of its wine is ever bottled, then topped up from the younger tier above."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "What viticultural term marks the midsummer turning point in a vineyard when hard green grapes soften and red varieties begin to change color?",
+    "clues": [],
+    "choices": [
+      "Veraison",
+      "Bâtonnage",
+      "Chaptalization",
+      "Debourbage"
+    ],
+    "answer": "Veraison",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Véraison"
+    ],
+    "fun_fact": "Once veraison begins, vines shift their energy from growing shoots and leaves into accumulating sugars and softening acidity inside the ripening berries."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Hard",
+    "question": "What permaculture gardening technique—whose name means 'mound culture'—builds raised planting beds over buried decaying logs and branches to hold moisture and release nutrients over years?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hügelkultur",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Hugelkultur"
+    ],
+    "fun_fact": "As the buried hardwood breaks down like a giant sponge, a mature hügelkultur mound can sustain deep-rooted vegetables through dry summers with minimal supplemental watering."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Gardening",
+    "difficulty": "Hard",
+    "question": "In what year did Swedish botanist Carl Linnaeus publish 'Species Plantarum,' establishing the modern two-part Latin naming system used for all garden plants?",
+    "clues": [],
+    "choices": [],
+    "answer": "1753",
+    "numeric_answer": 1753,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Under the International Code of Nomenclature for algae, fungi, and plants, May 1, 1753—the publication date of 'Species Plantarum'—still serves as the official starting point for valid botanical names."
   }
 ]

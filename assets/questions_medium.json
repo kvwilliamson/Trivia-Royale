@@ -5192,5 +5192,154 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "He is also the only player ever to start in four consecutive editions of Pasadena's New Year's Day bowl game."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Which Sony home videocassette format debuted in 1975 before losing a famous format war to JVC's longer-recording VHS system?",
+    "clues": [],
+    "choices": [
+      "Betamax",
+      "LaserDisc",
+      "MiniDV",
+      "Video 2000"
+    ],
+    "answer": "Betamax",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite losing the consumer market to VHS, Sony continued manufacturing blank Betamax tapes until 2016 and used its professional Betacam descendant in television broadcasting for decades."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "In what year did roughly 6.5 million Americans link hands from coast to coast in the charity event Hands Across America?",
+    "clues": [],
+    "choices": [],
+    "answer": "1986",
+    "numeric_answer": 1986,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Held on May 25, 1986, the 15-minute human chain stretched across 16 states and Washington, D.C., raising millions of dollars to fight domestic hunger and homelessness."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "What global computer-programming scare of the late 1990s stemmed from legacy software storing calendar years using only two digits?",
+    "clues": [],
+    "choices": [
+      "Y2K bug",
+      "Morris worm",
+      "Melissa virus",
+      "Heartbleed bug"
+    ],
+    "answer": "Y2K bug",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Y2K",
+      "Millennium bug"
+    ],
+    "fun_fact": "Governments and businesses spent hundreds of billions of dollars updating code ahead of January 1, 2000, which is why almost no major infrastructure failures actually occurred."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "In what year did NCAA Division I-A college football first adopt overtime periods for regular-season games, ending tie finishes?",
+    "clues": [],
+    "choices": [],
+    "answer": "1996",
+    "numeric_answer": 1996,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Following a brief trial during the 1995 bowl season, the 1996 rule change introduced the 'Kansas Plan,' giving each team alternating possessions starting from the opponent's 25-yard line."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "In what year was the Iberian Grand Tour, the Vuelta a España, first held?",
+    "clues": [],
+    "choices": [],
+    "answer": "1935",
+    "numeric_answer": 1935,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Inspired by the commercial success of the races in France and Italy, newspaper publisher Juan Pujol launched the inaugural 14-stage Vuelta in 1935, which was won by Belgian rider Gustaaf Deloor."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "What geological term do hikers use for a steep mountain slope covered in loose, small, shifting rock fragments that often slide underfoot?",
+    "clues": [],
+    "choices": [
+      "Scree",
+      "Moraine",
+      "Cirque",
+      "Tarn"
+    ],
+    "answer": "Scree",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Talus"
+    ],
+    "fun_fact": "Experienced mountaineers sometimes descend deep scree fields by 'scree skiing'—gliding downward with bent knees as the small gravel cushions each stride."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "Identify this celebrated California backpacking route.",
+    "clues": [
+      "Stretching roughly 211 miles through the High Sierra, it connects Yosemite Valley's Happy Isles to Mount Whitney.",
+      "Nearly 160 miles of its high-altitude corridor overlap with a longer border-to-border western footpath.",
+      "It is named after the Scottish-American naturalist who founded the Sierra Club."
+    ],
+    "choices": [],
+    "answer": "John Muir Trail",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "JMT"
+    ],
+    "fun_fact": "Construction of the John Muir Trail began in 1915—just a year after Muir's death—and took 23 years of blasting granite passes to complete."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "What anatomical ridge between a horse's shoulder blades serves as the standard point from which the animal's height is measured?",
+    "clues": [],
+    "choices": [],
+    "answer": "Withers",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The withers"
+    ],
+    "fun_fact": "Unlike a horse's head and neck, which constantly move up and down, the withers remain at a stable height, providing a reliable measuring landmark."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Name this celebrated red wine grape variety.",
+    "clues": [
+      "Its name literally means 'black pine,' referring to its tightly packed, pinecone-shaped grape clusters.",
+      "Notoriously thin-skinned and finicky to grow, it thrives in cool regions like Oregon's Willamette Valley and New Zealand's Central Otago.",
+      "It is the signature red grape of France's Burgundy region."
+    ],
+    "choices": [],
+    "answer": "Pinot Noir",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pinot Noir is one of the oldest cultivated grape varieties in the world and is also genetically prone to mutation, giving rise to both Pinot Gris and Pinot Blanc."
   }
 ]
