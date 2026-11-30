@@ -6401,5 +6401,389 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "An eggshell's arched dome shape distributes pressure evenly, making an intact egg surprisingly hard to crush lengthwise in one hand."
+  },
+  {
+    "question_type": "standard",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "What computing field enables machines to interpret, analyze, and understand visual information from digital images and video feeds?",
+    "clues": [],
+    "choices": [],
+    "answer": "Computer vision",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Machine vision"
+    ],
+    "fun_fact": "Early computer vision researchers in 1966 famously estimated that solving visual object recognition would take a single summer project."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "Which American inventor and aviation pioneer—famous for testing early gliders at Kitty Hawk alongside his brother—was the older of the two sibling partners?",
+    "clues": [],
+    "choices": [
+      "Wilbur Wright",
+      "Orville Wright",
+      "Samuel Langley",
+      "Glenn Curtiss"
+    ],
+    "answer": "Wilbur Wright",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Wilbur Wright was born four years before Orville in 1867, and the two brothers flipped a coin on December 14, 1903, to decide who would attempt the first powered flight."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Which European mountain system stretches across eight countries—including France, Switzerland, Italy, and Austria—and includes Mont Blanc?",
+    "clues": [],
+    "choices": [
+      "The Alps",
+      "The Pyrenees",
+      "The Carpathians",
+      "The Apennines"
+    ],
+    "answer": "The Alps",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Covering roughly 75,000 square miles, the Alps supply up to 90 percent of the water used in lowland regions of Western and Central Europe."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Easy",
+    "question": "Which historic coastal city—home to the Royal Palace and the Nobel Peace Prize ceremony—is the capital of Norway?",
+    "clues": [],
+    "choices": [],
+    "answer": "Oslo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "From 1624 until 1925, Oslo was officially named Christiania (and later Kristiania) in honor of King Christian IV."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "Which classic French dish consists of toasted bread topped with melted Gruyère cheese over a rich caramelized beef-and-onion broth?",
+    "clues": [],
+    "choices": [
+      "French onion soup",
+      "Bouillabaisse",
+      "Cassoulet",
+      "Vichyssoise"
+    ],
+    "answer": "French onion soup",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In 19th-century Paris, late-night workers and revelers famously gathered around Les Halles market for steaming bowls of gratinéed onion soup."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Easy",
+    "question": "What massive granite sculpture in South Dakota's Black Hills features the 60-foot carved faces of George Washington, Thomas Jefferson, Theodore Roosevelt, and Abraham Lincoln?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mount Rushmore",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mount Rushmore National Memorial"
+    ],
+    "fun_fact": "Sculptor Gutzon Borglum originally planned to carve the four presidents from the waist up, but funding ran out in 1941 after only the heads were completed."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Which California desert national park is named after the twisted, spiky-leafed yucca trees that flourish across the Mojave Desert?",
+    "clues": [],
+    "choices": [],
+    "answer": "Joshua Tree National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Joshua Tree"
+    ],
+    "fun_fact": "Nineteenth-century Mormon travelers named the Joshua tree because its outstretched branches reminded them of the biblical figure Joshua raising his arms in prayer."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Easy",
+    "question": "What triangular region of the western North Atlantic—bounded roughly by Miami, Bermuda, and Puerto Rico—is famous in pop culture for alleged unexplained disappearances of ships and aircraft?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bermuda Triangle",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Bermuda Triangle",
+      "Devil's Triangle"
+    ],
+    "fun_fact": "Author Vincent Gaddis coined the phrase 'Bermuda Triangle' in a February 1964 magazine article recounting the 1945 disappearance of five U.S. Navy Flight 19 torpedo bombers."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "What multi-colored spring toy—originally invented in the 1940s—enjoyed a massive 1970s revival as kids watched it 'walk' step by step down staircases?",
+    "clues": [],
+    "choices": [],
+    "answer": "Slinky",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A Slinky"
+    ],
+    "fun_fact": "Naval engineer Richard James invented the Slinky in 1943 after a torsion spring fell off his desk and walked across a stack of books."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "What glowing, neon-colored fashion accessory—worn in stacks on wrists and ankles—was popularized in the 1980s by pop stars like Madonna and Cyndi Lauper?",
+    "clues": [],
+    "choices": [],
+    "answer": "Jelly bracelets",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rubber bracelets",
+      "Neon bracelets"
+    ],
+    "fun_fact": "Made from translucent PVC plastic, jelly bracelets cost only pennies each and were often worn dozens at a time up to the elbow."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "What slap-on, fabric-wrapped steel spring bracelet became a 1990s elementary-school fad before several schools banned them over safety concerns?",
+    "clues": [],
+    "choices": [],
+    "answer": "Slap bracelet",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Slap wrap",
+      "Slap bracelets"
+    ],
+    "fun_fact": "Wisconsin shop teacher Stuart Anders invented the slap bracelet in 1983 while experimenting with flexible bistable steel strips in his workshop."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "In the classic 1981 arcade game 'Donkey Kong,' what profession did Mario originally have when he was known simply as 'Jumpman'?",
+    "clues": [],
+    "choices": [
+      "Carpenter",
+      "Plumber",
+      "Chef",
+      "Electrician"
+    ],
+    "answer": "Carpenter",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Designer Shigeru Miyamoto made Jumpman a carpenter because 'Donkey Kong' was set on a girder construction site, then switched him to a plumber in 1983's 'Mario Bros.' because the game took place in underground pipes."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "In European folklore, what supernatural creature—weakened by sunlight and repelled by garlic or wooden stakes—sustains itself by drinking the blood of the living?",
+    "clues": [],
+    "choices": [],
+    "answer": "Vampire",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A vampire"
+    ],
+    "fun_fact": "Eighteenth-century vampire panics across Eastern Europe were often triggered by misunderstandings of natural post-mortem decomposition."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "Which Ohio university's football team wears silver helmets decorated with buckeye leaf stickers for good plays?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ohio State University",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Ohio State",
+      "The Ohio State University",
+      "Ohio State Buckeyes"
+    ],
+    "fun_fact": "Ohio State athletic trainer Ernie Biggs introduced the buckeye leaf helmet decal tradition in 1968 to reward individual effort and big plays."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "What piece of metal headgear—held in a horse's mouth by a bridle—allows a rider to communicate steering and slowing cues through the reins?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bit",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A bit",
+      "Snaffle bit"
+    ],
+    "fun_fact": "A horse's bit rests comfortably in the toothless gap—called the interdental space or 'bars'—between its front incisors and back molars."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "What naturally occurring plant compounds found in grape skins, seeds, and oak barrels create the dry, astringent, puckering sensation in bold red wines?",
+    "clues": [],
+    "choices": [],
+    "answer": "Tannins",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Tannin"
+    ],
+    "fun_fact": "Tannins act as natural antioxidants that preserve red wine over decades, gradually polymerizing and softening as a bottle ages."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "What gardening tool—featuring a wide, flat blade attached perpendicular to a long handle—is used to chop weeds and loosen topsoil?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hoe",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Garden hoe",
+      "A hoe"
+    ],
+    "fun_fact": "Archaeologists have uncovered ancient Egyptian and Sumerian hoes dating back more than 5,000 years."
+  },
+  {
+    "question_type": "standard",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "What common knitting term describes a wound, oblong-shaped ball of yarn engineered so you can pull the strand smoothly from the center without the ball rolling away?",
+    "clues": [],
+    "choices": [],
+    "answer": "Skein",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A skein",
+      "Center-pull skein"
+    ],
+    "fun_fact": "Unlike twisted hanks that must be wound before knitting, factory-wound skeins are ready to knit straight off the store shelf."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "What parasitic external insects—wingless bloodsuckers capable of jumping over 100 times their own body length—commonly infest dogs and cats?",
+    "clues": [],
+    "choices": [],
+    "answer": "Fleas",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Flea"
+    ],
+    "fun_fact": "Fleas store elastic energy in a rubber-like protein pad called resilin inside their hind legs, launching themselves with accelerations exceeding 100 Gs."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "Identify this common residential property arrangement.",
+    "clues": [
+      "Unlike a cooperative where residents own shares in a corporation, owners here hold individual legal deeds to their interior living spaces.",
+      "Residents share joint ownership of common elements such as hallways, roofs, elevators, and swimming pools.",
+      "Shortened to 'condo' in everyday speech, it is an individually owned residential unit inside a multi-unit building or complex."
+    ],
+    "choices": [],
+    "answer": "Condominium",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Condo"
+    ],
+    "fun_fact": "The modern condominium legal framework spread across the United States after Puerto Rico passed the Horizontal Property Act in 1958."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Easy",
+    "question": "What ancient Greek philosophical school—founded in Athens by Zeno of Citium—teaches self-control, virtue, and endurance of hardship without complaint?",
+    "clues": [],
+    "choices": [],
+    "answer": "Stoicism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Stoicism takes its name from the Stoa Poikile ('Painted Porch'), the public colonnade in Athens where Zeno and his followers gathered to debate."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Philosophy",
+    "difficulty": "Easy",
+    "question": "In Plato's 'Republic,' what famous allegory depicts prisoners chained inside a dark underground cavern mistaking shadows on a wall for reality?",
+    "clues": [],
+    "choices": [
+      "Allegory of the Cave",
+      "Ring of Gyges",
+      "Ship of State",
+      "Divided Line"
+    ],
+    "answer": "Allegory of the Cave",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Plato used the Allegory of the Cave to illustrate the painful ascent from sensory illusion to philosophical enlightenment."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Easy",
+    "question": "What linguistic term describes two or more words—such as 'flour' and 'flower' or 'knight' and 'night'—that are pronounced the exact same way but have different meanings and spellings?",
+    "clues": [],
+    "choices": [],
+    "answer": "Homophones",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Homophone"
+    ],
+    "fun_fact": "English is packed with homophones because its spelling froze centuries ago while vowel pronunciations shifted dramatically during the Great Vowel Shift."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "What travels all around the world while staying in a corner?",
+    "clues": [],
+    "choices": [],
+    "answer": "A stamp",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Stamp",
+      "A postage stamp"
+    ],
+    "fun_fact": "Issued in Great Britain in May 1840, the Penny Black featuring Queen Victoria was the world's first adhesive postage stamp."
   }
 ]

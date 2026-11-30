@@ -5969,5 +5969,220 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "Making just one extra principal payment per year on a 30-year loan can shave roughly four to five years off the repayment timeline."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "What bitter white crystalline alkaloid—extracted from the seeds of the Strychnos nux-vomica tree—causes violent muscle spasms by blocking inhibitory glycine receptors in the spinal cord?",
+    "clues": [],
+    "choices": [],
+    "answer": "Strychnine",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Strychnine poisoning contracts every muscle group simultaneously, often arching the victim's back into a rigid spasm called opisthotonos."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which Hungarian-born inventor patented the modern ballpoint pen in 1938 after noticing how quickly newspaper ink dried compared to fountain pen ink?",
+    "clues": [],
+    "choices": [
+      "László Bíró",
+      "Marcel Bich",
+      "Lewis Waterman",
+      "George Parker"
+    ],
+    "answer": "László Bíró",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In Britain, Ireland, Australia, and New Zealand, ballpoint pens are still widely called 'biros' in honor of László Bíró."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Identify this distinctive mammal.",
+    "clues": [
+      "Native to Central and South America, it can sleep up to 15 hours a day while hanging upside down from tropical canopy branches.",
+      "Its slow metabolism is so sluggish that digesting a single meal of leaves can take up to a month.",
+      "Green algae often grows in grooves along its coarse fur, giving this famously slow-moving tree dweller natural camouflage."
+    ],
+    "choices": [],
+    "answer": "Sloth",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Three-toed sloth",
+      "Two-toed sloth"
+    ],
+    "fun_fact": "Despite being notoriously slow on land, sloths are surprisingly capable swimmers that can glide through water three times faster than they move on the ground."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Which iconic British rock band released the 1975 six-minute operatic rock single 'Bohemian Rhapsody,' which had no traditional chorus?",
+    "clues": [],
+    "choices": [
+      "Queen",
+      "Led Zeppelin",
+      "The Who",
+      "Genesis"
+    ],
+    "answer": "Queen",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Recording the multi-tracked operatic vocal harmonies on 'Bohemian Rhapsody' required so many tape overdubs that the analog master tape became nearly transparent from oxide wear."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "In the 1990s sitcom 'Seinfeld,' what is the first and last name of Jerry's eccentric, tall next-door neighbor who frequently bursts through the apartment door?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cosmo Kramer",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Kramer"
+    ],
+    "fun_fact": "Kramer's first name 'Cosmo' was kept a secret for the first five seasons of 'Seinfeld' until it was finally revealed in Season 6's 'The Switch.'"
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Greek mythology, what three-headed hound guarded the gates of the Underworld to prevent the dead from leaving?",
+    "clues": [],
+    "choices": [],
+    "answer": "Cerberus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Kerberos"
+    ],
+    "fun_fact": "Capturing Cerberus alive without using weapons was the twelfth and final labor assigned to Heracles."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "In Japanese folklore, what mischievous green river-dwelling water sprite has a dish-like hollow atop its head that must stay filled with water to retain its supernatural strength?",
+    "clues": [],
+    "choices": [],
+    "answer": "Kappa",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "According to legend, if you encounter a kappa, bowing deeply forces the polite creature to bow back—spilling the water from its head bowl and rendering it harmless."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Name this legendary NFL wide receiver.",
+    "clues": [
+      "Drafted 21st overall out of Marshall University in 1998, he caught a record 23 touchdown passes during the 2007 regular season.",
+      "His surname entered football slang as a verb meaning to leap over a defender to haul in a deep jump ball.",
+      "Known for his blistering speed and 'Straight Cash, Homey' interview quote, he starred for the Minnesota Vikings and New England Patriots."
+    ],
+    "choices": [],
+    "answer": "Randy Moss",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In a November 1998 Thanksgiving game against Dallas, rookie Randy Moss caught just three passes—all three for touchdowns totaling 163 yards."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Which iconic Belgian one-day spring cycling monument features steep, short cobbled climbs known as 'bergs,' including the Oude Kwaremont and Paterberg?",
+    "clues": [],
+    "choices": [
+      "Tour of Flanders",
+      "Milan-San Remo",
+      "Liège-Bastogne-Liège",
+      "Il Lombardia"
+    ],
+    "answer": "Tour of Flanders",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Known locally in Dutch as 'De Ronde van Vlaanderen,' the race draws over a million roadside spectators across Belgium every spring."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "What dangerous drop in core body temperature—the leading weather-related cause of backcountry hiking fatalities—can strike even in 50-degree rain and wind?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hypothermia",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because wet cotton loses nearly all its insulating value and conducts heat away from the body 25 times faster than air, experienced hikers follow the rule 'cotton kills.'"
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Which smoky Spanish rice dish—cooked in a wide, shallow two-handled pan over an open fire—originated in the Valencia region and gets its golden color from saffron?",
+    "clues": [],
+    "choices": [
+      "Paella",
+      "Risotto",
+      "Jambalaya",
+      "Biryani"
+    ],
+    "answer": "Paella",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The crispy, caramelized layer of toasted rice that forms on the bottom of an authentic paella pan is prized in Spain as the 'socarrat.'"
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Which affectionate, floppy-eared rabbit breed—named for its long, hanging ears that frame its face—is one of the most popular indoor pet rabbits?",
+    "clues": [],
+    "choices": [
+      "Holland Lop",
+      "Flemish Giant",
+      "Angora",
+      "Rex"
+    ],
+    "answer": "Holland Lop",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Developed in the Netherlands by breeder Adrian de Cock in the mid-20th century, the Holland Lop weighs only about two to four pounds as an adult."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "Solve this three-clue riddle: What am I?",
+    "clues": [
+      "I have teeth, yet I never eat or bite.",
+      "I run through tangled forests every morning without ever getting lost.",
+      "I am a pocket-sized grooming tool used to part and tidy hair."
+    ],
+    "choices": [],
+    "answer": "A comb",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Comb"
+    ],
+    "fun_fact": "Archaeologists have discovered finely carved bone and ivory combs dating back more than 5,000 years in ancient Egypt and Persia."
   }
 ]

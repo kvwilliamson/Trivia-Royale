@@ -5874,5 +5874,372 @@
     "unit": "people",
     "acceptable_answers": [],
     "fun_fact": "With 23 people, there are 253 distinct pairs of individuals to compare, pushing the shared-birthday odds to 50.7 percent—and with 70 people, the probability tops 99.9 percent."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Identify this toxic alkaloid found in flowering plants.",
+    "clues": [
+      "Used historically in tiny medicinal doses to dilate pupils, it blocks muscarinic acetylcholine receptors in the parasympathetic nervous system.",
+      "Symptoms of poisoning by this compound are summarized by the medical mnemonic 'hot as a hare, blind as a bat, dry as a bone, red as a beet, mad as a hatter.'",
+      "Named after the Italian phrase for 'beautiful lady,' it is the primary poison in deadly nightshade (Atropa belladonna)."
+    ],
+    "choices": [],
+    "answer": "Atropine",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Hyoscyamine"
+    ],
+    "fun_fact": "Paradoxically, purified atropine is a vital hospital antidote used to counteract organophosphate nerve agent and insecticide poisoning."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "AI & Future Tech",
+    "difficulty": "Hard",
+    "question": "Identify this foundational concept in neural network mathematics.",
+    "clues": [
+      "Without these nonlinear mathematical functions, stacking dozens of neural network layers would collapse mathematically into a single linear transformation.",
+      "Classic smooth S-shaped examples like sigmoid and tanh were largely superseded in deep learning by ReLU.",
+      "Applied to each artificial neuron's weighted sum, they determine whether and how strongly a signal passes forward through the network."
+    ],
+    "choices": [],
+    "answer": "Activation function",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Activation functions",
+      "Transfer function"
+    ],
+    "fun_fact": "The Rectified Linear Unit (ReLU), which simply outputs zero for negative inputs and the input itself for positives, dramatically accelerated deep neural network training in the 2010s."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Identify this famous oceanic trench.",
+    "clues": [
+      "Formed where the Pacific Plate subducts beneath the smaller Mariana Plate, it stretches roughly 1,580 miles in a crescent shape.",
+      "In 1960, Jacques Piccard and Don Walsh descended to its floor aboard the bathyscaphe Trieste.",
+      "Located in the western Pacific east of the Mariana Islands, its Challenger Deep is the deepest known point in Earth's seabed."
+    ],
+    "choices": [],
+    "answer": "Mariana Trench",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Marianas Trench"
+    ],
+    "fun_fact": "At nearly 36,000 feet below sea level, the pressure at the bottom of the Mariana Trench exceeds 15,750 pounds per square inch—more than 1,000 times surface atmospheric pressure."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "World Capitals",
+    "difficulty": "Hard",
+    "question": "In what year was Brasília officially inaugurated as the modernist planned capital of Brazil, replacing Rio de Janeiro?",
+    "clues": [],
+    "choices": [],
+    "answer": "1960",
+    "numeric_answer": 1960,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Urban planner Lúcio Costa designed Brasília from above in a cross-like layout resembling an airplane or a soaring bird, with civic monuments by architect Oscar Niemeyer."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "France & French Culture",
+    "difficulty": "Hard",
+    "question": "Identify this historic royal palace outside Paris.",
+    "clues": [
+      "Originally built as a brick-and-stone hunting lodge in 1623, it was vastly expanded with a 240-foot Hall of Mirrors.",
+      "In June 1919, Allied and German delegates signed the peace treaty ending World War I inside its opulent gallery.",
+      "Located about 12 miles southwest of central Paris, its sprawling geometric gardens were designed by André Le Nôtre."
+    ],
+    "choices": [],
+    "answer": "Palace of Versailles",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Versailles",
+      "Château de Versailles"
+    ],
+    "fun_fact": "The Palace of Versailles features more than 2,300 rooms and 55 decorative fountains fed by an intricate hydraulic network."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "Identify this famous 19th-century maritime mystery.",
+    "clues": [
+      "Discovered off eastern Australia in 1881, this iron-hulled clipper ship had vanished during a voyage from Liverpool to Melbourne.",
+      "Its 45-year-old captain, James Briggs, shares a surname with the master of another famous ghost ship found nine years earlier.",
+      "During its final passage, two different crew members were lost overboard before a third fell to his death from the rigging."
+    ],
+    "choices": [],
+    "answer": "Ellen Austin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In popular nautical folklore, the schooner Ellen Austin allegedly encountered an intact abandoned derelict in the North Atlantic, put a prize crew aboard, and watched the mystery ship vanish twice in heavy fog."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Music",
+    "difficulty": "Hard",
+    "question": "In what year was the Woodstock Music and Art Fair held on Max Yasgur's dairy farm in Bethel, New York?",
+    "clues": [],
+    "choices": [],
+    "answer": "1969",
+    "numeric_answer": 1969,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Organizers initially expected around 50,000 attendees at Woodstock, but more than 400,000 music fans arrived, turning it into a free festival."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "In what year did the landmark HBO mob drama 'The Sopranos' premiere its very first episode?",
+    "clues": [],
+    "choices": [],
+    "answer": "1999",
+    "numeric_answer": 1999,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "'The Sopranos' became the first cable television series in history to win the Primetime Emmy Award for Outstanding Drama Series in 2004."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1970s Culture",
+    "difficulty": "Hard",
+    "question": "Which 1971 television sitcom produced by Norman Lear broke ground by tackling racism, sexism, and Vietnam War politics through Queens dockworker Archie Bunker?",
+    "clues": [],
+    "choices": [
+      "All in the Family",
+      "Maude",
+      "Good Times",
+      "The Jeffersons"
+    ],
+    "answer": "All in the Family",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Archie Bunker's worn-out armchair from 'All in the Family' is preserved in the permanent collection of the Smithsonian's National Museum of American History."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1980s Culture",
+    "difficulty": "Hard",
+    "question": "Which 1982 Disney science-fiction film—starring Jeff Bridges inside a digital mainframe world—was one of the first Hollywood features to rely extensively on computer-generated imagery?",
+    "clues": [],
+    "choices": [
+      "Tron",
+      "WarGames",
+      "The Last Starfighter",
+      "Blade Runner"
+    ],
+    "answer": "Tron",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Academy of Motion Picture Arts and Sciences famously refused to nominate 'Tron' for Best Visual Effects in 1982 because judges felt using computers was 'cheating.'"
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Hard",
+    "question": "Which 1991 software compression utility—created by Phil Katz—established the ubiquitous '.zip' archive file format across early PC bulletin boards and the internet?",
+    "clues": [],
+    "choices": [
+      "PKZIP",
+      "WinRAR",
+      "StuffIt",
+      "ARC"
+    ],
+    "answer": "PKZIP",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Phil Katz placed the technical specification for the ZIP file format into the public domain in 1989, ensuring it became an enduring open industry standard."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Gaming & Esports",
+    "difficulty": "Hard",
+    "question": "Identify this pioneering 1990s first-person shooter video game.",
+    "clues": [
+      "Released as shareware in December 1993 by id Software, its engine powered by John Carmack pioneered binary space partitioning for fast 3D rendering.",
+      "Its success was so pervasive that IT administrators had to ban its deathmatch mode from clogging university and corporate networks.",
+      "Set on the Martian moons Phobos and Deimos, it casts players as an unnamed space marine battling demonic invasions."
+    ],
+    "choices": [],
+    "answer": "Doom",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In the mid-1990s, 'Doom' was installed on more personal computers worldwide than Microsoft's newly launched Windows 95 operating system."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Mythology",
+    "difficulty": "Hard",
+    "question": "In Egyptian mythology, which god of chaos, deserts, and storms murdered his brother Osiris and battled his nephew Horus for the throne of Egypt?",
+    "clues": [],
+    "choices": [
+      "Set",
+      "Thoth",
+      "Ptah",
+      "Khonsu"
+    ],
+    "answer": "Set",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite being a god of chaos and foreign lands, Set was also revered as a fierce protector who stood at the prow of Ra's solar barque to battle the serpent Apep each night."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Mythology",
+    "difficulty": "Hard",
+    "question": "In Celtic and Arthurian legend, what magical cauldron or land of eternal youth—meaning 'Island of Apples'—was where King Arthur was taken to heal his mortal wounds?",
+    "clues": [],
+    "choices": [
+      "Avalon",
+      "Tir na nÓg",
+      "Lyonesse",
+      "Annwn"
+    ],
+    "answer": "Avalon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "According to Geoffrey of Monmouth's 12th-century chronicle, King Arthur's legendary sword Excalibur was forged on the mystical isle of Avalon."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Folklore",
+    "difficulty": "Hard",
+    "question": "In what year did Charles Perrault publish 'Histoires ou contes du temps passé' ('Tales of Mother Goose'), introducing classic written versions of 'Cinderella' and 'Little Red Riding Hood'?",
+    "clues": [],
+    "choices": [],
+    "answer": "1697",
+    "numeric_answer": 1697,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Perrault's 1697 fairy tale collection introduced Cinderella's iconic glass slippers—a detail absent from many earlier oral variants."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Hard",
+    "question": "What steep, snow-filled or rocky mountain gully—named from the French word for 'corridor'—is often ascended by mountaineers and spring hikers?",
+    "clues": [],
+    "choices": [],
+    "answer": "Couloir",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A couloir"
+    ],
+    "fun_fact": "Couloirs hold snowpack well into summer because their narrow rock walls shield the gully floor from direct afternoon sunlight."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "Approximately how many months long is the normal gestation period of a pregnant mare?",
+    "clues": [],
+    "choices": [],
+    "answer": "11 months",
+    "numeric_answer": 11,
+    "unit": "months",
+    "acceptable_answers": [],
+    "fun_fact": "A mare typically carries a foal for about 335 to 342 days, and healthy foals can usually stand and nurse within an hour of birth."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Food and Drink",
+    "difficulty": "Hard",
+    "question": "Which Japanese umami-rich seasoning paste is produced by fermenting soybeans with salt and a starter mold called koji (Aspergillus oryzae)?",
+    "clues": [],
+    "choices": [
+      "Miso",
+      "Gochujang",
+      "Tempeh",
+      "Natto"
+    ],
+    "answer": "Miso",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "White miso ferments for just a few weeks to create a mild, sweet paste, while dark red miso can age for up to three years."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "Identify this 18th-century Scottish philosopher.",
+    "clues": [
+      "He famously observed that reason is, and ought only to be, 'the slave of the passions.'",
+      "His skeptical 'problem of induction' challenged whether past experience can ever logically prove future cause and effect.",
+      "Author of 'A Treatise of Human Nature,' he was a central figure of the Scottish Enlightenment alongside his close friend Adam Smith."
+    ],
+    "choices": [],
+    "answer": "David Hume",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Immanuel Kant credited David Hume's skeptical writings with interrupting his 'dogmatic slumber' and inspiring his 'Critique of Pure Reason.'"
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Business and Economics",
+    "difficulty": "Hard",
+    "question": "In economics, what law—named after a 16th-century English financier—states that 'bad money drives out good' when two currencies of equal face value but unequal intrinsic metal value circulate together?",
+    "clues": [],
+    "choices": [
+      "Gresham's law",
+      "Say's law",
+      "Okun's law",
+      "Engel's law"
+    ],
+    "answer": "Gresham's law",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "When the U.S. Mint replaced 90 percent silver dimes and quarters with copper-nickel clad coins in 1965, people hoarded the silver coins and spent the clad ones—illustrating Gresham's law in action."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Business and Economics",
+    "difficulty": "Hard",
+    "question": "In what year did the Bretton Woods fixed-exchange-rate system effectively end when President Richard Nixon suspended the convertibility of the U.S. dollar into gold?",
+    "clues": [],
+    "choices": [],
+    "answer": "1971",
+    "numeric_answer": 1971,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Known as the 'Nixon Shock' of August 15, 1971, the decision ushered in the modern era of freely floating fiat currencies."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "Identify this linguistic phenomenon.",
+    "clues": [
+      "In historical linguistics, it is a classic example of folk etymology reshaping an unfamiliar compound word into something familiar.",
+      "Examples include 'sparrow-grass' for asparagus and 'crayfish' from the Old French word 'crevice.'",
+      "In everyday speech, it occurs when someone mishears song lyrics—such as hearing 'excuse me while I kiss this guy' instead of 'kiss the sky.'"
+    ],
+    "choices": [],
+    "answer": "Mondegreen",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mondegreens"
+    ],
+    "fun_fact": "American writer Sylvia Wright coined 'mondegreen' in 1954 after mishearing the Scottish ballad line 'laid him on the green' as 'Lady Mondegreen.'"
   }
 ]
