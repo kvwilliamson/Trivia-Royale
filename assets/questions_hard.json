@@ -6241,5 +6241,429 @@
       "Mondegreens"
     ],
     "fun_fact": "American writer Sylvia Wright coined 'mondegreen' in 1954 after mishearing the Scottish ballad line 'laid him on the green' as 'Lady Mondegreen.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Space Exploration",
+    "difficulty": "Hard",
+    "question": "Identify this pioneering NASA deep-space mission.",
+    "clues": [
+      "Launched in 2016, it traveled to the carbon-rich near-Earth asteroid Bennu and used a robotic arm called TAGSAM to collect surface gravel.",
+      "Its return capsule parachuted safely into the Utah desert in September 2023 carrying roughly 121.6 grams of pristine asteroid material.",
+      "Following its primary sample-return success, NASA extended the spacecraft's mission under the new name OSIRIS-APEX to visit asteroid Apophis in 2029."
+    ],
+    "choices": [],
+    "answer": "OSIRIS-REx",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Scientists collected so much unexpected rubble on Bennu that rocks wedged open the sampler head's flap, forcing engineers to stow the collector early."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Space Exploration",
+    "difficulty": "Hard",
+    "question": "In what year did NASA's twin Viking 1 and Viking 2 landers touch down on Mars, returning the first clear color photographs from the Martian surface?",
+    "clues": [],
+    "choices": [],
+    "answer": "1976",
+    "numeric_answer": 1976,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Viking 1 landed in Chryse Planitia on July 20, 1976—the seventh anniversary of the Apollo 11 Moon landing—and operated for more than six years."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Which potent paralytic marine biotoxin—produced by certain harmful algal blooms ('red tides') and accumulated in filter-feeding shellfish—blocks voltage-gated sodium channels in nerve cells?",
+    "clues": [],
+    "choices": [
+      "Saxitoxin",
+      "Aflatoxin",
+      "Phalloidin",
+      "Colchicine"
+    ],
+    "answer": "Saxitoxin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Saxitoxin takes its name from the butter clam Saxidomus giganteus, from which researchers first isolated the poison in 1957."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "AI & Future Tech",
+    "difficulty": "Hard",
+    "question": "In what year did researcher Alex Krizhevsky and colleagues win the ImageNet visual recognition challenge with AlexNet, sparking the modern deep-learning revolution?",
+    "clues": [],
+    "choices": [],
+    "answer": "2012",
+    "numeric_answer": 2012,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "AlexNet slashed the top-5 image classification error rate from 26 percent down to 15.3 percent by training a deep convolutional neural network across two Nvidia GPUs."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Famous Inventors",
+    "difficulty": "Hard",
+    "question": "Name this 19th-century American inventor.",
+    "clues": [
+      "In 1869, he patented a pneumatic railroad air brake that used compressed air to stop every car on a train simultaneously.",
+      "He later championed alternating-current electrical distribution in a fierce 'War of the Currents' against his direct-current rival.",
+      "The Pittsburgh-based electrical and industrial corporation he founded in 1886 still bears his surname."
+    ],
+    "choices": [],
+    "answer": "George Westinghouse",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Before Westinghouse's fail-safe air brake, brakemen had to sprint across the icy roofs of moving freight cars turning hand wheels on each car individually."
+  },
+  {
+    "question_type": "standard",
+    "category": "Nature & Wildlife",
+    "difficulty": "Hard",
+    "question": "What specialized organ inside the swim bladder or eyes of deep-sea fishes uses a dense countercurrent network of capillaries—whose Latin name means 'wonderful net'—to concentrate oxygen at extreme ocean pressures?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rete mirabile",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A similar countercurrent rete mirabile in tuna, lamnid sharks, and marine mammals conserves metabolic heat, keeping their swimming muscles warmer than surrounding cold ocean water."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "History",
+    "difficulty": "Hard",
+    "question": "Which 1494 treaty mediated by Pope Alexander VI drew a north-south meridian line in the Atlantic Ocean to divide newly discovered lands outside Europe between Spain and Portugal?",
+    "clues": [],
+    "choices": [
+      "Treaty of Tordesillas",
+      "Treaty of Utrecht",
+      "Treaty of Ghent",
+      "Treaty of Brest-Litovsk"
+    ],
+    "answer": "Treaty of Tordesillas",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because the 1494 demarcation line sliced across the eastern bulge of South America, Portugal gained legal claim to what became modern Brazil."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Geography",
+    "difficulty": "Hard",
+    "question": "Which narrow sea strait between the Malay Peninsula and the Indonesian island of Sumatra serves as one of the world's busiest shipping lanes linking the Indian and Pacific Oceans?",
+    "clues": [],
+    "choices": [
+      "Strait of Malacca",
+      "Sunda Strait",
+      "Lombok Strait",
+      "Torres Strait"
+    ],
+    "answer": "Strait of Malacca",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "At its narrowest bottleneck near Singapore—the Phillips Channel—the Strait of Malacca shrinks to less than 1.7 miles wide."
+  },
+  {
+    "question_type": "standard",
+    "category": "World Capitals",
+    "difficulty": "Hard",
+    "question": "Which coastal West African capital city—whose name means 'the port of slaves' in Portuguese—served as the chief departure point of the transatlantic slave trade on the Bight of Benin?",
+    "clues": [],
+    "choices": [],
+    "answer": "Porto-Novo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Although Porto-Novo is the official constitutional capital of Benin, the larger nearby port city of Cotonou serves as the country's economic hub and seat of government."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "France & French Culture",
+    "difficulty": "Hard",
+    "question": "Which historic underground ossuary beneath the streets of Paris holds the neatly stacked skeletal remains of more than six million people transferred from overflowing city cemeteries in the late 18th century?",
+    "clues": [],
+    "choices": [
+      "Catacombs of Paris",
+      "Père Lachaise Crypts",
+      "Conciergerie Vaults",
+      "Sainte-Chapelle Undercroft"
+    ],
+    "answer": "Catacombs of Paris",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Built inside former medieval limestone quarries, the Catacombs of Paris bear a famous stone inscription at the entrance reading 'Arrête! C'est ici l'empire de la Mort' ('Stop! This is the empire of Death')."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "Name this U.S. national park.",
+    "clues": [
+      "Located in southwestern Colorado, it became the first U.S. national park established specifically to protect archaeological 'works of man' in 1906.",
+      "Its Spanish name translates to 'green table,' referring to its flat-topped forested plateau.",
+      "It preserves more than 600 Ancestral Puebloan sandstone cliff dwellings, including the massive Cliff Palace."
+    ],
+    "choices": [],
+    "answer": "Mesa Verde National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mesa Verde"
+    ],
+    "fun_fact": "Ancestral Puebloans built and inhabited Mesa Verde's intricate alcoves for more than 700 years before migrating south in the late 13th century."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "In what year did Queen Elizabeth II celebrate her Platinum Jubilee, marking 70 years on the British throne just months before her passing?",
+    "clues": [],
+    "choices": [],
+    "answer": "2022",
+    "numeric_answer": 2022,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Acceding to the throne on February 6, 1952, Queen Elizabeth II reigned for 70 years and 214 days, the longest verified reign of any British monarch."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Hard",
+    "question": "Which famous 1963 British heist saw a 15-man gang led by Bruce Reynolds rob a Royal Mail Glasgow-to-London train of £2.6 million in used banknotes?",
+    "clues": [],
+    "choices": [
+      "Great Train Robbery",
+      "Brink's-Mat Robbery",
+      "Hatton Garden Heist",
+      "Baker Street Robbery"
+    ],
+    "answer": "Great Train Robbery",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Police tracked down the gang's hideout at Leatherslade Farm after finding fingerprints left on a Monopoly board game they played with real stolen cash."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Movies",
+    "difficulty": "Hard",
+    "question": "Identify this acclaimed 1957 courtroom drama film.",
+    "clues": [
+      "Adapted from a teleplay by Reginald Rose, it marked the feature-film directorial debut of Sidney Lumet.",
+      "Shot almost entirely inside a single sweltering New York jury room, the camera gradually shifts to lower angles and longer lenses to heighten claustrophobia.",
+      "Henry Fonda plays Juror No. 8, the lone initial holdout convincing eleven fellow jurors of reasonable doubt in a murder trial."
+    ],
+    "choices": [],
+    "answer": "12 Angry Men",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Twelve Angry Men"
+    ],
+    "fun_fact": "Sidney Lumet filmed '12 Angry Men' in just 21 days on a modest $350,000 budget, rehearsing the entire cast like a stage play before cameras rolled."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "Which 1990s–2000s HBO prison drama—set inside the experimental Oswald State Correctional Facility unit known as 'Emerald City'—launched HBO's wave of prestige hour-long dramas?",
+    "clues": [],
+    "choices": [
+      "Oz",
+      "The Corner",
+      "Homicide: Life on the Street",
+      "The Shield"
+    ],
+    "answer": "Oz",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Created by Tom Fontana in 1997, 'Oz' featured future stars including J. K. Simmons, Edie Falco, Harold Perrineau, and Christopher Meloni."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Hard",
+    "question": "What 1976 consumer home video standard—developed by JVC—defeated Sony's rival cassette format in a decade-long format war thanks to its longer recording times?",
+    "clues": [],
+    "choices": [],
+    "answer": "VHS",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Video Home System"
+    ],
+    "fun_fact": "VHS originally stood for 'Vertical Helical Scan' before JVC marketers renamed it 'Video Home System' for international consumers."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Hard",
+    "question": "What 1982 Commodore home computer—packed with 64 kilobytes of RAM and the iconic SID sound chip—holds the Guinness World Record as the highest-selling single desktop computer model of all time?",
+    "clues": [],
+    "choices": [],
+    "answer": "Commodore 64",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "C64"
+    ],
+    "fun_fact": "Sold in department stores and toy shops rather than just specialty computer dealers, the Commodore 64 sold an estimated 12.5 to 17 million units."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Hard",
+    "question": "What small, nocturnal household spirit of Scottish and northern English folklore secretly tidies up barns and kitchens at night—but vanishes forever if offered clothes as payment?",
+    "clues": [],
+    "choices": [],
+    "answer": "Brownie",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "A brownie",
+      "Urisk"
+    ],
+    "fun_fact": "Traditional Scottish folklore holds that leaving a simple bowl of cream or porridge by the hearth keeps a brownie happy, whereas gifting tailored garments insults its pride."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "College Football (NCAA)",
+    "difficulty": "Hard",
+    "question": "Identify this legendary college football running back.",
+    "clues": [
+      "Playing for the University of Georgia from 1980 to 1982, he finished in the top three of Heisman voting in all three of his college seasons.",
+      "As a freshman in 1980, he famously bowled over Tennessee safety Bill Bates on his way to leading Georgia to an undefeated national title.",
+      "He won the 1982 Heisman Trophy before starting his pro career in the USFL with the New Jersey Generals."
+    ],
+    "choices": [],
+    "answer": "Herschel Walker",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Herschel Walker never lifted weights in college, relying instead on thousands of daily push-ups, sit-ups, and sprints."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "Name this famous American racehorse.",
+    "clues": [
+      "Initially dismissed as too small and lazy, this bay colt was trained by Tom Smith and ridden by half-blind jockey Red Pollard.",
+      "In November 1938, he defeated Triple Crown winner War Admiral by four lengths in a famous two-horse match race at Pimlico.",
+      "He became an unlikely symbol of hope during the Great Depression and was the subject of a bestselling 2001 biography by Laura Hillenbrand."
+    ],
+    "choices": [],
+    "answer": "Seabiscuit",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In 1938, Seabiscuit received more newspaper column inches than President Franklin D. Roosevelt, Adolf Hitler, or Benito Mussolini."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "Identify this renowned Spanish red wine region.",
+    "clues": [
+      "Divided into three subzones—Alta, Alavesa, and Oriental—it takes its name from a tributary river of the Ebro.",
+      "Its traditional aging categories—Crianza, Reserva, and Gran Reserva—mandate strict minimum months in oak barrels and bottle.",
+      "Located in northern Spain, it is celebrated for structured, vanilla-and-leather-scented red wines made primarily from Tempranillo."
+    ],
+    "choices": [],
+    "answer": "Rioja",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "La Rioja"
+    ],
+    "fun_fact": "In the late 19th century, French winemakers fleeing vineyard blight migrated across the Pyrenees to Rioja, introducing Bordeaux-style 225-liter oak barrels."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Gardening",
+    "difficulty": "Hard",
+    "question": "On the standard 0-to-14 pH scale, what exact pH value represents pure neutral garden soil—neither acidic nor alkaline?",
+    "clues": [],
+    "choices": [],
+    "answer": "7",
+    "numeric_answer": 7,
+    "unit": "pH",
+    "acceptable_answers": [],
+    "fun_fact": "Most garden vegetables thrive in slightly acidic soil between pH 6.0 and 6.8, whereas acid-loving blueberries prefer a much lower pH around 4.5 to 5.5."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Knitting",
+    "difficulty": "Hard",
+    "question": "Identify this specialized two-color knitting technique.",
+    "clues": [
+      "Unlike stranded colorwork, it avoids carrying long unused yarn floats across the back of the fabric.",
+      "Knitter use separate small bobbins or butterflies of yarn for each distinct block of color, twisting the strands together at every color boundary to prevent holes.",
+      "Named after the Italian woodworking art of inlaid mosaic panels, it is ideal for knitting large isolated motifs like a single heart or argyle diamond."
+    ],
+    "choices": [],
+    "answer": "Intarsia",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because intarsia twists yarns back and forth at color borders rather than looping continuously, it is almost always worked flat rather than in the round."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Pets",
+    "difficulty": "Hard",
+    "question": "Which long-lived, intelligent gray parrot native to Central African rainforests—famously studied by researcher Irene Pepperberg—is renowned for understanding concepts like color, shape, and quantity?",
+    "clues": [],
+    "choices": [
+      "African grey parrot",
+      "Scarlet macaw",
+      "Eclectus parrot",
+      "Sun conure"
+    ],
+    "answer": "African grey parrot",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Alex, an African grey parrot studied for 30 years, learned over 100 words and could identify colors, materials, and zero-like absence."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Pets",
+    "difficulty": "Hard",
+    "question": "In what year was the Cat Fanciers' Association (CFA)—now the world's largest registry of pedigreed cats—founded in the United States?",
+    "clues": [],
+    "choices": [],
+    "answer": "1906",
+    "numeric_answer": 1906,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "The Cat Fanciers' Association held its very first licensed cat shows in Buffalo, New York, and Detroit, Michigan, in 1906."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "Identify this 19th-century American philosopher and essayist.",
+    "clues": [
+      "His 1849 essay 'Resistance to Civil Government'—later titled 'Civil Disobedience'—inspired Mahatma Gandhi and Martin Luther King Jr.",
+      "He spent a night in a Concord jail in 1846 after refusing to pay a poll tax in protest against slavery and the Mexican-American War.",
+      "He lived for two years, two months, and two days in a small cabin beside Walden Pond in Massachusetts."
+    ],
+    "choices": [],
+    "answer": "Henry David Thoreau",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Thoreau"
+    ],
+    "fun_fact": "While living at Walden Pond, Thoreau regularly walked the two miles into Concord to visit family and friends and have his mother do his laundry."
   }
 ]

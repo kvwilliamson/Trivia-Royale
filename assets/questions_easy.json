@@ -6785,5 +6785,166 @@
       "A postage stamp"
     ],
     "fun_fact": "Issued in Great Britain in May 1840, the Penny Black featuring Queen Victoria was the world's first adhesive postage stamp."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Space Exploration",
+    "difficulty": "Easy",
+    "question": "Name this famous NASA space shuttle.",
+    "clues": [
+      "Named after the 18th-century British Royal Navy vessel commanded by explorer James Cook, it flew 25 missions between 1992 and 2011.",
+      "It was built as the fifth and final operational orbiter in NASA's fleet to replace Challenger.",
+      "Its first mission in May 1992 featured a dramatic three-astronaut spacewalk to capture and repair the stranded Intelsat VI satellite."
+    ],
+    "choices": [],
+    "answer": "Endeavour",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Space Shuttle Endeavour"
+    ],
+    "fun_fact": "After retiring in 2011, Space Shuttle Endeavour was flown atop a modified Boeing 747 to Los Angeles and is preserved at the California Science Center."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "What common artificial sweetener—found in sugar-free gum, mints, and baked goods—is harmless to humans but causes severe hypoglycemia and liver failure in dogs?",
+    "clues": [],
+    "choices": [],
+    "answer": "Xylitol",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Birch sugar"
+    ],
+    "fun_fact": "In dogs, xylitol triggers a massive, rapid release of insulin from the pancreas within 10 to 60 minutes of ingestion, causing blood sugar to plummet."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Easy",
+    "question": "What ancient fortified complex—featuring the Red Square and the official residence of the Russian president—stands at the historic heart of Moscow?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Kremlin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Moscow Kremlin",
+      "Kremlin"
+    ],
+    "fun_fact": "In Russian, the word 'kremlin' simply means a fortified city citadel; historic kremlins also survive in Kazan, Novgorod, and Pskov."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Easy",
+    "question": "Which short-form video social media app owned by ByteDance became the most downloaded mobile app globally in the early 2020s?",
+    "clues": [],
+    "choices": [],
+    "answer": "TikTok",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Launched internationally in 2017 and merged with Musical.ly in 2018, TikTok surpassed one billion monthly active users in September 2021."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "In the battle royale video game 'Fortnite,' what flying vehicle drops 100 players onto the island at the start of every match?",
+    "clues": [],
+    "choices": [
+      "Battle Bus",
+      "Drop Pod",
+      "Sky Galleon",
+      "Storm Skipper"
+    ],
+    "answer": "Battle Bus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A hot-air-balloon-lifted blue school bus, the Battle Bus became so iconic that players even have a dedicated button to 'thank the bus driver' before jumping."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "What intermediate two-beat diagonal gait of a horse is faster than a walk but slower than a canter?",
+    "clues": [],
+    "choices": [],
+    "answer": "Trot",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The trot"
+    ],
+    "fun_fact": "In a trot, a horse moves its diagonal pairs of legs together—front-left with back-right, then front-right with back-left—creating a bouncy rhythm that riders often 'post' to."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "What color of wine is produced by fermenting the juice of dark-skinned grapes with only brief skin contact, giving it a pale pink or salmon hue?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rosé",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rose",
+      "Rosé wine",
+      "Rose wine"
+    ],
+    "fun_fact": "France's Provence region is world-famous for dry, pale rosé wines made primarily from Grenache, Cinsault, and Syrah grapes."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "What enclosed glass or clear-plastic garden structure traps solar heat to protect tender plants and extend the growing season through cold weather?",
+    "clues": [],
+    "choices": [],
+    "answer": "Greenhouse",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Glasshouse",
+      "A greenhouse"
+    ],
+    "fun_fact": "Ancient Roman gardeners built primitive proto-greenhouses using translucent sheets of mica ('lapis specularis') to grow cucumbers year-round for Emperor Tiberius."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "What written agreement between a landlord and a tenant grants the right to occupy a rental property for a specified period in exchange for regular rent payments?",
+    "clues": [],
+    "choices": [],
+    "answer": "Lease",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Lease agreement",
+      "Rental agreement"
+    ],
+    "fun_fact": "Under common law, a lease conveys a temporary 'leasehold estate' to the tenant while the landlord retains the underlying 'reversionary interest.'"
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "What belongs to you, yet other people use it far more often than you do?",
+    "clues": [],
+    "choices": [],
+    "answer": "Your name",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "My name",
+      "A name"
+    ],
+    "fun_fact": "Anthropologists have found that virtually every known human society uses personal names, though many cultures bestow different names at different life stages."
   }
 ]

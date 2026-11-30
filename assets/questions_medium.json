@@ -6184,5 +6184,298 @@
       "Comb"
     ],
     "fun_fact": "Archaeologists have discovered finely carved bone and ivory combs dating back more than 5,000 years in ancient Egypt and Persia."
+  },
+  {
+    "question_type": "standard",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "What boundary around a rotating black hole marks the outer limit of the region where spacetime itself is dragged around so fast that no object can remain stationary?",
+    "clues": [],
+    "choices": [],
+    "answer": "Ergosphere",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The ergosphere"
+    ],
+    "fun_fact": "Physicist Roger Penrose showed in 1969 that particles entering the ergosphere can split in two, allowing one piece to escape with more energy than the original particle entered with."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "In computer science and artificial intelligence, what type of learning trains a software agent to make sequential decisions by rewarding desired behaviors and penalizing undesired ones?",
+    "clues": [],
+    "choices": [
+      "Reinforcement learning",
+      "Federated learning",
+      "Transfer learning",
+      "Self-supervised clustering"
+    ],
+    "answer": "Reinforcement learning",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Inspired by behavioral psychology, reinforcement learning allows AI agents to master complex board games and robotic control through millions of simulated trial-and-error episodes."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which American engineer and inventor—nicknamed 'The Father of Video Games'—created the 1972 Magnavox Odyssey, the world's first commercial home video game console?",
+    "clues": [],
+    "choices": [
+      "Ralph Baer",
+      "Nolan Bushnell",
+      "Chuck Peddle",
+      "Steve Wozniak"
+    ],
+    "answer": "Ralph Baer",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Ralph Baer also co-invented the classic 1978 electronic memory game Simon and received the National Medal of Technology in 2006."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which large Mediterranean island—separated from the southern tip of mainland Italy by the narrow Strait of Messina—is home to active volcano Mount Etna?",
+    "clues": [],
+    "choices": [
+      "Sicily",
+      "Sardinia",
+      "Corsica",
+      "Crete"
+    ],
+    "answer": "Sicily",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Covering roughly 9,927 square miles, Sicily is the largest island in the Mediterranean Sea."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Which monumental stone-and-earth fortification across northern China stretches more than 13,000 miles across mountains, deserts, and grasslands?",
+    "clues": [],
+    "choices": [
+      "Great Wall of China",
+      "Hadrian's Wall",
+      "Antonine Wall",
+      "Walls of Benin"
+    ],
+    "answer": "Great Wall of China",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Contrary to popular myth, the Great Wall of China cannot be seen from the Moon with the naked eye—which astronauts have compared to spotting a human hair from two miles away."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "What infamous 1960s and 1970s Northern California serial killer sent taunting encrypted cryptograms signed with a crosshair symbol to San Francisco Bay Area newspapers?",
+    "clues": [],
+    "choices": [],
+    "answer": "Zodiac Killer",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Zodiac Killer",
+      "Zodiac"
+    ],
+    "fun_fact": "In December 2020, an international team of three amateur codebreakers finally cracked the Zodiac Killer's complex 340-character cipher after 51 years."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Which 1994 Frank Darabont prison drama starring Tim Robbins and Morgan Freeman is consistently ranked among the highest-rated films on IMDb despite flopping at the box office?",
+    "clues": [],
+    "choices": [
+      "The Shawshank Redemption",
+      "The Green Mile",
+      "Cool Hand Luke",
+      "Escape from Alcatraz"
+    ],
+    "answer": "The Shawshank Redemption",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Adapted from a Stephen King novella, 'The Shawshank Redemption' earned seven Academy Award nominations in 1995 and became a perennial cable and home-video phenomenon."
+  },
+  {
+    "question_type": "standard",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "What 1975 Steven Spielberg summer thriller—featuring John Williams's famous two-note tuba motif—kept millions of beachgoers out of the ocean and invented the modern summer blockbuster?",
+    "clues": [],
+    "choices": [],
+    "answer": "Jaws",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because the mechanical shark nicknamed 'Bruce' repeatedly malfunctioned in saltwater, Spielberg kept the shark hidden for most of the film, building far greater suspense."
+  },
+  {
+    "question_type": "standard",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "What 1985 John Hughes coming-of-age drama follows five high school stereotypes—a brain, an athlete, a basket case, a princess, and a criminal—spending a Saturday in detention?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Breakfast Club",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Simple Minds' chart-topping anthem 'Don't You (Forget About Me)' was originally turned down by Bryan Ferry and Billy Idol before being recorded for the film."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Name this Hall of Fame NFL quarterback.",
+    "clues": [
+      "Drafted first overall by the Indianapolis Colts in 1998, he won a record five Associated Press NFL Most Valuable Player awards.",
+      "In 2013, he set single-season NFL records with 5,477 passing yards and 55 touchdown passes while playing for Denver.",
+      "Known for his pre-snap 'Omaha!' audible calls, he won Super Bowls with both the Colts and the Denver Broncos."
+    ],
+    "choices": [],
+    "answer": "Peyton Manning",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Peyton Manning is the only starting quarterback in NFL history to win a Super Bowl championship with two different franchises."
+  },
+  {
+    "question_type": "standard",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Which historic Florida State University head coach—nicknamed 'Bobby'—led the Seminoles to 14 consecutive top-five Associated Press finishes between 1987 and 2000?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bobby Bowden",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bobby Bowden won national championships at Florida State in 1993 and 1999, with the 1999 squad becoming the first team to go wire-to-wire at No. 1 in the AP Poll."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "What fortified Spanish wine—aged in Jerez de la Frontera and ranging from bone-dry Fino to sweet Pedro Ximénez—gets its English name from the Arabic city name 'Sherish'?",
+    "clues": [],
+    "choices": [],
+    "answer": "Sherry",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Jerez"
+    ],
+    "fun_fact": "Dry styles of sherry like Fino and Manzanilla age beneath a protective layer of living yeast called 'flor' that shields the wine from oxygen."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "What term describes a garden plant—such as parsley, foxglove, or carrots—that takes two full growing seasons to complete its life cycle, growing leaves in year one and flowering in year two?",
+    "clues": [],
+    "choices": [
+      "Biennial",
+      "Ephemeral",
+      "Deciduous",
+      "Rhizomatous"
+    ],
+    "answer": "Biennial",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Root vegetables like carrots and beets are biennials that store sugars in their taproots during their first summer to fuel flower stalks the following spring."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "What luxurious, ultra-soft natural knitting fiber is combed from the fine downy undercoat of goats native to the high plateaus of Central Asia?",
+    "clues": [],
+    "choices": [
+      "Cashmere",
+      "Mohair",
+      "Alpaca",
+      "Angora"
+    ],
+    "answer": "Cashmere",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Cashmere takes its name from the historic Kashmir region, and each goat yields only about four to six ounces of usable undercoat fiber per year."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "What distinctive, wrinkly-faced Chinese dog breed—celebrated for its flat muzzle, curled tail, and ancient royal companionship—has a Latin motto meaning 'much in little' ('multum in parvo')?",
+    "clues": [],
+    "choices": [],
+    "answer": "Pug",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pugs were prized by Chinese emperors during the Song dynasty and later became the official dog of the Dutch House of Orange after a pug warned Prince William of an assassination plot."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "In the United States, how many years is the standard repayment term of the most popular conventional fixed-rate residential mortgage?",
+    "clues": [],
+    "choices": [],
+    "answer": "30 years",
+    "numeric_answer": 30,
+    "unit": "years",
+    "acceptable_answers": [],
+    "fun_fact": "Before the Federal Housing Administration popularized 30-year amortized mortgages in the mid-20th century, most U.S. home loans lasted only five to ten years and required a massive balloon payment at the end."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "What ancient Greek philosophical school—founded by Epicurus in an Athenian garden—holds that the highest good is modest, sustainable pleasure defined as the absence of physical pain and mental anxiety?",
+    "clues": [],
+    "choices": [],
+    "answer": "Epicureanism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite modern associations of 'epicure' with luxury dining, Epicurus himself lived on bread, water, and occasional cheese, arguing that simple desires bring the greatest peace of mind."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "What branch of linguistics studies the literal, dictionary-level meaning of words, phrases, and sentences?",
+    "clues": [],
+    "choices": [],
+    "answer": "Semantics",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "While semantics examines literal meaning, the neighboring subfield of 'pragmatics' studies how context and speaker intention shape what utterances actually communicate."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "How many total squares—counting both light and dark squares—make up a standard regulation chessboard?",
+    "clues": [],
+    "choices": [],
+    "answer": "64 squares",
+    "numeric_answer": 64,
+    "unit": "squares",
+    "acceptable_answers": [],
+    "fun_fact": "In the famous wheat-and-chessboard math puzzle, doubling grains of wheat on each of the 64 squares yields over 18 quintillion grains—more wheat than humanity has harvested in all recorded history."
   }
 ]
