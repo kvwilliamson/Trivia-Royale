@@ -6665,5 +6665,341 @@
       "Thoreau"
     ],
     "fun_fact": "While living at Walden Pond, Thoreau regularly walked the two miles into Concord to visit family and friends and have his mother do his laundry."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Toxicology",
+    "difficulty": "Hard",
+    "question": "Identify this deadly biological toxin derived from an African shrub.",
+    "clues": [
+      "Extracted from the bark and seeds of Acokanthera and Strophanthus plants, it acts as a potent cardiac glycoside that inhibits the sodium-potassium pump.",
+      "Indigenous hunters in East Africa traditionally boiled the roots and wood into a thick black paste to coat hunting arrows.",
+      "Its name comes from the Somali word 'waabaayo,' literally meaning 'arrow poison.'"
+    ],
+    "choices": [],
+    "answer": "Ouabain",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "G-strophanthin"
+    ],
+    "fun_fact": "In tiny controlled laboratory concentrations, ouabain is still used by cell biologists to study sodium-potassium ATPase ion transport across cell membranes."
+  },
+  {
+    "question_type": "standard",
+    "category": "Famous Landmarks",
+    "difficulty": "Hard",
+    "question": "Which dramatic cliffside Bhutanese Buddhist monastery—whose Dzongkha name translates to 'Tiger's Nest'—clings to a sheer 3,000-foot granite cliff face above the Paro Valley?",
+    "clues": [],
+    "choices": [],
+    "answer": "Paro Taktsang",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Taktsang Palphug Monastery",
+      "Tiger's Nest",
+      "Tiger's Nest Monastery"
+    ],
+    "fun_fact": "According to legend, Guru Padmasambhava flew to the cliffside cave from Tibet on the back of a tigress in the 8th century to meditate for three years."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Famous Landmarks",
+    "difficulty": "Hard",
+    "question": "Which ancient rock-cut Buddhist cave monument complex in Maharashtra, India—featuring 30 caves carved into a horseshoe-shaped basalt cliff between the 2nd century BCE and 480 CE—is famed for its surviving ancient Indian murals?",
+    "clues": [],
+    "choices": [
+      "Ajanta Caves",
+      "Ellora Caves",
+      "Elephanta Caves",
+      "Badami Caves"
+    ],
+    "answer": "Ajanta Caves",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Abandoned and overgrown by jungle for over a millennium, the Ajanta Caves were accidentally rediscovered in April 1819 by British officer John Smith while tracking a tiger."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "National Parks",
+    "difficulty": "Hard",
+    "question": "Name this U.S. national park.",
+    "clues": [
+      "Located north of the Arctic Circle in Alaska's Brooks Range, it contains no roads, campgrounds, or established trails.",
+      "It encompasses the headwaters of six designated Wild and Scenic Rivers, including the Kobuk and Noatak.",
+      "At 8.4 million acres, it is the second-largest U.S. national park and takes its name from two rugged limestone peaks flanking the Koyukuk River."
+    ],
+    "choices": [],
+    "answer": "Gates of the Arctic National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Gates of the Arctic",
+      "Gates of the Arctic National Park and Preserve"
+    ],
+    "fun_fact": "Explorer Bob Marshall coined the name 'Gates of the Arctic' in 1929 after hiking between Frigid Crags and Boreal Mountain."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Current Events & 2020s",
+    "difficulty": "Hard",
+    "question": "In what year did Tokyo Electric Power Company begin releasing treated water from the damaged Fukushima Daiichi nuclear power plant into the ocean?",
+    "clues": [],
+    "choices": [],
+    "answer": "2023",
+    "numeric_answer": 2023,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Before ocean discharge began in August 2023, the water was filtered through the ALPS system to remove most radioactive isotopes other than tritium."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Music",
+    "difficulty": "Hard",
+    "question": "Name this classical composer.",
+    "clues": [
+      "A gifted concert pianist and orchestral conductor, he fled his homeland after the 1917 Revolution and settled in North America.",
+      "His enormous hand span allowed him to comfortably reach a twelfth—spanning thirteen white keys—on the piano keyboard.",
+      "He composed the 'Rhapsody on a Theme of Paganini' and his famously difficult Piano Concerto No. 3 in D minor."
+    ],
+    "choices": [],
+    "answer": "Sergei Rachmaninoff",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Rachmaninoff"
+    ],
+    "fun_fact": "Rachmaninoff dedicated his Second Piano Concerto to Nikolai Dal, the physician whose hypnotherapy helped him overcome a three-year bout of severe writer's block."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "TV Shows and Series",
+    "difficulty": "Hard",
+    "question": "How many total episodes aired across all five seasons of the acclaimed AMC crime drama 'Breaking Bad' between 2008 and 2013?",
+    "clues": [],
+    "choices": [],
+    "answer": "62 episodes",
+    "numeric_answer": 62,
+    "unit": "episodes",
+    "acceptable_answers": [],
+    "fun_fact": "Creator Vince Gilligan chose 62 episodes intentionally because element number 62 on the periodic table is samarium, an isotope of which is used in cancer treatment."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Hard",
+    "question": "What 1999 psychological thriller and supernatural horror film written and directed by M. Night Shyamalan featured Haley Joel Osment uttering the famous line 'I see dead people'?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Sixth Sense",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Throughout 'The Sixth Sense,' director M. Night Shyamalan used the color red only on objects tainted by or connected to the spirit world."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Gaming & Esports",
+    "difficulty": "Hard",
+    "question": "Which pioneering 1993 graphic adventure puzzle game—created by brothers Robyn and Rand Miller—invited players to explore a mysterious island through pre-rendered 3D stills and became the bestselling PC game of the 1990s?",
+    "clues": [],
+    "choices": [
+      "Myst",
+      "Riven",
+      "The 7th Guest",
+      "Zork"
+    ],
+    "answer": "Myst",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Myst held the crown as the bestselling PC video game of all time until 'The Sims' surpassed its six-million-copy sales record in 2002."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "College Football (NCAA)",
+    "difficulty": "Hard",
+    "question": "Which legendary 1985 Oklahoma Sooners linebacker—known as 'The Boz'—became the only player ever to win the Butkus Award twice before being selected in the 1987 NFL Supplemental Draft?",
+    "clues": [],
+    "choices": [
+      "Brian Bosworth",
+      "Derrick Thomas",
+      "Dick Butkus",
+      "Chris Spielman"
+    ],
+    "answer": "Brian Bosworth",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Brian Bosworth's signature spiked mullet, shaved side stripes, and neon Oakley sunglasses made him one of college football's most polarizing media figures of the 1980s."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Cycling",
+    "difficulty": "Hard",
+    "question": "Which treacherous northern Italian mountain pass—reaching 2,758 meters (9,049 feet) with 48 numbered switchbacks on its northern ramp—is the highest paved mountain pass in the Eastern Alps?",
+    "clues": [],
+    "choices": [
+      "Stelvio Pass",
+      "Passo del Mortirolo",
+      "Passo Gavia",
+      "Monte Zoncolan"
+    ],
+    "answer": "Stelvio Pass",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Built between 1820 and 1825 by the Austrian Empire to connect Lombardy with Austria, the Stelvio Pass features 75 hairpin turns in total across both sides."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Hiking",
+    "difficulty": "Hard",
+    "question": "In feet, what is the summit elevation of Mount Washington in New Hampshire—famous for its erratic weather and the highest peak in the northeastern United States?",
+    "clues": [],
+    "choices": [],
+    "answer": "6,288 feet",
+    "numeric_answer": 6288,
+    "unit": "feet",
+    "acceptable_answers": [],
+    "fun_fact": "On April 12, 1934, observers atop Mount Washington recorded a surface wind gust of 231 miles per hour, a world record that stood for 62 years."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "In what year did American Pharoah end a 37-year drought by becoming the first horse since Affirmed in 1978 to win the American Thoroughbred Triple Crown?",
+    "clues": [],
+    "choices": [],
+    "answer": "2015",
+    "numeric_answer": 2015,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Just months after sweeping the 2015 Triple Crown, American Pharoah also won the Breeders' Cup Classic, becoming the first horse ever to capture the 'Grand Slam' of Thoroughbred racing."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Wine",
+    "difficulty": "Hard",
+    "question": "Which Portuguese island group in the Atlantic Ocean lends its name to a fortified wine intentionally heated and oxidized during aging, giving it legendary near-indestructible longevity?",
+    "clues": [],
+    "choices": [
+      "Madeira",
+      "Marsala",
+      "Port",
+      "Commandaria"
+    ],
+    "answer": "Madeira",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because Madeira wine was historically cooked in the hot holds of sailing ships crossing the equator twice, opened bottles can remain fresh and drinkable for decades."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gardening",
+    "difficulty": "Hard",
+    "question": "What botanical term—derived from the Greek words for 'light' and 'period'—describes how plants like poinsettias, chrysanthemums, and spinach sense day and night length to trigger flowering?",
+    "clues": [],
+    "choices": [],
+    "answer": "Photoperiodism",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Horticulturists force poinsettias to turn bright red for December holidays by keeping them in complete uninterrupted darkness for at least 14 hours each night starting in autumn."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Real Estate",
+    "difficulty": "Hard",
+    "question": "Which type of real estate deed provides a buyer the highest level of legal protection because the seller guarantees clear title not only during their own ownership, but throughout the property's entire history?",
+    "clues": [],
+    "choices": [
+      "General warranty deed",
+      "Special warranty deed",
+      "Bargain and sale deed",
+      "Deed in lieu of foreclosure"
+    ],
+    "answer": "General warranty deed",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike a special warranty deed—which covers only title defects arising during the seller's period of ownership—a general warranty deed defends the buyer against claims dating all the way back to the property's original grant."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Philosophy",
+    "difficulty": "Hard",
+    "question": "Identify this 17th-century English philosopher.",
+    "clues": [
+      "In his 1689 'Essay Concerning Human Understanding,' he argued that the human mind begins at birth as a 'tabula rasa'—a blank slate.",
+      "His 'Two Treatises of Government' defended natural rights to life, liberty, and property, directly influencing Thomas Jefferson and the Declaration of Independence.",
+      "Considered the father of classical liberalism, he was a leading figure of early British empiricism."
+    ],
+    "choices": [],
+    "answer": "John Locke",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Trained as a physician at Oxford, John Locke once performed a life-saving liver-cyst surgery on his patron, Lord Ashley, the Earl of Shaftesbury."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Business and Economics",
+    "difficulty": "Hard",
+    "question": "Identify this famous macroeconomic curve.",
+    "clues": [
+      "Drawn as an inverted U-shape on a graph, it illustrates the theoretical relationship between tax rates and government tax revenue.",
+      "It demonstrates that both a 0 percent tax rate and a 100 percent tax rate yield zero dollars in government revenue.",
+      "Named after supply-side economist Arthur Laffer, it was famously sketched on a restaurant napkin in 1974."
+    ],
+    "choices": [],
+    "answer": "Laffer curve",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Laffer curve"
+    ],
+    "fun_fact": "The original cloth restaurant napkin on which Arthur Laffer drew the curve for Dick Cheney and Donald Rumsfeld is preserved at the Smithsonian National Museum of American History."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Linguistics",
+    "difficulty": "Hard",
+    "question": "Identify this linguistic phenomenon.",
+    "clues": [
+      "Coined by psycholinguist Roger Brown in 1966, its technical clinical name is 'lethologica.'",
+      "Brain-imaging studies show that people experiencing it can often recall the target word's first letter, syllable count, or rhythm even while failing to retrieve the full word.",
+      "Named after the sensation of a word hovering just beyond speech on a body part inside the mouth, it is the temporary inability to recall a familiar word."
+    ],
+    "choices": [],
+    "answer": "Tip-of-the-tongue phenomenon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Tip of the tongue",
+      "Lethologica",
+      "TOT state"
+    ],
+    "fun_fact": "Sign-language users experience an equivalent 'tip-of-the-fingers' phenomenon, recalling a sign's handshape or location without retrieving the complete sign."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Hard",
+    "question": "In mathematics and map-making, what is the proven minimum number of colors needed to shade any flat political map so that no two regions sharing a border have the same color?",
+    "clues": [],
+    "choices": [
+      "4 colors",
+      "3 colors",
+      "5 colors",
+      "6 colors"
+    ],
+    "answer": "4 colors",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "First conjectured by Francis Guthrie in 1852 while coloring a map of English counties, the Four Color Theorem became the first major theorem proved with the aid of a computer in 1976."
   }
 ]

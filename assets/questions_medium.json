@@ -6477,5 +6477,274 @@
     "unit": "squares",
     "acceptable_answers": [],
     "fun_fact": "In the famous wheat-and-chessboard math puzzle, doubling grains of wheat on each of the 64 squares yields over 18 quintillion grains—more wheat than humanity has harvested in all recorded history."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "How many chambers make up a normal human heart?",
+    "clues": [],
+    "choices": [],
+    "answer": "4 chambers",
+    "numeric_answer": 4,
+    "unit": "chambers",
+    "acceptable_answers": [],
+    "fun_fact": "The heart's two upper receiving chambers are called atria, while the two lower pumping chambers are called ventricles."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "Which bitter white crystalline alkaloid—found in autumn crocus bulbs and used in tiny prescription doses to treat gout—stops cell division by binding to tubulin?",
+    "clues": [],
+    "choices": [
+      "Colchicine",
+      "Digoxin",
+      "Warfarin",
+      "Ergotamine"
+    ],
+    "answer": "Colchicine",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Extracts of autumn crocus (Colchicum autumnale) were described as a treatment for joint swelling in the ancient Egyptian Ebers Papyrus around 1550 BCE."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Which large semi-aquatic African mammal—whose Greek name means 'river horse'—secretes a natural reddish oily sunscreen from its skin?",
+    "clues": [],
+    "choices": [
+      "Hippopotamus",
+      "Rhinoceros",
+      "Manatee",
+      "Capybara"
+    ],
+    "answer": "Hippopotamus",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite their bulky barrel-shaped bodies, hippopotamuses can run up to 19 miles per hour on land over short distances."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Which historic European capital city—situated along the Tagus River near the Atlantic coast—is famous for its yellow trams and pastel hillside neighborhoods?",
+    "clues": [],
+    "choices": [
+      "Lisbon",
+      "Madrid",
+      "Porto",
+      "Seville"
+    ],
+    "answer": "Lisbon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Devastated by a massive earthquake and tsunami on All Saints' Day in 1755, Lisbon was rebuilt with wide grid avenues that became early examples of earthquake-resistant urban design."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which rugged South Dakota national park is famous for its sharply eroded layered sedimentary buttes, pinnacles, and spires, as well as rich Oligocene mammal fossil beds?",
+    "clues": [],
+    "choices": [],
+    "answer": "Badlands National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Badlands"
+    ],
+    "fun_fact": "Erosion wears away the soft clay and sandstone formations of Badlands National Park at an average rate of roughly one inch per year."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Which American folk-rock singer-songwriter—born Robert Zimmerman in Duluth, Minnesota—won the 2016 Nobel Prize in Literature?",
+    "clues": [],
+    "choices": [
+      "Bob Dylan",
+      "Paul Simon",
+      "Leonard Cohen",
+      "Neil Young"
+    ],
+    "answer": "Bob Dylan",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bob Dylan was honored by the Swedish Academy 'for having created new poetic expressions within the great American song tradition,' becoming the first musician to win the Nobel Prize in Literature."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "How many Academy Awards—including Best Picture, Best Director, and Best Actor for Anthony Hopkins—did the 1991 thriller 'The Silence of the Lambs' win, sweeping the 'Big Five' categories?",
+    "clues": [],
+    "choices": [],
+    "answer": "5 Oscars",
+    "numeric_answer": 5,
+    "unit": "Oscars",
+    "acceptable_answers": [],
+    "fun_fact": "Only three films in history have swept the Oscars' 'Big Five' awards: 'It Happened One Night' (1934), 'One Flew Over the Cuckoo's Nest' (1975), and 'The Silence of the Lambs' (1991)."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "How many total seasons did the hit NBC medical drama 'ER'—which launched George Clooney's career—air during its original run from 1994 to 2009?",
+    "clues": [],
+    "choices": [],
+    "answer": "15 seasons",
+    "numeric_answer": 15,
+    "unit": "seasons",
+    "acceptable_answers": [],
+    "fun_fact": "Author Michael Crichton originally wrote the screenplay for 'ER' in 1974 based on his own experiences as a medical student, two decades before Steven Spielberg helped turn it into a TV series."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Which popular 1990s instant-messaging program—created by AOL in 1997 and known for its yellow running-man icon and custom 'away messages'—was abbreviated AIM?",
+    "clues": [],
+    "choices": [
+      "AOL Instant Messenger",
+      "ICQ",
+      "MSN Messenger",
+      "Yahoo! Messenger"
+    ],
+    "answer": "AOL Instant Messenger",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "At its peak in the early 2000s, AOL Instant Messenger boasted more than 53 million active users before shutting down in December 2017."
+  },
+  {
+    "question_type": "standard",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "In Valve's 2007 puzzle-platformer 'Portal,' what manipulative artificial intelligence antagonist promises the player cake while running tests inside Aperture Science?",
+    "clues": [],
+    "choices": [],
+    "answer": "GLaDOS",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Genetic Lifeform and Disk Operating System"
+    ],
+    "fun_fact": "GLaDOS was voiced by opera singer Ellen McLain, who also sang the game's viral closing credits song 'Still Alive,' written by Jonathan Coulton."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "In Greek mythology, which arrogant mortal weaver challenged the goddess Athena to a tapestry contest and was transformed into the first spider?",
+    "clues": [],
+    "choices": [
+      "Arachne",
+      "Ariadne",
+      "Andromeda",
+      "Atalanta"
+    ],
+    "answer": "Arachne",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Arachne's name is the root of the biological class Arachnida, which encompasses spiders, scorpions, ticks, and mites."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "According to the classic French fairy tale 'Sleeping Beauty' ('La Belle au bois dormant'), for how many years does the enchanted princess sleep inside her briar-covered castle before being awakened?",
+    "clues": [],
+    "choices": [],
+    "answer": "100 years",
+    "numeric_answer": 100,
+    "unit": "years",
+    "acceptable_answers": [],
+    "fun_fact": "In Charles Perrault's 1697 version of the tale, the entire royal court—including cooks, guards, and pet dogs—falls asleep for a full century alongside the princess so she will not wake up alone."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "In the Tour de France, what distinctive jersey design is awarded to the King of the Mountains—the rider with the most points atop categorized climbs?",
+    "clues": [],
+    "choices": [
+      "Polka-dot jersey",
+      "Rainbow jersey",
+      "White jersey",
+      "Maglia Ciclamino"
+    ],
+    "answer": "Polka-dot jersey",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Introduced in 1975, the Tour de France's red-and-white polka-dot jersey ('maillot à pois rouges') was inspired by a chocolate bar wrapper from its original sponsor, Chocolat Poulain."
+  },
+  {
+    "question_type": "standard",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "What sweet, golden Japanese condiment—made by fermenting sticky rice with yeast and Aspergillus oryzae mold—is a liquid rice wine used to add gloss and sweetness to teriyaki glazes?",
+    "clues": [],
+    "choices": [],
+    "answer": "Mirin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Authentic hon-mirin ('true mirin') contains around 14 percent alcohol and derives all its sweetness naturally from fermented starches rather than added corn syrup."
+  },
+  {
+    "question_type": "standard",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "What process in winemaking—often used in making creamy Chardonnays and nearly all red wines—converts sharp, tart malic acid into softer, rounder lactic acid?",
+    "clues": [],
+    "choices": [],
+    "answer": "Malolactic fermentation",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Malolactic conversion",
+      "MLF"
+    ],
+    "fun_fact": "Malolactic fermentation is carried out by lactic acid bacteria rather than yeast and produces diacetyl, the organic compound responsible for wine's buttery aroma."
+  },
+  {
+    "question_type": "standard",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "What up-front lending fee—each equal to one percent of the total loan amount—can homebuyers pay at closing to permanently lower their loan's interest rate?",
+    "clues": [],
+    "choices": [],
+    "answer": "Discount points",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Mortgage points",
+      "Points"
+    ],
+    "fun_fact": "Buying one discount point costs 1 percent of the loan amount and typically reduces the interest rate by about 0.25 percentage points."
+  },
+  {
+    "question_type": "standard",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "What can you catch, yet you can never throw?",
+    "clues": [],
+    "choices": [],
+    "answer": "A cold",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Cold",
+      "A cold virus"
+    ],
+    "fun_fact": "More than 200 different viral strains—most commonly rhinoviruses—can cause the common cold."
   }
 ]

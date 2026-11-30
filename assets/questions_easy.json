@@ -6946,5 +6946,371 @@
       "A name"
     ],
     "fun_fact": "Anthropologists have found that virtually every known human society uses personal names, though many cultures bestow different names at different life stages."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Physics and Astronomy",
+    "difficulty": "Easy",
+    "question": "Which sixth planet in our solar system is famous for its bright, extensive system of icy rings?",
+    "clues": [],
+    "choices": [
+      "Saturn",
+      "Neptune",
+      "Venus",
+      "Pluto"
+    ],
+    "answer": "Saturn",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Saturn's main ring system spans roughly 175,000 miles across, yet in most places it is only about 30 feet thick."
+  },
+  {
+    "question_type": "standard",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "What venomous spider native to North America is easily recognized by the red hourglass marking on the underside of its shiny black abdomen?",
+    "clues": [],
+    "choices": [],
+    "answer": "Black widow",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Black widow spider",
+      "Latrodectus"
+    ],
+    "fun_fact": "Black widow venom contains alpha-latrotoxin, a neurotoxin that triggers a massive release of neurotransmitters at nerve endings."
+  },
+  {
+    "question_type": "closest_guess",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "In what year did Levi Strauss and tailor Jacob Davis receive a U.S. patent for copper-riveted denim work pants?",
+    "clues": [],
+    "choices": [],
+    "answer": "1873",
+    "numeric_answer": 1873,
+    "unit": "year",
+    "acceptable_answers": [],
+    "fun_fact": "Jacob Davis originally added metal rivets to stress points on horse-blanket duck pants for a local laborer in Reno, Nevada, before partnering with fabric supplier Levi Strauss."
+  },
+  {
+    "question_type": "standard",
+    "category": "Nature & Wildlife",
+    "difficulty": "Easy",
+    "question": "What black-and-white flightless seabird—native almost exclusively to the Southern Hemisphere—uses its flipper-like wings to swim underwater?",
+    "clues": [],
+    "choices": [],
+    "answer": "Penguin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Penguins"
+    ],
+    "fun_fact": "The emperor penguin is the largest living penguin species, standing nearly four feet tall and diving over 1,800 feet deep."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Identify this North American river.",
+    "clues": [
+      "Beginning at Lake Itasca in northern Minnesota, its drainage basin spans 31 U.S. states and two Canadian provinces.",
+      "Together with its major tributary the Missouri, it forms the fourth-longest river system in the world.",
+      "Flowing southward past Memphis and New Orleans into the Gulf of Mexico, it is the chief river of the United States."
+    ],
+    "choices": [],
+    "answer": "Mississippi River",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Mississippi River",
+      "Mississippi"
+    ],
+    "fun_fact": "A single drop of water entering the Mississippi River at Lake Itasca takes roughly 90 days to travel 2,340 miles to the Gulf of Mexico."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "World Capitals",
+    "difficulty": "Easy",
+    "question": "Which bustling metropolis on Honshu Island—formerly known as Edo until 1868—serves as its nation's capital and hosts the Imperial Palace?",
+    "clues": [],
+    "choices": [
+      "Tokyo",
+      "Kyoto",
+      "Osaka",
+      "Yokohama"
+    ],
+    "answer": "Tokyo",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "With more than 37 million residents across its greater metropolitan area, Tokyo is the most populous urban agglomeration in the world."
+  },
+  {
+    "question_type": "standard",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Which Hawaiian national park on the Big Island protects Kīlauea and Mauna Loa, two of the world's most active volcanoes?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hawaiʻi Volcanoes National Park",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Hawaii Volcanoes National Park",
+      "Hawaii Volcanoes"
+    ],
+    "fun_fact": "Because lava flows regularly pour into the ocean along Kīlauea's southern coast, Hawaiʻi Volcanoes National Park periodically gains brand-new acres of black-sand coastline."
+  },
+  {
+    "question_type": "standard",
+    "category": "Current Events & 2020s",
+    "difficulty": "Easy",
+    "question": "What global respiratory pandemic, declared a public health emergency by the World Health Organization in early 2020, prompted worldwide lockdowns and mRNA vaccine rollouts?",
+    "clues": [],
+    "choices": [],
+    "answer": "COVID-19",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "COVID-19 pandemic",
+      "Coronavirus pandemic",
+      "COVID"
+    ],
+    "fun_fact": "The first emergency-use COVID-19 vaccines authorized in late 2020 became the fastest vaccines ever developed and deployed in medical history."
+  },
+  {
+    "question_type": "standard",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Easy",
+    "question": "What legendary, apelike creature of Himalayan folklore—often nicknamed the 'Abominable Snowman'—is said to leave giant footprints in mountain snow?",
+    "clues": [],
+    "choices": [],
+    "answer": "Yeti",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Yeti",
+      "Abominable Snowman"
+    ],
+    "fun_fact": "In 1951, British mountaineer Eric Shipton photographed a large, mysterious footprint on Nepal's Menlung Glacier, sparking decades of Yeti expeditions."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "What animated children's television series—set in Brisbane, Australia—follows a lively six-year-old Blue Heeler puppy, her sister Bingo, and their parents Bandit and Chilli?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bluey",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Created by Joe Brumm and produced by Ludo Studio, 'Bluey' became the most-streamed television show in the United States in 2024 with over 55 billion minutes watched."
+  },
+  {
+    "question_type": "standard",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "What long-running American quiz show—hosted for 37 seasons by Alex Trebek—requires contestants to phrase their responses in the form of a question?",
+    "clues": [],
+    "choices": [],
+    "answer": "Jeopardy!",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Jeopardy"
+    ],
+    "fun_fact": "Merv Griffin created 'Jeopardy!' in 1964 after his wife Julann suggested giving players the answers first and making them supply the questions."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "Which colorful plastic 1970s drawing toy—housed in a red frame with two white knobs—draws gray lines by scraping aluminum powder off the inside of a glass screen?",
+    "clues": [],
+    "choices": [
+      "Etch A Sketch",
+      "Lite-Brite",
+      "Spirograph",
+      "Magna Doodle"
+    ],
+    "answer": "Etch A Sketch",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Invented by French electrician André Cassagnes, Etch A Sketch remained a powerhouse toy throughout the 1970s and was inducted into the National Toy Hall of Fame in 1998."
+  },
+  {
+    "question_type": "standard",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "What 1997 James Cameron romantic disaster epic starring Leonardo DiCaprio and Kate Winslet became the first film in history to earn over $1 billion at the worldwide box office?",
+    "clues": [],
+    "choices": [],
+    "answer": "Titanic",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "James Cameron's 'Titanic' tied 'Ben-Hur' (1959) by winning 11 Academy Awards in 1998, including Best Picture and Best Director."
+  },
+  {
+    "question_type": "standard",
+    "category": "Mythology",
+    "difficulty": "Easy",
+    "question": "In Greek mythology, who was the swift-footed messenger of the gods—wearing winged sandals and carrying a caduceus staff—who guided souls to the Underworld?",
+    "clues": [],
+    "choices": [],
+    "answer": "Hermes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "On the very day he was born in a cave on Mount Cyllene, baby Hermes invented the first lyre out of a tortoise shell and stole Apollo's sacred cattle."
+  },
+  {
+    "question_type": "standard",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "In European folklore, what cursed human shapeshifter involuntarily transforms into a fierce wolf-like beast under the light of a full moon?",
+    "clues": [],
+    "choices": [],
+    "answer": "Werewolf",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Lycanthrope",
+      "A werewolf"
+    ],
+    "fun_fact": "Traditional folklore claimed werewolves could be repelled by wolfsbane (aconite) or slain with a weapon cast from pure silver."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "How many points is a successful point-after-touchdown placekick (extra point) worth in the NFL?",
+    "clues": [],
+    "choices": [],
+    "answer": "1 point",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "1",
+      "One",
+      "One point"
+    ],
+    "fun_fact": "In 2015, the NFL moved extra-point kicks back from the 2-yard line to the 15-yard line, turning a 99-percent automatic chip shot into a 33-yard kick."
+  },
+  {
+    "question_type": "standard",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "Which NFL quarterback—drafted 10th overall by the Kansas City Chiefs in 2017—won three Super Bowl MVP awards in his first seven seasons?",
+    "clues": [],
+    "choices": [],
+    "answer": "Patrick Mahomes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Selected in the 2014 Major League Baseball draft by the Detroit Tigers, Patrick Mahomes is the son of former MLB pitcher Pat Mahomes."
+  },
+  {
+    "question_type": "standard",
+    "category": "Cycling",
+    "difficulty": "Easy",
+    "question": "What safety headgear—made of impact-absorbing expanded polystyrene foam inside a thin polycarbonate shell—is mandatory for cyclists in professional road races?",
+    "clues": [],
+    "choices": [],
+    "answer": "Bicycle helmet",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Helmet",
+      "Bike helmet",
+      "Cycling helmet"
+    ],
+    "fun_fact": "The UCI made helmets mandatory in all professional road races in May 2003, allowing riders to remove them only on final summit climbs longer than five kilometers until 2005."
+  },
+  {
+    "question_type": "standard",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "What waterproof outer garment—often made with breathable membranes like Gore-Tex—protects hikers from wind and rain on exposed mountain trails?",
+    "clues": [],
+    "choices": [],
+    "answer": "Rain jacket",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Waterproof jacket",
+      "Hardshell jacket",
+      "Raincoat"
+    ],
+    "fun_fact": "The micropores in a Gore-Tex membrane are roughly 20,000 times smaller than a liquid water droplet, yet 700 times larger than a water vapor molecule, letting sweat escape."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "Identify this popular dog breed.",
+    "clues": [
+      "Originally bred in the Scottish Highlands in the 19th century by Lord Tweedmouth to retrieve waterfowl from lakes and rivers.",
+      "Their gentle 'soft mouth' allows them to carry delicate objects—even a raw egg—without cracking the shell.",
+      "Known for its friendly temperament, loyalty, and lustrous yellow-to-cream feathered coat, it is one of America's favorite family dogs."
+    ],
+    "choices": [],
+    "answer": "Golden Retriever",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Every modern Golden Retriever traces its ancestry back to Nous, a yellow wavy-coated retriever puppy acquired by Lord Tweedmouth in 1865."
+  },
+  {
+    "question_type": "standard",
+    "category": "Philosophy",
+    "difficulty": "Easy",
+    "question": "What ethical principle—found in some form across almost every major world religion and philosophical tradition—states that you should treat others as you would wish to be treated yourself?",
+    "clues": [],
+    "choices": [],
+    "answer": "The Golden Rule",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Golden Rule",
+      "Ethic of reciprocity"
+    ],
+    "fun_fact": "More than five centuries before the Common Era, Confucius phrased the negative form of the Golden Rule in the 'Analects': 'Do not impose on others what you yourself do not desire.'"
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Business and Economics",
+    "difficulty": "Easy",
+    "question": "Identify this fundamental economic law.",
+    "clues": [
+      "In a free market, the intersection of these two opposing curves determines the equilibrium price and quantity of a good.",
+      "When a product becomes scarce while buyer appetite surges, prices climb until producers make more or buyers cut back.",
+      "Pairing the total amount of a good available with consumers' willingness to buy it, these two words form the bedrock of market economics."
+    ],
+    "choices": [],
+    "answer": "Supply and demand",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "English philosopher John Locke described the relationship between supply, demand, and price as early as 1691, nearly a century before Adam Smith popularized it."
+  },
+  {
+    "question_type": "standard",
+    "category": "Linguistics",
+    "difficulty": "Easy",
+    "question": "What linguistic term describes two or more words—such as 'happy' and 'joyful' or 'big' and 'large'—that have the same or nearly the same meaning?",
+    "clues": [],
+    "choices": [],
+    "answer": "Synonyms",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Synonym"
+    ],
+    "fun_fact": "Because English absorbed vocabulary from Old Norse, Norman French, and Latin alongside Anglo-Saxon, it is unusually rich in near-synonyms like 'kingly,' 'royal,' and 'regal.'"
   }
 ]
