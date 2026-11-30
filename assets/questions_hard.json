@@ -7429,5 +7429,21 @@
       "Spoonerisms"
     ],
     "fun_fact": "Reverend William Archibald Spooner was an Oxford scholar whose legendary verbal slips—like reportedly toasting 'the queer old dean' instead of 'the dear old queen'—made his surname a dictionary word by 1900."
+  },
+  {
+    "question_type": "standard",
+    "category": "Horses & Equestrian",
+    "difficulty": "Hard",
+    "question": "What diagnostic blood test—developed by veterinary virologist Leroy Coggins in the early 1970s and routinely required before horses cross state lines or enter competitions—screens equines for Equine Infectious Anemia?",
+    "clues": [],
+    "choices": [],
+    "answer": "Coggins test",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "The Coggins test",
+      "AGID test"
+    ],
+    "fun_fact": "Equine Infectious Anemia is commonly nicknamed 'swamp fever' because it is spread by biting horseflies and deerflies that thrive in warm wetland areas."
   }
 ]

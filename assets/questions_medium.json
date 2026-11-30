@@ -7101,5 +7101,43 @@
     "unit": null,
     "acceptable_answers": [],
     "fun_fact": "Philosopher Judith Jarvis Thomson later expanded Philippa Foot's scenario with the 'footbridge' variant, revealing why most people feel pulling a switch is moral while pushing someone off a bridge is not."
+  },
+  {
+    "question_type": "multiple_choice",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Which dark-skinned red wine grape—celebrated in Napa and Sonoma for bold, jammy reds as well as sweet pink 'White' blush styles—is genetically identical to the Primitivo grape of Puglia?",
+    "clues": [],
+    "choices": [
+      "Zinfandel",
+      "Merlot",
+      "Grenache",
+      "Tempranillo"
+    ],
+    "answer": "Zinfandel",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "DNA fingerprinting at UC Davis in the 1990s proved that Zinfandel originated along the Dalmatian coast of Croatia under the name Crljenak Kaštelanski."
+  },
+  {
+    "question_type": "three_clue",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "Identify this careful knitting correction technique.",
+    "clues": [
+      "Unlike ripping out entire rows at once after sliding stitches off the needles, this patient method reverses work one stitch at a time while keeping live loops safely mounted.",
+      "Knitters typically use it when they spot a single accidental mistake just a few stitches back on the current row.",
+      "Its playful four-letter verb name is simply the word 'knit' spelled backward."
+    ],
+    "choices": [],
+    "answer": "Tinking",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [
+      "Tink",
+      "Unknitting"
+    ],
+    "fun_fact": "While pulling out whole rows at once is called 'frogging' ('rip it, rip it'), tinking lets knitters undo individual stitches without risking dropped loops."
   }
 ]
