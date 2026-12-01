@@ -255,31 +255,6 @@ html, body {
   }
 }
 
-.hud-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid var(--border-glass);
-  border-radius: 10px;
-  padding: 5px 10px;
-  font-size: 0.85rem;
-}
-
-.hud-control select {
-  background: transparent;
-  border: none;
-  color: var(--text-main);
-  font-weight: 600;
-  cursor: pointer;
-  outline: none;
-}
-
-.hud-control select option {
-  background: #0d1536;
-  color: var(--text-main);
-}
-
 .hud-icon-btn {
   display: inline-flex;
   align-items: center;

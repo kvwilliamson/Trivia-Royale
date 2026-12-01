@@ -33,26 +33,6 @@
       </div>
 
       <div class="hud-right">
-        <label class="hud-control voice-picker" title="Narrator Voice">
-          <span class="hud-label">🎙️ Voice</span>
-          <select id="select-voice">
-            <optgroup label="✨ Gemini 3.8 AI (Multilingual)">
-              <option value="gemini-kore">✨ Kore — Studio Host</option>
-              <option value="gemini-puck">✨ Puck — Upbeat MC</option>
-              <option value="gemini-fenrir">✨ Fenrir — Prime-Time</option>
-              <option value="gemini-aoede">✨ Aoede — Storyteller</option>
-              <option value="gemini-charon">✨ Charon — Quizmaster</option>
-            </optgroup>
-            <optgroup label="🖥️ Offline Local Studio">
-              <option value="princess">Princess (Offline)</option>
-              <option value="uncle-buck">Uncle Buck (Offline)</option>
-              <option value="british-host">Quizmaster George (Offline)</option>
-              <option value="piper">Piper (Offline)</option>
-            </optgroup>
-            <option value="off">Off</option>
-          </select>
-        </label>
-
         <button id="btn-music-toggle" class="hud-icon-btn" title="Toggle Music (M)">
           <span id="music-icon">🎵</span>
           <span class="hud-btn-text">Music</span>
@@ -575,7 +555,22 @@
               <div class="settings-pair-row">
                 <div class="field-group">
                   <label for="cfg-tts-engine">Announcer Voice</label>
-                  <select id="cfg-tts-engine" class="text-input"></select>
+                  <select id="cfg-tts-engine" class="text-input">
+                    <optgroup label="✨ Gemini 3.8 AI (Multilingual)">
+                      <option value="gemini-kore">✨ Kore — Studio Host</option>
+                      <option value="gemini-puck">✨ Puck — Upbeat MC</option>
+                      <option value="gemini-fenrir">✨ Fenrir — Prime-Time</option>
+                      <option value="gemini-aoede">✨ Aoede — Storyteller</option>
+                      <option value="gemini-charon">✨ Charon — Quizmaster</option>
+                    </optgroup>
+                    <optgroup label="🖥️ Offline Local Studio">
+                      <option value="princess">Princess (Offline)</option>
+                      <option value="uncle-buck">Uncle Buck (Offline)</option>
+                      <option value="british-host">Quizmaster George (Offline)</option>
+                      <option value="piper">Piper (Offline)</option>
+                    </optgroup>
+                    <option value="off">Off</option>
+                  </select>
                 </div>
                 <div class="field-group">
                   <label for="cfg-host-personality">Host Personality</label>

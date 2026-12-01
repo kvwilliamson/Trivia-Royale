@@ -1878,11 +1878,14 @@
         ? cfg.mistral_model
         : cfg?.gemini_model || "gemini-4-hydrogen";
     const aiLabel = zeroToken ? "🛡️ Zero-Token Bank" : formatModelDisplayName(rawModel);
-    const voiceSel = $("select-voice");
-    const rawVoiceText =
-      voiceSel && voiceSel.selectedIndex >= 0
-        ? voiceSel.options[voiceSel.selectedIndex].text
-        : audio.voiceEngine;
+    const voiceSel = $("cfg-tts-engine");
+    const matchedVoiceOpt = voiceSel
+      ? Array.from(voiceSel.options).find((o) => o.value === audio.voiceEngine)
+      : null;
+    const cfgVoice = (state.config?.tts_engines || []).find(
+      (e) => e.id === audio.voiceEngine
+    );
+    const rawVoiceText = matchedVoiceOpt?.text || cfgVoice?.label || audio.voiceEngine;
     const baseVoiceClean = rawVoiceText
       .replace(/^[^\wA-Za-z]+/, "")
       .replace(/\s*\([^)]*\)\s*$/, "")
@@ -5104,9 +5107,7 @@
     $("cfg-provider").value = cfg.settings.primary_provider;
     populateModelSelects(cfg.gemini_presets, cfg.mistral_presets);
     const voiceSel = $("cfg-tts-engine");
-    const navVoiceSel = $("select-voice");
-    if (voiceSel && navVoiceSel) {
-      voiceSel.innerHTML = navVoiceSel.innerHTML;
+    if (voiceSel) {
       voiceSel.value = audio.voiceEngine || cfg.settings.tts_engine || "gemini-kore";
     }
     $("cfg-grounding").checked = Boolean(cfg.settings.use_search_grounding);
@@ -5346,7 +5347,6 @@
       state.config = updated;
       if (chosenVoice) {
         audio.voiceEngine = chosenVoice;
-        if ($("select-voice")) $("select-voice").value = chosenVoice;
       }
       audio.prefetched.clear();
       state.setup.useSearchGrounding = updated.settings.use_search_grounding;
@@ -5422,18 +5422,6 @@
     $("btn-undo-score")?.addEventListener("click", handleUndoScore);
     $("zero-token-pill")?.addEventListener("click", handleZeroTokenPillClick);
     $("cfg-zero-token")?.addEventListener("change", updateLlmSummaryPill);
-
-    $("select-voice").addEventListener("change", async (e) => {
-      audio.voiceEngine = e.target.value;
-      audio.prefetched.clear();
-      audio.playSfx("button_click");
-      await apiJson("/api/config", {
-        method: "POST",
-        body: JSON.stringify({ tts_engine: audio.voiceEngine }),
-      }).catch(() => {});
-      showToast(`Voice set to ${e.target.options[e.target.selectedIndex].text}`);
-      renderStep1ShowPreview();
-    });
 
     $("btn-music-toggle").addEventListener("click", () => {
       const muted = audio.toggleMusicMute();
@@ -5998,7 +5986,7 @@
       const voiceAlias = { "Kokoro-82M": "uncle-buck", "Piper": "piper", "edge-tts": "princess" };
       const rawVoice = cfg.settings.tts_engine || "gemini-kore";
       audio.voiceEngine = voiceAlias[rawVoice] || rawVoice;
-      $("select-voice").value = audio.voiceEngine;
+      if ($("cfg-tts-engine")) $("cfg-tts-engine").value = audio.voiceEngine;
       state.setup.timerSeconds = cfg.settings.default_timer_seconds ?? 30;
       state.setup.useSearchGrounding = Boolean(cfg.settings.use_search_grounding);
       state.setup.mascotTheme = cfg.settings.mascot_theme || "vintage_pub";

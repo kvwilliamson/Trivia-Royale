@@ -37,10 +37,17 @@ def _build_test_client(tmp_path: Path) -> TestClient:
 
 def test_static_and_asset_routes(tmp_path: Path):
     with _build_test_client(tmp_path) as client:
-        assert client.get("/").status_code == 200
+        home_res = client.get("/")
+        assert home_res.status_code == 200
+        assert 'id="select-voice"' not in home_res.text
+        assert "voice-picker" not in home_res.text
+        assert 'id="cfg-tts-engine"' in home_res.text
+        assert 'value="gemini-kore"' in home_res.text
         assert client.get("/api/health").json()["status"] == "ok"
         assert client.get("/static/styles.css").status_code == 200
-        assert client.get("/static/app.js").status_code == 200
+        app_js_res = client.get("/static/app.js")
+        assert app_js_res.status_code == 200
+        assert "select-voice" not in app_js_res.text
         assert client.get("/assets/TriviaRoyalIcon(2).png").status_code == 200
         assert client.get("/assets/images/backgrounds/TriviaRoyaleScene(2).jpg").status_code == 200
         assert client.get("/assets/audio/TriviaRoyaleTheme(2).mp3").status_code == 200
