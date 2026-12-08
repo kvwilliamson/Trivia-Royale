@@ -81,3 +81,79 @@ def test_offline_bank_classic_mode_and_final_question_return_standard_only():
     assert final_qs[0].question_type == "standard"
     assert final_qs[0].is_final is True
     assert not final_qs[0].clues and not final_qs[0].choices
+
+
+def test_offline_bank_supports_two_truths_lie_and_blitz_in_mixed_only(tmp_path: Path):
+    from scripts.bank_tool import validate_and_merge_batch
+
+    for diff in ("Easy", "Medium", "Hard"):
+        (tmp_path / DIFFICULTY_FILES[diff]).write_text("[]\n", encoding="utf-8")
+
+    seed_items = [
+        {
+            "question_type": "standard",
+            "category": "Knitting",
+            "difficulty": "Easy",
+            "question": "What small rubber or plastic caps keep stitches from slipping off needle tips during a break?",
+            "clues": [],
+            "choices": [],
+            "answer": "Point protectors",
+            "numeric_answer": None,
+            "unit": None,
+            "acceptable_answers": ["Needle stoppers", "Tip protectors"],
+            "fun_fact": "Point protectors also prevent sharp needle tips from poking through project bags.",
+        },
+        {
+            "question_type": "two_truths_lie",
+            "category": "Knitting",
+            "difficulty": "Easy",
+            "question": "Spot the lie:",
+            "clues": [],
+            "choices": [
+                "Knit and purl are the two foundational stitches of knitting.",
+                "Circular needles are joined by a flexible cable.",
+                "All knitting yarn must be spun from pure titanium wire.",
+            ],
+            "answer": "All knitting yarn must be spun from pure titanium wire.",
+            "numeric_answer": None,
+            "unit": None,
+            "acceptable_answers": [],
+            "fun_fact": "Knitting yarn is typically spun from wool, cotton, alpaca, silk, or acrylic.",
+        },
+        {
+            "question_type": "rapid_fire_blitz",
+            "category": "Knitting",
+            "difficulty": "Easy",
+            "question": "Lightning Round: Knitting!",
+            "clues": [
+                "Tool pair used to knit?",
+                "Soft fiber from sheep?",
+                "Basic stitch opposite of purl?",
+                "Wound ball of yarn shape?",
+                "True or False: Crochet uses one hook.",
+                "Warm knitted neck wrap?",
+            ],
+            "choices": ["Needles", "Wool", "Knit", "Skein", "True", "Scarf"],
+            "answer": "Needles • Wool • Knit • Skein • True • Scarf",
+            "numeric_answer": None,
+            "unit": None,
+            "acceptable_answers": [],
+            "fun_fact": "A center-pull yarn cake lets you knit without the ball rolling across the floor.",
+        },
+    ]
+    ok, report = validate_and_merge_batch(seed_items, assets_dir=tmp_path, dry_run=False)
+    assert ok is True, report
+
+    classic = load_fallback_questions(
+        ["Easy"], count=5, categories=["Knitting"], format_mode="classic", assets_dir=tmp_path
+    )
+    assert [q.question_type for q in classic] == ["standard"]
+
+    mixed = load_fallback_questions(
+        ["Easy"], count=3, categories=["Knitting"], format_mode="mixed", assets_dir=tmp_path
+    )
+    assert {q.question_type for q in mixed} == {
+        "standard",
+        "two_truths_lie",
+        "rapid_fire_blitz",
+    }

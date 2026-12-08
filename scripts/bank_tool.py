@@ -33,15 +33,22 @@ QUESTION_TYPES: tuple[str, ...] = (
     "standard",
     "multiple_choice",
     "three_clue",
+    "two_truths_lie",
+    "rapid_fire_blitz",
     "closest_guess",
 )
 MIXED_MODE_RATIOS: dict[str, float] = {
-    "standard": 0.40,
-    "multiple_choice": 0.25,
-    "three_clue": 0.20,
-    "closest_guess": 0.15,
+    "standard": 0.30,
+    "multiple_choice": 0.18,
+    "three_clue": 0.16,
+    "two_truths_lie": 0.14,
+    "rapid_fire_blitz": 0.10,
+    "closest_guess": 0.12,
 }
 _CHOICE_PREFIX_RE = re.compile(r"^[A-Da-d][\)\.\:\-]\s+")
+_TTL_PREFIX_RE = re.compile(
+    r"^(?:[1-3A-Ca-c][\)\.\:\-]|(?:true|false)\s*[\:\-])\s+", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True)
@@ -175,18 +182,24 @@ def plan_additions(
     matrix: dict[tuple[str, str, str], int],
     target_total: int = 500,
 ) -> dict[str, Any]:
-    """Allocate `target_total` additions to thinnest cells while holding 40/25/20/15 format ratios."""
+    """Allocate `target_total` additions to thinnest cells while holding 30/18/16/14/10/12 format ratios."""
     if target_total <= 0:
         raise ValueError("target_total must be positive")
 
     std_target = round(target_total * MIXED_MODE_RATIOS["standard"])
     mc_target = round(target_total * MIXED_MODE_RATIOS["multiple_choice"])
     tc_target = round(target_total * MIXED_MODE_RATIOS["three_clue"])
-    cg_target = target_total - (std_target + mc_target + tc_target)
+    ttl_target = round(target_total * MIXED_MODE_RATIOS["two_truths_lie"])
+    blitz_target = round(target_total * MIXED_MODE_RATIOS["rapid_fire_blitz"])
+    cg_target = target_total - (
+        std_target + mc_target + tc_target + ttl_target + blitz_target
+    )
     format_targets = {
         "standard": std_target,
         "multiple_choice": mc_target,
         "three_clue": tc_target,
+        "two_truths_lie": ttl_target,
+        "rapid_fire_blitz": blitz_target,
         "closest_guess": cg_target,
     }
 
@@ -298,7 +311,13 @@ def export_avoid_list(
                 ans = str(raw.get("answer") or "").strip()
                 q_text = str(raw.get("question") or "").strip()
                 clues = raw.get("clues") if isinstance(raw.get("clues"), list) else []
-                prompt_preview = f"{q_text} {clues[0]}".strip() if clues else q_text
+                choices = raw.get("choices") if isinstance(raw.get("choices"), list) else []
+                if clues:
+                    prompt_preview = f"{q_text} {clues[0]}".strip()
+                elif q_type == "two_truths_lie" and choices:
+                    prompt_preview = f"{q_text} {choices[0]}".strip()
+                else:
+                    prompt_preview = q_text
                 if len(prompt_preview) > 105:
                     prompt_preview = prompt_preview[:102] + "..."
                 cat_rows.append(f"  - [{diff[0]}|{q_type}] {ans} :: {prompt_preview}")
@@ -411,6 +430,38 @@ def _validate_raw_candidate(
             errors.append(f"{prefix}: three_clue clues must be distinct")
         if choices or raw_num is not None or (unit is not None and str(unit).strip()):
             errors.append(f"{prefix}: three_clue must not set choices, numeric_answer, or unit")
+    elif q_type == "two_truths_lie":
+        clean_stmts = [str(c).strip() for c in choices if str(c).strip()]
+        if len(clean_stmts) != 3:
+            errors.append(f"{prefix}: two_truths_lie must have exactly 3 non-empty statements in choices")
+        elif len({s.lower() for s in clean_stmts}) != 3:
+            errors.append(f"{prefix}: two_truths_lie statements must be case-insensitively unique")
+        if any(_TTL_PREFIX_RE.match(s) for s in clean_stmts):
+            errors.append(
+                f"{prefix}: two_truths_lie statements must not include 1/2/3, A/B/C, or True/False prefixes"
+            )
+        if answer and answer not in clean_stmts:
+            errors.append(
+                f"{prefix}: two_truths_lie answer {answer!r} must match one of choices verbatim"
+            )
+        if clues or raw_num is not None or (unit is not None and str(unit).strip()):
+            errors.append(f"{prefix}: two_truths_lie must not set clues, numeric_answer, or unit")
+    elif q_type == "rapid_fire_blitz":
+        clean_prompts = [str(c).strip() for c in clues if str(c).strip()]
+        clean_answers = [str(c).strip() for c in choices if str(c).strip()]
+        if len(clean_prompts) != 6:
+            errors.append(f"{prefix}: rapid_fire_blitz must have exactly 6 non-empty prompts in clues")
+        elif len({p.lower() for p in clean_prompts}) != 6:
+            errors.append(f"{prefix}: rapid_fire_blitz prompts in clues must be case-insensitively unique")
+        if len(clean_answers) != 6:
+            errors.append(f"{prefix}: rapid_fire_blitz must have exactly 6 non-empty answers in choices")
+        expected_joined = " • ".join(clean_answers)
+        if clean_answers and answer != expected_joined:
+            errors.append(
+                f"{prefix}: rapid_fire_blitz answer must equal ' • '.join(choices) ({expected_joined!r})"
+            )
+        if raw_num is not None or (unit is not None and str(unit).strip()):
+            errors.append(f"{prefix}: rapid_fire_blitz must not set numeric_answer or unit")
     elif q_type == "closest_guess":
         is_valid_num = (
             isinstance(raw_num, (int, float))
@@ -573,7 +624,7 @@ def _print_audit(audit: dict[str, Any], plan: Optional[dict[str, Any]] = None) -
         )
 
     matrix = audit["matrix"]
-    print("\n--- Per-Category Matrix (Total | E/M/H | std/mc/3c/cg) ---")
+    print("\n--- Per-Category Matrix (Total | E/M/H | std/mc/3c/ttl/blitz/cg) ---")
     for cat in ALL_CATEGORIES:
         cat_tot = audit["by_category"].get(cat, 0)
         e_cnt = sum(matrix[(cat, "Easy", qt)] for qt in QUESTION_TYPES)
@@ -592,11 +643,11 @@ def _print_audit(audit: dict[str, Any], plan: Optional[dict[str, Any]] = None) -
             ]
             add_suffix = (
                 f"  -> +{add_c:2d} (E/M/H {add_e}/{add_m}/{add_h} | "
-                f"std/mc/3c/cg {add_t[0]}/{add_t[1]}/{add_t[2]}/{add_t[3]})"
+                f"std/mc/3c/ttl/blitz/cg {'/'.join(str(x) for x in add_t)})"
             )
         print(
             f"  {cat:26s} {cat_tot:3d} | {e_cnt:2d}/{m_cnt:2d}/{h_cnt:2d} | "
-            f"{t_cnts[0]:2d}/{t_cnts[1]:2d}/{t_cnts[2]:2d}/{t_cnts[3]:2d}{add_suffix}"
+            f"{'/'.join(f'{x:2d}' for x in t_cnts)}{add_suffix}"
         )
 
     if plan:
@@ -615,8 +666,9 @@ def _print_audit(audit: dict[str, Any], plan: Optional[dict[str, Any]] = None) -
             print(
                 f"  {g['id']:18s} +{g['add_total']:3d} | "
                 f"E/M/H {bd['Easy']:2d}/{bd['Medium']:2d}/{bd['Hard']:2d} | "
-                f"std/mc/3c/cg {bt['standard']:2d}/{bt['multiple_choice']:2d}/"
-                f"{bt['three_clue']:2d}/{bt['closest_guess']:2d}"
+                f"std/mc/3c/ttl/blitz/cg {bt['standard']:2d}/{bt['multiple_choice']:2d}/"
+                f"{bt['three_clue']:2d}/{bt['two_truths_lie']:2d}/"
+                f"{bt['rapid_fire_blitz']:2d}/{bt['closest_guess']:2d}"
             )
 
 

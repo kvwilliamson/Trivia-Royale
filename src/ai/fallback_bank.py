@@ -21,7 +21,14 @@ DIFFICULTY_FILES: dict[str, str] = {
     "Hard": "questions_hard.json",
 }
 
-_VALID_Q_TYPES = {"standard", "multiple_choice", "three_clue", "closest_guess"}
+_VALID_Q_TYPES = {
+    "standard",
+    "multiple_choice",
+    "three_clue",
+    "two_truths_lie",
+    "rapid_fire_blitz",
+    "closest_guess",
+}
 
 
 def _pick_round_robin_by_category(
@@ -82,31 +89,48 @@ def _select_balanced(
         "standard": [],
         "multiple_choice": [],
         "three_clue": [],
+        "two_truths_lie": [],
+        "rapid_fire_blitz": [],
         "closest_guess": [],
     }
     for q in candidates:
         by_type.setdefault(q.question_type, []).append(q)
 
-    # Target ratios for Mixed Mode: ~40% standard, ~25% MC, ~20% three-clue, ~15% head-to-head
-    cg_target = max(1, round(limit * 0.15)) if (limit >= 4 and by_type["closest_guess"]) else 0
-    mc_target = max(1, round(limit * 0.25)) if (limit >= 2 and by_type["multiple_choice"]) else 0
-    tc_target = max(1, round(limit * 0.20)) if (limit >= 3 and by_type["three_clue"]) else 0
-    # Clamp specialty sum so standard still gets healthy representation
-    specialty_sum = cg_target + mc_target + tc_target
-    if specialty_sum > limit:
-        scale = limit / specialty_sum
-        cg_target = min(cg_target, max(0, int(cg_target * scale)))
-        mc_target = min(mc_target, max(0, int(mc_target * scale)))
-        tc_target = min(tc_target, max(0, int(tc_target * scale)))
-    std_target = max(0, limit - (cg_target + mc_target + tc_target))
+    # Target ratios for Mixed Mode: ~30% standard, ~18% MC, ~16% 3-clue, ~14% TTL, ~10% blitz, ~12% closest
+    targets: dict[str, int] = {
+        "closest_guess": max(1, round(limit * 0.12)) if (limit >= 4 and by_type["closest_guess"]) else 0,
+        "rapid_fire_blitz": max(1, round(limit * 0.10)) if (limit >= 5 and by_type["rapid_fire_blitz"]) else 0,
+        "two_truths_lie": max(1, round(limit * 0.14)) if (limit >= 4 and by_type["two_truths_lie"]) else 0,
+        "multiple_choice": max(1, round(limit * 0.18)) if (limit >= 2 and by_type["multiple_choice"]) else 0,
+        "three_clue": max(1, round(limit * 0.16)) if (limit >= 3 and by_type["three_clue"]) else 0,
+    }
+    max_specialty = max(0, limit - 1) if (limit >= 2 and by_type["standard"]) else limit
+    trim_order = (
+        "rapid_fire_blitz",
+        "two_truths_lie",
+        "closest_guess",
+        "three_clue",
+        "multiple_choice",
+    )
+    while sum(targets.values()) > max_specialty:
+        trimmed = False
+        for qt in trim_order:
+            if targets[qt] > 0 and sum(targets.values()) > max_specialty:
+                targets[qt] -= 1
+                trimmed = True
+        if not trimmed:
+            break
+    std_target = max(0, limit - sum(targets.values()))
 
     chosen: list[TriviaQuestion] = []
     chosen_ids: set[str] = set()
 
     for q_type, target in (
-        ("closest_guess", cg_target),
-        ("multiple_choice", mc_target),
-        ("three_clue", tc_target),
+        ("closest_guess", targets["closest_guess"]),
+        ("rapid_fire_blitz", targets["rapid_fire_blitz"]),
+        ("two_truths_lie", targets["two_truths_lie"]),
+        ("multiple_choice", targets["multiple_choice"]),
+        ("three_clue", targets["three_clue"]),
         ("standard", std_target),
     ):
         picks = _pick_round_robin_by_category(by_type[q_type], target, preferred_cats)
