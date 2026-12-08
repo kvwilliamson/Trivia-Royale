@@ -47,13 +47,17 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert 'id="player-draft-drawer"' in home_res.text
         assert 'id="draft-players-chips"' not in home_res.text
         assert 'id="overlay-team-intro"' in home_res.text
+        assert 'id="winner-champion-hero"' in home_res.text
         assert client.get("/api/health").json()["status"] == "ok"
-        assert client.get("/static/styles.css").status_code == 200
+        css_res = client.get("/static/styles.css")
+        assert css_res.status_code == 200
+        assert "championGoldStrobe" in css_res.text
         app_js_res = client.get("/static/app.js")
         assert app_js_res.status_code == 200
         assert "select-voice" not in app_js_res.text
         assert "FUN_TEAM_MASCOT_GROUPS" in app_js_res.text
         assert "introducedTeamsKey" in app_js_res.text
+        assert "buildChampionTrophySvg" in app_js_res.text
         banter_js_res = client.get("/static/host_banter.js")
         assert banter_js_res.status_code == 200
         assert "step2OpenersPostIntro" in banter_js_res.text

@@ -3640,33 +3640,278 @@ html, body {
 .winner-container {
   position: relative;
   z-index: 12;
-  max-width: 980px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 40px 22px;
+  padding: 20px 24px 32px;
   text-align: center;
 }
 
 .winner-crown {
   display: block;
-  width: 110px;
-  height: 110px;
+  width: 88px;
+  height: 88px;
   object-fit: contain;
   filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.65));
-  margin: 0 auto 14px;
+  margin: 0 auto 10px;
 }
 
 .winner-title {
-  font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+  font-size: clamp(1.95rem, 4vw, 3.25rem);
   font-weight: 900;
   color: var(--gold);
-  margin: 12px 0 26px;
+  margin: 10px 0 20px;
+  text-shadow: 0 4px 24px rgba(251, 191, 36, 0.35);
+}
+
+/* Champion Spotlight Hero Card with Slow Golden Strobe */
+.winner-champion-hero {
+  margin: 0 auto 20px;
+  max-width: 860px;
+}
+
+.champion-hero-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 38px 28px;
+  border-radius: 26px;
+  border: 2.5px solid #fbbf24;
+  background:
+    radial-gradient(circle at 28% 48%, rgba(251, 191, 36, 0.24), transparent 56%),
+    radial-gradient(circle at 74% 46%, rgba(251, 191, 36, 0.14), transparent 52%),
+    linear-gradient(155deg, rgba(44, 34, 24, 0.92), rgba(14, 21, 52, 0.95) 62%, rgba(22, 26, 56, 0.96));
+  animation: championGoldStrobe 3.2s ease-in-out infinite;
+}
+
+.champion-hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.22), rgba(251, 191, 36, 0.04) 55%, transparent 78%);
+  opacity: 0.25;
+  pointer-events: none;
+  animation: championInnerFlash 3.2s ease-in-out infinite;
+}
+
+.champion-hero-card::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -55%;
+  width: 42%;
+  height: 140%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(254, 243, 199, 0.03) 35%,
+    rgba(254, 243, 199, 0.19) 50%,
+    rgba(254, 243, 199, 0.03) 65%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  animation: championSheenSweep 4.8s ease-in-out infinite;
+}
+
+@keyframes championGoldStrobe {
+  0%, 100% {
+    border-color: rgba(251, 191, 36, 0.72);
+    box-shadow:
+      0 14px 42px rgba(0, 0, 0, 0.58),
+      0 0 22px rgba(251, 191, 36, 0.30),
+      inset 0 0 18px rgba(251, 191, 36, 0.10);
+  }
+  50% {
+    border-color: #fef08a;
+    box-shadow:
+      0 18px 54px rgba(0, 0, 0, 0.65),
+      0 0 46px rgba(251, 191, 36, 0.78),
+      0 0 92px rgba(245, 158, 11, 0.38),
+      inset 0 0 38px rgba(254, 240, 138, 0.24);
+  }
+}
+
+@keyframes championInnerFlash {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes championSheenSweep {
+  0%, 20% { left: -55%; opacity: 0; }
+  32% { opacity: 1; }
+  62% { left: 120%; opacity: 0; }
+  100% { left: 120%; opacity: 0; }
+}
+
+.champion-trophy-col {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.champion-trophy-svg {
+  width: 100%;
+  max-width: 350px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 28px rgba(251, 191, 36, 0.35));
+}
+
+.champion-identity-col {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.champion-medal-badge {
+  font-size: 2.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.55));
+}
+
+.champion-hero-avatars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.champion-hero-avatar {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fbbf24;
+  background: rgba(6, 10, 28, 0.92);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(251, 191, 36, 0.52);
+  cursor: zoom-in;
+  transition: transform 0.16s ease;
+}
+
+.champion-hero-avatar:hover {
+  transform: scale(1.05);
+}
+
+.champion-hero-avatars.tie-avatars .champion-hero-avatar {
+  width: 118px;
+  height: 118px;
+}
+
+.champion-hero-name {
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.12;
+  margin-top: 6px;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.55);
+  overflow-wrap: anywhere;
+}
+
+.champion-hero-score {
+  font-size: clamp(2rem, 3.2vw, 2.65rem);
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1.05;
+  text-shadow: 0 0 22px rgba(251, 191, 36, 0.55);
+}
+
+.champion-hero-stats {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.82);
+  margin-top: 2px;
+}
+
+@media (max-width: 780px) {
+  .champion-hero-card {
+    grid-template-columns: 1fr;
+    padding: 22px 20px;
+    gap: 18px;
+  }
+  .champion-trophy-svg {
+    max-width: 280px;
+  }
+  .champion-hero-avatar {
+    width: 136px;
+    height: 136px;
+  }
 }
 
 .podium-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
+}
+
+.podium-grid.runnerups-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.runnerup-card {
+  flex: 1 1 210px;
+  max-width: 270px;
+  background: rgba(11, 18, 44, 0.78);
+  border: 1px solid rgba(147, 197, 253, 0.16);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.runnerup-medal {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.runnerup-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(6, 10, 28, 0.9);
+  cursor: zoom-in;
+}
+
+.runnerup-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+
+.runnerup-score {
+  font-size: 1.28rem;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1.1;
+}
+
+.runnerup-stats {
+  font-size: 0.84rem;
+  color: var(--text-muted);
 }
 
 .podium-grid.podium-teams-3 {
