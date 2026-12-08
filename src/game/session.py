@@ -24,6 +24,12 @@ GamePhase = Literal[
     "winner",
 ]
 
+THREE_CLUE_LADDER: dict[str, tuple[int, int, int]] = {
+    "Easy": (10, 7, 3),
+    "Medium": (15, 10, 5),
+    "Hard": (20, 14, 7),
+}
+
 
 @dataclass
 class TeamState:
@@ -417,15 +423,27 @@ class GameSession:
             return self.regular_questions[self.question_cursor]
         return None
 
+    def _three_clue_points(self, difficulty: str, clue_count: int) -> int:
+        ladder = THREE_CLUE_LADDER.get(difficulty, THREE_CLUE_LADDER["Medium"])
+        idx = max(0, min(len(ladder) - 1, clue_count - 1))
+        return ladder[idx]
+
     def current_question_points(self) -> int:
         q = self.current_question
         if not q:
             return 10
         if q.question_type == "three_clue":
-            # Progressive 3-Clue ladder is always: Clue 1 = 15 pts, Clue 2 = 10 pts, Clue 3 = 5 pts
-            return {1: 15, 2: 10}.get(self.clues_revealed, 5)
+            return self._three_clue_points(q.difficulty, self.clues_revealed)
         base_map = {"Easy": 10, "Medium": 15, "Hard": 20}
         return base_map.get(q.difficulty, 15)
+
+    def next_clue_points(self) -> Optional[int]:
+        q = self.current_question
+        if not q or q.question_type != "three_clue":
+            return None
+        if self.clues_revealed >= len(q.clues):
+            return None
+        return self._three_clue_points(q.difficulty, self.clues_revealed + 1)
 
     def reveal_next_clue(self) -> tuple[dict[str, Any], Optional[str]]:
         """Reveal the next progressive clue on a three_clue question."""
@@ -708,6 +726,7 @@ class GameSession:
             "clues": list(q.clues) if self.revealed else list(q.clues[: self.clues_revealed]),
             "clues_revealed": self.clues_revealed,
             "clues_total": len(q.clues),
+            "next_clue_points": self.next_clue_points(),
             "choices": list(q.choices),
             "unit": q.unit,
             "current_points": self.current_question_points(),

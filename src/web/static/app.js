@@ -4097,7 +4097,10 @@
       const canMoreClues = q.question_type === "three_clue" && q.clues_revealed < q.clues_total;
       nextClueBtn.classList.toggle("hidden", !canMoreClues);
       if (canMoreClues) {
-        const nextPts = Math.max(5, (q.current_points || 10) - 5);
+        const nextPts =
+          typeof q.next_clue_points === "number"
+            ? q.next_clue_points
+            : Math.max(3, (q.current_points || 10) - 5);
         nextClueBtn.innerHTML = `💡 Next Clue (${nextPts} pts) <span class="kbd">C</span>`;
       }
 

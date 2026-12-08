@@ -242,7 +242,7 @@ def test_team_members_preserved_in_state_and_winners(tmp_path: Path):
     asyncio.run(scenario())
 
 
-def test_three_clue_points_15_10_5_added_to_score_across_difficulties(tmp_path: Path):
+def test_three_clue_points_scale_by_difficulty_ladder(tmp_path: Path):
     class ThreeClueGenerator:
         last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
 
@@ -258,12 +258,12 @@ def test_three_clue_points_15_10_5_added_to_score_across_difficulties(tmp_path: 
                         is_final=True,
                     )
                 ], self.last_meta
-            diffs = ["Easy", "Medium", "Hard"]
+            diffs = ["Easy", "Medium", "Hard", "Easy"]
             return [
                 TriviaQuestion(
                     question_type="three_clue",
                     category="Science",
-                    difficulty=diffs[i % 3],  # type: ignore[arg-type]
+                    difficulty=diffs[i % len(diffs)],  # type: ignore[arg-type]
                     question=f"Identify element #{i}:",
                     clues=[f"Hard clue {i}", f"Medium clue {i}", f"Easy clue {i}"],
                     answer=f"Element {i}",
@@ -275,7 +275,7 @@ def test_three_clue_points_15_10_5_added_to_score_across_difficulties(tmp_path: 
         hist = QuestionHistory(history_file=tmp_path / "hist_3clue.json")
         session = GameSession(ThreeClueGenerator(), hist)  # type: ignore[arg-type]
         state = await session.start(
-            num_rounds=3,
+            num_rounds=4,
             team_names=["Solo"],
             categories=["Science"],
             difficulties=["Easy", "Medium", "Hard"],
@@ -284,31 +284,50 @@ def test_three_clue_points_15_10_5_added_to_score_across_difficulties(tmp_path: 
         if session._prefetch_task:
             await session._prefetch_task
 
-        # Q1 (Easy 3-Clue): Solved on Clue 1 -> +15 pts (score: 15)
-        assert state["question"]["current_points"] == 15
-        session.reveal_answer()
-        state, fb = await session.score_question(correct=True)
-        assert fb["points_delta"] == 15
-        assert state["teams"][0]["score"] == 15
-
-        # Q2 (Medium 3-Clue): Take Clue 2 -> +10 pts (score: 25)
-        assert state["question"]["current_points"] == 15
-        state, _ = session.reveal_next_clue()
+        # Q1 (Easy 3-Clue): Ladder 10 -> 7 -> 3; solved on Clue 1 -> +10 pts (score: 10)
         assert state["question"]["current_points"] == 10
+        assert state["question"]["next_clue_points"] == 7
         session.reveal_answer()
         state, fb = await session.score_question(correct=True)
         assert fb["points_delta"] == 10
-        assert state["teams"][0]["score"] == 25
+        assert state["teams"][0]["score"] == 10
 
-        # Q3 (Hard 3-Clue): Take all 3 clues -> +5 pts (score: 30)
+        # Q2 (Medium 3-Clue): Ladder 15 -> 10 -> 5; take Clue 2 -> +10 pts (score: 20)
         assert state["question"]["current_points"] == 15
+        assert state["question"]["next_clue_points"] == 10
         state, _ = session.reveal_next_clue()
         assert state["question"]["current_points"] == 10
-        state, _ = session.reveal_next_clue()
-        assert state["question"]["current_points"] == 5
+        assert state["question"]["next_clue_points"] == 5
         session.reveal_answer()
         state, fb = await session.score_question(correct=True)
-        assert fb["points_delta"] == 5
+        assert fb["points_delta"] == 10
+        assert state["teams"][0]["score"] == 20
+
+        # Q3 (Hard 3-Clue): Ladder 20 -> 14 -> 7; take all 3 clues -> +7 pts (score: 27)
+        assert state["question"]["current_points"] == 20
+        assert state["question"]["next_clue_points"] == 14
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 14
+        assert state["question"]["next_clue_points"] == 7
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 7
+        assert state["question"]["next_clue_points"] is None
+        session.reveal_answer()
+        state, fb = await session.score_question(correct=True)
+        assert fb["points_delta"] == 7
+        assert state["teams"][0]["score"] == 27
+
+        # Q4 (Easy 3-Clue): Verify Clue 2 (7 pts) and Clue 3 (3 pts) -> +3 pts (score: 30)
+        assert state["question"]["current_points"] == 10
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 7
+        assert state["question"]["next_clue_points"] == 3
+        state, _ = session.reveal_next_clue()
+        assert state["question"]["current_points"] == 3
+        assert state["question"]["next_clue_points"] is None
+        session.reveal_answer()
+        state, fb = await session.score_question(correct=True)
+        assert fb["points_delta"] == 3
         assert state["teams"][0]["score"] == 30
 
     asyncio.run(scenario())
