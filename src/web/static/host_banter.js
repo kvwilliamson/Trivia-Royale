@@ -123,6 +123,48 @@
       ],
     },
 
+    step2OpenersPostIntro: {
+      upbeat: [
+        "{team}, you're up first! Pick up to three categories—they all go into one shared pool for everyone!",
+        "Let's build tonight's board! {team}, kick us off with up to three categories for the shared mix!",
+        "Time to draft! {team}, you've got the first pick—choose up to three categories for everyone's pool!",
+        "Category board is live! {team}, step right up and pick up to three categories!",
+        "Straight to the draft! {team}, lead us off with up to three categories for tonight's mix!",
+      ],
+      funny: [
+        "Alright {team}, you're on the clock first! Pick up to three categories—remember, everyone plays from the same shared pool.",
+        "No more stalling! {team}, kick off the category draft with up to three picks.",
+        "{team}, you've got the first move! Pick up to three categories for the shared mix—choose wisely.",
+        "Time to stack the deck! {team}, start us off with up to three categories.",
+        "Let the mind games begin! {team}, you're up first for up to three categories.",
+      ],
+      stern: [
+        "{team}, you are first to draft. Select up to three categories for the shared pool.",
+        "The category board is open. {team}, begin with up to three selections.",
+        "{team}, step up first and choose up to three categories for tonight's mix.",
+        "Proceed to the draft. {team}, make up to three selections now.",
+        "{team}, you have the opening pick. Choose up to three categories.",
+      ],
+    },
+
+    step2OpenersPostIntroSolo: {
+      upbeat: [
+        "{team}, you're up! Choose up to three categories to build tonight's board!",
+        "Category board is live, {team}! Pick up to three categories!",
+        "Let's build your board, {team}! Select up to three categories!",
+      ],
+      funny: [
+        "{team}, time to stack the deck! Choose up to three categories.",
+        "Alright {team}, pick your poison—choose up to three categories.",
+        "The board is all yours, {team}! Select up to three categories.",
+      ],
+      stern: [
+        "{team}, the board is open. Choose up to three categories.",
+        "Proceed, {team}. Select up to three categories now.",
+        "{team}, make up to three category selections.",
+      ],
+    },
+
     step2Handoffs: {
       upbeat: [
         "Awesome picks! {team}, you're up next. Please make up to 3 selections.",

@@ -53,6 +53,10 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert app_js_res.status_code == 200
         assert "select-voice" not in app_js_res.text
         assert "FUN_TEAM_MASCOT_GROUPS" in app_js_res.text
+        assert "introducedTeamsKey" in app_js_res.text
+        banter_js_res = client.get("/static/host_banter.js")
+        assert banter_js_res.status_code == 200
+        assert "step2OpenersPostIntro" in banter_js_res.text
         assert client.get("/assets/TriviaRoyalIcon(2).png").status_code == 200
         assert client.get("/assets/images/backgrounds/TriviaRoyaleScene(2).jpg").status_code == 200
         assert client.get("/assets/audio/TriviaRoyaleTheme(2).mp3").status_code == 200

@@ -639,6 +639,7 @@
       draftDrawerOpen: false,
       draftRawText: "",
       draftShuffled: false,
+      introducedTeamsKey: "",
       formatMode: "mixed",
       timerSeconds: 30,
       useSearchGrounding: true,
@@ -852,6 +853,12 @@
     return (state.setup.teamNames[idx] || "").trim() || `Team ${idx + 1}`;
   }
 
+  function getSetupTeamsIntroKey() {
+    return Array.from({ length: state.setup.numTeams }, (_, i) =>
+      getSetupTeamDisplayName(i).toLowerCase()
+    ).join("|");
+  }
+
   function speakSetupStepPrompt(stepNum, { forceWelcome = false } = {}) {
     if (stepNum === 1) {
       const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
@@ -866,8 +873,23 @@
         .slice(0, state.setup.numTeams)
         .some((picks) => (picks || []).length < 3);
       if (forceWelcome || hasOpenSlots) {
-        const pool = allNames.length === 1 ? "step2OpenersSolo" : "step2Openers";
-        audio.speak(hostLine(pool, { teams: formatSpokenList(allNames) }));
+        const alreadyIntroduced = Boolean(
+          state.setup.introducedTeamsKey &&
+            state.setup.introducedTeamsKey === getSetupTeamsIntroKey()
+        );
+        if (alreadyIntroduced) {
+          const firstOpenIdx = state.setup.teamPicks
+            .slice(0, state.setup.numTeams)
+            .findIndex((picks) => (picks || []).length < 3);
+          const targetIdx = firstOpenIdx !== -1 ? firstOpenIdx : state.setup.activeDraftTeam;
+          const targetTeam = getSetupTeamDisplayName(targetIdx);
+          const pool =
+            allNames.length === 1 ? "step2OpenersPostIntroSolo" : "step2OpenersPostIntro";
+          audio.speak(hostLine(pool, { team: targetTeam }));
+        } else {
+          const pool = allNames.length === 1 ? "step2OpenersSolo" : "step2Openers";
+          audio.speak(hostLine(pool, { teams: formatSpokenList(allNames) }));
+        }
       }
     } else if (stepNum === 3) {
       audio.speak(hostLine("step3Prompts"));
@@ -2670,6 +2692,10 @@
         await new Promise((r) => setTimeout(r, 1400));
       }
       if (state.teamIntroRunId !== runId) return;
+
+      if (i === teams.length - 1) {
+        state.setup.introducedTeamsKey = getSetupTeamsIntroKey();
+      }
 
       // 1.25s beat between teams (and a brief beat after the final team)
       await new Promise((r) => setTimeout(r, 1250));
