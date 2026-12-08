@@ -478,3 +478,104 @@ def test_two_truths_lie_spoiler_protection_and_difficulty_scoring(tmp_path: Path
         assert state["teams"][0]["score"] == 20
 
     asyncio.run(scenario())
+
+
+def test_rapid_fire_blitz_spoiler_protection_step_scoring_and_undo(tmp_path: Path):
+    class BlitzGenerator:
+        last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="History",
+                        difficulty="Hard",
+                        question="Final Q?",
+                        answer="Final A",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            return [
+                TriviaQuestion(
+                    question_type="rapid_fire_blitz",
+                    category="The Color Yellow",
+                    difficulty="Medium",  # +4 pts per hit
+                    question="Lightning Round: Yellow!",
+                    clues=[
+                        "Yellow fruit monkeys love?",
+                        "Yellow Springfield family?",
+                        "Sun-tracking yellow flower?",
+                        "True or False: Yellow + blue = green.",
+                    ],
+                    choices=["Banana", "The Simpsons", "Sunflower", "True"],
+                    answer="Banana • The Simpsons • Sunflower • True",
+                    fun_fact="Bananas are technically berries.",
+                )
+            ], self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_blitz.json")
+        session = GameSession(BlitzGenerator(), hist)  # type: ignore[arg-type]
+        state = await session.start(
+            num_rounds=1,
+            team_names=["Sprinters"],
+            categories=["The Color Yellow"],
+            difficulties=["Medium"],
+            format_mode="mixed",
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        q = state["question"]
+        assert q["question_type"] == "rapid_fire_blitz"
+        # Strict spoiler protection: choices and blitz.answers are empty until reveal
+        assert q["choices"] == []
+        assert q["blitz"]["answers"] == []
+        assert q["blitz"]["current_answer"] is None
+        assert q["blitz"]["points_per_hit"] == 4
+        assert "answer" not in q
+
+        # Prompt 1: reveal -> hit (+4)
+        state, ans1 = session.reveal_blitz_prompt()
+        assert ans1 == "Banana"
+        assert state["question"]["blitz"]["current_answer"] == "Banana"
+        assert state["question"]["blitz"]["answers"] == []
+        state, meta1 = session.grade_blitz_prompt(got_it=True)
+        assert meta1["completed"] is False
+        assert meta1["hits"] == 1
+        assert meta1["total_points"] == 4
+
+        # Prompt 2: pass (0)
+        state, meta2 = session.grade_blitz_prompt(got_it=False, passed=True)
+        assert meta2["outcome"] == "pass"
+        assert meta2["completed"] is False
+
+        # Prompt 3: hit (+4 -> 8)
+        session.reveal_blitz_prompt()
+        state, meta3 = session.grade_blitz_prompt(got_it=True)
+        assert meta3["hits"] == 2
+        assert meta3["total_points"] == 8
+
+        # Simulate timeout on Prompt 4 -> reveals full recap with 2 hits (8 pts)
+        revealed = session.reveal_answer()
+        assert revealed["revealed"] is True
+        assert revealed["question"]["blitz"]["results"] == ["hit", "pass", "hit", "timeout"]
+        assert revealed["question"]["blitz"]["answers"] == ["Banana", "The Simpsons", "Sunflower", "True"]
+        assert revealed["question"]["current_points"] == 8
+
+        # Host locks in score with an override (e.g., toggled prompt 4 to hit -> 3 hits = 12 pts)
+        state, fb = await session.score_question(correct=True, blitz_hits=3)
+        assert fb["is_correct"] is True
+        assert fb["points_delta"] == 12
+        assert state["teams"][0]["score"] == 12
+        assert state["phase"] == "final_wagers"
+
+        # Undo rolls back cleanly to the revealed blitz recap
+        undone = session.undo_last_score()
+        assert undone["phase"] == "playing"
+        assert undone["revealed"] is True
+        assert undone["teams"][0]["score"] == 0
+        assert undone["question"]["blitz"]["hits"] == 2
+
+    asyncio.run(scenario())

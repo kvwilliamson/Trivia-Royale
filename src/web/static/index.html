@@ -154,7 +154,7 @@
                 <div class="toggle-cards" id="format-mode-cards">
                   <button type="button" class="mode-card active" data-format="mixed">
                     <span class="mode-title">Mixed Show Formats</span>
-                    <span class="mode-desc">Standard, Multiple Choice, 3-Clue, Two Truths &amp; a Lie &amp; Closest Guess</span>
+                    <span class="mode-desc">Standard, Multiple Choice, 3-Clue, Two Truths &amp; a Lie, Rapid-Fire Blitz &amp; Closest Guess</span>
                   </button>
                   <button type="button" class="mode-card" data-format="classic">
                     <span class="mode-title">Classic Q&amp;A</span>
@@ -316,6 +316,8 @@
 
           <div id="clues-container" class="clues-stack hidden"></div>
 
+          <div id="blitz-stage-panel" class="blitz-panel hidden"></div>
+
           <div id="closest-guess-inputs" class="closest-inputs hidden"></div>
 
           <!-- Pre-Reveal Action Controls -->
@@ -335,6 +337,8 @@
             </div>
 
             <div id="closest-eval-table" class="closest-eval hidden"></div>
+
+            <div id="blitz-recap-list" class="blitz-recap-list hidden"></div>
 
             <div id="fun-fact-box" class="fun-fact-card hidden">
               <span class="fun-fact-icon">💡</span>
@@ -370,6 +374,11 @@
               <button id="btn-closest-confirm" class="btn btn-success btn-lg">✓ Award Selected (+10)</button>
               <button id="btn-closest-none" class="btn btn-danger">✗ No Winner <span class="kbd">N</span></button>
               <button id="btn-google-check-closest" class="btn btn-ghost">🔍 Google It <span class="kbd">G</span></button>
+            </div>
+
+            <div id="blitz-scoring-actions" class="scoring-actions hidden">
+              <button id="btn-blitz-confirm" class="btn btn-success btn-xl">⚡ Award Blitz Score (+0 pts) <span class="kbd">Enter</span></button>
+              <button id="btn-google-check-blitz" class="btn btn-ghost btn-lg" title="Copy theme &amp; open Google Search (G)">🔍 Google It <span class="kbd">G</span></button>
             </div>
           </div>
         </div>

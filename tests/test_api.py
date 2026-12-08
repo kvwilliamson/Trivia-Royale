@@ -358,3 +358,81 @@ def test_undo_last_score_reverts_points_streak_and_final_transition(tmp_path: Pa
         # Locking final wagers clears undo capability
         client.post("/api/game/final/wagers", json={"wagers": {"0": 5, "1": 0}})
         assert client.post("/api/game/undo-score").status_code == 400
+
+
+def test_rapid_fire_blitz_api_endpoints(tmp_path: Path):
+    from src.ai.schemas import TriviaQuestion
+
+    class BlitzOnlyGen:
+        last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="History",
+                        difficulty="Medium",
+                        question="Final Q?",
+                        answer="Final A",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            return [
+                TriviaQuestion(
+                    question_type="rapid_fire_blitz",
+                    category="Rodents",
+                    difficulty="Hard",  # +5 pts/hit
+                    question="Lightning Round: Rodents!",
+                    clues=["Largest rodent?", "Dam-building rodent?", "Spiny rodent?", "Wheel-running pet?"],
+                    choices=["Capybara", "Beaver", "Porcupine", "Hamster"],
+                    answer="Capybara • Beaver • Porcupine • Hamster",
+                )
+            ], self.last_meta
+
+    from src.ai.history import QuestionHistory
+    from src.config import ConfigManager
+    from src.web.app import create_app
+    from fastapi.testclient import TestClient
+
+    cfg = ConfigManager(env_path=tmp_path / ".env", config_file=tmp_path / "cfg.json")
+    hist = QuestionHistory(history_file=tmp_path / "hist_blitz_api.json")
+    app = create_app(
+        config_manager=cfg,
+        history=hist,
+        generator=BlitzOnlyGen(),  # type: ignore[arg-type]
+        tts_service=StubTTSService(),  # type: ignore[arg-type]
+    )
+    with TestClient(app) as client:
+        st = client.post(
+            "/api/game/start",
+            json={
+                "num_rounds": 1,
+                "team_names": ["Bolt"],
+                "categories": ["Rodents"],
+                "difficulties": ["Hard"],
+                "format_mode": "mixed",
+            },
+        ).json()
+        assert st["question"]["question_type"] == "rapid_fire_blitz"
+        assert st["question"]["blitz"]["answers"] == []
+
+        r1 = client.post("/api/game/blitz/reveal")
+        assert r1.status_code == 200
+        assert r1.json()["prompt_answer"] == "Capybara"
+
+        g1 = client.post("/api/game/blitz/grade", json={"got_it": True})
+        assert g1.status_code == 200
+        assert g1.json()["hit_points"] == 5
+        assert g1.json()["completed"] is False
+
+        for hit in (False, True, True):
+            client.post("/api/game/blitz/reveal")
+            last = client.post("/api/game/blitz/grade", json={"got_it": hit}).json()
+        assert last["completed"] is True
+        assert last["hits"] == 3
+        assert last["total_points"] == 15
+
+        scored = client.post("/api/game/score", json={"correct": True, "blitz_hits": 3}).json()
+        assert scored["feedback"]["points_delta"] == 15
+        assert scored["state"]["teams"][0]["score"] == 15

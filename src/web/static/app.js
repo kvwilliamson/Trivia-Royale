@@ -654,6 +654,8 @@
     pickedMcIndex: null,
     scoringInProgress: false,
     closestWinnerPicks: new Set(),
+    blitzRecapQid: null,
+    blitzRecapFlags: [],
     finalResults: {},
     wagersMasked: false,
     timer: {
@@ -3397,6 +3399,10 @@
             "⏰ Time's up — pens down! Finish entering guesses, then click Reveal Answer.",
             4500
           );
+        } else if (state.game?.question?.question_type === "rapid_fire_blitz") {
+          audio.stopMusic();
+          showToast("⚡ Time's up! Rapid-Fire Blitz complete!", 3500);
+          handleRevealAnswer({ timedOut: true });
         } else {
           showToast("⏰ Time's up! Defaulting to 0 pts.");
           handleRevealAnswer({ timedOut: true });
@@ -3832,6 +3838,7 @@
       multiple_choice: "Multiple Choice",
       three_clue: "3-Clue Progressive",
       two_truths_lie: "Two Truths & a Lie",
+      rapid_fire_blitz: "⚡ Rapid-Fire Blitz",
       closest_guess: "Closest Guess",
     }[qType] || "Standard Q&A";
   }
@@ -3866,6 +3873,15 @@
         .map((c, i) => `Statement ${i + 1}: ${c}`)
         .join(" ");
       return `${qText}${sep}${stmts}`;
+    }
+    if (q.question_type === "rapid_fire_blitz" && q.blitz?.prompts?.length) {
+      const idx = Math.min(q.blitz.current_index || 0, q.blitz.prompts.length - 1);
+      const activePrompt = q.blitz.prompts[idx] || "";
+      if (idx === 0) {
+        const perHit = q.blitz.points_per_hit || 4;
+        return `${(q.question || "Rapid-Fire Blitz").trim()}. ${perHit} points per answer. Prompt 1: ${activePrompt}`;
+      }
+      return `Prompt ${idx + 1}: ${activePrompt}`;
     }
     return qText;
   }
@@ -3993,7 +4009,13 @@
     $("badge-category").textContent = q.category;
     $("badge-difficulty").textContent = q.difficulty;
     $("badge-format").textContent = formatLabel(q.question_type);
-    $("badge-points").textContent = `${q.current_points} pts`;
+    if (q.question_type === "rapid_fire_blitz" && q.blitz) {
+      $("badge-points").textContent = gs.revealed
+        ? `+${q.blitz.total_points} pts`
+        : `+${q.blitz.points_per_hit}/hit (max ${q.blitz.max_points})`;
+    } else {
+      $("badge-points").textContent = `${q.current_points} pts`;
+    }
     if ($("badge-grounding")) {
       $("badge-grounding").classList.toggle("hidden", !q.grounded);
     }
@@ -4117,6 +4139,66 @@
       cluesEl.classList.add("hidden");
     }
 
+    // Rapid-Fire Blitz Stage
+    const blitzEl = $("blitz-stage-panel");
+    if (blitzEl) {
+      blitzEl.innerHTML = "";
+      if (q.question_type === "rapid_fire_blitz" && q.blitz && !gs.revealed) {
+        const b = q.blitz;
+        const idx = Math.min(b.current_index || 0, Math.max(0, b.total_prompts - 1));
+        const activePrompt = b.prompts?.[idx] || "";
+        const pipsHtml = Array.from({ length: b.total_prompts || 0 }, (_, i) => {
+          const r = b.results?.[i];
+          const cls =
+            r === "hit"
+              ? "pip-hit"
+              : r === "miss" || r === "pass"
+              ? "pip-miss"
+              : i === idx
+              ? "pip-active"
+              : "";
+          const icon = r === "hit" ? "✓" : r === "miss" ? "✗" : r === "pass" ? "⏭" : String(i + 1);
+          return `<span class="blitz-pip ${cls}">${icon}</span>`;
+        }).join("");
+
+        blitzEl.innerHTML = `
+          <div class="blitz-header">
+            <div class="blitz-pips">${pipsHtml}</div>
+            <div class="blitz-live-tally">⚡ ${b.hits}/${b.total_prompts} • <strong>+${b.total_points} pts</strong></div>
+          </div>
+          <div class="blitz-prompt-card">
+            <div class="blitz-prompt-kicker">PROMPT ${idx + 1} OF ${b.total_prompts} • +${b.points_per_hit} PTS</div>
+            <div class="blitz-prompt-text">${escapeHtml(activePrompt)}</div>
+            ${
+              b.prompt_revealed && b.current_answer
+                ? `<div class="blitz-answer-reveal"><span class="blitz-answer-label">ANSWER</span><span class="blitz-answer-value">${escapeHtml(b.current_answer)}</span></div>`
+                : ""
+            }
+          </div>
+          <div class="blitz-actions">
+            ${
+              b.prompt_revealed
+                ? `
+                  <button type="button" id="btn-blitz-hit" class="btn btn-success btn-xl">✓ Got It (+${b.points_per_hit} pts) <span class="kbd">Y</span></button>
+                  <button type="button" id="btn-blitz-miss" class="btn btn-danger btn-xl">✗ Miss <span class="kbd">N</span></button>
+                `
+                : `
+                  <button type="button" id="btn-blitz-reveal" class="btn btn-primary btn-xl">✨ Reveal Prompt Answer <span class="kbd">Enter</span></button>
+                  <button type="button" id="btn-blitz-pass" class="btn btn-ghost btn-lg">⏭️ Pass <span class="kbd">X</span></button>
+                `
+            }
+          </div>
+        `;
+        blitzEl.classList.remove("hidden");
+        $("btn-blitz-reveal")?.addEventListener("click", () => handleBlitzRevealPrompt());
+        $("btn-blitz-pass")?.addEventListener("click", () => handleBlitzGrade(false, true));
+        $("btn-blitz-hit")?.addEventListener("click", () => handleBlitzGrade(true, false));
+        $("btn-blitz-miss")?.addEventListener("click", () => handleBlitzGrade(false, false));
+      } else {
+        blitzEl.classList.add("hidden");
+      }
+    }
+
     // Closest Guess Inputs
     const cgEl = $("closest-guess-inputs");
     if (q.question_type === "closest_guess" && !gs.revealed) {
@@ -4167,17 +4249,35 @@
             : Math.max(3, (q.current_points || 10) - 5);
         nextClueBtn.innerHTML = `💡 Next Clue (${nextPts} pts) <span class="kbd">C</span>`;
       }
+      const revealBtn = $("btn-reveal-answer");
+      if (revealBtn) {
+        if (q.question_type === "rapid_fire_blitz") {
+          revealBtn.innerHTML = `⚡ End Blitz Early`;
+          revealBtn.classList.remove("btn-primary", "btn-xl");
+          revealBtn.classList.add("btn-ghost");
+        } else {
+          revealBtn.innerHTML = `✨ Reveal Answer <span class="kbd">Enter</span>`;
+          revealBtn.classList.add("btn-primary", "btn-xl");
+          revealBtn.classList.remove("btn-ghost");
+        }
+      }
 
       if (speakQuestion && state.lastQuestionIdSpoken !== q.id) {
         state.lastQuestionIdSpoken = q.id;
         state.timedOutReveal = false;
         state.pickedMcIndex = null;
         state.closestWinnerPicks = new Set();
+        state.blitzRecapQid = null;
+        state.blitzRecapFlags = [];
         audio.stopMusic();
-        $("timer-widget").classList.toggle("hidden", gs.timer_seconds <= 0);
-        if (gs.timer_seconds > 0) {
-          state.timer.total = gs.timer_seconds;
-          state.timer.remaining = gs.timer_seconds;
+        const isBlitz = q.question_type === "rapid_fire_blitz";
+        const effectiveTimer = isBlitz
+          ? Math.max(35, gs.timer_seconds || 35)
+          : gs.timer_seconds;
+        $("timer-widget").classList.toggle("hidden", effectiveTimer <= 0);
+        if (effectiveTimer > 0) {
+          state.timer.total = effectiveTimer;
+          state.timer.remaining = effectiveTimer;
           state.timer.paused = false;
           renderTimerRing();
         }
@@ -4197,6 +4297,7 @@
           multiple_choice: "Multiple choice.",
           three_clue: "Three-clue question.",
           two_truths_lie: "Two truths and a lie. Spot the fake!",
+          rapid_fire_blitz: "Rapid-fire blitz! Answer as many as you can before the clock runs out!",
         };
         const formatCallout = formatSpokenMap[q.question_type] || "Standard question.";
         const introPool = isFirstTurn ? "firstTurnIntros" : "turnIntros";
@@ -4215,12 +4316,14 @@
         const showMc = !$("mc-choices-grid").classList.contains("hidden");
         const showTtl = Boolean($("ttl-choices-list") && !$("ttl-choices-list").classList.contains("hidden"));
         const showClues = !$("clues-container").classList.contains("hidden");
+        const showBlitz = Boolean($("blitz-stage-panel") && !$("blitz-stage-panel").classList.contains("hidden"));
         const showCg = !$("closest-guess-inputs").classList.contains("hidden");
 
         $("question-text").textContent = introHeadline;
         $("mc-choices-grid").classList.add("hidden");
         if ($("ttl-choices-list")) $("ttl-choices-list").classList.add("hidden");
         $("clues-container").classList.add("hidden");
+        if ($("blitz-stage-panel")) $("blitz-stage-panel").classList.add("hidden");
         $("closest-guess-inputs").classList.add("hidden");
         preActions.classList.add("hidden");
 
@@ -4248,6 +4351,7 @@
               multiple_choice: "format_mc",
               three_clue: "format_three_clue",
               two_truths_lie: "format_three_clue",
+              rapid_fire_blitz: "head_to_head",
             };
             const cueName = formatSfxMap[q.question_type] || "format_standard";
             audio.prefetchTts(introSpeech);
@@ -4279,8 +4383,13 @@
                 if (showMc) $("mc-choices-grid").classList.remove("hidden");
                 if (showTtl && $("ttl-choices-list")) $("ttl-choices-list").classList.remove("hidden");
                 if (showClues) $("clues-container").classList.remove("hidden");
+                if (showBlitz && $("blitz-stage-panel")) $("blitz-stage-panel").classList.remove("hidden");
                 if (showCg) $("closest-guess-inputs").classList.remove("hidden");
                 preActions.classList.remove("hidden");
+                const isBlitzQ = q.question_type === "rapid_fire_blitz";
+                const turnTimerSeconds = isBlitzQ
+                  ? Math.max(35, gs.timer_seconds || 35)
+                  : gs.timer_seconds;
                 audio.speak(buildQuestionSpeechText(q), {
                   onDone: () => {
                     if (
@@ -4289,7 +4398,7 @@
                       state.game.question?.id === q.id
                     ) {
                       audio.playThinkingTheme();
-                      startTimer(gs.timer_seconds);
+                      startTimer(turnTimerSeconds);
                     }
                   },
                 });
@@ -4307,7 +4416,11 @@
 
       if ($("answer-kicker")) {
         $("answer-kicker").textContent =
-          q.question_type === "two_truths_lie" ? "🎭 THE LIE" : "OFFICIAL ANSWER";
+          q.question_type === "two_truths_lie"
+            ? "🎭 THE LIE"
+            : q.question_type === "rapid_fire_blitz"
+            ? "⚡ RAPID-FIRE BLITZ RECAP"
+            : "OFFICIAL ANSWER";
       }
       $("answer-text").textContent = q.answer || "";
 
@@ -4347,14 +4460,76 @@
         ffBox.classList.add("hidden");
       }
 
-      // Closest-guess evaluation
+      // Closest-guess & Blitz evaluation
       const evalEl = $("closest-eval-table");
+      const blitzRecapEl = $("blitz-recap-list");
       const stdScoring = $("standard-scoring-actions");
       const timeoutScoring = $("timeout-scoring-actions");
       const autoScoring = $("auto-graded-scoring-actions");
       const cgScoring = $("closest-scoring-actions");
+      const blitzScoring = $("blitz-scoring-actions");
 
-      if (state.autoScored && autoScoring) {
+      if (q.question_type === "rapid_fire_blitz" && q.blitz && blitzRecapEl && blitzScoring) {
+        evalEl.classList.add("hidden");
+        stdScoring.classList.add("hidden");
+        if (timeoutScoring) timeoutScoring.classList.add("hidden");
+        if (autoScoring) autoScoring.classList.add("hidden");
+        cgScoring.classList.add("hidden");
+        blitzScoring.classList.remove("hidden");
+        blitzRecapEl.classList.remove("hidden");
+
+        const b = q.blitz;
+        if (state.blitzRecapQid !== q.id || state.blitzRecapFlags.length !== b.total_prompts) {
+          state.blitzRecapQid = q.id;
+          state.blitzRecapFlags = Array.from(
+            { length: b.total_prompts },
+            (_, i) => b.results?.[i] === "hit"
+          );
+        }
+
+        const renderBlitzRecap = () => {
+          const hits = state.blitzRecapFlags.filter(Boolean).length;
+          const totalPts = hits * (b.points_per_hit || 4);
+          $("answer-text").textContent = `${hits} of ${b.total_prompts} Correct • +${totalPts} pts`;
+          if ($("badge-points")) $("badge-points").textContent = `+${totalPts} pts`;
+          if ($("btn-blitz-confirm")) {
+            $("btn-blitz-confirm").innerHTML = `⚡ Award Blitz Score (+${totalPts} pts) <span class="kbd">Enter</span>`;
+          }
+          blitzRecapEl.innerHTML = "";
+          (b.prompts || []).forEach((promptTxt, i) => {
+            const ansTxt = b.answers?.[i] || "";
+            const isHit = Boolean(state.blitzRecapFlags[i]);
+            const rawOutcome = b.results?.[i] || "timeout";
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = `blitz-recap-row ${isHit ? "is-hit" : "is-miss"}`;
+            row.title = "Click to toggle Hit / Miss before locking in score";
+            row.innerHTML = `
+              <span class="blitz-recap-idx">${i + 1}</span>
+              <span class="blitz-recap-qa">
+                <span class="blitz-recap-q">${escapeHtml(promptTxt)}</span>
+                <span class="blitz-recap-a">${escapeHtml(ansTxt)}</span>
+              </span>
+              <span class="blitz-recap-pill ${isHit ? "is-hit" : "is-miss"}">${
+                isHit
+                  ? `✓ +${b.points_per_hit}`
+                  : rawOutcome === "timeout"
+                  ? "⏱️ 0"
+                  : "✗ 0"
+              }</span>
+            `;
+            row.addEventListener("click", () => {
+              audio.playSfx("button_click");
+              state.blitzRecapFlags[i] = !state.blitzRecapFlags[i];
+              renderBlitzRecap();
+            });
+            blitzRecapEl.appendChild(row);
+          });
+        };
+        renderBlitzRecap();
+      } else if (state.autoScored && autoScoring) {
+        if (blitzRecapEl) blitzRecapEl.classList.add("hidden");
+        if (blitzScoring) blitzScoring.classList.add("hidden");
         stdScoring.classList.add("hidden");
         if (timeoutScoring) timeoutScoring.classList.add("hidden");
         cgScoring.classList.add("hidden");
@@ -4386,6 +4561,8 @@
           evalEl.classList.add("hidden");
         }
       } else if (q.question_type === "closest_guess") {
+        if (blitzRecapEl) blitzRecapEl.classList.add("hidden");
+        if (blitzScoring) blitzScoring.classList.add("hidden");
         stdScoring.classList.add("hidden");
         if (timeoutScoring) timeoutScoring.classList.add("hidden");
         if (autoScoring) autoScoring.classList.add("hidden");
@@ -4430,6 +4607,8 @@
         });
       } else {
         evalEl.classList.add("hidden");
+        if (blitzRecapEl) blitzRecapEl.classList.add("hidden");
+        if (blitzScoring) blitzScoring.classList.add("hidden");
         cgScoring.classList.add("hidden");
         if (autoScoring) autoScoring.classList.add("hidden");
         if (state.timedOutReveal && timeoutScoring) {
@@ -4504,6 +4683,61 @@
       },
       ["btn-next-clue"]
     );
+  }
+
+  async function handleBlitzRevealPrompt() {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    if (state.game.question?.question_type !== "rapid_fire_blitz") return;
+    return runSingleFlight("blitzStep", async () => {
+      audio.playSfx("button_click");
+      if (state.timer.intervalId && !state.timer.paused) {
+        state.timer.paused = true;
+        renderTimerRing();
+      }
+      try {
+        const res = await apiJson("/api/game/blitz/reveal", { method: "POST" });
+        state.game = res.state;
+        renderPlayingScreen(false);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  async function handleBlitzGrade(gotIt, passed = false) {
+    if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    if (state.game.question?.question_type !== "rapid_fire_blitz") return;
+    return runSingleFlight("blitzStep", async () => {
+      audio.playSfx(gotIt ? "correct" : "wrong", { gain: gotIt ? 0.95 : 0.75 });
+      try {
+        const res = await apiJson("/api/game/blitz/grade", {
+          method: "POST",
+          body: JSON.stringify({ got_it: Boolean(gotIt), passed: Boolean(passed) }),
+        });
+        state.game = res.state;
+        const q = res.state.question;
+        if (res.completed) {
+          stopTimer();
+          audio.stopMusic();
+          audio.stopTts();
+          applyGameState(res.state);
+          const readFacts = state.config?.settings?.read_fun_facts ?? true;
+          const summary = `Blitz complete! ${res.hits} out of ${res.total_prompts} for ${res.total_points} points.`;
+          audio.speak(readFacts && q?.fun_fact ? `${summary} ${q.fun_fact}` : summary);
+        } else {
+          renderPlayingScreen(false);
+          if (state.timer.intervalId && state.timer.paused) {
+            state.timer.paused = false;
+            renderTimerRing();
+          }
+          if (q?.blitz?.prompts?.[q.blitz.current_index]) {
+            audio.speak(q.blitz.prompts[q.blitz.current_index]);
+          }
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
   }
 
   function handleMcPick(idx, originEl = null) {
@@ -4679,8 +4913,12 @@
       }
       if (q) {
         const readFacts = state.config?.settings?.read_fun_facts ?? true;
-        const spokenAnswer =
-          q.question_type === "two_truths_lie" ? `The lie was: ${q.answer}` : q.answer;
+        let spokenAnswer = q.answer;
+        if (q.question_type === "two_truths_lie") {
+          spokenAnswer = `The lie was: ${q.answer}`;
+        } else if (q.question_type === "rapid_fire_blitz" && q.blitz) {
+          spokenAnswer = `Time's up! You got ${q.blitz.hits} out of ${q.blitz.total_prompts} for ${q.blitz.total_points} points.`;
+        }
         const speech = readFacts && q.fun_fact ? `${spokenAnswer}. ${q.fun_fact}` : spokenAnswer;
         if (state.autoScored) {
           const winIndices =
@@ -4737,7 +4975,7 @@
     }
   }
 
-  async function handleScore(correct, winnerIndices = null, originEl = null) {
+  async function handleScore(correct, winnerIndices = null, originEl = null, blitzHits = null) {
     if (
       !state.game ||
       state.game.phase !== "playing" ||
@@ -4755,7 +4993,9 @@
 
     const fallbackBtn =
       originEl ||
-      (state.game.question?.question_type === "closest_guess"
+      (state.game.question?.question_type === "rapid_fire_blitz"
+        ? $("btn-blitz-confirm")
+        : state.game.question?.question_type === "closest_guess"
         ? $(correct ? "btn-closest-confirm" : "btn-closest-none")
         : !$("timeout-scoring-actions")?.classList.contains("hidden")
         ? $(correct ? "btn-give-it-to-them" : "btn-confirm-timeout-zero")
@@ -4794,9 +5034,13 @@
         : state.game.teams?.[scoringTeamIdx]?.name || "";
 
     try {
+      const scoreBody = { correct, winner_indices: winnerIndices };
+      if (typeof blitzHits === "number") {
+        scoreBody.blitz_hits = blitzHits;
+      }
       const res = await apiJson("/api/game/score", {
         method: "POST",
-        body: JSON.stringify({ correct, winner_indices: winnerIndices }),
+        body: JSON.stringify(scoreBody),
       });
       const fb = res.feedback || {};
       const scoredAt = Date.now();
@@ -6885,6 +7129,13 @@
       handleScore(true, picks, e.currentTarget);
     });
     $("btn-closest-none").addEventListener("click", (e) => handleScore(false, [], e.currentTarget));
+    $("btn-blitz-confirm")?.addEventListener("click", (e) => {
+      const hits = state.blitzRecapFlags.filter(Boolean).length;
+      handleScore(hits > 0, null, e.currentTarget, hits);
+    });
+    $("btn-google-check-blitz")?.addEventListener("click", () =>
+      openGoogleFactCheck(state.game?.question?.question)
+    );
 
     // Final Round
     if ($("btn-toggle-wager-mask")) {
@@ -7008,8 +7259,26 @@
       } else if (key === "f") {
         $("btn-fullscreen").click();
       } else if (state.game?.phase === "playing") {
+        const isBlitzTurn = state.game.question?.question_type === "rapid_fire_blitz";
         if (!state.game.revealed) {
-          if (e.key === "Enter" || e.key === " ") {
+          if (isBlitzTurn) {
+            const promptShown = Boolean(state.game.question?.blitz?.prompt_revealed);
+            if (!promptShown && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              handleBlitzRevealPrompt();
+            } else if (promptShown && (key === "y" || e.key === "Enter")) {
+              e.preventDefault();
+              handleBlitzGrade(true, false);
+            } else if (promptShown && key === "n") {
+              handleBlitzGrade(false, false);
+            } else if (!promptShown && key === "x") {
+              handleBlitzGrade(false, true);
+            } else if (key === "r") {
+              $("btn-replay-tts").click();
+            } else if (key === "p") {
+              toggleTimerPause();
+            }
+          } else if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             handleRevealAnswer();
           } else if (
@@ -7038,12 +7307,20 @@
             toggleTimerPause();
           }
         } else {
-          if (state.autoScored && (e.key === "Enter" || e.key === " ")) {
+          if (isBlitzTurn && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            $("btn-blitz-confirm")?.click();
+          } else if (state.autoScored && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
             advanceAfterAutoScore();
-          } else if (!state.autoScored && key === "y" && state.game.question?.question_type !== "closest_guess") {
+          } else if (
+            !state.autoScored &&
+            !isBlitzTurn &&
+            key === "y" &&
+            state.game.question?.question_type !== "closest_guess"
+          ) {
             handleScore(true);
-          } else if (!state.autoScored && key === "n") {
+          } else if (!state.autoScored && !isBlitzTurn && key === "n") {
             if (state.game.question?.question_type === "closest_guess") {
               handleScore(false, []);
             } else {

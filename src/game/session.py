@@ -30,6 +30,12 @@ THREE_CLUE_LADDER: dict[str, tuple[int, int, int]] = {
     "Hard": (20, 14, 7),
 }
 
+BLITZ_POINTS_PER_HIT: dict[str, int] = {
+    "Easy": 3,
+    "Medium": 4,
+    "Hard": 5,
+}
+
 
 @dataclass
 class TeamState:
@@ -87,6 +93,9 @@ class GameSession:
         self.question_cursor: int = 0
         self.revealed: bool = False
         self.clues_revealed: int = 1
+        self.blitz_index: int = 0
+        self.blitz_prompt_revealed: bool = False
+        self.blitz_results: list[str] = []
         self.closest_guesses: dict[int, float] = {}
         self.closest_evaluation: Optional[dict[str, Any]] = None
 
@@ -122,6 +131,9 @@ class GameSession:
         self.question_cursor = 0
         self.revealed = False
         self.clues_revealed = 1
+        self.blitz_index = 0
+        self.blitz_prompt_revealed = False
+        self.blitz_results = []
         self.closest_guesses = {}
         self.closest_evaluation = None
         self._session_seen_fps = SessionQuestionGuard()
@@ -151,6 +163,12 @@ class GameSession:
         # Keep Head-to-Head around ~12-15% of regular turns (at least 1 in mixed mode)
         return max(1, int(total_turns * 0.15 + 0.3))
 
+    def _max_blitz_count(self) -> int:
+        if self.format_mode != "mixed":
+            return 0
+        total_turns = max(1, self.num_rounds * max(1, len(self.teams)))
+        return max(1, int(total_turns * 0.15 + 0.3))
+
     def _accept_unique_questions(
         self,
         questions: Sequence[TriviaQuestion],
@@ -164,16 +182,28 @@ class GameSession:
         has_non_cg_option = any(q.question_type != "closest_guess" for q in questions) or bool(
             self.regular_questions
         )
+        max_blitz = 0 if is_final else self._max_blitz_count()
+        current_blitz = sum(
+            1 for rq in self.regular_questions if rq.question_type == "rapid_fire_blitz"
+        )
+        has_non_blitz_option = any(
+            q.question_type != "rapid_fire_blitz" for q in questions
+        ) or bool(self.regular_questions)
 
         accepted: list[TriviaQuestion] = []
         for q in questions:
             if not is_final and q.question_type == "closest_guess":
                 if current_cg >= max_cg and has_non_cg_option:
                     continue
+            if not is_final and q.question_type == "rapid_fire_blitz":
+                if current_blitz >= max_blitz and has_non_blitz_option:
+                    continue
             if q.id in self._session_seen_fps.question_ids:
                 accepted.append(q)
                 if not is_final and q.question_type == "closest_guess":
                     current_cg += 1
+                elif not is_final and q.question_type == "rapid_fire_blitz":
+                    current_blitz += 1
                 continue
             is_dup, _reason, sig = self._session_seen_fps.check(q)
             if not is_dup:
@@ -181,20 +211,31 @@ class GameSession:
                 accepted.append(q)
                 if not is_final and q.question_type == "closest_guess":
                     current_cg += 1
+                elif not is_final and q.question_type == "rapid_fire_blitz":
+                    current_blitz += 1
         return accepted
 
-    def _space_unplayed_closest_guess(self, start_idx: int) -> None:
-        """Ensure unplayed Head-to-Head questions don't open Turn 1 or cluster back-to-back."""
+    def _space_unplayed_type(self, q_type: str, start_idx: int) -> None:
+        """Ensure unplayed special-format turns don't open Turn 1 or cluster back-to-back."""
         n = len(self.regular_questions)
         if start_idx >= n:
             return
 
-        # Keep Turn 1 (index 0) as a regular team turn when a non-Head-to-Head question is available
-        if start_idx == 0 and n > 1 and self.regular_questions[0].question_type == "closest_guess":
+        if start_idx == 0 and n > 1 and self.regular_questions[0].question_type == q_type:
             swap_idx = next(
-                (i for i in range(1, n) if self.regular_questions[i].question_type != "closest_guess"),
+                (
+                    i
+                    for i in range(1, n)
+                    if self.regular_questions[i].question_type
+                    not in ("closest_guess", "rapid_fire_blitz")
+                ),
                 None,
             )
+            if swap_idx is None:
+                swap_idx = next(
+                    (i for i in range(1, n) if self.regular_questions[i].question_type != q_type),
+                    None,
+                )
             if swap_idx is not None:
                 self.regular_questions[0], self.regular_questions[swap_idx] = (
                     self.regular_questions[swap_idx],
@@ -202,21 +243,20 @@ class GameSession:
                 )
 
         min_gap = max(3, len(self.teams) + 1)
-        last_cg_idx: Optional[int] = None
+        last_idx: Optional[int] = None
         for i in range(0, start_idx):
-            if self.regular_questions[i].question_type == "closest_guess":
-                last_cg_idx = i
+            if self.regular_questions[i].question_type == q_type:
+                last_idx = i
 
         i = max(0, start_idx)
         while i < n:
-            if self.regular_questions[i].question_type == "closest_guess":
-                if last_cg_idx is not None and (i - last_cg_idx) <= min_gap:
-                    # Find a non-closest_guess question further down to push this Head-to-Head later
+            if self.regular_questions[i].question_type == q_type:
+                if last_idx is not None and (i - last_idx) <= min_gap:
                     target = next(
                         (
                             j
-                            for j in range(min(n - 1, last_cg_idx + min_gap + 1), n)
-                            if self.regular_questions[j].question_type != "closest_guess"
+                            for j in range(min(n - 1, last_idx + min_gap + 1), n)
+                            if self.regular_questions[j].question_type != q_type
                         ),
                         None,
                     )
@@ -225,16 +265,21 @@ class GameSession:
                             (
                                 j
                                 for j in range(i + 1, n)
-                                if self.regular_questions[j].question_type != "closest_guess"
+                                if self.regular_questions[j].question_type != q_type
                             ),
                             None,
                         )
                     if target is not None and target > i:
-                        cg_item = self.regular_questions.pop(i)
-                        self.regular_questions.insert(target, cg_item)
+                        item = self.regular_questions.pop(i)
+                        self.regular_questions.insert(target, item)
                         continue
-                last_cg_idx = i
+                last_idx = i
             i += 1
+
+    def _space_unplayed_closest_guess(self, start_idx: int) -> None:
+        """Ensure unplayed Head-to-Head and Rapid-Fire Blitz turns stay well-spaced."""
+        self._space_unplayed_type("closest_guess", start_idx)
+        self._space_unplayed_type("rapid_fire_blitz", start_idx)
 
     def _record_displayed_question(self, q: Optional[TriviaQuestion]) -> None:
         if not q or q.source == "default" or q.id in self._recorded_question_ids:
@@ -428,12 +473,23 @@ class GameSession:
         idx = max(0, min(len(ladder) - 1, clue_count - 1))
         return ladder[idx]
 
+    def _blitz_points_per_hit(self, difficulty: str) -> int:
+        return BLITZ_POINTS_PER_HIT.get(difficulty, 4)
+
+    def _blitz_hits(self) -> int:
+        return sum(1 for r in self.blitz_results if r == "hit")
+
     def current_question_points(self) -> int:
         q = self.current_question
         if not q:
             return 10
         if q.question_type == "three_clue":
             return self._three_clue_points(q.difficulty, self.clues_revealed)
+        if q.question_type == "rapid_fire_blitz":
+            per_hit = self._blitz_points_per_hit(q.difficulty)
+            if self.revealed:
+                return self._blitz_hits() * per_hit
+            return len(q.clues) * per_hit
         base_map = {"Easy": 10, "Medium": 15, "Hard": 20}
         return base_map.get(q.difficulty, 15)
 
@@ -459,6 +515,53 @@ class GameSession:
         new_clue = q.clues[self.clues_revealed - 1]
         return self.to_client_state(), new_clue
 
+    def reveal_blitz_prompt(self) -> tuple[dict[str, Any], str]:
+        """Reveal the answer for the currently active Rapid-Fire Blitz prompt."""
+        if self.phase != "playing" or self.revealed:
+            raise ValueError("Cannot reveal blitz prompt in current state.")
+        q = self.current_question
+        if not q or q.question_type != "rapid_fire_blitz":
+            raise ValueError("Current question is not a Rapid-Fire Blitz round.")
+        if not (0 <= self.blitz_index < len(q.clues) and self.blitz_index < len(q.choices)):
+            raise ValueError("No active blitz prompt remaining.")
+        self.blitz_prompt_revealed = True
+        return self.to_client_state(), q.choices[self.blitz_index]
+
+    def grade_blitz_prompt(
+        self,
+        *,
+        got_it: bool,
+        passed: bool = False,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Record hit/miss/pass for the active blitz prompt and advance to the next prompt."""
+        if self.phase != "playing" or self.revealed:
+            raise ValueError("Cannot grade blitz prompt in current state.")
+        q = self.current_question
+        if not q or q.question_type != "rapid_fire_blitz":
+            raise ValueError("Current question is not a Rapid-Fire Blitz round.")
+        if not (0 <= self.blitz_index < len(q.clues)):
+            raise ValueError("No active blitz prompt remaining.")
+
+        outcome = "hit" if got_it else ("pass" if passed else "miss")
+        self.blitz_results.append(outcome)
+        self.blitz_index += 1
+        self.blitz_prompt_revealed = False
+
+        if self.blitz_index >= len(q.clues):
+            self.revealed = True
+
+        per_hit = self._blitz_points_per_hit(q.difficulty)
+        hits = self._blitz_hits()
+        meta = {
+            "outcome": outcome,
+            "completed": self.revealed,
+            "hit_points": per_hit if got_it else 0,
+            "hits": hits,
+            "total_points": hits * per_hit,
+            "total_prompts": len(q.clues),
+        }
+        return self.to_client_state(), meta
+
     def reveal_answer(
         self, guesses: Optional[dict[int, float]] = None
     ) -> dict[str, Any]:
@@ -471,6 +574,12 @@ class GameSession:
 
         self.closest_guesses = {}
         self.closest_evaluation = None
+
+        if q.question_type == "rapid_fire_blitz":
+            while len(self.blitz_results) < len(q.clues):
+                self.blitz_results.append("timeout")
+            self.blitz_index = len(q.clues)
+            self.blitz_prompt_revealed = False
 
         if q.question_type == "closest_guess" and guesses and q.numeric_answer is not None:
             parsed: dict[int, float] = {}
@@ -512,6 +621,7 @@ class GameSession:
         *,
         correct: bool,
         winner_indices: Optional[list[int]] = None,
+        blitz_hits: Optional[int] = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Apply scoring for the revealed question and advance to the next turn."""
         if self.phase != "playing":
@@ -528,6 +638,9 @@ class GameSession:
             "current_team_idx": prev_team_idx,
             "question_cursor": self.question_cursor,
             "clues_revealed": self.clues_revealed,
+            "blitz_index": self.blitz_index,
+            "blitz_prompt_revealed": self.blitz_prompt_revealed,
+            "blitz_results": list(self.blitz_results),
             "closest_guesses": dict(self.closest_guesses),
             "closest_evaluation": copy.deepcopy(self.closest_evaluation),
             "question_id": q.id,
@@ -572,6 +685,25 @@ class GameSession:
                 for idx in all_team_indices:
                     self.teams[idx].attempted_count += 1
                     self.teams[idx].streak = 0
+        elif q.question_type == "rapid_fire_blitz":
+            team = self.teams[self.current_team_idx]
+            team.attempted_count += 1
+            total_prompts = len(q.clues)
+            if blitz_hits is not None:
+                hits = max(0, min(total_prompts, int(blitz_hits)))
+            else:
+                hits = self._blitz_hits()
+            per_hit = self._blitz_points_per_hit(q.difficulty)
+            points_awarded = hits * per_hit
+            is_correct_feedback = hits > 0
+            if hits > 0:
+                team.score += points_awarded
+                team.correct_count += 1
+                team.streak += 1
+                team.best_streak = max(team.best_streak, team.streak)
+                streak_milestone = team.streak >= 3
+            else:
+                team.streak = 0
         else:
             team = self.teams[self.current_team_idx]
             team.attempted_count += 1
@@ -649,6 +781,9 @@ class GameSession:
         self.current_team_idx = snap["current_team_idx"]
         self.question_cursor = snap["question_cursor"]
         self.clues_revealed = snap["clues_revealed"]
+        self.blitz_index = snap.get("blitz_index", 0)
+        self.blitz_prompt_revealed = snap.get("blitz_prompt_revealed", False)
+        self.blitz_results = list(snap.get("blitz_results", []))
         self.closest_guesses = dict(snap["closest_guesses"])
         self.closest_evaluation = copy.deepcopy(snap["closest_evaluation"])
         self.revealed = True
@@ -662,6 +797,9 @@ class GameSession:
         self.question_cursor += 1
         self.revealed = False
         self.clues_revealed = 1
+        self.blitz_index = 0
+        self.blitz_prompt_revealed = False
+        self.blitz_results = []
         self.closest_guesses = {}
         self.closest_evaluation = None
 
@@ -717,23 +855,50 @@ class GameSession:
         q = self.current_question
         if not q:
             return None
+        is_blitz = q.question_type == "rapid_fire_blitz"
         payload: dict[str, Any] = {
             "id": q.id,
             "question_type": q.question_type,
             "category": q.category,
             "difficulty": q.difficulty,
             "question": q.question,
-            "clues": list(q.clues) if self.revealed else list(q.clues[: self.clues_revealed]),
+            "clues": (
+                []
+                if is_blitz
+                else (list(q.clues) if self.revealed else list(q.clues[: self.clues_revealed]))
+            ),
             "clues_revealed": self.clues_revealed,
-            "clues_total": len(q.clues),
+            "clues_total": 0 if is_blitz else len(q.clues),
             "next_clue_points": self.next_clue_points(),
-            "choices": list(q.choices),
+            "choices": [] if is_blitz else list(q.choices),
             "unit": q.unit,
             "current_points": self.current_question_points(),
             "source": q.source,
             "model_used": q.model_used,
             "grounded": q.grounded,
         }
+        if is_blitz:
+            per_hit = self._blitz_points_per_hit(q.difficulty)
+            hits = self._blitz_hits()
+            cur_idx = min(self.blitz_index, len(q.clues))
+            cur_answer = (
+                q.choices[cur_idx]
+                if (self.blitz_prompt_revealed and not self.revealed and cur_idx < len(q.choices))
+                else None
+            )
+            payload["blitz"] = {
+                "prompts": list(q.clues),
+                "total_prompts": len(q.clues),
+                "current_index": cur_idx,
+                "prompt_revealed": self.blitz_prompt_revealed,
+                "current_answer": cur_answer,
+                "results": list(self.blitz_results),
+                "points_per_hit": per_hit,
+                "hits": hits,
+                "total_points": hits * per_hit,
+                "max_points": len(q.clues) * per_hit,
+                "answers": list(q.choices) if self.revealed else [],
+            }
         # Strict spoiler protection before reveal
         if self.revealed:
             payload.update(

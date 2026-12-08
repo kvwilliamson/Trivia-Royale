@@ -2699,6 +2699,220 @@ html, body {
   border: 1px solid rgba(34, 197, 94, 0.45);
 }
 
+/* --- RAPID-FIRE BLITZ --- */
+.blitz-panel {
+  max-width: 1080px;
+  width: 96%;
+  margin: 0 auto 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.blitz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.blitz-pips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blitz-pip {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.72);
+  transition: all 0.16s;
+}
+
+.blitz-pip.pip-active {
+  border-color: var(--gold);
+  background: rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+  transform: scale(1.1);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+}
+
+.blitz-pip.pip-hit {
+  border-color: var(--emerald);
+  background: rgba(34, 197, 94, 0.25);
+  color: #86efac;
+}
+
+.blitz-pip.pip-miss {
+  border-color: rgba(239, 68, 68, 0.65);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.blitz-live-tally {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.blitz-prompt-card {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(56, 189, 248, 0.1));
+  border: 2px solid rgba(251, 191, 36, 0.42);
+  border-radius: 18px;
+  padding: 24px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.blitz-prompt-kicker {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fde68a;
+  text-transform: uppercase;
+}
+
+.blitz-prompt-text {
+  font-size: clamp(1.55rem, 2.7vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-main);
+}
+
+.blitz-answer-reveal {
+  margin-top: 6px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  align-self: center;
+  animation: fadeIn 0.18s ease;
+}
+
+.blitz-answer-label {
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #86efac;
+}
+
+.blitz-answer-value {
+  font-size: clamp(1.3rem, 2.1vw, 1.85rem);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.blitz-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.blitz-recap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 auto 18px;
+  max-width: 980px;
+  width: 100%;
+}
+
+.blitz-recap-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.blitz-recap-row:hover {
+  border-color: var(--sapphire);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.blitz-recap-row.is-hit {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.blitz-recap-idx {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.blitz-recap-qa {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blitz-recap-q {
+  font-size: 0.98rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.blitz-recap-a {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.blitz-recap-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.blitz-recap-pill.is-hit {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.55);
+}
+
+.blitz-recap-pill.is-miss {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
 /* --- 3-CLUE PROGRESSIVE --- */
 .clues-stack {
   max-width: 840px;

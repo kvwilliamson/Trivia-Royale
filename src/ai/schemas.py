@@ -17,6 +17,7 @@ class QuestionType(str, Enum):
     THREE_CLUE = "three_clue"
     CLOSEST_GUESS = "closest_guess"
     TWO_TRUTHS_LIE = "two_truths_lie"
+    RAPID_FIRE_BLITZ = "rapid_fire_blitz"
 
 
 DifficultyLevel = Literal["Easy", "Medium", "Hard"]
@@ -26,7 +27,12 @@ class LLMQuestionItem(BaseModel):
     """Flat structured output schema compatible with Gemini response_schema & JSON mode."""
 
     question_type: Literal[
-        "standard", "multiple_choice", "three_clue", "closest_guess", "two_truths_lie"
+        "standard",
+        "multiple_choice",
+        "three_clue",
+        "closest_guess",
+        "two_truths_lie",
+        "rapid_fire_blitz",
     ] = "standard"
     category: str = "General Knowledge"
     difficulty: DifficultyLevel = "Medium"
@@ -91,6 +97,10 @@ def normalize_question(
     """
     question_text = _clean_text(item.question)
     answer_text = _clean_text(item.answer)
+    if item.question_type == "rapid_fire_blitz" and not answer_text:
+        clean_ch = [_clean_text(c) for c in item.choices if _clean_text(c)]
+        if clean_ch:
+            answer_text = " • ".join(clean_ch[:6])
     if not question_text or not answer_text:
         return None
 
@@ -186,6 +196,30 @@ def normalize_question(
                 choices = []
         else:
             q_type = "standard"
+            choices = []
+
+    elif q_type == "rapid_fire_blitz":
+        paired_prompts: list[str] = []
+        paired_answers: list[str] = []
+        seen_prompts: set[str] = set()
+        for prompt_txt, ans_txt in zip(clues, choices):
+            p_low = prompt_txt.lower()
+            if prompt_txt and ans_txt and p_low not in seen_prompts:
+                seen_prompts.add(p_low)
+                paired_prompts.append(prompt_txt)
+                paired_answers.append(ans_txt)
+            if len(paired_prompts) >= 6:
+                break
+        if len(paired_prompts) >= 4:
+            clues = paired_prompts
+            choices = paired_answers
+            if not answer_text or answer_text.lower() in ("n/a", "none", "blitz"):
+                answer_text = " • ".join(paired_answers)
+            numeric_answer = None
+            unit = None
+        else:
+            q_type = "standard"
+            clues = []
             choices = []
 
     elif q_type == "closest_guess":

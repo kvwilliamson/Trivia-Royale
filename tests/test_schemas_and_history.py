@@ -121,6 +121,48 @@ def test_normalize_two_truths_lie_and_dedup_header_safety():
     assert bad.choices == []
 
 
+def test_normalize_rapid_fire_blitz_and_malformed_downgrade():
+    item = LLMQuestionItem(
+        question_type="rapid_fire_blitz",
+        category="The Color Yellow",
+        difficulty="Easy",
+        question="Lightning Round: The Color Yellow!",
+        clues=[
+            "Yellow fruit monkeys love?",
+            "Yellow cartoon family from Springfield?",
+            "True or False: Yellow and blue make purple.",
+            "Tall yellow flower that tracks the sun?",
+            "Yellow taxi color in New York City?",
+            "Yellow gemstone associated with November?",
+        ],
+        choices=["Banana", "The Simpsons", "False", "Sunflower", "Yellow", "Topaz"],
+        answer="",  # Synthesized automatically if omitted
+        fun_fact="Yellow is the most visible color from a distance.",
+    )
+    norm = normalize_question(item)
+    assert norm is not None
+    assert norm.question_type == "rapid_fire_blitz"
+    assert len(norm.clues) == 6
+    assert len(norm.choices) == 6
+    assert "Banana" in norm.answer
+
+    # Too few prompts (< 4) downgrades cleanly to standard
+    bad_item = LLMQuestionItem(
+        question_type="rapid_fire_blitz",
+        category="The Color Yellow",
+        difficulty="Easy",
+        question="Lightning Round: Yellow!",
+        clues=["Yellow fruit?", "Yellow flower?"],
+        choices=["Banana", "Sunflower"],
+        answer="Banana • Sunflower",
+    )
+    bad = normalize_question(bad_item)
+    assert bad is not None
+    assert bad.question_type == "standard"
+    assert bad.clues == []
+    assert bad.choices == []
+
+
 def test_normalize_closest_guess_parses_numeric_or_downgrades():
     good_item = LLMQuestionItem(
         question_type="closest_guess",

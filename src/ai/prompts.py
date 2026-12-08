@@ -18,7 +18,8 @@ def _build_difficulty_clause(difficulties: Sequence[str]) -> str:
             "Use famous household-name subjects (blockbuster movies, iconic songs, famous landmarks, everyday pop culture, well-known history/animals). "
             "Keep `Easy` questions SHORT, DIRECT, and CLEAR (1 crisp sentence, ideally 10-18 words—NEVER a dense 35-word paragraph stuffed with obscure names, dates, flight numbers, or trivia footnotes). "
             "For `Easy` `three_clue` questions, the answer must be a widely recognized household name and every clue should be short, plain-English, and recognizable. "
-            "For `Easy` `two_truths_lie` questions, pair two clear well-known facts with one playful, clearly fishy fabrication."
+            "For `Easy` `two_truths_lie` questions, pair two clear well-known facts with one playful, clearly fishy fabrication. "
+            "For `Easy` `rapid_fire_blitz` rounds, write 6 super-snappy, everyday 4-to-10-word prompts with unmistakable 1-to-2-word answers."
         )
     if "Medium" in chosen:
         lines.append(
@@ -57,7 +58,7 @@ def build_generation_prompt(
         "DISTINCT CONCEPT RULE: Every question in the batch MUST cover a completely distinct person, work, landmark, "
         "event, organism, or statistic. NEVER ask two questions about the same subject—even if worded differently, "
         "measured in different units, asked from the reverse angle, or placed in a different format (`standard`, "
-        "`multiple_choice`, `three_clue`, `two_truths_lie`, `closest_guess`). "
+        "`multiple_choice`, `three_clue`, `two_truths_lie`, `rapid_fire_blitz`, `closest_guess`). "
         "ANTI-CLICHÉ RULE: Avoid the handful of most overused stock trivia clichés (the capital of Australia, "
         "the chemical symbol for gold Au, the painter of the Mona Lisa, 'mitochondria is the powerhouse of the cell', or the year the Titanic sank). "
         "FOREIGN SPELLING RULE: Always preserve authentic native accents and diacritics on French and other foreign words, names, and titles "
@@ -89,14 +90,20 @@ def build_generation_prompt(
             if max_cg == 1
             else "do NOT include `closest_guess` in this tiny batch unless count >= 4"
         )
+        blitz_note = (
+            "include AT MOST 1 `rapid_fire_blitz` round in this batch"
+            if count >= 4
+            else "do NOT include `rapid_fire_blitz` in this tiny batch unless count >= 4"
+        )
         format_clause = (
             f"Generate EXACTLY {count} distinct trivia questions across the requested categories and difficulties, "
             "mixing formats across the batch approximately as:\n"
-            "- ~35-40% `standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).\n"
-            "- ~18-20% `multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.\n"
-            "- ~15-18% `three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).\n"
-            "- ~15% `two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth).\n"
-            f"- ~12-15% `closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
+            "- ~30-35% `standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).\n"
+            "- ~16-18% `multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.\n"
+            "- ~14-16% `three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).\n"
+            "- ~14-15% `two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth).\n"
+            f"- ~12% `rapid_fire_blitz` ({blitz_note}): a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme.\n"
+            f"- ~12% `closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
             "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
         )
     else:

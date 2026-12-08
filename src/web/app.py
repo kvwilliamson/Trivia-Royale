@@ -118,6 +118,12 @@ class RevealRequest(BaseModel):
 class ScoreRequest(BaseModel):
     correct: bool
     winner_indices: Optional[list[int]] = None
+    blitz_hits: Optional[int] = None
+
+
+class BlitzGradeRequest(BaseModel):
+    got_it: bool
+    passed: bool = False
 
 
 class AdjustScoreRequest(BaseModel):
@@ -484,12 +490,13 @@ def create_app(
         if not engine or engine == "off":
             return
         q = session.current_question
-        if not q or session.phase != "playing":
+        if not q or session.phase != "playing" or q.question_type == "rapid_fire_blitz":
             return
+        spoken_ans = f"The lie was: {q.answer}" if q.question_type == "two_truths_lie" else q.answer
         speech = (
-            f"{q.answer}. {q.fun_fact}"
+            f"{spoken_ans}. {q.fun_fact}"
             if (cfg.settings.read_fun_facts and q.fun_fact)
-            else q.answer
+            else spoken_ans
         )
         speech = (speech or "").strip()
         if not speech:
@@ -544,6 +551,22 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    @app.post("/api/game/blitz/reveal")
+    async def reveal_blitz_prompt() -> dict[str, Any]:
+        try:
+            state, prompt_answer = session.reveal_blitz_prompt()
+            return {"state": state, "prompt_answer": prompt_answer}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/game/blitz/grade")
+    async def grade_blitz_prompt(req: BlitzGradeRequest) -> dict[str, Any]:
+        try:
+            state, meta = session.grade_blitz_prompt(got_it=req.got_it, passed=req.passed)
+            return {"state": state, **meta}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     @app.post("/api/game/reveal")
     async def reveal_answer(req: Optional[RevealRequest] = None) -> dict[str, Any]:
         try:
@@ -556,7 +579,9 @@ def create_app(
     async def score_question(req: ScoreRequest) -> dict[str, Any]:
         try:
             state, feedback = await session.score_question(
-                correct=req.correct, winner_indices=req.winner_indices
+                correct=req.correct,
+                winner_indices=req.winner_indices,
+                blitz_hits=req.blitz_hits,
             )
             _prewarm_current_answer_tts()
             return {"state": state, "feedback": feedback}
