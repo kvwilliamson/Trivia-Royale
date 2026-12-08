@@ -16,6 +16,7 @@ class QuestionType(str, Enum):
     MULTIPLE_CHOICE = "multiple_choice"
     THREE_CLUE = "three_clue"
     CLOSEST_GUESS = "closest_guess"
+    TWO_TRUTHS_LIE = "two_truths_lie"
 
 
 DifficultyLevel = Literal["Easy", "Medium", "Hard"]
@@ -24,7 +25,9 @@ DifficultyLevel = Literal["Easy", "Medium", "Hard"]
 class LLMQuestionItem(BaseModel):
     """Flat structured output schema compatible with Gemini response_schema & JSON mode."""
 
-    question_type: Literal["standard", "multiple_choice", "three_clue", "closest_guess"] = "standard"
+    question_type: Literal[
+        "standard", "multiple_choice", "three_clue", "closest_guess", "two_truths_lie"
+    ] = "standard"
     category: str = "General Knowledge"
     difficulty: DifficultyLevel = "Medium"
     question: str
@@ -146,6 +149,44 @@ def normalize_question(
         else:
             q_type = "standard"
             clues = []
+
+    elif q_type == "two_truths_lie":
+        unique_statements: list[str] = []
+        seen_lower_ttl: set[str] = set()
+        for stmt in choices:
+            low = stmt.lower()
+            if low not in seen_lower_ttl:
+                seen_lower_ttl.add(low)
+                unique_statements.append(stmt)
+        if len(unique_statements) == 3:
+            matched_lie = next(
+                (s for s in unique_statements if s.lower() == answer_text.lower()),
+                None,
+            )
+            if matched_lie is None:
+                # Allow clean snapping if model returned "1"/"2"/"3" or "A"/"B"/"C"
+                key_idx = {
+                    "1": 0,
+                    "2": 1,
+                    "3": 2,
+                    "a": 0,
+                    "b": 1,
+                    "c": 2,
+                }.get(answer_text.strip().rstrip(".)").lower())
+                if key_idx is not None:
+                    matched_lie = unique_statements[key_idx]
+            if matched_lie is not None:
+                choices = unique_statements
+                answer_text = matched_lie
+                clues = []
+                numeric_answer = None
+                unit = None
+            else:
+                q_type = "standard"
+                choices = []
+        else:
+            q_type = "standard"
+            choices = []
 
     elif q_type == "closest_guess":
         if numeric_answer is None or not math.isfinite(numeric_answer):

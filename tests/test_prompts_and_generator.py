@@ -29,6 +29,7 @@ def test_build_generation_prompt_modes_and_avoid():
     assert "ALLOWED CATEGORIES ONLY" in user_mixed
     assert "multiple_choice" in user_mixed
     assert "three_clue" in user_mixed
+    assert "two_truths_lie" in user_mixed
     assert "closest_guess" in user_mixed
     assert "Neil Armstrong (Apollo 11)" in user_mixed
 

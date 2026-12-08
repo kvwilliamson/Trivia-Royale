@@ -262,16 +262,26 @@ def build_question_signature(
     *,
     category: str = "",
     clues: Sequence[str] = (),
+    choices: Sequence[str] = (),
+    question_type: str = "",
     acceptable_answers: Sequence[str] = (),
     numeric_answer: Optional[float] = None,
     unit: Optional[str] = None,
 ) -> QuestionSignature:
     """Build a QuestionSignature from raw fields or a TriviaQuestion's attributes."""
     clean_clues = [c.strip() for c in (clues or ()) if c and c.strip()]
-    # For 3-clue questions, `question` is often a short header ("Identify this landmark:"),
-    # so clues provide the distinguishing prompt content.
-    full_prompt = f"{question} {' '.join(clean_clues)}".strip() if clean_clues else (question or "")
-    stem_source = " ".join(clean_clues) if clean_clues else (question or "")
+    clean_choices = [c.strip() for c in (choices or ()) if c and c.strip()]
+    # For 3-clue and Two Truths & a Lie questions, `question` is often a short header
+    # ("Identify this landmark:" / "Spot the lie:"), so clues/statements provide the distinguishing content.
+    if clean_clues:
+        full_prompt = f"{question} {' '.join(clean_clues)}".strip()
+        stem_source = " ".join(clean_clues)
+    elif question_type == "two_truths_lie" and clean_choices:
+        full_prompt = f"{question} {' '.join(clean_choices)}".strip()
+        stem_source = " ".join(clean_choices)
+    else:
+        full_prompt = question or ""
+        stem_source = question or ""
 
     raw_q_fp = fingerprint_text(question or "")
     q_fp = fingerprint_text(full_prompt)
@@ -316,6 +326,8 @@ def signature_from_question(q: TriviaQuestion) -> QuestionSignature:
         q.answer,
         category=q.category,
         clues=q.clues,
+        choices=q.choices,
+        question_type=q.question_type,
         acceptable_answers=q.acceptable_answers,
         numeric_answer=q.numeric_answer,
         unit=q.unit,

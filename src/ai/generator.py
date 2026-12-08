@@ -65,8 +65,9 @@ class QuestionGenerator:
                     continue
             else:
                 is_batch_dup, reason, sig = batch_guard.check(q)
+                uses_generic_header = q.question_type in ("three_clue", "two_truths_lie")
                 if is_batch_dup or sig.q_fp in session_seen_fps or (
-                    q.question_type != "three_clue" and sig.raw_q_fp in session_seen_fps
+                    not uses_generic_header and sig.raw_q_fp in session_seen_fps
                 ):
                     logger.debug("Filtered batch near-duplicate (%s): %s", reason, q.question)
                     continue
@@ -81,7 +82,7 @@ class QuestionGenerator:
                 batch_guard.register(q, sig)
                 if sig.q_fp:
                     session_seen_fps.add(sig.q_fp)
-                if q.question_type != "three_clue" and sig.raw_q_fp:
+                if q.question_type not in ("three_clue", "two_truths_lie") and sig.raw_q_fp:
                     session_seen_fps.add(sig.raw_q_fp)
 
             unique.append(q)

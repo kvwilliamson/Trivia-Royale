@@ -59,6 +59,68 @@ def test_normalize_malformed_three_clue_downgrades():
     assert norm.clues == []
 
 
+def test_normalize_two_truths_lie_and_dedup_header_safety():
+    from src.ai.history import are_questions_too_similar, signature_from_question
+
+    item = LLMQuestionItem(
+        question_type="two_truths_lie",
+        category="Rodents",
+        difficulty="Easy",
+        question="Spot the lie:",
+        choices=[
+            "A rodent's front teeth never stop growing.",
+            "Capybaras are the world's largest rodents.",
+            "Squirrels can breathe underwater for ten minutes.",
+        ],
+        answer="squirrels can breathe underwater for ten minutes.",
+        fun_fact="Squirrels can swim, but they cannot breathe underwater.",
+    )
+    norm = normalize_question(item)
+    assert norm is not None
+    assert norm.question_type == "two_truths_lie"
+    assert norm.answer == "Squirrels can breathe underwater for ten minutes."
+    assert len(norm.choices) == 3
+
+    # Numeric/letter index snapping
+    idx_item = LLMQuestionItem(
+        question_type="two_truths_lie",
+        category="Knitting",
+        difficulty="Easy",
+        question="Spot the lie:",
+        choices=[
+            "Wool yarn commonly comes from sheep.",
+            "Knitting was invented by NASA in 1969.",
+            "Knitting typically uses two needles.",
+        ],
+        answer="2",
+    )
+    norm_idx = normalize_question(idx_item)
+    assert norm_idx is not None
+    assert norm_idx.question_type == "two_truths_lie"
+    assert norm_idx.answer == "Knitting was invented by NASA in 1969."
+
+    # Same generic header ("Spot the lie:") with distinct statements must NOT collide
+    is_dup, _ = are_questions_too_similar(
+        signature_from_question(norm),
+        signature_from_question(norm_idx),
+    )
+    assert not is_dup
+
+    # Malformed (only 2 statements) downgrades cleanly to standard
+    bad_item = LLMQuestionItem(
+        question_type="two_truths_lie",
+        category="Rodents",
+        difficulty="Easy",
+        question="Spot the lie:",
+        choices=["Beavers build dams.", "Mice have wings."],
+        answer="Mice have wings.",
+    )
+    bad = normalize_question(bad_item)
+    assert bad is not None
+    assert bad.question_type == "standard"
+    assert bad.choices == []
+
+
 def test_normalize_closest_guess_parses_numeric_or_downgrades():
     good_item = LLMQuestionItem(
         question_type="closest_guess",

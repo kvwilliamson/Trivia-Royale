@@ -2600,6 +2600,105 @@ html, body {
   flex-shrink: 0;
 }
 
+/* --- TWO TRUTHS & A LIE --- */
+.ttl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 1080px;
+  width: 96%;
+  margin: 0 auto 24px;
+}
+
+.ttl-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--border-glass);
+  border-radius: 16px;
+  padding: 16px 22px;
+  color: var(--text-main);
+  font-size: clamp(1.25rem, 1.95vw, 1.7rem);
+  line-height: 1.3;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+
+.ttl-card:hover {
+  border-color: var(--sapphire);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.ttl-card.picked {
+  border-color: var(--gold);
+  background: rgba(251, 191, 36, 0.15);
+}
+
+.ttl-card.truth-reveal {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0.82;
+}
+
+.ttl-card.lie-reveal {
+  border-color: var(--gold);
+  background: rgba(251, 191, 36, 0.2);
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+}
+
+.ttl-card.lie-picked-correct {
+  border-color: var(--emerald);
+  background: rgba(34, 197, 94, 0.22);
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.35);
+}
+
+.ttl-card.truth-picked-wrong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
+}
+
+.ttl-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.ttl-text {
+  flex: 1;
+}
+
+.ttl-verdict-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.ttl-verdict-pill.is-lie {
+  background: rgba(251, 191, 36, 0.25);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+}
+
+.ttl-verdict-pill.is-truth {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+}
+
 /* --- 3-CLUE PROGRESSIVE --- */
 .clues-stack {
   max-width: 840px;

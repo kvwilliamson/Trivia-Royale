@@ -3831,6 +3831,7 @@
       standard: "Standard Q&A",
       multiple_choice: "Multiple Choice",
       three_clue: "3-Clue Progressive",
+      two_truths_lie: "Two Truths & a Lie",
       closest_guess: "Closest Guess",
     }[qType] || "Standard Q&A";
   }
@@ -3859,6 +3860,12 @@
       const letters = ["A", "B", "C", "D"];
       const opts = q.choices.map((c, i) => `${letters[i]}: ${c}`).join(". ");
       return `${qText}${sep}${opts}`;
+    }
+    if (q.question_type === "two_truths_lie" && q.choices?.length) {
+      const stmts = q.choices
+        .map((c, i) => `Statement ${i + 1}: ${c}`)
+        .join(" ");
+      return `${qText}${sep}${stmts}`;
     }
     return qText;
   }
@@ -4032,6 +4039,63 @@
       mcGrid.classList.add("hidden");
     }
 
+    // Two Truths & a Lie
+    const ttlList = $("ttl-choices-list");
+    if (ttlList) {
+      ttlList.innerHTML = "";
+      if (q.question_type === "two_truths_lie" && q.choices?.length) {
+        ttlList.classList.remove("hidden");
+        q.choices.forEach((stmtText, idx) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "ttl-card";
+          const isPicked = state.pickedMcIndex === idx;
+          if (isPicked) card.classList.add("picked");
+
+          const isLie = Boolean(
+            gs.revealed && q.answer && stmtText.toLowerCase() === q.answer.toLowerCase()
+          );
+          if (gs.revealed && q.answer) {
+            if (isLie) {
+              card.classList.add(isPicked ? "lie-picked-correct" : "lie-reveal");
+            } else if (isPicked) {
+              card.classList.add("truth-picked-wrong");
+            } else {
+              card.classList.add("truth-reveal");
+            }
+          }
+
+          const numBadge = document.createElement("span");
+          numBadge.className = "ttl-num";
+          numBadge.textContent = String(idx + 1);
+
+          const body = document.createElement("span");
+          body.className = "ttl-text";
+          body.textContent = stmtText;
+
+          card.appendChild(numBadge);
+          card.appendChild(body);
+
+          if (gs.revealed && q.answer) {
+            const verdict = document.createElement("span");
+            verdict.className = `ttl-verdict-pill ${isLie ? "is-lie" : "is-truth"}`;
+            verdict.textContent = isLie ? "🎭 THE LIE" : "✓ TRUTH";
+            card.appendChild(verdict);
+          }
+
+          if (!gs.revealed) {
+            card.addEventListener("click", (e) => {
+              audio.playSfx("button_click");
+              handleMcPick(idx, e.currentTarget);
+            });
+          }
+          ttlList.appendChild(card);
+        });
+      } else {
+        ttlList.classList.add("hidden");
+      }
+    }
+
     // 3-Clue Progressive
     const cluesEl = $("clues-container");
     cluesEl.innerHTML = "";
@@ -4132,6 +4196,7 @@
           standard: "Standard question.",
           multiple_choice: "Multiple choice.",
           three_clue: "Three-clue question.",
+          two_truths_lie: "Two truths and a lie. Spot the fake!",
         };
         const formatCallout = formatSpokenMap[q.question_type] || "Standard question.";
         const introPool = isFirstTurn ? "firstTurnIntros" : "turnIntros";
@@ -4148,11 +4213,13 @@
           : `Calling ${activeTeamName}...`;
 
         const showMc = !$("mc-choices-grid").classList.contains("hidden");
+        const showTtl = Boolean($("ttl-choices-list") && !$("ttl-choices-list").classList.contains("hidden"));
         const showClues = !$("clues-container").classList.contains("hidden");
         const showCg = !$("closest-guess-inputs").classList.contains("hidden");
 
         $("question-text").textContent = introHeadline;
         $("mc-choices-grid").classList.add("hidden");
+        if ($("ttl-choices-list")) $("ttl-choices-list").classList.add("hidden");
         $("clues-container").classList.add("hidden");
         $("closest-guess-inputs").classList.add("hidden");
         preActions.classList.add("hidden");
@@ -4180,6 +4247,7 @@
               standard: "format_standard",
               multiple_choice: "format_mc",
               three_clue: "format_three_clue",
+              two_truths_lie: "format_three_clue",
             };
             const cueName = formatSfxMap[q.question_type] || "format_standard";
             audio.prefetchTts(introSpeech);
@@ -4209,6 +4277,7 @@
                 }
                 $("question-text").textContent = q.question || "";
                 if (showMc) $("mc-choices-grid").classList.remove("hidden");
+                if (showTtl && $("ttl-choices-list")) $("ttl-choices-list").classList.remove("hidden");
                 if (showClues) $("clues-container").classList.remove("hidden");
                 if (showCg) $("closest-guess-inputs").classList.remove("hidden");
                 preActions.classList.remove("hidden");
@@ -4236,6 +4305,10 @@
       revealPanel.classList.remove("hidden");
       stopTimer();
 
+      if ($("answer-kicker")) {
+        $("answer-kicker").textContent =
+          q.question_type === "two_truths_lie" ? "🎭 THE LIE" : "OFFICIAL ANSWER";
+      }
       $("answer-text").textContent = q.answer || "";
 
       // Acceptable aliases
@@ -4438,8 +4511,12 @@
     const choices = state.game.question?.choices || [];
     if (idx < 0 || idx >= choices.length) return;
     state.pickedMcIndex = idx;
+    const selector =
+      state.game.question?.question_type === "two_truths_lie"
+        ? "#ttl-choices-list .ttl-card"
+        : "#mc-choices-grid .mc-tile";
     const tileEl =
-      originEl || document.querySelectorAll("#mc-choices-grid .mc-tile")?.[idx] || null;
+      originEl || document.querySelectorAll(selector)?.[idx] || null;
     handleRevealAnswer({ autoMcIdx: idx, originEl: tileEl });
   }
 
@@ -4515,7 +4592,11 @@
       const q = updated.question;
       let autoScorePayload = null;
 
-      if (q && autoMcIdx !== null && q.question_type === "multiple_choice") {
+      if (
+        q &&
+        autoMcIdx !== null &&
+        (q.question_type === "multiple_choice" || q.question_type === "two_truths_lie")
+      ) {
         const pickedChoice = q.choices?.[autoMcIdx] || "";
         const isRight = pickedChoice.trim().toLowerCase() === (q.answer || "").trim().toLowerCase();
         autoScorePayload = { correct: isRight, winner_indices: null };
@@ -4598,7 +4679,9 @@
       }
       if (q) {
         const readFacts = state.config?.settings?.read_fun_facts ?? true;
-        const speech = readFacts && q.fun_fact ? `${q.answer}. ${q.fun_fact}` : q.answer;
+        const spokenAnswer =
+          q.question_type === "two_truths_lie" ? `The lie was: ${q.answer}` : q.answer;
+        const speech = readFacts && q.fun_fact ? `${spokenAnswer}. ${q.fun_fact}` : spokenAnswer;
         if (state.autoScored) {
           const winIndices =
             q.question_type === "closest_guess" &&
@@ -6936,6 +7019,15 @@
             const mcIdx = ["a", "b", "c", "d"].indexOf(key);
             audio.playSfx("button_click");
             handleMcPick(mcIdx);
+          } else if (
+            state.game.question?.question_type === "two_truths_lie" &&
+            ["1", "2", "3", "a", "b", "c"].includes(key)
+          ) {
+            const ttlIdx = ["1", "2", "3"].includes(key)
+              ? ["1", "2", "3"].indexOf(key)
+              : ["a", "b", "c"].indexOf(key);
+            audio.playSfx("button_click");
+            handleMcPick(ttlIdx);
           } else if (key === "c" && !$("btn-next-clue").classList.contains("hidden")) {
             handleNextClue();
           } else if (key === "x") {

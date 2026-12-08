@@ -17,7 +17,8 @@ def _build_difficulty_clause(difficulties: Sequence[str]) -> str:
             "- `Easy`: Genuinely accessible, fun, family-game-night trivia that 80-90% of everyday casual adults know right away! "
             "Use famous household-name subjects (blockbuster movies, iconic songs, famous landmarks, everyday pop culture, well-known history/animals). "
             "Keep `Easy` questions SHORT, DIRECT, and CLEAR (1 crisp sentence, ideally 10-18 words—NEVER a dense 35-word paragraph stuffed with obscure names, dates, flight numbers, or trivia footnotes). "
-            "For `Easy` `three_clue` questions, the answer must be a widely recognized household name and every clue should be short, plain-English, and recognizable."
+            "For `Easy` `three_clue` questions, the answer must be a widely recognized household name and every clue should be short, plain-English, and recognizable. "
+            "For `Easy` `two_truths_lie` questions, pair two clear well-known facts with one playful, clearly fishy fabrication."
         )
     if "Medium" in chosen:
         lines.append(
@@ -56,7 +57,7 @@ def build_generation_prompt(
         "DISTINCT CONCEPT RULE: Every question in the batch MUST cover a completely distinct person, work, landmark, "
         "event, organism, or statistic. NEVER ask two questions about the same subject—even if worded differently, "
         "measured in different units, asked from the reverse angle, or placed in a different format (`standard`, "
-        "`multiple_choice`, `three_clue`, `closest_guess`). "
+        "`multiple_choice`, `three_clue`, `two_truths_lie`, `closest_guess`). "
         "ANTI-CLICHÉ RULE: Avoid the handful of most overused stock trivia clichés (the capital of Australia, "
         "the chemical symbol for gold Au, the painter of the Mona Lisa, 'mitochondria is the powerhouse of the cell', or the year the Titanic sank). "
         "FOREIGN SPELLING RULE: Always preserve authentic native accents and diacritics on French and other foreign words, names, and titles "
@@ -91,9 +92,10 @@ def build_generation_prompt(
         format_clause = (
             f"Generate EXACTLY {count} distinct trivia questions across the requested categories and difficulties, "
             "mixing formats across the batch approximately as:\n"
-            "- ~45-50% `standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).\n"
-            "- ~20% `multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.\n"
-            "- ~20% `three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).\n"
+            "- ~35-40% `standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).\n"
+            "- ~18-20% `multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.\n"
+            "- ~15-18% `three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).\n"
+            "- ~15% `two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth).\n"
             f"- ~12-15% `closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
             "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
         )

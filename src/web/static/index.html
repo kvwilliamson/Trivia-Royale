@@ -154,7 +154,7 @@
                 <div class="toggle-cards" id="format-mode-cards">
                   <button type="button" class="mode-card active" data-format="mixed">
                     <span class="mode-title">Mixed Show Formats</span>
-                    <span class="mode-desc">Standard, Multiple Choice, 3-Clue &amp; Closest Guess</span>
+                    <span class="mode-desc">Standard, Multiple Choice, 3-Clue, Two Truths &amp; a Lie &amp; Closest Guess</span>
                   </button>
                   <button type="button" class="mode-card" data-format="classic">
                     <span class="mode-title">Classic Q&amp;A</span>
@@ -312,6 +312,8 @@
           <!-- Format-Specific Interactive Panels -->
           <div id="mc-choices-grid" class="mc-grid hidden"></div>
 
+          <div id="ttl-choices-list" class="ttl-stack hidden"></div>
+
           <div id="clues-container" class="clues-stack hidden"></div>
 
           <div id="closest-guess-inputs" class="closest-inputs hidden"></div>
@@ -327,7 +329,7 @@
           <!-- Post-Reveal Answer & Scoring Panel -->
           <div id="reveal-panel" class="reveal-panel hidden">
             <div class="answer-box">
-              <div class="answer-kicker">OFFICIAL ANSWER</div>
+              <div id="answer-kicker" class="answer-kicker">OFFICIAL ANSWER</div>
               <div id="answer-text" class="answer-headline"></div>
               <div id="acceptable-answers-wrap" class="acceptable-wrap hidden"></div>
             </div>

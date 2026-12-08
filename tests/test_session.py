@@ -416,3 +416,65 @@ def test_head_to_head_winner_scoring_and_15_percent_cap(tmp_path: Path):
         assert state["teams"][1]["score"] == 15  # Sam gets 15
 
     asyncio.run(scenario())
+
+
+def test_two_truths_lie_spoiler_protection_and_difficulty_scoring(tmp_path: Path):
+    class TwoTruthsGenerator:
+        last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="History",
+                        difficulty="Hard",
+                        question="Final Q?",
+                        answer="Final A",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            return [
+                TriviaQuestion(
+                    question_type="two_truths_lie",
+                    category="Rodents",
+                    difficulty="Hard",
+                    question="Spot the lie:",
+                    choices=[
+                        "Naked mole-rats are nearly immune to cancer.",
+                        "Capybaras are semi-aquatic mammals.",
+                        "Porcupines can launch their quills ten feet.",
+                    ],
+                    answer="Porcupines can launch their quills ten feet.",
+                    fun_fact="Porcupines cannot shoot quills; they detach on contact.",
+                )
+            ], self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_ttl.json")
+        session = GameSession(TwoTruthsGenerator(), hist)  # type: ignore[arg-type]
+        state = await session.start(
+            num_rounds=1,
+            team_names=["Detectives"],
+            categories=["Rodents"],
+            difficulties=["Hard"],
+            format_mode="mixed",
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        q = state["question"]
+        assert q["question_type"] == "two_truths_lie"
+        assert len(q["choices"]) == 3
+        assert q["current_points"] == 20
+        assert "answer" not in q
+
+        revealed = session.reveal_answer()
+        assert revealed["question"]["answer"] == "Porcupines can launch their quills ten feet."
+
+        state, fb = await session.score_question(correct=True)
+        assert fb["is_correct"] is True
+        assert fb["points_delta"] == 20
+        assert state["teams"][0]["score"] == 20
+
+    asyncio.run(scenario())
