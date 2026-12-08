@@ -5321,20 +5321,60 @@
   }
 
   // --- Winner Finale & Confetti ---
-  function buildChampionTrophySvg({ teamLabel, members = [], score = 0, isTie = false }) {
+  function resolveChampionMembers(champTeams, allGameTeams = []) {
+    const out = [];
+    const seen = new Set();
+    const pushClean = (list) => {
+      (list || []).forEach((raw) => {
+        const name = String(raw || "").trim();
+        if (!name) return;
+        const key = name.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(name);
+      });
+    };
+
+    (champTeams || []).forEach((team) => {
+      if (Array.isArray(team?.members) && team.members.length > 0) {
+        pushClean(team.members);
+        return;
+      }
+      // Fallback to client-side drafted roster (handles live reload without server restart)
+      const targetKey = String(team?.name || "").trim().toLowerCase();
+      if (targetKey && Array.isArray(state.setup?.teamNames)) {
+        const setupIdx = state.setup.teamNames.findIndex(
+          (n) => String(n || "").trim().toLowerCase() === targetKey
+        );
+        if (setupIdx !== -1 && Array.isArray(state.setup.teamMembers?.[setupIdx])) {
+          pushClean(state.setup.teamMembers[setupIdx]);
+          return;
+        }
+      }
+      const gameIdx = (allGameTeams || []).findIndex(
+        (t) => String(t?.name || "").trim().toLowerCase() === targetKey
+      );
+      if (gameIdx !== -1 && Array.isArray(state.setup.teamMembers?.[gameIdx])) {
+        pushClean(state.setup.teamMembers[gameIdx]);
+      }
+    });
+
+    return out;
+  }
+
+  function buildChampionTrophyHtml({ teamLabel, members = [], score = 0, isTie = false }) {
     const year = new Date().getFullYear();
     const rawTeam = (teamLabel || "CHAMPION").trim().toUpperCase();
-    const teamFontSize =
-      rawTeam.length <= 13 ? 17.5 : rawTeam.length <= 18 ? 14.8 : rawTeam.length <= 24 ? 12.2 : 10.2;
-
     const cleanMembers = (members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
 
+    // Safe inner engraving width between the 4 corner brass rivets on champion_trophy.png (x: 330..670)
+    const maxSafeWidth = 334;
     let subLines = [];
     if (cleanMembers.length > 0) {
       const joined = cleanMembers.join(" • ");
-      if (joined.length <= 32 || cleanMembers.length <= 2) {
+      if (joined.length <= 26 || cleanMembers.length <= 2) {
         subLines = [joined];
       } else {
         const mid = Math.ceil(cleanMembers.length / 2);
@@ -5347,152 +5387,49 @@
       subLines = [`${isTie ? "CO-CHAMPIONS" : "CHAMPION"} • ${score} PTS`];
     }
 
-    const longestSub = Math.max(...subLines.map((l) => l.length), 1);
-    const subFontSize =
-      subLines.length > 1
-        ? longestSub <= 24
-          ? 8.8
-          : longestSub <= 34
-          ? 7.8
-          : 6.9
-        : longestSub <= 22
-        ? 10.2
-        : longestSub <= 30
-        ? 9.0
-        : 7.8;
+    const twoSubLines = subLines.length > 1;
+    const teamMaxFont = twoSubLines ? 32 : 36;
+    const teamFontSize = Math.max(
+      14,
+      Math.min(teamMaxFont, Number((maxSafeWidth / Math.max(rawTeam.length * 0.78, 1)).toFixed(1)))
+    );
 
-    const teamY = subLines.length > 1 ? 245 : 249;
-    const dividerY = subLines.length > 1 ? 255 : 259;
-    const subMarkup =
-      subLines.length > 1
-        ? `
-          <text x="180" y="268" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${subFontSize}" font-weight="700" letter-spacing="0.9" fill="#fef3c7" fill-opacity="0.5" transform="translate(0.5, 0.7)">${escapeHtml(subLines[0])}</text>
-          <text x="180" y="268" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${subFontSize}" font-weight="700" letter-spacing="0.9" fill="#3a1e05">${escapeHtml(subLines[0])}</text>
-          <text x="180" y="280" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${subFontSize}" font-weight="700" letter-spacing="0.9" fill="#fef3c7" fill-opacity="0.5" transform="translate(0.5, 0.7)">${escapeHtml(subLines[1])}</text>
-          <text x="180" y="280" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${subFontSize}" font-weight="700" letter-spacing="0.9" fill="#3a1e05">${escapeHtml(subLines[1])}</text>
-        `
-        : `
-          <text x="180" y="274" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${subFontSize}" font-weight="700" letter-spacing="1.05" fill="#fef3c7" fill-opacity="0.5" transform="translate(0.5, 0.7)">${escapeHtml(subLines[0])}</text>
-          <text x="180" y="274" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${subFontSize}" font-weight="700" letter-spacing="1.05" fill="#3a1e05">${escapeHtml(subLines[0])}</text>
-        `;
+    const longestSub = Math.max(...subLines.map((l) => l.length), 1);
+    const subMaxFont = twoSubLines ? 17.5 : 21;
+    const subFontSize = Math.max(
+      10.5,
+      Math.min(subMaxFont, Number((maxSafeWidth / Math.max(longestSub * 0.74, 1)).toFixed(1)))
+    );
+
+    const fontStack = "'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
+    const teamY = twoSubLines ? 823 : 830;
+    const dividerY = twoSubLines ? 835 : 844;
+
+    const renderEngravedText = (text, y, size, weight, tracking, inkColor) => `
+      <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="#fff7d6" fill-opacity="0.62" transform="translate(1.0, 1.3)">${escapeHtml(text)}</text>
+      <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="${inkColor}">${escapeHtml(text)}</text>
+    `;
+
+    const subMarkup = twoSubLines
+      ? renderEngravedText(subLines[0], 854, subFontSize, 700, 1.4, "#2f1703") +
+        renderEngravedText(subLines[1], 873, subFontSize, 700, 1.4, "#2f1703")
+      : renderEngravedText(subLines[0], 868, subFontSize, 700, 1.6, "#2f1703");
 
     return `
-      <svg class="champion-trophy-svg" viewBox="0 0 360 318" role="img" aria-label="Trivia Royale Championship Trophy engraved for ${escapeHtml(teamLabel)}">
-        <defs>
-          <linearGradient id="trCupBody" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#8a5a0b" />
-            <stop offset="18%" stop-color="#e7b43b" />
-            <stop offset="38%" stop-color="#fff0a6" />
-            <stop offset="56%" stop-color="#d99a1e" />
-            <stop offset="82%" stop-color="#f5c954" />
-            <stop offset="100%" stop-color="#7c4f08" />
-          </linearGradient>
-          <linearGradient id="trCupRim" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#fff4be" />
-            <stop offset="55%" stop-color="#d99b1e" />
-            <stop offset="100%" stop-color="#7d4e07" />
-          </linearGradient>
-          <linearGradient id="trHandle" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fce28b" />
-            <stop offset="50%" stop-color="#c98714" />
-            <stop offset="100%" stop-color="#704406" />
-          </linearGradient>
-          <linearGradient id="trStem" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#784b08" />
-            <stop offset="35%" stop-color="#fae18a" />
-            <stop offset="65%" stop-color="#ca8a15" />
-            <stop offset="100%" stop-color="#6b4206" />
-          </linearGradient>
-          <linearGradient id="trPedestal" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#2c241e" />
-            <stop offset="18%" stop-color="#181310" />
-            <stop offset="85%" stop-color="#110e0c" />
-            <stop offset="100%" stop-color="#070605" />
-          </linearGradient>
-          <linearGradient id="trBrassPlaque" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f7dc88" />
-            <stop offset="28%" stop-color="#d9a23b" />
-            <stop offset="52%" stop-color="#fae59b" />
-            <stop offset="78%" stop-color="#c48b28" />
-            <stop offset="100%" stop-color="#e9c161" />
-          </linearGradient>
-          <radialGradient id="trAura" cx="50%" cy="40%" r="50%">
-            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.34" />
-            <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.08" />
-            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
-          </radialGradient>
-        </defs>
-
-        <!-- Soft Golden Backlight Halo -->
-        <ellipse cx="180" cy="122" rx="135" ry="102" fill="url(#trAura)" />
-
-        <!-- Ornate Curved Handles -->
-        <path d="M126 78 C84 74, 72 108, 92 142 C104 162, 124 164, 140 156" fill="none" stroke="url(#trHandle)" stroke-width="11" stroke-linecap="round" />
-        <path d="M124 78 C89 76, 80 107, 97 137 C107 153, 123 156, 136 151" fill="none" stroke="#fff0aa" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />
-        <path d="M234 78 C276 74, 288 108, 268 142 C256 162, 236 164, 220 156" fill="none" stroke="url(#trHandle)" stroke-width="11" stroke-linecap="round" />
-        <path d="M236 78 C271 76, 280 107, 263 137 C253 153, 237 156, 224 151" fill="none" stroke="#fff0aa" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />
-
-        <!-- Royal Crown Finial -->
-        <g>
-          <path d="M157 49 L152 27 L166 37 L180 20 L194 37 L208 27 L203 49 Z" fill="url(#trCupBody)" stroke="#7c4f08" stroke-width="1.4" stroke-linejoin="round" />
-          <circle cx="152" cy="25" r="3" fill="#fef08a" />
-          <circle cx="180" cy="18" r="3.8" fill="#fef08a" />
-          <circle cx="208" cy="25" r="3" fill="#fef08a" />
-          <circle cx="180" cy="39" r="3" fill="#ef4444" stroke="#fef08a" stroke-width="0.8" />
-          <circle cx="166" cy="41" r="2.2" fill="#38bdf8" stroke="#fef08a" stroke-width="0.7" />
-          <circle cx="194" cy="41" r="2.2" fill="#38bdf8" stroke="#fef08a" stroke-width="0.7" />
-          <rect x="155" y="48" width="50" height="6" rx="3" fill="url(#trCupRim)" stroke="#7c4f08" stroke-width="1" />
-        </g>
-
-        <!-- Domed Trophy Lid -->
-        <path d="M132 68 Q180 42 228 68 Z" fill="url(#trCupBody)" stroke="#7c4f08" stroke-width="1.3" />
-        <ellipse cx="180" cy="68" rx="55" ry="7.5" fill="url(#trCupRim)" stroke="#7c4f08" stroke-width="1.3" />
-
-        <!-- Sculpted Championship Cup Bowl -->
-        <path d="M124 70 L236 70 C234 128, 214 166, 180 171 C146 166, 126 128, 124 70 Z" fill="url(#trCupBody)" stroke="#7c4f08" stroke-width="1.4" />
-        <!-- Specular vertical reflection on bowl -->
-        <path d="M148 76 C149 114, 157 146, 169 162 C161 158, 144 128, 139 76 Z" fill="#fff9db" fill-opacity="0.34" />
-        <!-- Rim collar -->
-        <rect x="120" y="66" width="120" height="8" rx="4" fill="url(#trCupRim)" stroke="#7c4f08" stroke-width="1.2" />
-
-        <!-- Fluted Stem, Knop & Flared Foot -->
-        <ellipse cx="180" cy="173" rx="18" ry="6" fill="url(#trCupRim)" stroke="#7c4f08" stroke-width="1" />
-        <path d="M170 176 L190 176 L186 196 L174 196 Z" fill="url(#trStem)" stroke="#6d4307" stroke-width="1" />
-        <ellipse cx="180" cy="186" rx="14" ry="5" fill="url(#trCupRim)" stroke="#7c4f08" stroke-width="1" />
-        <path d="M146 206 C152 195, 164 193, 180 193 C196 193, 208 195, 214 206 Z" fill="url(#trStem)" stroke="#7c4f08" stroke-width="1.2" />
-        <rect x="139" y="204" width="82" height="6" rx="3" fill="url(#trCupRim)" stroke="#6d4307" stroke-width="1" />
-
-        <!-- Stepped Ebony Pedestal -->
-        <polygon points="62,210 298,210 308,218 52,218" fill="#3b3026" stroke="#524334" stroke-width="1" />
-        <rect x="52" y="218" width="256" height="78" rx="3" fill="url(#trPedestal)" stroke="#3e3228" stroke-width="1.4" />
-        <polygon points="44,296 316,296 326,308 34,308" fill="#1e1814" stroke="#473a2e" stroke-width="1.2" />
-        <rect x="34" y="308" width="292" height="5" rx="2" fill="#090807" />
-
-        <!-- Engraved Brushed-Brass Plaque -->
-        <rect x="64" y="224" width="232" height="66" rx="4" fill="url(#trBrassPlaque)" stroke="#6b4408" stroke-width="1.8" />
-        <rect x="68" y="228" width="224" height="58" rx="2.5" fill="none" stroke="#fff3c4" stroke-opacity="0.45" stroke-width="1" />
-
-        <!-- Corner Brass Rivets -->
-        <circle cx="72" cy="232" r="2.2" fill="#6b4408" />
-        <circle cx="71.4" cy="231.4" r="0.9" fill="#fef3c7" />
-        <circle cx="288" cy="232" r="2.2" fill="#6b4408" />
-        <circle cx="287.4" cy="231.4" r="0.9" fill="#fef3c7" />
-        <circle cx="72" cy="282" r="2.2" fill="#6b4408" />
-        <circle cx="71.4" cy="281.4" r="0.9" fill="#fef3c7" />
-        <circle cx="288" cy="282" r="2.2" fill="#6b4408" />
-        <circle cx="287.4" cy="281.4" r="0.9" fill="#fef3c7" />
-
-        <!-- Engraved Inscription -->
-        <text x="180" y="236.5" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', Georgia, serif" font-size="7.6" font-weight="700" letter-spacing="2.1" fill="#522d08">TRIVIA ROYALE • ${year}</text>
-
-        <text x="180" y="${teamY}" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${teamFontSize}" font-weight="900" letter-spacing="1.1" fill="#fef3c7" fill-opacity="0.55" transform="translate(0.6, 0.8)">${escapeHtml(rawTeam)}</text>
-        <text x="180" y="${teamY}" text-anchor="middle" font-family="'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif" font-size="${teamFontSize}" font-weight="900" letter-spacing="1.1" fill="#2a1403">${escapeHtml(rawTeam)}</text>
-
-        <line x1="92" y1="${dividerY}" x2="268" y2="${dividerY}" stroke="#6b4408" stroke-opacity="0.55" stroke-width="0.9" />
-        <polygon points="180,${dividerY - 2.2} 183,${dividerY} 180,${dividerY + 2.2} 177,${dividerY}" fill="#6b4408" fill-opacity="0.72" />
-
-        ${subMarkup}
-      </svg>
+      <div class="champion-trophy-stage" role="img" aria-label="Trivia Royale Championship Trophy engraved for ${escapeHtml(teamLabel)}">
+        <img
+          class="champion-trophy-img"
+          src="/assets/images/ui/champion_trophy.png?v=1"
+          alt="Trivia Royale Championship Trophy"
+        />
+        <svg class="champion-trophy-plaque-svg" viewBox="0 0 1000 1000" aria-hidden="true">
+          ${renderEngravedText(`TRIVIA ROYALE • ${year}`, 794, 13.8, 700, 3.0, "#4a2706")}
+          ${renderEngravedText(rawTeam, teamY, teamFontSize, 900, 1.8, "#220f02")}
+          <line x1="364" y1="${dividerY}" x2="636" y2="${dividerY}" stroke="#593307" stroke-opacity="0.52" stroke-width="1.6" />
+          <polygon points="500,${dividerY - 4} 505,${dividerY} 500,${dividerY + 4} 495,${dividerY}" fill="#593307" fill-opacity="0.72" />
+          ${subMarkup}
+        </svg>
+      </div>
     `;
   }
 
@@ -5539,12 +5476,8 @@
       const trophyTeamLabel = isTie
         ? champTeams.map((c) => c.name).join(" & ")
         : primaryChamp.name;
-      const trophyMembers = isTie
-        ? champTeams.flatMap((c) => (Array.isArray(c.members) ? c.members : []))
-        : Array.isArray(primaryChamp.members)
-        ? primaryChamp.members
-        : [];
-      const trophySvg = buildChampionTrophySvg({
+      const trophyMembers = resolveChampionMembers(champTeams, gs.teams);
+      const trophyHtml = buildChampionTrophyHtml({
         teamLabel: trophyTeamLabel,
         members: trophyMembers,
         score: primaryChamp.score,
@@ -5571,7 +5504,7 @@
 
       heroWrap.innerHTML = `
         <div class="champion-hero-card">
-          <div class="champion-trophy-col">${trophySvg}</div>
+          <div class="champion-trophy-col">${trophyHtml}</div>
           <div class="champion-identity-col">
             <div class="champion-medal-badge" aria-hidden="true">🥇</div>
             <div class="champion-hero-avatars ${isTie ? "tie-avatars" : ""}">${avatarsHtml}</div>

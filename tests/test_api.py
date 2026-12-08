@@ -57,7 +57,8 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert "select-voice" not in app_js_res.text
         assert "FUN_TEAM_MASCOT_GROUPS" in app_js_res.text
         assert "introducedTeamsKey" in app_js_res.text
-        assert "buildChampionTrophySvg" in app_js_res.text
+        assert "buildChampionTrophyHtml" in app_js_res.text
+        assert "resolveChampionMembers" in app_js_res.text
         banter_js_res = client.get("/static/host_banter.js")
         assert banter_js_res.status_code == 200
         assert "step2OpenersPostIntro" in banter_js_res.text
