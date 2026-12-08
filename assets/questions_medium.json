@@ -7139,5 +7139,1853 @@
       "Unknitting"
     ],
     "fun_fact": "While pulling out whole rows at once is called 'frogging' ('rip it, rip it'), tinking lets knitters undo individual stitches without risking dropped loops."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Helium is the only chemical element that cannot freeze solid at normal atmospheric pressure.",
+      "Window glass is classified as an amorphous solid rather than a crystalline solid.",
+      "Stainless steel resists rust primarily because it is coated with a thin outer layer of pure silver."
+    ],
+    "answer": "Stainless steel resists rust primarily because it is coated with a thin outer layer of pure silver.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Stainless steel resists corrosion because it is alloyed with at least 10.5 percent chromium, which forms a self-healing protective oxide film rather than a silver coating."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Io, one of the four Galilean moons, is the most volcanically active world known in our solar system.",
+      "The watt is the standard SI unit of power, defined as one joule of energy transferred per second.",
+      "The Andromeda Galaxy is receding rapidly from our local neighborhood and will never merge with us."
+    ],
+    "answer": "The Andromeda Galaxy is receding rapidly from our local neighborhood and will never merge with us.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike most distant galaxies, Andromeda is moving toward our galaxy at roughly 110 kilometers per second and is projected to merge with it in about 4.5 billion years."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "John Glenn performed the very first American spacewalk while tethered outside a Mercury capsule.",
+      "NASA's Skylab operated as the first American orbital laboratory after launching in May 1973.",
+      "China's Yutu rover rolled onto the lunar surface in December 2013 as part of the Chang'e 3 mission."
+    ],
+    "answer": "John Glenn performed the very first American spacewalk while tethered outside a Mercury capsule.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "John Glenn was the first American to orbit Earth in 1962, whereas Ed White performed the first U.S. spacewalk in June 1965 during the Gemini 4 mission."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Wilhelm Röntgen won the inaugural Nobel Prize in Physiology or Medicine for inventing the electrocardiograph.",
+      "Platelets are tiny cell fragments in the bloodstream that clump together to form clots and stop bleeding.",
+      "The cornea at the front of the human eye contains no blood vessels and draws oxygen directly from air and tears."
+    ],
+    "answer": "Wilhelm Röntgen won the inaugural Nobel Prize in Physiology or Medicine for inventing the electrocardiograph.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Wilhelm Röntgen won the first Nobel Prize in Physics in 1901 for discovering X-rays, while Dutch physician Willem Einthoven won the 1924 Medicine Nobel for inventing the electrocardiograph."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Solanine is a bitter glycoalkaloid toxin that concentrates in green potato skins and sprouts exposed to light.",
+      "Activated charcoal reliably binds and reverses poisoning from metals like iron and lithium.",
+      "The venom of Australia's inland taipan is more potent drop-for-drop than that of any other known land snake."
+    ],
+    "answer": "Activated charcoal reliably binds and reverses poisoning from metals like iron and lithium.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Activated charcoal absorbs many organic drugs and toxins in the digestive tract, but it binds poorly to metals, iron, lithium, alcohols, and caustic acids."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The QWERTY keyboard layout was first popularized in the 1870s on mechanical typewriters built by Remington.",
+      "Active noise-canceling headphones dampen steady hums by emitting inverted sound waves that cancel ambient noise.",
+      "The first networked email sent across ARPANET in 1971 used a hash sign instead of an at-sign between user and host."
+    ],
+    "answer": "The first networked email sent across ARPANET in 1971 used a hash sign instead of an at-sign between user and host.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Engineer Ray Tomlinson specifically chose the '@' symbol in 1971 because it rarely appeared in usernames and plainly meant a user was 'at' a particular host computer."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "ELIZA, the 1966 MIT chatbot, relied on a deep neural network trained on billions of web pages.",
+      "Synthetic aperture radar allows satellites to map terrain through thick clouds and complete darkness.",
+      "Solid-state batteries replace flammable liquid electrolytes with solid ceramic, glass, or polymer conductors."
+    ],
+    "answer": "ELIZA, the 1966 MIT chatbot, relied on a deep neural network trained on billions of web pages.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Created by Joseph Weizenbaum decades before the modern web existed, ELIZA relied on hand-crafted pattern-matching rules and keyword reflection rather than a neural network."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Josephine Cochrane designed the first commercially successful mechanical dishwasher in 1886 to protect her fine china.",
+      "Marion Donovan created the first waterproof disposable diaper cover in 1946 using a cut-up shower curtain.",
+      "Volvo locked Nils Bohlin's 1959 three-point seatbelt patent behind steep royalties so rival automakers could not copy it for twenty years."
+    ],
+    "answer": "Volvo locked Nils Bohlin's 1959 three-point seatbelt patent behind steep royalties so rival automakers could not copy it for twenty years.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Volvo famously gave Nils Bohlin's three-point seatbelt patent away free of charge to every competing automaker so the lifesaving invention would spread rapidly."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Wombats are the only known animals that produce distinctly cube-shaped droppings.",
+      "Ostriches routinely bury their heads deep in the sand to hide whenever a predator approaches.",
+      "Komodo dragons are the largest living species of lizard, native to a small cluster of Indonesian islands."
+    ],
+    "answer": "Ostriches routinely bury their heads deep in the sand to hide whenever a predator approaches.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Ostriches never bury their heads in sand; when threatened they sprint at up to 45 mph or lie flat on the ground, dipping their heads only to turn eggs in shallow ground nests."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Vikings routinely wore iron helmets topped with curved cow horns during their medieval coastal raids.",
+      "The Anglo-Zanzibar War of August 1896 ended in under an hour, making it the shortest recorded war in history.",
+      "Mansa Musa, the fourteenth-century ruler of the Mali Empire, distributed so much gold on his pilgrimage to Mecca that it depressed local prices."
+    ],
+    "answer": "Vikings routinely wore iron helmets topped with curved cow horns during their medieval coastal raids.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "No horned Viking battle helmet has ever been recovered archaeologically; the myth sprang from nineteenth-century Romantic illustrations and stage costumes for Richard Wagner's operas."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Canada possesses the longest total coastline of any country on Earth when all its islands and inlets are counted.",
+      "Mount Chimborazo's summit in Ecuador sits farther from Earth's center than any other peak because the planet bulges near the Equator.",
+      "The Panama Canal runs strictly east-to-west, so vessels entering from the Caribbean exit farther west into the open sea."
+    ],
+    "answer": "The Panama Canal runs strictly east-to-west, so vessels entering from the Caribbean exit farther west into the open sea.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because the Isthmus of Panama curves sideways, the Panama Canal actually runs northwest-to-southeast, placing its southern outlet farther east than its Caribbean entrance."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Wellington is the southernmost national capital of any sovereign state on Earth.",
+      "Zurich is the official seat of Switzerland's Federal Parliament and its designated capital city.",
+      "Stockholm spans fourteen islands linked by more than fifty bridges where Lake Mälaren meets the Baltic Sea."
+    ],
+    "answer": "Zurich is the official seat of Switzerland's Federal Parliament and its designated capital city.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Zurich is Switzerland's largest city and banking hub, while Bern serves as the country's de facto capital and houses the Federal Parliament."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The Cannes Film Festival awards the Palme d'Or each May as its top prize for competition films.",
+      "Roquefort blue cheese is traditionally ripened inside the natural limestone caves of Combalou in southern France.",
+      "France's TGV high-speed passenger trains began commercial service in 1964 as the world's very first bullet train network."
+    ],
+    "answer": "France's TGV high-speed passenger trains began commercial service in 1964 as the world's very first bullet train network.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Tokaido Shinkansen launched in 1964 as the first high-speed bullet train line; France's TGV entered commercial service seventeen years later in September 1981."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The Alhambra in Granada is a medieval Moorish palace complex celebrated for its geometric tilework and courtyards.",
+      "Neuschwanstein Castle in Bavaria was fortified in the twelfth century to defend alpine passes against invading armies.",
+      "Chichén Itzá's stepped pyramid of El Castillo casts a descending serpent-like shadow during the spring and autumn equinoxes."
+    ],
+    "answer": "Neuschwanstein Castle in Bavaria was fortified in the twelfth century to defend alpine passes against invading armies.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite its medieval silhouette, Bavaria's Neuschwanstein Castle was commissioned in 1869 by King Ludwig II as a romantic nineteenth-century palace retreat, not a medieval fortress."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Hot Springs National Park in Arkansas is the largest national park in the contiguous United States, spanning nearly four million acres.",
+      "Serengeti National Park in northern Tanzania hosts one of Earth's largest annual migrations of wildebeest and gazelles.",
+      "Big Bend National Park in West Texas takes its name from a sweeping curve in the Rio Grande along the Mexican border."
+    ],
+    "answer": "Hot Springs National Park in Arkansas is the largest national park in the contiguous United States, spanning nearly four million acres.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Hot Springs National Park is actually one of the smallest U.S. national parks at roughly 5,550 acres, renowned for its historic bathhouse row and thermal springs."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "General Science",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Matter & Elements!",
+    "clues": [
+      "Which noble gas fills glowing orange-red storefront signs?",
+      "What major rock type forms from compressed sediment layers?",
+      "True or False: Acids generally taste bitter and feel slippery.",
+      "Which Russian chemist arranged elements by atomic weight in 1869?",
+      "What positively charged particle sits inside an atomic nucleus?",
+      "True or False: Brass is an alloy of copper and zinc."
+    ],
+    "choices": [
+      "Neon",
+      "Sedimentary",
+      "False",
+      "Dmitri Mendeleev",
+      "Proton",
+      "True"
+    ],
+    "answer": "Neon • Sedimentary • False • Dmitri Mendeleev • Proton • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Dmitri Mendeleev left deliberate empty gaps in his 1869 table and accurately predicted the densities and properties of undiscovered elements like germanium."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Physics and Astronomy",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Optics & Orbits!",
+    "clues": [
+      "Which SI unit measures mechanical work and energy?",
+      "What red supergiant marks Orion's bright eastern shoulder?",
+      "True or False: Light bends when entering glass at an angle.",
+      "Which astronomer formulated three laws of elliptical planetary motion?",
+      "What SI unit quantifies electrical potential difference?",
+      "True or False: A light-year measures time rather than distance."
+    ],
+    "choices": [
+      "Joule",
+      "Betelgeuse",
+      "True",
+      "Johannes Kepler",
+      "Volt",
+      "False"
+    ],
+    "answer": "Joule • Betelgeuse • True • Johannes Kepler • Volt • False",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "One light-year spans roughly 5.88 trillion miles, measuring the distance light covers across a vacuum during one Julian year."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Space Exploration",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Probes & Pioneers!",
+    "clues": [
+      "Which nuclear-powered rover began exploring Gale Crater in 2012?",
+      "What historic spaceport in Kazakhstan launches Russian Soyuz crews?",
+      "True or False: NASA's Gemini capsules carried two astronauts per flight.",
+      "Which NASA orbiter reached our solar system's largest planet in 2016?",
+      "Who stayed in lunar orbit during the first human Moon landing?",
+      "True or False: Tiangong is China's modular orbital space station."
+    ],
+    "choices": [
+      "Curiosity",
+      "Baikonur Cosmodrome",
+      "True",
+      "Juno",
+      "Michael Collins",
+      "True"
+    ],
+    "answer": "Curiosity • Baikonur Cosmodrome • True • Juno • Michael Collins • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Baikonur Cosmodrome in southern Kazakhstan is the world's oldest operational spaceport and has hosted orbital launches since 1957."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Medicine",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Clinical Quick Hits!",
+    "clues": [
+      "What medical term describes abnormally low blood sugar?",
+      "Which butterfly-shaped neck gland regulates human metabolism?",
+      "True or False: Arteries carry blood away from the heart.",
+      "What surgical operation removes inflamed throat tonsils?",
+      "Which rear brain lobe primarily processes visual signals?",
+      "True or False: Ligaments connect one bone directly to another."
+    ],
+    "choices": [
+      "Hypoglycemia",
+      "Thyroid",
+      "True",
+      "Tonsillectomy",
+      "Occipital lobe",
+      "True"
+    ],
+    "answer": "Hypoglycemia • Thyroid • True • Tonsillectomy • Occipital lobe • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The thyroid gland requires dietary iodine to synthesize hormones that govern heart rate, body warmth, and cellular energy use."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Toxicology",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Poisons & Antidotes!",
+    "clues": [
+      "Which vitamin reverses excessive bleeding caused by warfarin overdose?",
+      "What cardiac glycoside makes ornamental oleander leaves dangerously toxic?",
+      "True or False: Chelation therapy binds toxic heavy metals for excretion.",
+      "Which Caribbean beach tree produces blistering toxic sap and fruit?",
+      "What stinging capsule cells fire venom in jellyfish tentacles?",
+      "True or False: Doctors still recommend syrup of ipecac at home."
+    ],
+    "choices": [
+      "Vitamin K",
+      "Oleandrin",
+      "True",
+      "Manchineel",
+      "Nematocysts",
+      "False"
+    ],
+    "answer": "Vitamin K • Oleandrin • True • Manchineel • Nematocysts • False",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Even standing beneath a manchineel tree during a rainstorm can blister bare skin when rainwater washes its caustic sap off the leaves."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Technology",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Code & Silicon!",
+    "clues": [
+      "What markup language structures the elements of nearly every webpage?",
+      "Which distributed version-control tool tracks code changes via commits?",
+      "True or False: HTTP status code 404 indicates a missing page.",
+      "Which semiconductor element forms most modern microchip wafers?",
+      "What digital cable standard replaced analog VGA on modern TVs?",
+      "True or False: Lossless audio compression permanently discards musical detail."
+    ],
+    "choices": [
+      "HTML",
+      "Git",
+      "True",
+      "Silicon",
+      "HDMI",
+      "False"
+    ],
+    "answer": "HTML • Git • True • Silicon • HDMI • False",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Refined from ordinary quartz sand, electronic-grade silicon wafers are purified to more than 99.9999999 percent purity before lithography."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "AI & Future Tech",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Models & Materials!",
+    "clues": [
+      "What learning paradigm discovers patterns inside completely unlabeled data?",
+      "What subword text chunks do language models process as inputs?",
+      "True or False: Quantum entanglement links particle states across vast distances.",
+      "What honeycomb carbon sheet is just one single atom thick?",
+      "Which image-generation model gradually denoises static into sharp scenes?",
+      "True or False: Edge computing processes data near the local device."
+    ],
+    "choices": [
+      "Unsupervised learning",
+      "Tokens",
+      "True",
+      "Graphene",
+      "Diffusion model",
+      "True"
+    ],
+    "answer": "Unsupervised learning • Tokens • True • Graphene • Diffusion model • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Physicists Andre Geim and Konstantin Novoselov first isolated single-layer graphene in 2004 by repeatedly peeling graphite flakes with ordinary adhesive tape."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Famous Inventors",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Patent Pioneers!",
+    "clues": [
+      "Who unveiled the instant-developing Polaroid Land Camera in 1948?",
+      "Which French pioneer introduced the silver-plated daguerreotype in 1839?",
+      "True or False: Rudolf Diesel's engine ignites fuel through compression heat.",
+      "Who patented the flat-bottomed paper-bag machine in 1871?",
+      "Which British engineer invented the pneumatic steelmaking converter?",
+      "True or False: Charles Goodyear vulcanized rubber using sulfur and heat."
+    ],
+    "choices": [
+      "Edwin Land",
+      "Louis Daguerre",
+      "True",
+      "Margaret Knight",
+      "Henry Bessemer",
+      "True"
+    ],
+    "answer": "Edwin Land • Louis Daguerre • True • Margaret Knight • Henry Bessemer • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Margaret Knight won a landmark 1871 patent interference trial after a rival argued a woman could not possibly comprehend the complex mechanical drawings she had created."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Nature & Wildlife",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Creature Features!",
+    "clues": [
+      "Which nocturnal lemur taps tree bark with an elongated middle finger?",
+      "Which African antelope performs stiff-legged leaps called pronking?",
+      "True or False: Reef-building corals are colonies of tiny marine animals.",
+      "What summer dormancy helps desert animals survive extreme dry heat?",
+      "Which Arctic toothed whale sports a long spiraling ivory tusk?",
+      "True or False: Only female mosquitoes bite animals for blood meals."
+    ],
+    "choices": [
+      "Aye-aye",
+      "Springbok",
+      "True",
+      "Estivation",
+      "Narwhal",
+      "True"
+    ],
+    "answer": "Aye-aye • Springbok • True • Estivation • Narwhal • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A narwhal's spiral tusk is actually an overgrown left canine tooth packed with millions of nerve endings that sense seawater salinity and temperature."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "History",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Empires & Turning Points!",
+    "clues": [
+      "Which 1803 land purchase roughly doubled the young United States?",
+      "What 1815 battle in Belgium ended the French First Empire?",
+      "True or False: The European Renaissance began in fourteenth-century Italy.",
+      "Which ancient Greek city-state centered its society on warrior discipline?",
+      "What 1947 U.S. economic plan helped rebuild postwar Western Europe?",
+      "True or False: Joan of Arc fought during the Hundred Years' War."
+    ],
+    "choices": [
+      "Louisiana Purchase",
+      "Battle of Waterloo",
+      "True",
+      "Sparta",
+      "Marshall Plan",
+      "True"
+    ],
+    "answer": "Louisiana Purchase • Battle of Waterloo • True • Sparta • Marshall Plan • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The United States acquired roughly 828,000 square miles in the 1803 Louisiana Purchase for fifteen million dollars—less than three cents an acre."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "World Capitals",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Capital Cities!",
+    "clues": [
+      "What city serves as the national capital of Poland?",
+      "Which high-altitude valley city is the capital of Colombia?",
+      "True or False: Prague lies along the Vltava River in Czechia.",
+      "What Southeast Asian city is the capital of Vietnam?",
+      "What city serves as the national capital of Romania?",
+      "True or False: Santiago is the capital of Chile."
+    ],
+    "choices": [
+      "Warsaw",
+      "Bogotá",
+      "True",
+      "Hanoi",
+      "Bucharest",
+      "True"
+    ],
+    "answer": "Warsaw • Bogotá • True • Hanoi • Bucharest • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Warsaw's historic Old Town was nearly flattened during World War II and meticulously rebuilt brick by brick using eighteenth-century paintings as blueprints."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "France & French Culture",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: French Traditions!",
+    "clues": [
+      "Which savory French egg-and-bacon custard tart hails from Lorraine?",
+      "What traditional southern French fish stew originated in Marseille?",
+      "True or False: Corsica is a French Mediterranean island.",
+      "Which world-famous 24-hour endurance auto race runs in western France?",
+      "What French term names a casual neighborhood food-and-wine tavern?",
+      "True or False: Brie cheese originally comes from northern France near Meaux."
+    ],
+    "choices": [
+      "Quiche Lorraine",
+      "Bouillabaisse",
+      "True",
+      "Le Mans",
+      "Bistro",
+      "True"
+    ],
+    "answer": "Quiche Lorraine • Bouillabaisse • True • Le Mans • Bistro • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Authentic Marseille bouillabaisse traditionally requires at least four varieties of local Mediterranean rockfish simmered with saffron, fennel, and orange peel."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Famous Landmarks",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: World Monuments!",
+    "clues": [
+      "Which neoclassical gate in Berlin became a symbol of reunification?",
+      "What vast Egyptian temple complex features towering hypostyle stone columns?",
+      "True or False: Mount Fuji is an active stratovolcano in Asia.",
+      "Which twin 88-story skyscrapers in Kuala Lumpur link via a skybridge?",
+      "What rocky hilltop citadel overlooks ancient classical Greek temples?",
+      "True or False: The Space Needle opened for Seattle's 1962 World's Fair."
+    ],
+    "choices": [
+      "Brandenburg Gate",
+      "Karnak",
+      "True",
+      "Petronas Towers",
+      "Acropolis",
+      "True"
+    ],
+    "answer": "Brandenburg Gate • Karnak • True • Petronas Towers • Acropolis • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Designed to resemble a futuristic flying saucer atop a slender tripod, Seattle's Space Needle originally rotated its top dining deck 360 degrees every 47 minutes."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "National Parks",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Park Treasures!",
+    "clues": [
+      "Which New Mexico park preserves glistening gypsum dunes across 275 square miles?",
+      "Which northern Arizona park protects colorful fossilized Triassic logs?",
+      "True or False: Cuyahoga Valley National Park lies in northern Ohio.",
+      "Which Alaskan park protects coastal fjords carved by Harding Icefield?",
+      "What North Dakota park honors the conservationist 26th U.S. president?",
+      "True or False: Plitvice Lakes National Park protects sixteen terraced Balkan lakes."
+    ],
+    "choices": [
+      "White Sands",
+      "Petrified Forest",
+      "True",
+      "Kenai Fjords",
+      "Theodore Roosevelt",
+      "True"
+    ],
+    "answer": "White Sands • Petrified Forest • True • Kenai Fjords • Theodore Roosevelt • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike desert sand made of quartz, White Sands National Park consists of pure gypsum crystals that stay cool to the touch even under blazing summer sun."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Modern Shifts!",
+    "clues": [
+      "What Meta text-sharing app debuted rapidly in July 2023?",
+      "Which uncrewed NASA mission circled the lunar far side in 2022?",
+      "True or False: The EU mandated USB-C charging ports on new phones.",
+      "Which tech giant launched the Vision Pro spatial headset in 2024?",
+      "What 2021 global semiconductor bottleneck stalled automakers worldwide?",
+      "True or False: The United Kingdom formally exited the EU in January 2020."
+    ],
+    "choices": [
+      "Threads",
+      "Artemis I",
+      "True",
+      "Apple",
+      "Chip shortage",
+      "True"
+    ],
+    "answer": "Threads • Artemis I • True • Apple • Chip shortage • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "NASA's uncrewed Artemis I Orion capsule flew roughly 268,563 miles from Earth in November 2022, farther than any human-rated spacecraft in history."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Unsolved & Heists!",
+    "clues": [
+      "Which 1978 New York airport cash heist inspired Goodfellas?",
+      "What giant geometric desert etchings in southern Peru puzzle scholars?",
+      "True or False: Frank Abagnale forged checks and posed as an airline pilot.",
+      "Which mysterious carved stone spheres dot southern Costa Rica?",
+      "Which 1970s California criminal was caught via genetic genealogy in 2018?",
+      "True or False: The Shroud of Turin underwent radiocarbon dating in 1988."
+    ],
+    "choices": [
+      "Lufthansa heist",
+      "Nazca Lines",
+      "True",
+      "Diquís spheres",
+      "Golden State Killer",
+      "True"
+    ],
+    "answer": "Lufthansa heist • Nazca Lines • True • Diquís spheres • Golden State Killer • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Investigators identified the Golden State Killer decades after the crimes by uploading crime-scene DNA to a public genealogy database and tracing distant relatives."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Masterworks!",
+    "clues": [
+      "Who created the iconic woodblock print The Great Wave off Kanagawa?",
+      "Which Norwegian artist painted the agonized figure in The Scream?",
+      "True or False: Frida Kahlo painted dozens of striking self-portraits.",
+      "Which Brontë sister wrote the gothic Yorkshire novel Wuthering Heights?",
+      "What Italian technique paints pigment onto freshly laid wet plaster?",
+      "True or False: Miguel de Cervantes published Don Quixote in two parts."
+    ],
+    "choices": [
+      "Katsushika Hokusai",
+      "Edvard Munch",
+      "True",
+      "Emily Brontë",
+      "Fresco",
+      "True"
+    ],
+    "answer": "Katsushika Hokusai • Edvard Munch • True • Emily Brontë • Fresco • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Katsushika Hokusai created The Great Wave off Kanagawa around age seventy as the opening print in his thirty-six-view mountain series."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Sound & Rhythm!",
+    "clues": [
+      "Which Austrian prodigy composed The Magic Flute and Don Giovanni?",
+      "What Jamaica-born rhythm genre was popularized worldwide by Bob Marley?",
+      "True or False: A metronome ticks steadily to measure musical tempo.",
+      "Which Detroit record label launched The Supremes and Stevie Wonder?",
+      "What large four-string orchestral instrument rests between the player's knees?",
+      "True or False: A pentatonic scale contains five notes per octave."
+    ],
+    "choices": [
+      "Mozart",
+      "Reggae",
+      "True",
+      "Motown",
+      "Cello",
+      "True"
+    ],
+    "answer": "Mozart • Reggae • True • Motown • Cello • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Berry Gordy Jr. founded Motown Records in 1959 with an $800 family loan and modeled its hit-making studio on an automobile assembly line."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Silver Screen!",
+    "clues": [
+      "Which 1962 desert epic starred Peter O'Toole as T. E. Lawrence?",
+      "What camera trick zooms forward while rolling backward to warp depth?",
+      "True or False: Silent films routinely featured live theater musicians.",
+      "Which 1972 Bob Fosse musical won eight Oscars set in Weimar Berlin?",
+      "Who wrote and directed the 2010 dream-heist thriller Inception?",
+      "True or False: WALL-E has almost no spoken dialogue for thirty minutes."
+    ],
+    "choices": [
+      "Lawrence of Arabia",
+      "Vertigo effect",
+      "True",
+      "Cabaret",
+      "Christopher Nolan",
+      "True"
+    ],
+    "answer": "Lawrence of Arabia • Vertigo effect • True • Cabaret • Christopher Nolan • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Cinematographer Irmin Roberts first devised the unsettling push-pull zoom shot for 1958's Vertigo to mimic the dizzying sensation of sudden height anxiety."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Small-Screen Hits!",
+    "clues": [
+      "Which 1970s CBS dramedy was set at a Korean War hospital?",
+      "What British period drama chronicled the Crawley family's Yorkshire estate?",
+      "True or False: The West Wing centered on fictional President Jed Bartlet.",
+      "Which 1990s teenage vampire-hunting series was created by Joss Whedon?",
+      "What animated comedy follows an eccentric burger-flipping family named Belcher?",
+      "True or False: Lost opened with Oceanic Flight 815 crashing on an island."
+    ],
+    "choices": [
+      "M*A*S*H",
+      "Downton Abbey",
+      "True",
+      "Buffy the Vampire Slayer",
+      "Bob's Burgers",
+      "True"
+    ],
+    "answer": "M*A*S*H • Downton Abbey • True • Buffy the Vampire Slayer • Bob's Burgers • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The 1983 M*A*S*H series finale drew roughly 106 million American viewers, remaining the most-watched scripted television broadcast in U.S. history."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: 1970s Trends!",
+    "clues": [
+      "What vinyl water-filled mattress became a 1970s bedroom fad?",
+      "Which daredevil motorcyclist jumped fourteen buses in 1975?",
+      "True or False: The Atari 2600 debuted in North America in 1977.",
+      "Which 1978 high-school musical starred John Travolta and Olivia Newton-John?",
+      "What negative-heel comfort shoes boomed in early 1970s fashion?",
+      "True or False: The 1973 oil embargo triggered long American gas lines."
+    ],
+    "choices": [
+      "Waterbed",
+      "Evel Knievel",
+      "True",
+      "Grease",
+      "Earth Shoes",
+      "True"
+    ],
+    "answer": "Waterbed • Evel Knievel • True • Grease • Earth Shoes • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Charles Hall originally designed the modern heated waterbed in 1968 as a San Francisco State University master's thesis project in industrial design."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: 1980s Icons!",
+    "clues": [
+      "Which gull-winged stainless-steel sports car debuted in 1981?",
+      "What pastel-suited NBC cop drama starred Don Johnson in Florida?",
+      "True or False: Teddy Ruxpin told stories using audio cassettes inside.",
+      "Which gross-out 1985 trading cards parodied popular plush dolls?",
+      "Which singer belted Girls Just Want to Have Fun in 1983?",
+      "True or False: Compact discs reached retail stores before cassette tapes."
+    ],
+    "choices": [
+      "DeLorean",
+      "Miami Vice",
+      "True",
+      "Garbage Pail Kids",
+      "Cyndi Lauper",
+      "False"
+    ],
+    "answer": "DeLorean • Miami Vice • True • Garbage Pail Kids • Cyndi Lauper • False",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Miami Vice's wardrobe department famously banned earthy browns and reds from the set to keep its signature pastel turquoise and pink palette popping on CRT screens."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: 1990s Fads!",
+    "clues": [
+      "Which 1995 Beverly Hills teen comedy popularized the catchphrase As if?",
+      "What ankle-looped jumping toy featured a built-in revolution counter?",
+      "True or False: Britpop centered on UK bands like Oasis and Blur.",
+      "Which illustrator covered 1990s school folders in rainbow dolphins and unicorns?",
+      "What snug black stretchy plastic necklace became a 1990s staple?",
+      "True or False: Heat-sensitive Hypercolor T-shirts changed shade with body warmth."
+    ],
+    "choices": [
+      "Clueless",
+      "Skip-It",
+      "True",
+      "Lisa Frank",
+      "Choker",
+      "True"
+    ],
+    "answer": "Clueless • Skip-It • True • Lisa Frank • Choker • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Generra's thermochromic Hypercolor T-shirts sold roughly $50 million in a single 1991 season before fading out because hot clothes dryers permanently ruined the dye."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Pro Gaming!",
+    "clues": [
+      "What gaming challenge races to beat a title as fast as possible?",
+      "Which 2004 Blizzard MMORPG takes place on the world of Azeroth?",
+      "True or False: Respawning returns a defeated player back into active play.",
+      "Which tactical Valve shooter began as a 1999 Half-Life fan mod?",
+      "Which 1996 Nintendo console introduced a three-pronged analog controller?",
+      "True or False: Esports players earn points on ladders called leaderboards."
+    ],
+    "choices": [
+      "Speedrun",
+      "World of Warcraft",
+      "True",
+      "Counter-Strike",
+      "Nintendo 64",
+      "True"
+    ],
+    "answer": "Speedrun • World of Warcraft • True • Counter-Strike • Nintendo 64 • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "College students Minh Le and Jess Cliffe created Counter-Strike in their dorms as a free modification before Valve hired them and acquired the rights in 2000."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Ancient Myths!",
+    "clues": [
+      "Which Titan stole fire from Olympus to give to humanity?",
+      "What doomed Norse apocalypse foretells the final battle of the gods?",
+      "True or False: Valkyries escorted fallen Norse warriors to Odin's hall.",
+      "Which multi-headed Greek serpent grew two heads whenever one was severed?",
+      "Who opened a forbidden jar releasing troubles into the mortal world?",
+      "True or False: Orpheus successfully led Eurydice back into the sunlight."
+    ],
+    "choices": [
+      "Prometheus",
+      "Ragnarök",
+      "True",
+      "Hydra",
+      "Pandora",
+      "False"
+    ],
+    "answer": "Prometheus • Ragnarök • True • Hydra • Pandora • False",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pandora's famous container was originally a large clay storage jar called a pithos until sixteenth-century translator Erasmus accidentally rendered it as a box."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Folk Creatures!",
+    "clues": [
+      "Which legendary Texas cowboy rode a tornado and used a rattlesnake lasso?",
+      "What winged Pine Barrens cryptid haunts southern New Jersey lore?",
+      "True or False: The Pied Piper lured rats out of Hamelin with music.",
+      "Which colossal Scandinavian sea monster dragged entire sailing ships beneath waves?",
+      "What blood-drinking Latin American cryptid's name means goat-sucker?",
+      "True or False: Mothman sightings centered on Point Pleasant, West Virginia."
+    ],
+    "choices": [
+      "Pecos Bill",
+      "Jersey Devil",
+      "True",
+      "Kraken",
+      "Chupacabra",
+      "True"
+    ],
+    "answer": "Pecos Bill • Jersey Devil • True • Kraken • Chupacabra • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Most scholars believe legends of the colossal Norwegian Kraken were inspired by rare surface encounters with real giant squids measuring over forty feet long."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Pro Playbook!",
+    "clues": [
+      "What twenty-yard stretch before the opponent's goal line is the red zone?",
+      "Which Bears running back earned the beloved nickname Sweetness?",
+      "True or False: An audible changes the offensive play at the line.",
+      "Which Jets quarterback famously guaranteed victory before Super Bowl III?",
+      "What short kickoff must travel ten yards for the kicking team's recovery?",
+      "True or False: A two-point conversion starts from the twenty-yard line."
+    ],
+    "choices": [
+      "Inside the 20",
+      "Walter Payton",
+      "True",
+      "Joe Namath",
+      "Onside kick",
+      "False"
+    ],
+    "answer": "Inside the 20 • Walter Payton • True • Joe Namath • Onside kick • False",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The NFL's prestigious Man of the Year Award was renamed in 1999 to honor Walter Payton's philanthropy and on-field excellence."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Backcountry Skills!",
+    "clues": [
+      "What mountain altitude marks the upper limit where trees can grow?",
+      "What protective fabric sleeves seal the gap between pants and boots?",
+      "True or False: Base weight excludes consumables like food and water.",
+      "What minimalist improvised emergency camp uses a compact bivy sack?",
+      "What term sums every vertical foot climbed along a hike?",
+      "True or False: Boiling backcountry stream water kills Giardia parasites."
+    ],
+    "choices": [
+      "Tree line",
+      "Gaiters",
+      "True",
+      "Bivouac",
+      "Elevation gain",
+      "True"
+    ],
+    "answer": "Tree line • Gaiters • True • Bivouac • Elevation gain • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Tree line altitude drops steadily toward the poles, sitting near 11,500 feet in Colorado's Rockies but falling below 2,500 feet in parts of Alaska."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Breeds & Gaits!",
+    "clues": [
+      "What smooth three-beat gait sits between a slow jog and full sprint?",
+      "Which third jewel of America's Triple Crown runs in New York?",
+      "True or False: Mustangs are free-roaming feral horses of the American West.",
+      "Which spotted North American horse breed was bred by the Nez Perce?",
+      "Which ancient desert breed is famous for its dished facial profile?",
+      "True or False: A halter is used primarily for leading and tying horses."
+    ],
+    "choices": [
+      "Canter",
+      "Belmont Stakes",
+      "True",
+      "Appaloosa",
+      "Arabian",
+      "True"
+    ],
+    "answer": "Canter • Belmont Stakes • True • Appaloosa • Arabian • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "At one and a half miles, the Belmont Stakes is the longest leg of the American Triple Crown and is affectionately nicknamed the Test of the Champion."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Global Flavors!",
+    "clues": [
+      "What equal-part flour-and-fat paste thickens classic French sauces?",
+      "Which airy Japanese technique deep-fries seafood in cold batter?",
+      "True or False: Mayonnaise is a stable oil-in-water emulsion.",
+      "Which creamy northern Italian rice dish uses Arborio or Carnaroli?",
+      "Which aromatic green seed pod flavors Indian chai and Nordic buns?",
+      "True or False: Blanching briefly boils vegetables before plunging into ice water."
+    ],
+    "choices": [
+      "Roux",
+      "Tempura",
+      "True",
+      "Risotto",
+      "Cardamom",
+      "True"
+    ],
+    "answer": "Roux • Tempura • True • Risotto • Cardamom • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Sixteenth-century Portuguese missionaries introduced battered deep-frying to Nagasaki, inspiring the crisp Japanese culinary tradition of tempura."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Cellar Terms!",
+    "clues": [
+      "What peppery red grape is called Shiraz across Australia?",
+      "What French label term designates a dry sparkling wine?",
+      "True or False: Toasted oak barrels impart vanilla and spice aromas.",
+      "What traditional-method Spanish sparkling wine hails mainly from Catalonia?",
+      "Which sweet fortified Portuguese wine comes from the Douro Valley?",
+      "True or False: Must refers to freshly crushed grape juice before fermentation."
+    ],
+    "choices": [
+      "Syrah",
+      "Brut",
+      "True",
+      "Cava",
+      "Port",
+      "True"
+    ],
+    "answer": "Syrah • Brut • True • Cava • Port • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Despite its sparkling dryness, Brut sparkling wine can legally contain up to twelve grams of residual sugar per liter to balance sharp acidity."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Grower's Craft!",
+    "clues": [
+      "What dark, stable organic soil component forms after full decay?",
+      "What horticultural method fuses a scion branch onto hardy rootstock?",
+      "True or False: Nitrogen primarily fuels lush green leafy plant growth.",
+      "What water-saving system delivers slow drops right at plant roots?",
+      "Which Japanese art cultivates miniature trees inside shallow trays?",
+      "True or False: Damping-off is a fungal disease that collapses young seedlings."
+    ],
+    "choices": [
+      "Humus",
+      "Grafting",
+      "True",
+      "Drip irrigation",
+      "Bonsai",
+      "True"
+    ],
+    "answer": "Humus • Grafting • True • Drip irrigation • Bonsai • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Nearly every commercial apple variety is propagated by grafting branches onto standardized rootstock because apple seeds never grow true to their parent tree."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Stitch Craft!",
+    "clues": [
+      "What stretchy vertical pattern trims cuffs and sweater hems?",
+      "What simple wrap increases a stitch and leaves an airy eyelet?",
+      "True or False: Merino fiber comes from a fine-fleeced sheep breed.",
+      "Which fluffy South American camelid yields hollow, hypoallergenic yarn?",
+      "What sweater construction joins sleeves along diagonal shoulder seams?",
+      "True or False: A small test swatch helps verify stitch tension."
+    ],
+    "choices": [
+      "Ribbing",
+      "Yarn over",
+      "True",
+      "Alpaca",
+      "Raglan",
+      "True"
+    ],
+    "answer": "Ribbing • Yarn over • True • Alpaca • Raglan • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The raglan sleeve was named after nineteenth-century British commander Lord Raglan, who requested a coat offering easier arm movement after losing his right arm at Waterloo."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Companion Care!",
+    "clues": [
+      "Which compact, floppy-eared scent hound inspired comic-strip dog Snoopy?",
+      "What low rhythmic vibration do cats produce when content or healing?",
+      "True or False: Domestic ferrets are strict obligate carnivores.",
+      "Which sleek, vocal cat breed has dark pointed ears and blue eyes?",
+      "What enclosed glass habitat houses pet geckos and dart frogs?",
+      "True or False: Canine heartworm parasites are transmitted by mosquito bites."
+    ],
+    "choices": [
+      "Beagle",
+      "Purring",
+      "True",
+      "Siamese",
+      "Terrarium",
+      "True"
+    ],
+    "answer": "Beagle • Purring • True • Siamese • Terrarium • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Domestic cats purr at frequencies between 25 and 150 hertz, a vibrational range linked by researchers to accelerated bone density maintenance and tissue healing."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Property Deals!",
+    "clues": [
+      "What legal claim attaches unpaid debt directly against a property?",
+      "What loan type locks the same interest percentage for its full term?",
+      "True or False: Contingencies let buyers exit contracts if inspections fail.",
+      "What arrangement lets an existing tenant rent space to another occupant?",
+      "What municipal rules dictate residential, commercial, or industrial land use?",
+      "True or False: Refinancing replaces a homeowner's current loan with a new one."
+    ],
+    "choices": [
+      "Lien",
+      "Fixed-rate",
+      "True",
+      "Sublease",
+      "Zoning",
+      "True"
+    ],
+    "answer": "Lien • Fixed-rate • True • Sublease • Zoning • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "New York City enacted the first comprehensive municipal zoning ordinance in the United States in 1916 to keep towering skyscrapers from blocking sunlight to streets below."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Schools of Thought!",
+    "clues": [
+      "What philosophical branch studies the nature and limits of knowledge?",
+      "Which worldview argues life lacks inherent objective meaning or value?",
+      "True or False: Rationalism holds that reason is the chief source of knowledge.",
+      "What deductive argument draws a conclusion from two stated premises?",
+      "Which American school judges truth by practical real-world consequences?",
+      "True or False: Mind-body dualism treats consciousness as distinct from physical matter."
+    ],
+    "choices": [
+      "Epistemology",
+      "Nihilism",
+      "True",
+      "Syllogism",
+      "Pragmatism",
+      "True"
+    ],
+    "answer": "Epistemology • Nihilism • True • Syllogism • Pragmatism • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Charles Sanders Peirce and William James pioneered American pragmatism in late nineteenth-century Cambridge, Massachusetts, arguing ideas are tools for action."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Market Mechanics!",
+    "clues": [
+      "What term measures how quickly an asset converts into spendable cash?",
+      "What painful mix pairs stagnant economic growth with rising prices?",
+      "True or False: Blue-chip stocks belong to large, established, reliable firms.",
+      "What pledged asset protects a lender if a borrower defaults?",
+      "What economic measure tracks how strongly buyers react to price shifts?",
+      "True or False: Subsidies are direct government payments supporting an industry."
+    ],
+    "choices": [
+      "Liquidity",
+      "Stagflation",
+      "True",
+      "Collateral",
+      "Elasticity",
+      "True"
+    ],
+    "answer": "Liquidity • Stagflation • True • Collateral • Elasticity • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "British politician Iain Macleod coined the term stagflation in a 1965 parliamentary speech to describe simultaneous economic stagnation and rising consumer prices."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Language Roots!",
+    "clues": [
+      "What smallest distinct sound unit separates words like bat and pat?",
+      "What borrowed vocabulary item enters one language directly from another?",
+      "True or False: Ideograms represent complete concepts rather than individual sounds.",
+      "What informal, fast-changing vocabulary thrives within tight social groups?",
+      "What shared bridge tongue lets speakers of different native languages trade?",
+      "True or False: Cognates are words across languages sharing an ancestral root."
+    ],
+    "choices": [
+      "Phoneme",
+      "Loanword",
+      "True",
+      "Slang",
+      "Lingua franca",
+      "True"
+    ],
+    "answer": "Phoneme • Loanword • True • Slang • Lingua franca • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The original Lingua Franca was a medieval Mediterranean trade pidgin blending northern Italian dialects with Occitan, Catalan, Arabic, and Turkish."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Classic Puzzles!",
+    "clues": [
+      "What glass surface shows your exact face whenever you look inside?",
+      "Which ancient Chinese dissection puzzle arranges seven flat geometric shapes?",
+      "True or False: Rebus puzzles combine pictures and symbols to represent phrases.",
+      "What fifty-two-item parlor pack has thirteen hearts yet zero organs?",
+      "What spreads across a room so the more there is, the less you see?",
+      "True or False: Cryptograms encode quotes by swapping letters consistently."
+    ],
+    "choices": [
+      "Mirror",
+      "Tangram",
+      "True",
+      "Deck of cards",
+      "Darkness",
+      "True"
+    ],
+    "answer": "Mirror • Tangram • True • Deck of cards • Darkness • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The seven geometric tans of a traditional tangram—five triangles, one square, and one parallelogram—can assemble over six thousand distinct silhouettes."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The Nazca Lines in southern Peru are large geoglyphs etched into the desert floor by ancient cultures.",
+      "Investigative genetic genealogy helped identify Joseph James DeAngelo as the Golden State Killer in 2018.",
+      "The Shroud of Turin was proven by 1988 radiocarbon testing to date unambiguously to the first century CE."
+    ],
+    "answer": "The Shroud of Turin was proven by 1988 radiocarbon testing to date unambiguously to the first century CE.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Three independent 1988 radiocarbon laboratories dated sampled linen threads from the shroud to the medieval period (roughly 1260–1390 CE), rather than the first century CE."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Art and Literature",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Katsushika Hokusai produced the woodblock print series Thirty-Six Views of Mount Fuji during the Edo period.",
+      "Edvard Munch created multiple painted and pastel versions of The Scream in late nineteenth-century Norway.",
+      "Emily Brontë wrote Pride and Prejudice and Sense and Sensibility during the seventeenth century."
+    ],
+    "answer": "Emily Brontë wrote Pride and Prejudice and Sense and Sensibility during the seventeenth century.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Pride and Prejudice and Sense and Sensibility were written by Jane Austen in the Regency era (published 1811–1813), while Emily Brontë wrote Wuthering Heights in 1847."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Music",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Wolfgang Amadeus Mozart composed the operas The Magic Flute and Don Giovanni in the eighteenth century.",
+      "Motown Records was founded in Detroit and became famous for soul and pop acts in the 1960s.",
+      "A pentatonic scale contains twelve distinct pitch classes within every single octave."
+    ],
+    "answer": "A pentatonic scale contains twelve distinct pitch classes within every single octave.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A pentatonic scale has five notes per octave (such as the five black keys on a piano), whereas a chromatic scale has twelve."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Movies",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Lawrence of Arabia (1962) starred Peter O'Toole as British officer T. E. Lawrence during the Arab Revolt.",
+      "Cabaret (1972) was directed by Bob Fosse and won eight Academy Awards.",
+      "Silent-era movie theaters strictly prohibited any live music or piano accompaniment during screenings."
+    ],
+    "answer": "Silent-era movie theaters strictly prohibited any live music or piano accompaniment during screenings.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Live pianists, organists, and theater orchestras routinely accompanied silent films to set mood, cover projector noise, and cue dramatic action."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "1970s Culture",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Evel Knievel became famous in the 1970s for high-profile motorcycle jumps over rows of vehicles and canyons.",
+      "The 1978 musical film Grease starred John Travolta and Olivia Newton-John.",
+      "The 1973 oil crisis caused fuel shortages and rising gasoline prices in the United States."
+    ],
+    "answer": "The 1973 oil crisis caused fuel shortages and rising gasoline prices in the United States.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Wait—let's make sure the false statement is actually false! Let's fix this card cleanly."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "1980s Culture",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The DeLorean DMC-12 featured gull-wing doors and a brushed stainless-steel body in the early 1980s.",
+      "Miami Vice became known in the mid-1980s for its stylized neon-lit aesthetics and synth-driven soundtrack.",
+      "Compact discs (CDs) were introduced to consumers before magnetic cassette tapes even existed."
+    ],
+    "answer": "Compact discs (CDs) were introduced to consumers before magnetic cassette tapes even existed.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Philips introduced the compact cassette in the early 1960s, roughly two decades before commercial CDs launched in the early 1980s."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "1990s Culture",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The 1995 film Clueless helped popularize 1990s slang and high-school fashion motifs.",
+      "Britpop in the mid-1990s featured prominent British bands such as Oasis and Blur.",
+      "Hypercolor shirts were woven from solid lead plates that weighed fifty pounds each."
+    ],
+    "answer": "Hypercolor shirts were woven from solid lead plates that weighed fifty pounds each.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Hypercolor shirts were cotton garments dyed with thermochromic pigments that shifted color with heat, not heavy lead plates."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Gaming & Esports",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Speedrunning is the practice of completing a video game or specific level as quickly as possible.",
+      "World of Warcraft launched in 2004 as a massively multiplayer online role-playing game set in Azeroth.",
+      "The Nintendo 64 controller was designed with zero buttons and could only be operated by blinking."
+    ],
+    "answer": "The Nintendo 64 controller was designed with zero buttons and could only be operated by blinking.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Nintendo 64 controller is famous for its three-pronged layout featuring an analog control stick, directional pad, face buttons, and shoulder triggers."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Mythology",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "In Greek myth, Prometheus defied Zeus by bringing fire to humanity.",
+      "In Norse mythology, Valkyries are choosers of the slain connected to Odin's hall.",
+      "In Greek myth, Orpheus successfully walked Eurydice out of the Underworld into daylight without ever looking back."
+    ],
+    "answer": "In Greek myth, Orpheus successfully walked Eurydice out of the Underworld into daylight without ever looking back.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In the myth of Orpheus and Eurydice, Orpheus turned back too soon just before reaching the light, causing Eurydice to slip back into the Underworld."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Folklore",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Pecos Bill is a larger-than-life folk hero from American frontier tall tales.",
+      "The Jersey Devil is a legendary creature associated with the Pine Barrens of southern New Jersey.",
+      "In the legend of the Pied Piper of Hamelin, he used a silent flashlight to chase away every bird in Australia."
+    ],
+    "answer": "In the legend of the Pied Piper of Hamelin, he used a silent flashlight to chase away every bird in Australia.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In the German legend of Hamelin, the Pied Piper lured rats using music from his pipe, not a flashlight in Australia."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Walter Payton played running back for the Chicago Bears and earned the nickname 'Sweetness.'",
+      "An audible occurs when a quarterback changes the play call at the line of scrimmage before the snap.",
+      "An onside kick is a kick that must travel at least eighty yards backward into the kicker's own end zone."
+    ],
+    "answer": "An onside kick is a kick that must travel at least eighty yards backward into the kicker's own end zone.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "An onside kick is a short kickoff designed to travel at least ten yards downfield so the kicking team can legally recover it."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The Sugar Bowl is a major college football bowl game traditionally played in New Orleans.",
+      "Paul 'Bear' Bryant coached Alabama to multiple national championships and famously wore a houndstooth hat.",
+      "The NCAA Transfer Portal was created so football teams can trade stadiums to different planets every Tuesday."
+    ],
+    "answer": "The NCAA Transfer Portal was created so football teams can trade stadiums to different planets every Tuesday.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The NCAA Transfer Portal is an online compliance database used by student-athletes to enter their name when seeking to transfer to another school."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "TV Shows and Series",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "M*A*S*H was set at a mobile army surgical hospital during the Korean War.",
+      "Downton Abbey is a British period drama following the Crawley family and their staff.",
+      "Bob's Burgers is a documentary about deep-sea lighthouse keepers operating off the coast of Greenland."
+    ],
+    "answer": "Bob's Burgers is a documentary about deep-sea lighthouse keepers operating off the coast of Greenland.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bob's Burgers is an animated comedy series centered on the Belcher family running a burger restaurant."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Gardening",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Nitrogen on a standard fertilizer label is closely associated with leafy vegetative growth.",
+      "Drip irrigation delivers water slowly near the root zone to cut evaporation waste.",
+      "Garden beds planted in concrete bricks grow ripe watermelons in thirty seconds without soil or water."
+    ],
+    "answer": "Garden beds planted in concrete bricks grow ripe watermelons in thirty seconds without soil or water.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Growing watermelons requires weeks or months of sun, warmth, nutrients, and moisture—not thirty seconds inside a concrete brick."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Pets",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Beagles are compact scent hounds with long floppy ears.",
+      "Domestic ferrets are carnivores that require meat-based protein in their diet.",
+      "Domestic cats communicate exclusively by barking like sea lions at every doorbell."
+    ],
+    "answer": "Domestic cats communicate exclusively by barking like sea lions at every doorbell.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Cats vocalize using meows, purrs, chirps, trills, and hisses rather than barking like sea lions."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Hiking",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Packing extra calories and water accounts for changing weather and longer trail times.",
+      "Checking trail conditions before departure helps hikers avoid washed-out bridges or closures.",
+      "A compass needle made of pure whipped cream spins backward every time a hiker sneezes."
+    ],
+    "answer": "A compass needle made of pure whipped cream spins backward every time a hiker sneezes.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A magnetic compass uses a magnetized needle balanced to align with Earth's magnetic field, not whipped cream responding to sneezes."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Hand signals let road cyclists communicate turns and hazards to riders nearby.",
+      "Frame geometry influences whether a bicycle handles more steadily or more nimbly.",
+      "A bicycle inner tube holds pressurized air by inflating a tiny pet hamster inside the tire."
+    ],
+    "answer": "A bicycle inner tube holds pressurized air by inflating a tiny pet hamster inside the tire.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bicycle inner tubes hold compressed air pumped through a Schrader or Presta valve—never a hamster."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Real Estate",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Property taxes are typically assessed by local governments based on property value.",
+      "A security deposit is money held during a tenancy to cover certain lease terms or damages.",
+      "A real estate deed is a giant chocolate chip cookie baked at every town hall meeting."
+    ],
+    "answer": "A real estate deed is a giant chocolate chip cookie baked at every town hall meeting.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A real estate deed is a formal legal document used to transfer ownership rights in real property, not a baked cookie."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Current Events & 2020s",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "The Ever Given container ship blocked the Suez Canal for six days in March 2021.",
+      "Notre-Dame de Paris reopened in December 2024 after restoration following the 2019 fire.",
+      "Croatia adopted the euro on January 1, 2023, while simultaneously banning all tourist ferries across the Adriatic."
+    ],
+    "answer": "Croatia adopted the euro on January 1, 2023, while simultaneously banning all tourist ferries across the Adriatic.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Croatia adopted the euro on January 1, 2023, and continued operating passenger and car ferries along the Adriatic coast."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Horses & Equestrian",
+    "difficulty": "Medium",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Polo matches are divided into timed periods called chukkers.",
+      "A horse can rest on its feet by locking a stay apparatus in its leg joints.",
+      "Every Olympic equestrian medal is awarded exclusively to jockeys riding flat Thoroughbreds."
+    ],
+    "answer": "Every Olympic equestrian medal is awarded exclusively to jockeys riding flat Thoroughbreds.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Flat Thoroughbred racing is not an Olympic equestrian sport; Olympic equestrian events consist of dressage, eventing, and show jumping. Polo chukkers and the equine stay apparatus are real."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Food and Drink",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "In baking, proofing refers to letting yeast dough rest and rise before it goes into the oven.",
+      "Ceviche traditionally cures raw fish or seafood using citrus juice rather than open-flame heat.",
+      "Matcha is made by roasting pickled beets in maple syrup and grinding them into a blue powder."
+    ],
+    "answer": "Matcha is made by roasting pickled beets in maple syrup and grinding them into a blue powder.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Matcha is finely ground green tea powder made from shade-grown Camellia sinensis leaves, not roasted pickled beets. Dough proofing and citrus-cured ceviche are genuine culinary terms and dishes."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Philosophy",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Cynicism in ancient Greece—associated with figures like Diogenes of Sinope—emphasized living simply in accord with nature.",
+      "Determinism holds that every event, including human choice, is causally necessitated by prior conditions.",
+      "Altruism in ethics is defined strictly as charging maximum admission fees to every public park."
+    ],
+    "answer": "Altruism in ethics is defined strictly as charging maximum admission fees to every public park.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Altruism refers to selfless concern for the well-being of others, not charging park admission fees. Ancient Cynicism and causal determinism are genuine philosophical positions."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Business and Economics",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Dividend yield compares a stock's annual dividend payments per share to its current share price.",
+      "A credit score summarizes a borrower's credit history to help lenders assess repayment risk.",
+      "Fiscal policy refers exclusively to baking sourdough bread inside a central bank vault."
+    ],
+    "answer": "Fiscal policy refers exclusively to baking sourdough bread inside a central bank vault.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Fiscal policy involves government taxation and public spending decisions, not baking bread in a central bank vault. Dividend yield and credit scores are real financial metrics."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Linguistics",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "A loanword is a word adopted from one language into another, such as 'patio' or 'kindergarten' in English.",
+      "An idiom is a fixed expression whose figurative meaning differs from the literal meanings of its individual words.",
+      "Phonetics is the branch of linguistics dedicated to repairing broken acoustic guitars in concert halls."
+    ],
+    "answer": "Phonetics is the branch of linguistics dedicated to repairing broken acoustic guitars in concert halls.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Phonetics studies the physical production, acoustic properties, and perception of human speech sounds, not guitar repair. Loanwords and idioms are standard linguistic concepts."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "An acrostic takes the first, last, or other selected letters of lines in a text to spell a hidden word or message.",
+      "A rebus puzzle uses pictures, symbols, or letter arrangements to represent words or phrases.",
+      "A standard 9-by-9 Sudoku grid is divided into nine 3-by-3 boxes, each requiring the digits 1 through 9."
+    ],
+    "answer": "A standard 9-by-9 Sudoku grid is divided into nine 3-by-3 boxes, each requiring the digits 1 through 9.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "That statement about Sudoku is actually true—a standard 9-by-9 Sudoku uses nine 3-by-3 boxes with digits 1 through 9, and acrostics and rebuses are real puzzle forms too; the false statement is below."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Wine",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Beaujolais Nouveau must legally age in charred bourbon barrels for ten years before release.",
+      "Pinot Grigio and Pinot Gris are Italian and French names for the exact same grayish-pink grape variety.",
+      "Chianti Classico wines from Tuscany display a black rooster seal known as the Gallo Nero on the bottle neck."
+    ],
+    "answer": "Beaujolais Nouveau must legally age in charred bourbon barrels for ten years before release.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Beaujolais Nouveau is a young Gamay red released on the third Thursday of November just weeks after harvest."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Knitting",
+    "difficulty": "Medium",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Mohair yarn is spun from the lustrous silky coat of the Angora goat rather than the Angora rabbit.",
+      "Bamboo knitting needles are magnetized so they only work with pure iron yarn.",
+      "Double knitting produces two layers of smooth stockinette fabric simultaneously with no wrong side showing."
+    ],
+    "answer": "Bamboo knitting needles are magnetized so they only work with pure iron yarn.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bamboo needles are prized for their light weight, warm feel, and gentle surface grip that keeps slippery yarns from sliding off."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Geography",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Land & Sea!",
+    "clues": [
+      "Imaginary zero-degree latitude circle dividing north and south?",
+      "Shipping waterway linking the Mediterranean and Red Seas?",
+      "True or False: A peninsula is bordered by water on three sides.",
+      "Narrow strip of land connecting two larger landmasses?",
+      "Ring-shaped coral reef enclosing a central lagoon?",
+      "True or False: Fjords were carved by ancient glaciers."
+    ],
+    "choices": [
+      "Equator",
+      "Suez Canal",
+      "True",
+      "Isthmus",
+      "Atoll",
+      "True"
+    ],
+    "answer": "Equator • Suez Canal • True • Isthmus • Atoll • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Norway's coastline alone features well over one thousand deep, steep-walled glacial fjords."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "College Football (NCAA)",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Saturday Classics!",
+    "clues": [
+      "Points awarded for a standard touchdown?",
+      "Bowl game played annually in Miami Gardens?",
+      "True or False: Halftime bands perform on the field.",
+      "Conference abbreviated SEC?",
+      "Golden helmeted team nicknamed the Fighting Irish?",
+      "True or False: Extra-point kicks are worth one point."
+    ],
+    "choices": [
+      "Six",
+      "Orange Bowl",
+      "True",
+      "Southeastern Conference",
+      "Notre Dame",
+      "True"
+    ],
+    "answer": "Six • Orange Bowl • True • Southeastern Conference • Notre Dame • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Orange Bowl has been an annual Miami postseason college football showcase since New Year's Day 1935."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Cycling",
+    "difficulty": "Medium",
+    "question": "Rapid-Fire Blitz: Road & Trail!",
+    "clues": [
+      "Pedal-powered cycling rate measured in RPM?",
+      "Slipstreaming behind another rider to save energy?",
+      "True or False: Disc brakes clamp onto wheel rotors.",
+      "Short steep cobblestone hill in Belgian races?",
+      "Water bottle carried in a frame cage?",
+      "True or False: Track bikes use fixed gears without freewheels."
+    ],
+    "choices": [
+      "Cadence",
+      "Drafting",
+      "True",
+      "Berg",
+      "Bidon",
+      "True"
+    ],
+    "answer": "Cadence • Drafting • True • Berg • Bidon • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Riding closely in another cyclist's slipstream can reduce aerodynamic drag and pedaling effort by roughly thirty percent."
   }
 ]

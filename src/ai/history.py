@@ -277,8 +277,9 @@ def build_question_signature(
         full_prompt = f"{question} {' '.join(clean_clues)}".strip()
         stem_source = " ".join(clean_clues)
     elif question_type == "two_truths_lie" and clean_choices:
-        full_prompt = f"{question} {' '.join(clean_choices)}".strip()
-        stem_source = " ".join(clean_choices)
+        ordered_choices = sorted(clean_choices, key=str.lower)
+        full_prompt = f"{question} {' '.join(ordered_choices)}".strip()
+        stem_source = " ".join(ordered_choices)
     else:
         full_prompt = question or ""
         stem_source = question or ""
@@ -466,7 +467,10 @@ class SessionQuestionGuard(set):  # type: ignore[type-arg]
         resolved = sig or signature_from_question(q)
         if resolved.q_fp:
             self.add(resolved.q_fp)
-        if q.question_type != "three_clue" and resolved.raw_q_fp:
+        if (
+            q.question_type not in ("three_clue", "two_truths_lie", "rapid_fire_blitz")
+            and resolved.raw_q_fp
+        ):
             self.add(resolved.raw_q_fp)
         if q.id not in self.question_ids:
             self.question_ids.add(q.id)
@@ -494,6 +498,9 @@ class QuestionHistory:
     def _sig_from_entry(entry: dict[str, Any]) -> QuestionSignature:
         clues = entry.get("clues")
         clues_list = clues if isinstance(clues, list) else []
+        choices = entry.get("choices")
+        choices_list = choices if isinstance(choices, list) else []
+        q_type = str(entry.get("question_type") or "")
         acc = entry.get("acceptable_answers")
         acc_list = acc if isinstance(acc, list) else []
         num_raw = entry.get("numeric_answer")
@@ -503,6 +510,8 @@ class QuestionHistory:
             str(entry.get("answer") or ""),
             category=str(entry.get("category") or ""),
             clues=[str(c) for c in clues_list],
+            choices=[str(c) for c in choices_list],
+            question_type=q_type,
             acceptable_answers=[str(a) for a in acc_list],
             numeric_answer=num_val,
             unit=str(entry.get("unit") or "") or None,
@@ -538,6 +547,8 @@ class QuestionHistory:
         *,
         category: str = "",
         clues: Sequence[str] = (),
+        choices: Sequence[str] = (),
+        question_type: str = "",
         acceptable_answers: Sequence[str] = (),
         numeric_answer: Optional[float] = None,
         unit: Optional[str] = None,
@@ -547,6 +558,8 @@ class QuestionHistory:
             answer,
             category=category,
             clues=clues,
+            choices=choices,
+            question_type=question_type,
             acceptable_answers=acceptable_answers,
             numeric_answer=numeric_answer,
             unit=unit,
@@ -568,6 +581,8 @@ class QuestionHistory:
             q.answer,
             category=q.category,
             clues=q.clues,
+            choices=q.choices,
+            question_type=q.question_type,
             acceptable_answers=q.acceptable_answers,
             numeric_answer=q.numeric_answer,
             unit=q.unit,
@@ -579,8 +594,11 @@ class QuestionHistory:
         cat = str(entry.get("category") or "").strip()
         q = str(entry.get("question") or "").strip()
         clues = entry.get("clues")
+        choices = entry.get("choices")
         if isinstance(clues, list) and clues:
             q_display = f"{q} {clues[0]}".strip()
+        elif entry.get("question_type") == "two_truths_lie" and isinstance(choices, list) and choices:
+            q_display = f"{q} {choices[0]}".strip()
         else:
             q_display = q
         snippet = q_display[:90] + ("..." if len(q_display) > 90 else "")
@@ -635,6 +653,8 @@ class QuestionHistory:
                 }
                 if q.clues:
                     entry["clues"] = list(q.clues)
+                if q.choices:
+                    entry["choices"] = list(q.choices)
                 if q.acceptable_answers:
                     entry["acceptable_answers"] = list(q.acceptable_answers)
                 if q.numeric_answer is not None:

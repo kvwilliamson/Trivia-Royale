@@ -266,3 +266,59 @@ def test_config_manager_upgrades_deprecated_env_and_hides_secrets(tmp_path: Path
     monkeypatch.setenv("AI_MODEL", "gemini-3-flash-preview")
     cm_preview = ConfigManager(env_path=env_file, config_file=tmp_path / "missing.json")
     assert cm_preview.settings.gemini_model == DEFAULT_GEMINI_MODEL
+
+
+def test_question_history_and_guard_handle_two_truths_lie_headers_and_shuffled_choices(
+    tmp_path: Path,
+):
+    from src.ai.history import SessionQuestionGuard
+
+    ttl_1 = normalize_question(
+        LLMQuestionItem(
+            question_type="two_truths_lie",
+            category="Wine",
+            difficulty="Medium",
+            question="Spot the lie:",
+            choices=[
+                "Champagne originates from northeastern France.",
+                "Riesling is primarily a dark-skinned red wine grape.",
+                "Malbec thrives in Argentina.",
+            ],
+            answer="Riesling is primarily a dark-skinned red wine grape.",
+            fun_fact="Riesling is an aromatic white wine grape.",
+        )
+    )
+    ttl_2 = normalize_question(
+        LLMQuestionItem(
+            question_type="two_truths_lie",
+            category="Knitting",
+            difficulty="Medium",
+            question="Spot the lie:",
+            choices=[
+                "Knit and purl are foundational knitting stitches.",
+                "Wool comes primarily from sheep fleece.",
+                "Every knitting needle is carved from solid meteor iron.",
+            ],
+            answer="Every knitting needle is carved from solid meteor iron.",
+            fun_fact="Needles are made from wood, bamboo, aluminum, steel, or plastic.",
+        )
+    )
+    assert ttl_1 is not None and ttl_2 is not None
+
+    guard = SessionQuestionGuard()
+    guard.register(ttl_1)
+    assert "spot the lie" not in set(guard)
+    assert guard.check(ttl_2)[0] is False
+
+    ttl_1_shuffled = ttl_1.model_copy(
+        update={"choices": [ttl_1.choices[2], ttl_1.choices[0], ttl_1.choices[1]]}
+    )
+    assert guard.check(ttl_1_shuffled)[0] is True
+
+    hist_file = tmp_path / "history_ttl.json"
+    hist = QuestionHistory(history_file=hist_file, max_entries=20)
+    hist.record([ttl_1])
+
+    reloaded = QuestionHistory(history_file=hist_file, max_entries=20)
+    assert reloaded.is_duplicate_question(ttl_1_shuffled) is True
+    assert reloaded.is_duplicate_question(ttl_2) is False

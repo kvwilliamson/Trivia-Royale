@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import random
 from dataclasses import dataclass, field
 from typing import Any, Literal, Optional, Sequence
 
@@ -144,8 +145,13 @@ class GameSession:
 
     @staticmethod
     def _format_avoid_item(q: TriviaQuestion) -> str:
-        clue_hint = f" {q.clues[0][:75]}" if q.clues else ""
-        prompt_snip = f"{q.question}{clue_hint}".strip()[:110]
+        if q.clues:
+            detail_hint = f" {q.clues[0][:75]}"
+        elif q.question_type == "two_truths_lie" and q.choices:
+            detail_hint = f" {q.choices[0][:75]}"
+        else:
+            detail_hint = ""
+        prompt_snip = f"{q.question}{detail_hint}".strip()[:110]
         return f"{q.answer} ({q.category}: {prompt_snip})"
 
     def _session_avoid_items(self) -> list[str]:
@@ -207,6 +213,8 @@ class GameSession:
                 continue
             is_dup, _reason, sig = self._session_seen_fps.check(q)
             if not is_dup:
+                if q.question_type == "two_truths_lie" and len(q.choices) == 3:
+                    random.shuffle(q.choices)
                 self._session_seen_fps.register(q, sig)
                 accepted.append(q)
                 if not is_final and q.question_type == "closest_guess":

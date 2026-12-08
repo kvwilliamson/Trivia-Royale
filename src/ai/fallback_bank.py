@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from src.ai.history import QuestionHistory, SessionQuestionGuard, fingerprint_text
+from src.ai.history import QuestionHistory, SessionQuestionGuard, signature_from_question
 from src.ai.schemas import DifficultyLevel, LLMQuestionItem, TriviaQuestion, normalize_question
 from src.config import ASSETS_DIR
 
@@ -247,7 +247,7 @@ def load_fallback_questions(
         seen_list: list[TriviaQuestion] = []
         seen_local_fps: set[str] = set()
         for q in items:
-            fp = fingerprint_text(q.question)
+            fp = signature_from_question(q).q_fp
             if fp in seen_local_fps:
                 continue
             seen_local_fps.add(fp)
@@ -282,7 +282,7 @@ def load_fallback_questions(
             if q.id in selected_ids:
                 continue
             if not allow_session_repeat:
-                fp = fingerprint_text(q.question)
+                fp = signature_from_question(q).q_fp
                 in_session = (
                     session_guard.check(q)[0] if session_guard is not None else (fp in seen_fps)
                 )
@@ -320,5 +320,9 @@ def load_fallback_questions(
     if len(selected) < count:
         _pull_from(matched_seen, allow_session_repeat=True)
         _pull_from(other_seen, allow_session_repeat=True)
+
+    for q in selected:
+        if q.question_type == "two_truths_lie" and len(q.choices) == 3:
+            random.shuffle(q.choices)
 
     return selected

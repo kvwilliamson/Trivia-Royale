@@ -4722,7 +4722,10 @@
           audio.stopTts();
           applyGameState(res.state);
           const readFacts = state.config?.settings?.read_fun_facts ?? true;
-          const summary = `Blitz complete! ${res.hits} out of ${res.total_prompts} for ${res.total_points} points.`;
+          const summary =
+            res.hits > 0
+              ? `Blitz complete! Nice work—${res.hits} out of ${res.total_prompts} for ${res.total_points} points!`
+              : `Blitz complete! Tough set—0 out of ${res.total_prompts} this time.`;
           audio.speak(readFacts && q?.fun_fact ? `${summary} ${q.fun_fact}` : summary);
         } else {
           renderPlayingScreen(false);
@@ -4917,7 +4920,10 @@
         if (q.question_type === "two_truths_lie") {
           spokenAnswer = `The lie was: ${q.answer}`;
         } else if (q.question_type === "rapid_fire_blitz" && q.blitz) {
-          spokenAnswer = `Time's up! You got ${q.blitz.hits} out of ${q.blitz.total_prompts} for ${q.blitz.total_points} points.`;
+          spokenAnswer =
+            q.blitz.hits > 0
+              ? `Time's up! Nice hustle—you got ${q.blitz.hits} out of ${q.blitz.total_prompts} for ${q.blitz.total_points} points!`
+              : `Time's up! Tough blitz round—0 out of ${q.blitz.total_prompts} this time.`;
         }
         const speech = readFacts && q.fun_fact ? `${spokenAnswer}. ${q.fun_fact}` : spokenAnswer;
         if (state.autoScored) {

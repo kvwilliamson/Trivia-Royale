@@ -8,7 +8,7 @@ from typing import Any, Optional, Sequence
 
 from src.ai.fallback_bank import load_fallback_questions
 from src.ai.gemini_provider import generate_gemini_batch, generate_gemini_warmup_tidbit
-from src.ai.history import QuestionHistory, SessionQuestionGuard, fingerprint_text
+from src.ai.history import QuestionHistory, SessionQuestionGuard, fingerprint_text, signature_from_question
 from src.ai.mistral_provider import generate_mistral_batch
 from src.ai.prompts import FormatMode, build_generation_prompt
 from src.ai.schemas import TriviaQuestion
@@ -18,8 +18,13 @@ logger = logging.getLogger("trivia_royale.generator")
 
 
 def _format_rejected_avoid(q: TriviaQuestion) -> str:
-    clue_hint = f" {q.clues[0][:70]}" if q.clues else ""
-    prompt_snip = f"{q.question}{clue_hint}".strip()[:100]
+    if q.clues:
+        detail_hint = f" {q.clues[0][:70]}"
+    elif q.question_type == "two_truths_lie" and q.choices:
+        detail_hint = f" {q.choices[0][:70]}"
+    else:
+        detail_hint = ""
+    prompt_snip = f"{q.question}{detail_hint}".strip()[:100]
     return f"{q.answer} ({q.category}: {prompt_snip})"
 
 
@@ -105,7 +110,9 @@ class QuestionGenerator:
                 session_seen_fps.register(q)
         else:
             for q in questions:
-                session_seen_fps.add(fingerprint_text(q.question))
+                q_fp = signature_from_question(q).q_fp
+                if q_fp:
+                    session_seen_fps.add(q_fp)
 
     def _build_avoid_list(
         self,

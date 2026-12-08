@@ -7630,5 +7630,1853 @@
       "The purl stitch"
     ],
     "fun_fact": "A purl stitch is structurally the exact reverse of a knit stitch—looking at the back of a purl stitch reveals the smooth 'V' of a knit stitch."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "General Science",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Sound waves travel much faster through solid steel than through open air.",
+      "Bananas grow underground on woody roots just like potatoes and turnips.",
+      "Table salt is a chemical compound formed from sodium and chlorine."
+    ],
+    "answer": "Bananas grow underground on woody roots just like potatoes and turnips.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Bananas grow above ground in hanging clusters on giant herbaceous plants, not underground like tubers or root vegetables."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Physics and Astronomy",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Venus is the coldest planet in our solar system because its pale clouds freeze the entire surface solid.",
+      "An astronaut's physical mass stays the same on the Moon even though their weight drops sharply.",
+      "A glass prism splits white light into colors because shorter wavelengths refract more than longer ones."
+    ],
+    "answer": "Venus is the coldest planet in our solar system because its pale clouds freeze the entire surface solid.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Venus is actually the hottest planet in our solar system, with surface temperatures near 465 °C (869 °F) driven by a runaway greenhouse atmosphere."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Medicine",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "The femur in the upper thigh is both the longest and strongest bone in the human body.",
+      "Human kidneys sit above the collarbones to filter dust out of inhaled air before it reaches the lungs.",
+      "Red blood cells transport oxygen throughout the body using an iron-rich protein called hemoglobin."
+    ],
+    "answer": "Human kidneys sit above the collarbones to filter dust out of inhaled air before it reaches the lungs.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The kidneys sit in the lower back just beneath the ribcage and filter waste and excess fluid from the bloodstream, not inhaled air."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Urushiol is the oily resin in poison ivy, poison oak, and poison sumac that triggers itchy allergic rashes.",
+      "Mixing household bleach with ammonia produces hazardous chloramine gases that severely irritate the lungs.",
+      "Drinking a tall glass of milk instantly neutralizes rattlesnake venom without any need for medical treatment."
+    ],
+    "answer": "Drinking a tall glass of milk instantly neutralizes rattlesnake venom without any need for medical treatment.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Milk has no effect on snake venom entering tissues and circulation; venomous rattlesnake bites require prompt emergency care and antivenom."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "A standard USB-C connector only fits in one direction and must be flipped over if inserted upside down.",
+      "GPS satellites broadcast precise atomic-clock timing signals that receivers use to calculate position.",
+      "A retail barcode scanner decodes patterns of dark bars and light spaces using reflected light."
+    ],
+    "answer": "A standard USB-C connector only fits in one direction and must be flipped over if inserted upside down.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike older rectangular USB-A plugs, USB-C features a symmetrical, reversible connector engineered to plug in smoothly either side up."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Smart thermostats learn household occupancy patterns to automatically adjust heating and cooling schedules.",
+      "Facial recognition software verifies identity by mapping geometric landmarks such as eye spacing and nose shape.",
+      "Modern smartphone dictation apps route every spoken sentence to a live human stenographer inside a call center."
+    ],
+    "answer": "Modern smartphone dictation apps route every spoken sentence to a live human stenographer inside a call center.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Smartphone dictation uses automated acoustic and language models running on local neural chips or cloud servers rather than live human typists."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Mary Anderson patented an operational manual windshield wiper in 1903 after watching a streetcar driver clear sleet by hand.",
+      "The Montgolfier brothers built the first hot-air balloon entirely out of solid cast-iron plates bolted together.",
+      "Percy Spencer invented the microwave oven in 1945 after a radar magnetron melted a candy bar in his pocket."
+    ],
+    "answer": "The Montgolfier brothers built the first hot-air balloon entirely out of solid cast-iron plates bolted together.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Joseph-Michel and Jacques-Étienne Montgolfier crafted their 1783 hot-air balloons from lightweight taffeta or linen lined with paper—solid cast iron would have been far too heavy to rise."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Nature & Wildlife",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Clownfish inhabit freshwater desert ponds and migrate across sand dunes every winter.",
+      "Sea otters often hold hands while floating on their backs so currents do not separate them during sleep.",
+      "Flamingos get their pink plumage from carotenoid pigments in the algae and tiny crustaceans they eat."
+    ],
+    "answer": "Clownfish inhabit freshwater desert ponds and migrate across sand dunes every winter.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Clownfish are strictly marine reef fish that live symbiotically among venomous sea anemones in warm tropical oceans."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "The Boston Tea Party of 1773 saw American colonists dump chests of tea into the harbor to protest British taxation.",
+      "The Pony Express carried mail across the American frontier on horseback for roughly eighteen months before the transcontinental telegraph replaced it.",
+      "Julius Caesar sailed Roman legions across the Atlantic Ocean in 50 BCE to conquer modern-day California."
+    ],
+    "answer": "Julius Caesar sailed Roman legions across the Atlantic Ocean in 50 BCE to conquer modern-day California.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Julius Caesar campaigned across Gaul, Britain, and the Mediterranean basin; Roman forces never crossed the Atlantic Ocean to North America."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "The shoreline of the Dead Sea sits well below sea level, forming the lowest land elevation on Earth.",
+      "The continent of Europe is completely landlocked and has no coastline touching the Atlantic Ocean.",
+      "The Equator crosses both South America and Africa, dividing Earth into Northern and Southern Hemispheres."
+    ],
+    "answer": "The continent of Europe is completely landlocked and has no coastline touching the Atlantic Ocean.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Western Europe borders the Atlantic Ocean for thousands of miles along countries such as Portugal, Ireland, Norway, and the United Kingdom."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "World Capitals",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Bangkok is the national capital of Thailand and is locally known as Krung Thep.",
+      "Mexico City sits in a high-altitude valley surrounded by volcanic mountains.",
+      "Miami serves as the official national capital of Cuba on the southern coast of Florida."
+    ],
+    "answer": "Miami serves as the official national capital of Cuba on the southern coast of Florida.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Havana is the national capital of Cuba on the island's northwestern coast, whereas Miami is an American city in Florida."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "The Loire Valley is renowned for its dense cluster of Renaissance châteaux lining France's longest river.",
+      "National law forces every bakery in France to stay closed on Sunday mornings so families eat dry cereal.",
+      "Pétanque is a classic Provençal outdoor game where players toss steel boules close to a small wooden target."
+    ],
+    "answer": "National law forces every bakery in France to stay closed on Sunday mornings so families eat dry cereal.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Sunday morning is one of the busiest times at neighborhood boulangeries across France, with residents lining up early for warm loaves and pastries."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Famous Landmarks",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Big Ben's clock tower in Westminster was originally erected as a rotating wooden windmill for grinding grain.",
+      "The Hollywood Sign perched on Mount Lee originally read 'HOLLYWOODLAND' to advertise a 1923 housing development.",
+      "The monumental moai figures of Easter Island were carved primarily from volcanic tuff by the Rapa Nui people."
+    ],
+    "answer": "Big Ben's clock tower in Westminster was originally erected as a rotating wooden windmill for grinding grain.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Elizabeth Tower—home to the Great Bell nicknamed Big Ben—was completed in 1859 as a Victorian Gothic masonry clock tower for the Palace of Westminster, never a windmill."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Arches National Park in eastern Utah contains more than two thousand natural sandstone arches, including Delicate Arch.",
+      "Shenandoah National Park runs along Virginia's Blue Ridge Mountains and features the scenic Skyline Drive.",
+      "Rocky Mountain National Park in Colorado sits on a tropical coral reef famous for nesting sea turtles."
+    ],
+    "answer": "Rocky Mountain National Park in Colorado sits on a tropical coral reef famous for nesting sea turtles.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Rocky Mountain National Park is a landlocked alpine park in Colorado encompassing more than sixty peaks over 12,000 feet, far from any tropical reef."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Physics and Astronomy",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Forces & Night Sky!",
+    "clues": [
+      "Which bright star marks the tip of the Little Dipper?",
+      "True or False: Opposite magnetic poles pull toward each other.",
+      "What standard SI unit measures electrical current?",
+      "Which winter constellation features a bright three-star belt?",
+      "True or False: Sound travels freely through empty outer space.",
+      "What lunar phase occurs when the Moon's sunlit side faces away?"
+    ],
+    "choices": [
+      "Polaris",
+      "True",
+      "Ampere",
+      "Orion",
+      "False",
+      "New moon"
+    ],
+    "answer": "Polaris • True • Ampere • Orion • False • New moon",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Polaris is actually a triple-star system located roughly 430 light-years away whose main supergiant shines more than a thousand times brighter than our star."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Space Exploration",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Rocket Launch!",
+    "clues": [
+      "Which Florida spaceport launches most crewed American rockets?",
+      "True or False: Astronauts float in orbit because of microgravity.",
+      "What three-letter acronym names the European Space Agency?",
+      "What pressurized garment lets astronauts work outside a spacecraft?",
+      "True or False: Rockets carry their own oxidizer into vacuum.",
+      "What protective bottom barrier absorbs blistering heat during reentry?"
+    ],
+    "choices": [
+      "Kennedy Space Center",
+      "True",
+      "ESA",
+      "Spacesuit",
+      "True",
+      "Heat shield"
+    ],
+    "answer": "Kennedy Space Center • True • ESA • Spacesuit • True • Heat shield",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Launch Complex 39A in Florida sits close to the Equator so Earth's eastward spin gives departing rockets an extra velocity boost."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Medicine",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Human Anatomy!",
+    "clues": [
+      "What dome-shaped muscle powers breathing beneath the chest?",
+      "True or False: Adults normally grow 32 permanent teeth.",
+      "What tough fibrous band connects skeletal muscle to bone?",
+      "Which paired spongy organs exchange oxygen during breathing?",
+      "True or False: Antibiotics cure common viral head colds.",
+      "What protective cage of curved bones shields the chest?"
+    ],
+    "choices": [
+      "Diaphragm",
+      "True",
+      "Tendon",
+      "Lungs",
+      "False",
+      "Rib cage"
+    ],
+    "answer": "Diaphragm • True • Tendon • Lungs • False • Rib cage",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Your diaphragm contracts and flattens roughly twenty thousand times every day to pull fresh air into the lungs."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Toxicology",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Everyday Hazards!",
+    "clues": [
+      "Which holiday plant's waxy white berries are toxic if swallowed?",
+      "True or False: Venomous animals inject toxins via bites or stings.",
+      "What naturally occurring radioactive gas can accumulate inside basements?",
+      "Which stinging insects defend hives using barbed venomous stingers?",
+      "True or False: Poisonous animals harm predators mainly when eaten.",
+      "What fibrous insulating mineral causes severe lung scarring when inhaled?"
+    ],
+    "choices": [
+      "Mistletoe",
+      "True",
+      "Radon",
+      "Honeybees",
+      "True",
+      "Asbestos"
+    ],
+    "answer": "Mistletoe • True • Radon • Honeybees • True • Asbestos",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Radon forms naturally underground from the radioactive decay of uranium in soil and rock, making basement testing vital in many regions."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Technology",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Digital Basics!",
+    "clues": [
+      "What short-range wireless standard connects laptops to home routers?",
+      "True or False: A CPU acts as a computer's main processor.",
+      "What three-letter format stands for Portable Document Format?",
+      "What tiny colored dots build every digital display image?",
+      "True or False: A firewall helps block unauthorized network traffic.",
+      "What three-letter extension labels standard compressed photo files?"
+    ],
+    "choices": [
+      "Wi-Fi",
+      "True",
+      "PDF",
+      "Pixels",
+      "True",
+      "JPG"
+    ],
+    "answer": "Wi-Fi • True • PDF • Pixels • True • JPG",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The brand name Wi-Fi is not an acronym for wireless fidelity—a branding agency coined it in 1999 as a catchy pun on hi-fi."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "AI & Future Tech",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Tomorrow's Tech!",
+    "clues": [
+      "What software program simulates human conversation through text or voice?",
+      "True or False: Machine learning improves by analyzing training data.",
+      "What uncrewed flying craft operates remotely or autonomously?",
+      "Which additive manufacturing process builds solid objects layer by layer?",
+      "True or False: Autonomous cars combine camera and radar sensor inputs.",
+      "What technology overlays digital graphics onto a live real-world view?"
+    ],
+    "choices": [
+      "Chatbot",
+      "True",
+      "Drone",
+      "3D printing",
+      "True",
+      "Augmented reality"
+    ],
+    "answer": "Chatbot • True • Drone • 3D printing • True • Augmented reality",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Stereolithography, the earliest commercial 3D printing method, was patented in 1986 using ultraviolet lasers to harden liquid photopolymer resin."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Famous Inventors",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Everyday Makers!",
+    "clues": [
+      "Who invented the automatic safety elevator brake in 1852?",
+      "True or False: James Naismith invented basketball using peach baskets.",
+      "Which American entrepreneur popularized roll-film cameras in 1888?",
+      "Who invented liquid typewriter correction fluid originally named Mistake Out?",
+      "True or False: Galileo built the first powered passenger airplane.",
+      "Who patented the disposable double-edged safety razor in 1904?"
+    ],
+    "choices": [
+      "Elisha Otis",
+      "True",
+      "George Eastman",
+      "Bette Nesmith Graham",
+      "False",
+      "King C. Gillette"
+    ],
+    "answer": "Elisha Otis • True • George Eastman • Bette Nesmith Graham • False • King C. Gillette",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Elisha Otis thrilled crowds at the 1854 New York World's Fair by ordering an assistant to sever his elevator's hoisting rope with an axe while he stood aboard."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Nature & Wildlife",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Wild Kingdom!",
+    "clues": [
+      "What collective noun names a social family group of lions?",
+      "True or False: Dolphins are air-breathing mammals rather than fish.",
+      "Which spiky nocturnal mammal rolls into a tight defensive ball?",
+      "What tall flightless bird is native across mainland Australia?",
+      "True or False: Every spider species spins a round orb web.",
+      "Which black-and-white bear feeds almost exclusively on bamboo?"
+    ],
+    "choices": [
+      "Pride",
+      "True",
+      "Hedgehog",
+      "Emu",
+      "False",
+      "Giant panda"
+    ],
+    "answer": "Pride • True • Hedgehog • Emu • False • Giant panda",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Giant pandas possess a modified wrist bone called a pseudo-thumb that helps them grip and strip tough bamboo stalks."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "History",
+    "difficulty": "Easy",
+    "question": "Lightning Round: World History!",
+    "clues": [
+      "Which U.S. president delivered the Gettysburg Address in 1863?",
+      "True or False: The American Civil War ended in 1865.",
+      "What giant wooden horse helped Greek warriors breach Troy?",
+      "Which fourteenth-century plague killed roughly a third of Europe?",
+      "True or False: World War I began in the summer of 1914.",
+      "What 1849 California boom drew hundreds of thousands of prospectors?"
+    ],
+    "choices": [
+      "Abraham Lincoln",
+      "True",
+      "Trojan Horse",
+      "Black Death",
+      "True",
+      "Gold Rush"
+    ],
+    "answer": "Abraham Lincoln • True • Trojan Horse • Black Death • True • Gold Rush",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Abraham Lincoln's Gettysburg Address lasted barely two minutes and totaled 272 words, following a two-hour oration by Edward Everett."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Geography",
+    "difficulty": "Easy",
+    "question": "Lightning Round: World Atlas!",
+    "clues": [
+      "Which warm ocean stretches directly south of India?",
+      "True or False: The Arctic Ocean surrounds the North Pole.",
+      "Which North American nation borders the southern United States?",
+      "What zero-degree longitude line runs through Greenwich, England?",
+      "True or False: Iceland sits in the North Atlantic Ocean.",
+      "Which U.S. state covers the largest total land area?"
+    ],
+    "choices": [
+      "Indian Ocean",
+      "True",
+      "Mexico",
+      "Prime Meridian",
+      "True",
+      "Alaska"
+    ],
+    "answer": "Indian Ocean • True • Mexico • Prime Meridian • True • Alaska",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Because its westernmost Aleutian islands cross the 180th meridian into the Eastern Hemisphere, Alaska is technically both the westernmost and easternmost U.S. state."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "France & French Culture",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Everyday France!",
+    "clues": [
+      "Which river winds through France's capital city?",
+      "True or False: The euro is the official currency of France.",
+      "What everyday French greeting means hello or good day?",
+      "Which monumental triumphal arch honors fallen French soldiers?",
+      "True or False: France borders the Mediterranean Sea to its south.",
+      "What classic French appetizer features cooked snails in garlic butter?"
+    ],
+    "choices": [
+      "Seine",
+      "True",
+      "Bonjour",
+      "Arc de Triomphe",
+      "True",
+      "Escargot"
+    ],
+    "answer": "Seine • True • Bonjour • Arc de Triomphe • True • Escargot",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Commissioned in 1806, the Arc de Triomphe stands at the center of Place Charles de Gaulle where twelve grand avenues radiate outward like a star."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Famous Landmarks",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Iconic Sites!",
+    "clues": [
+      "Which colossal lion-bodied limestone statue guards Egypt's Giza plateau?",
+      "True or False: Niagara Falls straddles the U.S.-Canadian border.",
+      "What 102-story Art Deco skyscraper towers over Midtown Manhattan?",
+      "Which iconic Thames bascule bridge lifts for tall river vessels?",
+      "True or False: The White House sits on Pennsylvania Avenue.",
+      "Which historic bronze bell in Philadelphia bears a wide crack?"
+    ],
+    "choices": [
+      "Great Sphinx",
+      "True",
+      "Empire State Building",
+      "Tower Bridge",
+      "True",
+      "Liberty Bell"
+    ],
+    "answer": "Great Sphinx • True • Empire State Building • Tower Bridge • True • Liberty Bell",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Built in just 410 days during the Great Depression, the Empire State Building held the record as the world's tallest skyscraper for nearly forty years."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "National Parks",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Wild Parks!",
+    "clues": [
+      "Which Washington park centers on a glacier-capped volcano near Seattle?",
+      "True or False: U.S. national parks ban commercial sport hunting.",
+      "Which famous South African wildlife park hosts Big Five safaris?",
+      "What tall, branching cactus names a desert park near Tucson?",
+      "True or False: Grand Teton National Park lies in northwestern Wyoming.",
+      "Which park along Lake Michigan preserves towering coastal sand hills?"
+    ],
+    "choices": [
+      "Mount Rainier",
+      "True",
+      "Kruger",
+      "Saguaro",
+      "True",
+      "Indiana Dunes"
+    ],
+    "answer": "Mount Rainier • True • Kruger • Saguaro • True • Indiana Dunes",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Giant saguaro cacti grow so slowly in the Sonoran Desert that a single plant may take seventy-five years just to sprout its first side arm."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Current Events & 2020s",
+    "difficulty": "Easy",
+    "question": "Lightning Round: 2020s Headlines!",
+    "clues": [
+      "Which video-calling app became a 2020 remote-work household verb?",
+      "True or False: France hosted the 2024 Summer Olympic Games.",
+      "What single-letter name did Twitter adopt after its 2023 rebrand?",
+      "Which Korean streaming hit featured deadly childhood playground contests?",
+      "True or False: Global electric car sales topped ten million in 2022.",
+      "Which American sprinter won the 2024 Olympic men's 100-meter gold?"
+    ],
+    "choices": [
+      "Zoom",
+      "True",
+      "X",
+      "Squid Game",
+      "True",
+      "Noah Lyles"
+    ],
+    "answer": "Zoom • True • X • Squid Game • True • Noah Lyles",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "During the spring of 2020, Zoom surged from ten million daily meeting participants to more than three hundred million in under four months."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Classic Casefiles!",
+    "clues": [
+      "Which Prohibition-era Chicago mob boss was jailed for tax evasion?",
+      "True or False: Fingerprints are unique even between identical twins.",
+      "Which 1920s con artist lent his name to pyramid-style investment scams?",
+      "What legendary sunken island did ancient Greek writings place westward?",
+      "True or False: Forensics can extract DNA from a single hair root.",
+      "Which notorious 1892 Massachusetts axe-murder trial ended in acquittal?"
+    ],
+    "choices": [
+      "Al Capone",
+      "True",
+      "Charles Ponzi",
+      "Atlantis",
+      "True",
+      "Lizzie Borden"
+    ],
+    "answer": "Al Capone • True • Charles Ponzi • Atlantis • True • Lizzie Borden",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Identical twins share the exact same DNA sequence, yet tiny random variations in womb pressure give each twin completely distinct fingerprint ridges."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Art and Literature",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Books & Brushes!",
+    "clues": [
+      "Who wrote the classic pirate adventure novel Treasure Island?",
+      "True or False: Claude Monet painted serene water lily pond scenes.",
+      "Which Arthur Conan Doyle detective lived at 221B Baker Street?",
+      "What traditional Japanese three-line poem follows a 5-7-5 syllable count?",
+      "True or False: Mary Shelley published Frankenstein at age twenty.",
+      "Which Victorian novelist wrote Oliver Twist and A Christmas Carol?"
+    ],
+    "choices": [
+      "Robert Louis Stevenson",
+      "True",
+      "Sherlock Holmes",
+      "Haiku",
+      "True",
+      "Charles Dickens"
+    ],
+    "answer": "Robert Louis Stevenson • True • Sherlock Holmes • Haiku • True • Charles Dickens",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Mary Shelley first conceived Frankenstein at age eighteen during a rainy 1816 lakeside ghost-story contest with Percy Shelley and Lord Byron."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Music",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Musical Basics!",
+    "clues": [
+      "How many strings does a standard modern acoustic guitar have?",
+      "True or False: A quartet consists of exactly four musicians.",
+      "Which single-reed woodwind instrument has a curved brass body?",
+      "What Italian musical dynamic tells performers to play loudly?",
+      "True or False: Soprano is the highest standard female singing voice.",
+      "Which American singer earned the title Queen of Soul?"
+    ],
+    "choices": [
+      "Six",
+      "True",
+      "Saxophone",
+      "Forte",
+      "True",
+      "Aretha Franklin"
+    ],
+    "answer": "Six • True • Saxophone • Forte • True • Aretha Franklin",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Belgian instrument maker Adolphe Sax patented the saxophone in 1846 to bridge the tonal gap between orchestral woodwinds and brass sections."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Movies",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Box Office Hits!",
+    "clues": [
+      "Which clownfish searches the ocean for his son in a 2003 Pixar hit?",
+      "True or False: Rocky Balboa is a fictional boxer from Philadelphia.",
+      "What icy kingdom is ruled by Queen Elsa in Frozen?",
+      "Which whip-carrying movie archaeologist famously despises snakes?",
+      "True or False: Shrek lives inside a secluded muddy swamp.",
+      "Which magical nanny arrives in Edwardian Britain by floating umbrella?"
+    ],
+    "choices": [
+      "Marlin",
+      "True",
+      "Arendelle",
+      "Indiana Jones",
+      "True",
+      "Mary Poppins"
+    ],
+    "answer": "Marlin • True • Arendelle • Indiana Jones • True • Mary Poppins",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "During filming of Raiders of the Lost Ark, Harrison Ford improvised shooting the sword-wielding fighter on location in Tunisia because severe food poisoning left him too ill for the planned whip duel."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Prime-Time TV!",
+    "clues": [
+      "Which beloved children's street stars Big Bird and Oscar the Grouch?",
+      "True or False: Star Trek's flagship starship is the USS Enterprise.",
+      "Which longtime quiz show lets players spin a giant prize wheel?",
+      "What detective series starred Peter Falk in a rumpled trench coat?",
+      "True or False: Scooby-Doo is a talking Great Dane who solves mysteries.",
+      "Which sitcom followed four older women sharing a sunny Florida home?"
+    ],
+    "choices": [
+      "Sesame Street",
+      "True",
+      "Wheel of Fortune",
+      "Columbo",
+      "True",
+      "The Golden Girls"
+    ],
+    "answer": "Sesame Street • True • Wheel of Fortune • Columbo • True • The Golden Girls",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Created in 1969 as an educational experiment, Sesame Street was the first preschool television program guided directly by child-development researchers."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Groovy 1970s!",
+    "clues": [
+      "What iconic yellow grinning emblem became a 1970s pop badge?",
+      "True or False: Tie-dye shirts stayed popular well into the 1970s.",
+      "Which four-wheeled skating pastime boomed in 1970s indoor rinks?",
+      "What tabletop pot popularized melted 1970s cheese-dipping parties?",
+      "True or False: Shag carpeting was a staple of 1970s living rooms.",
+      "Which 1974 vertical grid game challenged players to line up four discs?"
+    ],
+    "choices": [
+      "Smiley face",
+      "True",
+      "Roller skating",
+      "Fondue pot",
+      "True",
+      "Connect Four"
+    ],
+    "answer": "Smiley face • True • Roller skating • Fondue pot • True • Connect Four",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Milton Bradley introduced Connect Four in February 1974, and mathematicians later proved that the first player can always force a win with perfect play."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Totally 1980s!",
+    "clues": [
+      "What bulky foam inserts widened 1980s blazers and blouses?",
+      "True or False: Mullet hairstyles were short in front and long in back.",
+      "What fabric-covered elastic hair tie boomed in the late 1980s?",
+      "Which pop icon sang Like a Virgin and Material Girl?",
+      "True or False: Cassette tapes used magnetic ribbon wound on two reels.",
+      "Which teen comedy followed Ferris Bueller skipping a Chicago school day?"
+    ],
+    "choices": [
+      "Shoulder pads",
+      "True",
+      "Scrunchie",
+      "Madonna",
+      "True",
+      "Ferris Bueller's Day Off"
+    ],
+    "answer": "Shoulder pads • True • Scrunchie • Madonna • True • Ferris Bueller's Day Off",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Rommy Revson patented the fabric-covered scrunchie in 1987, naming it after her toy poodle Scunci."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Classic 1990s!",
+    "clues": [
+      "What checkered button-down shirt defined 1990s Pacific Northwest fashion?",
+      "True or False: Dial-up modems connected home PCs over telephone lines.",
+      "Which portable Sony player spun compact discs on the go?",
+      "What bestselling R. L. Stine kids' horror book series debuted in 1992?",
+      "True or False: Nintendo's handheld Game Boy used replaceable AA batteries.",
+      "Which five-member boy band released I Want It That Way in 1999?"
+    ],
+    "choices": [
+      "Flannel",
+      "True",
+      "Discman",
+      "Goosebumps",
+      "True",
+      "Backstreet Boys"
+    ],
+    "answer": "Flannel • True • Discman • Goosebumps • True • Backstreet Boys",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "R. L. Stine wrote Goosebumps books at a blistering pace of roughly one novel every two to three weeks during the series' mid-1990s peak."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Press Start!",
+    "clues": [
+      "Who is Mario's taller, green-capped younger brother?",
+      "True or False: Microsoft manufactures the Xbox line of consoles.",
+      "What three-letter abbreviation names a non-player character?",
+      "Which electric yellow mouse mascot stars alongside Ash Ketchum?",
+      "True or False: Handheld joysticks were standard on classic arcade cabinets.",
+      "What two-word screen announces a player has lost all lives?"
+    ],
+    "choices": [
+      "Luigi",
+      "True",
+      "NPC",
+      "Pikachu",
+      "True",
+      "Game Over"
+    ],
+    "answer": "Luigi • True • NPC • Pikachu • True • Game Over",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Luigi first appeared in the 1983 arcade game Mario Bros. as a simple green palette swap of Mario so two players could tell their sprites apart."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Mythology",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Gods & Monsters!",
+    "clues": [
+      "Which Greek god ruled the gloomy realm of the Underworld?",
+      "True or False: Odin is the one-eyed chief god of Norse myth.",
+      "What mythical firebird is reborn from its own glowing ashes?",
+      "Which Greek goddess embodied romantic love and beauty?",
+      "True or False: Centaurs combine a human upper torso with a horse body.",
+      "Which mischievous Norse trickster god is Thor's shapeshifting rival?"
+    ],
+    "choices": [
+      "Hades",
+      "True",
+      "Phoenix",
+      "Aphrodite",
+      "True",
+      "Loki"
+    ],
+    "answer": "Hades • True • Phoenix • Aphrodite • True • Loki",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In Norse legends, Odin sacrificed one of his eyes at Mímir's Well in exchange for cosmic wisdom and prophetic insight."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Tales & Legends!",
+    "clues": [
+      "Which nocturnal sprite trades lost baby teeth for coins under pillows?",
+      "True or False: Mermaids have a human upper body and fish tail.",
+      "What single-horned equine creature appears across medieval European tapestries?",
+      "Which bridge-guarding monster tries to eat Three Billy Goats Gruff?",
+      "True or False: Fire-breathing dragons appear in both European and Asian lore.",
+      "Who turns a pumpkin into a golden carriage for Cinderella?"
+    ],
+    "choices": [
+      "Tooth Fairy",
+      "True",
+      "Unicorn",
+      "Troll",
+      "True",
+      "Fairy godmother"
+    ],
+    "answer": "Tooth Fairy • True • Unicorn • Troll • True • Fairy godmother",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Before the modern Tooth Fairy emerged in early twentieth-century America, Viking children kept fallen baby teeth as lucky charms called tand-fé."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Sunday Gridiron!",
+    "clues": [
+      "Which offensive player typically takes the snap and throws forward passes?",
+      "True or False: A fumble happens when a ball carrier drops live possession.",
+      "What defensive play tackles the quarterback behind the line of scrimmage?",
+      "What fourth-down kick sends the ball deep downfield to the opponent?",
+      "True or False: Each NFL quarter lasts exactly fifteen game-clock minutes.",
+      "What call awards possession when a defender catches an opponent's pass?"
+    ],
+    "choices": [
+      "Quarterback",
+      "True",
+      "Sack",
+      "Punt",
+      "True",
+      "Interception"
+    ],
+    "answer": "Quarterback • True • Sack • Punt • True • Interception",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Hall of Fame defensive end Deacon Jones popularized the term 'sack' in the 1960s, comparing crushing a quarterback to sacking an ancient city."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Campus Saturdays!",
+    "clues": [
+      "What pregame parking-lot barbecue tradition fills stadium lots every Saturday?",
+      "True or False: College players need only one foot inbounds for catches.",
+      "Which brass-and-percussion student ensemble performs elaborate halftime shows?",
+      "What annual autumn weekend welcomes alumni back to campus for football?",
+      "True or False: College teams sing a traditional school fight song after scores.",
+      "What costumed campus character leads cheers along the sideline?"
+    ],
+    "choices": [
+      "Tailgating",
+      "True",
+      "Marching band",
+      "Homecoming",
+      "True",
+      "Mascot"
+    ],
+    "answer": "Tailgating • True • Marching band • Homecoming • True • Mascot",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Unlike NFL rules requiring two feet down inbounds, NCAA receivers complete a legal catch as soon as a single foot or body part touches inside the sideline."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Cycling",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Two Wheels!",
+    "clues": [
+      "What metal wire rods connect a bicycle wheel's hub to its rim?",
+      "True or False: A bicycle saddle is another name for the seat.",
+      "What linked metal loop transfers pedaling power to the rear wheel?",
+      "Which curved or flat bar lets a cyclist steer the front wheel?",
+      "True or False: Disc brakes stop bicycles using rotors near the wheel hub.",
+      "What hinged metal leg props a parked commuter bike upright?"
+    ],
+    "choices": [
+      "Spokes",
+      "True",
+      "Chain",
+      "Handlebars",
+      "True",
+      "Kickstand"
+    ],
+    "answer": "Spokes • True • Chain • Handlebars • True • Kickstand",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A properly tensioned wire-spoked bicycle wheel actually suspends the rider's weight from the top spokes rather than resting it on the bottom ones."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Hit the Trail!",
+    "clues": [
+      "What snack blend combines nuts, dried fruit, and chocolate for hikers?",
+      "True or False: Bright headlamps keep a hiker's hands free after dark.",
+      "What sturdy ankle-supporting footwear protects feet on rocky paths?",
+      "What loud pocket safety tool signals rescuers if you get lost?",
+      "True or False: Cotton T-shirts dry faster than synthetic wicking fabrics.",
+      "What lightweight fabric shelter protects overnight backpackers from rain?"
+    ],
+    "choices": [
+      "Trail mix",
+      "True",
+      "Hiking boots",
+      "Whistle",
+      "False",
+      "Tent"
+    ],
+    "answer": "Trail mix • True • Hiking boots • Whistle • False • Tent",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Backcountry guides often repeat the maxim 'cotton kills' because wet cotton loses nearly all insulating power and pulls body heat away rapidly."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Food and Drink",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Kitchen Basics!",
+    "clues": [
+      "What thin flatbread wraps traditional Mexican tacos and burritos?",
+      "True or False: Butter is made by churning milk cream.",
+      "Which living fungus makes bread dough rise before baking?",
+      "What soft soybean curd is a staple plant-based protein?",
+      "True or False: Lemons and limes both belong to citrus fruits.",
+      "What sweet amber syrup is tapped from North American trees?"
+    ],
+    "choices": [
+      "Tortilla",
+      "True",
+      "Yeast",
+      "Tofu",
+      "True",
+      "Maple syrup"
+    ],
+    "answer": "Tortilla • True • Yeast • Tofu • True • Maple syrup",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "It takes roughly forty gallons of raw sugar-maple sap boiled down over hours to produce just one gallon of pure maple syrup."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Vineyard Basics!",
+    "clues": [
+      "What facility crushes harvested grapes and ferments them into wine?",
+      "True or False: Red wines are typically served warmer than crisp whites.",
+      "Which smooth, plum-flavored red grape anchors Right Bank Bordeaux?",
+      "What wide-bottomed glass vessel aerates wine before pouring?",
+      "True or False: Dissolved carbon dioxide creates sparkling wine bubbles.",
+      "What spiral metal opener pulls stoppers cleanly from bottle necks?"
+    ],
+    "choices": [
+      "Winery",
+      "True",
+      "Merlot",
+      "Decanter",
+      "True",
+      "Corkscrew"
+    ],
+    "answer": "Winery • True • Merlot • Decanter • True • Corkscrew",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Decanting serves two distinct purposes: aerating bold young reds to soften their profile, and separating delicate sediment from aged bottles."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Backyard Plots!",
+    "clues": [
+      "What small handheld scoop digs neat holes for planting seedlings?",
+      "True or False: Earthworms naturally aerate and enrich garden beds.",
+      "What collective term describes bees and butterflies moving pollen?",
+      "What underground storage organ launches spring tulips and daffodils?",
+      "True or False: Secateurs are handheld shears built for trimming stems.",
+      "What general term describes any unwanted plant invading a bed?"
+    ],
+    "choices": [
+      "Trowel",
+      "True",
+      "Pollinators",
+      "Bulb",
+      "True",
+      "Weed"
+    ],
+    "answer": "Trowel • True • Pollinators • Bulb • True • Weed",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Charles Darwin spent decades studying garden earthworms and calculated they can bring tons of nutrient-rich castings to the surface per acre each year."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Needles & Yarn!",
+    "clues": [
+      "What long spun strand of fiber forms every knitted garment?",
+      "True or False: Bamboo needles grip slippery fibers more than slick metal.",
+      "What twisted ring of unspun-center yarn must be wound before knitting?",
+      "What warm long-sleeved pullover is a classic winter knitting project?",
+      "True or False: Blocking pins help hold damp knitted pieces flat.",
+      "What cozy hand-covering pairs four fingers together with a separate thumb?"
+    ],
+    "choices": [
+      "Yarn",
+      "True",
+      "Hank",
+      "Sweater",
+      "True",
+      "Mitten"
+    ],
+    "answer": "Yarn • True • Hank • Sweater • True • Mitten",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Mittens keep hands noticeably warmer than gloves in freezing weather because fingers share radiant body heat inside one unified pocket."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Furry Friends!",
+    "clues": [
+      "What sensitive facial hairs help cats judge narrow doorway widths?",
+      "True or False: Content cats often knead soft blankets with front paws.",
+      "What neck strap holds a pet's identification tag and leash clip?",
+      "What medical professional treats illnesses and injuries in companion animals?",
+      "True or False: Newborn puppies open their eyes immediately at birth.",
+      "What glass tank houses freshwater or saltwater companion fish?"
+    ],
+    "choices": [
+      "Whiskers",
+      "True",
+      "Collar",
+      "Veterinarian",
+      "False",
+      "Aquarium"
+    ],
+    "answer": "Whiskers • True • Collar • Veterinarian • False • Aquarium",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A cat's whiskers match roughly the widest width of its body, acting as built-in tactile calipers that detect subtle air currents in the dark."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "Lightning Round: House Hunting!",
+    "clues": [
+      "What upfront cash percentage does a buyer pay at purchase?",
+      "True or False: A landlord owns a property rented to tenants.",
+      "What residential building contains two separate side-by-side living units?",
+      "What licensed supervisor oversees real estate agents at a brokerage?",
+      "True or False: A home inspection checks structural, roof, and plumbing health.",
+      "What legal process lets a lender seize a home after default?"
+    ],
+    "choices": [
+      "Down payment",
+      "True",
+      "Duplex",
+      "Broker",
+      "True",
+      "Foreclosure"
+    ],
+    "answer": "Down payment • True • Duplex • Broker • True • Foreclosure",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "House-hacking buyers frequently purchase a duplex, live in one unit, and collect rent from the second unit to offset monthly housing payments."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Business and Economics",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Money Matters!",
+    "clues": [
+      "What financial figure remains after subtracting total expenses from sales?",
+      "True or False: Dividends distribute a slice of corporate profits to shareholders.",
+      "What planned spending roadmap balances expected income against expenses?",
+      "What three-letter acronym marks a private company's first public stock sale?",
+      "True or False: Revenue measures total money earned before deducting costs.",
+      "What financial security represents fractional ownership inside a corporation?"
+    ],
+    "choices": [
+      "Profit",
+      "True",
+      "Budget",
+      "IPO",
+      "True",
+      "Stock"
+    ],
+    "answer": "Profit • True • Budget • IPO • True • Stock",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Dutch East India Company issued the world's first publicly traded corporate shares in Amsterdam in 1602 to fund spice-trade voyages."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Linguistics",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Word Play!",
+    "clues": [
+      "What open-vocal-tract speech sound includes A, E, I, O, and U?",
+      "True or False: A prefix attaches to the front of a root word.",
+      "What pronounceable word forms from initial letters like NASA or radar?",
+      "What single unbroken beat of spoken sound divides words like water?",
+      "True or False: Nouns name people, places, objects, or abstract ideas.",
+      "What regional variety of a language features distinct vocabulary and accents?"
+    ],
+    "choices": [
+      "Vowel",
+      "True",
+      "Acronym",
+      "Syllable",
+      "True",
+      "Dialect"
+    ],
+    "answer": "Vowel • True • Acronym • Syllable • True • Dialect",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Linguists distinguish acronyms like scuba, which are pronounced as normal words, from initialisms like FBI, where each letter is spoken separately."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Brain Teasers!",
+    "clues": [
+      "What follows you in bright sunlight yet vanishes inside pitch darkness?",
+      "True or False: Jigsaw puzzles assemble pictures from interlocking cut pieces.",
+      "What porous household item holds water even though it is full of holes?",
+      "What word puzzle scrambles letters of one word into a new word?",
+      "True or False: Crossword grids intersect across and down clue answers.",
+      "What invisible pledge can you easily break without ever touching it?"
+    ],
+    "choices": [
+      "Shadow",
+      "True",
+      "Sponge",
+      "Anagram",
+      "True",
+      "Promise"
+    ],
+    "answer": "Shadow • True • Sponge • Anagram • True • Promise",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "London mapmaker John Spilsbury created the first commercial jigsaw puzzle around 1760 by mounting a map on hardwood and sawing along country borders."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Space Exploration",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Solar panels on orbiting spacecraft convert sunlight into electricity to power onboard systems.",
+      "Astronauts aboard lunar missions collect rock and regolith samples to bring back to Earth.",
+      "Space probes launched toward outer planets use giant rubber bands to slingshot across empty vacuum."
+    ],
+    "answer": "Space probes launched toward outer planets use giant rubber bands to slingshot across empty vacuum.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Spacecraft gain speed or change trajectory using planetary gravity assists (flybys), not rubber bands, which cannot exist or propel anything in orbital space."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Current Events & 2020s",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Remote video meetings and working from home expanded rapidly across many industries in 2020.",
+      "Paris hosted the 2024 Summer Olympics with events held around city landmarks and along the Seine.",
+      "Every country on Earth permanently outlawed digital banking and credit cards in 2022."
+    ],
+    "answer": "Every country on Earth permanently outlawed digital banking and credit cards in 2022.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Digital payments, mobile wallets, and card transactions continued growing worldwide throughout the 2020s rather than being banned."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "True Crime & Mysteries",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Forensic investigators compare fingerprints, DNA profiles, and physical trace evidence during criminal investigations.",
+      "Al Capone was a notorious Prohibition-era gangster in Chicago who was convicted of federal income tax evasion.",
+      "The lost city of Atlantis is a documented modern metropolis located inside central Kansas."
+    ],
+    "answer": "The lost city of Atlantis is a documented modern metropolis located inside central Kansas.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Atlantis originates as a philosophical myth in Plato's dialogues with no confirmed physical location, and Kansas contains no such metropolis."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Art and Literature",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Robert Louis Stevenson wrote the adventure novel Treasure Island featuring Long John Silver.",
+      "Haiku is a traditional short poetic form closely associated with Japanese verse.",
+      "Charles Dickens published every single novel he ever wrote as a silent oil painting with zero text."
+    ],
+    "answer": "Charles Dickens published every single novel he ever wrote as a silent oil painting with zero text.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Charles Dickens was a prolific Victorian novelist and essayist famous for serialized prose works such as Oliver Twist and A Christmas Carol, not silent paintings."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Music",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "A standard six-string acoustic guitar is commonly tuned in standard intervals from low E to high E.",
+      "A musical quartet is an ensemble of four performers playing or singing together.",
+      "A metronome is a heavy brass tuba played exclusively underwater during symphonic concerts."
+    ],
+    "answer": "A metronome is a heavy brass tuba played exclusively underwater during symphonic concerts.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A metronome is a timing device that produces regular clicks or pulses at set beats per minute to help musicians keep steady tempo."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "TV Shows and Series",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Sesame Street premiered in 1969 and features Muppet characters like Big Bird and Oscar the Grouch.",
+      "Columbo starred Peter Falk as a rumpled homicide detective solving murder cases.",
+      "The Golden Girls was a live-broadcast radio drama from 1924 set exclusively on Mars."
+    ],
+    "answer": "The Golden Girls was a live-broadcast radio drama from 1924 set exclusively on Mars.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The Golden Girls was a 1985–1992 television sitcom set in Miami, Florida, starring Bea Arthur, Betty White, Rue McClanahan, and Estelle Getty."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "1970s Culture",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Roller skating rinks saw a massive surge in popularity during the 1970s.",
+      "Cheese and chocolate fondue pots became popular social dining staples in the 1970s.",
+      "Hoverboards with levitating anti-gravity thrusters were standard commuter vehicles in every 1970s town."
+    ],
+    "answer": "Hoverboards with levitating anti-gravity thrusters were standard commuter vehicles in every 1970s town.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Levitation hoverboards were science-fiction/pop-culture inventions, not everyday 1970s commuter transport."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "1980s Culture",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Padded shoulders on jackets and dresses were a prominent 1980s fashion trend.",
+      "Fabric-covered scrunchies became a popular hair accessory in the late 1980s.",
+      "Smartphones with 5G satellite video calling were issued to every 1980s kindergarten student."
+    ],
+    "answer": "Smartphones with 5G satellite video calling were issued to every 1980s kindergarten student.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Consumer smartphones, 5G networks, and pocket video-calling devices arrived decades after the 1980s."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "1990s Culture",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Flannel shirts were closely associated with 1990s alternative and grunge fashion.",
+      "Portable CD players became a common way to listen to music on the move in the 1990s.",
+      "Telepathic mind-meld helmets became mandatory government headgear across every 1990s shopping mall."
+    ],
+    "answer": "Telepathic mind-meld helmets became mandatory government headgear across every 1990s shopping mall.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Mind-meld telepathy helmets are fictional sci-fi concepts, not real 1990s mall requirements."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Gaming & Esports",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Luigi is Mario's taller brother and frequent partner in Nintendo video games.",
+      "Microsoft produces the Xbox video game console family.",
+      "A 'Game Over' screen in video games means the player just won an unlimited lifetime supply of trophies."
+    ],
+    "answer": "A 'Game Over' screen in video games means the player just won an unlimited lifetime supply of trophies.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "In video games, 'Game Over' signals the end of a play session or run—typically after losing remaining lives or failing an objective."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Mythology",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "In Greek mythology, Hades is associated with the Underworld.",
+      "In Norse mythology, Odin is a prominent one-eyed god associated with wisdom and war.",
+      "In Greek mythology, centaurs are creatures with the upper body of a giant toaster and wheels for legs."
+    ],
+    "answer": "In Greek mythology, centaurs are creatures with the upper body of a giant toaster and wheels for legs.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Centaurs in Greek myth are half-human, half-horse creatures—not wheeled toasters."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Folklore",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "In popular folklore, the Tooth Fairy leaves small rewards in exchange for lost baby teeth.",
+      "Mermaids are legendary sea creatures depicted with the upper body of a human and the tail of a fish.",
+      "In classic fairy tales, a wooden spoon magically turns into a fleet of commercial jetliners at midnight."
+    ],
+    "answer": "In classic fairy tales, a wooden spoon magically turns into a fleet of commercial jetliners at midnight.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Classic fairy-tale transformations involve items like pumpkins, mice, or wands—not jetliners."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Pro Football (NFL)",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "A fumble occurs in football when a player with possession loses control of a live ball before being downed.",
+      "A sack is recorded when a defender tackles the quarterback behind the line of scrimmage.",
+      "In NFL regulation play, each of the four quarters lasts ninety-five minutes of game clock."
+    ],
+    "answer": "In NFL regulation play, each of the four quarters lasts ninety-five minutes of game clock.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Each regulation NFL quarter is fifteen minutes long, for a total of sixty minutes of game clock across four quarters."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "College Football (NCAA)",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Tailgating is a popular pregame gathering tradition around college football stadiums.",
+      "A 'walk-on' in college football refers to a player who joins the roster without an athletic scholarship.",
+      "In NCAA football rules, a player must score three touchdowns on one play to earn a single field goal."
+    ],
+    "answer": "In NCAA football rules, a player must score three touchdowns on one play to earn a single field goal.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A touchdown is worth six points and a field goal is worth three points; touchdowns and field goals are separate scoring plays."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Cycling",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Bicycle spokes connect the wheel hub to the outer rim to help support tension and load.",
+      "Disc brakes slow a bicycle using calipers clamping onto a rotor mounted near the wheel hub.",
+      "A bicycle chain transmits pedaling force from the rear wheel hub forward to the handlebars."
+    ],
+    "answer": "A bicycle chain transmits pedaling force from the rear wheel hub forward to the handlebars.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A bicycle chain runs between the front chainrings on the crankset and the rear sprockets (cassette or freewheel) to drive the rear wheel, not the handlebars."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Movies",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Finding Nemo follows a clownfish searching for his son Nemo.",
+      "Rocky Balboa is a fictional boxer associated with Philadelphia.",
+      "Every movie ever made has been filmed exclusively by trained pigeons carrying hand-cranked cameras."
+    ],
+    "answer": "Every movie ever made has been filmed exclusively by trained pigeons carrying hand-cranked cameras.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Films are made by human directors, cinematographers, actors, editors, and animators using cinema cameras and animation pipelines, not pigeons."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Hiking",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Wearing broken-in footwear helps prevent blisters on long day hikes.",
+      "Hikers carry a flashlight or headlamp in case a hike runs past sunset.",
+      "Every hiking trail on Earth is paved with heated marble from bottom to top."
+    ],
+    "answer": "Every hiking trail on Earth is paved with heated marble from bottom to top.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Hiking trails feature natural dirt, rock, gravel, and roots rather than heated marble paths. Breaking in boots beforehand and carrying a light source are standard practical hiking habits."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "A horse uses its tail to swish away biting flies and insects.",
+      "Horses have a wide field of vision that lets them watch much of their surroundings.",
+      "Horses lay solid steel railroad tracks behind their hooves every time they canter."
+    ],
+    "answer": "Horses lay solid steel railroad tracks behind their hooves every time they canter.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Horses do not manufacture steel railroad tracks as they move; cantering is simply a three-beat gait. Horses really do use their tails to swat insects and have broad peripheral vision."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Food and Drink",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Oatmeal is a warm breakfast porridge made by cooking rolled or steel-cut oats in liquid.",
+      "Lemon juice adds tart acidity to dressings, marinades, and beverages.",
+      "Popcorn kernels explode into snowballs of solid ice when placed inside an active oven."
+    ],
+    "answer": "Popcorn kernels explode into snowballs of solid ice when placed inside an active oven.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Heating popcorn kernels turns internal moisture into steam that puffs the starchy endosperm outward rather than creating ice snowballs. Cooking oatmeal and using lemon juice for acidity are everyday kitchen staples."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Wine",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Wine is most commonly made from fermented grape juice.",
+      "White wine is often served chilled to highlight crispness and freshness.",
+      "Every bottle of wine in the world is filled with liquid gold mined from underground caves."
+    ],
+    "answer": "Every bottle of wine in the world is filled with liquid gold mined from underground caves.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Wine is made from fermented grapes, not liquid gold mined from underground caves. Chilling white wine is a standard serving practice."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Gardening",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Garden plants generally need sunlight and water to grow healthy leaves and stems.",
+      "A watering can helps deliver water directly to the base of garden plants.",
+      "Tomatoes grow best when planted upside down inside a spinning clothes dryer."
+    ],
+    "answer": "Tomatoes grow best when planted upside down inside a spinning clothes dryer.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Tomatoes grow in soil or containers with sunlight and water, never inside a spinning clothes dryer. Sunlight, water, and watering cans are basic gardening staples."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Knitting",
+    "difficulty": "Easy",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "Knitting uses interlocking loops of yarn formed with needles.",
+      "Scarves and hats are common beginner projects made by knitters.",
+      "A knitted blanket is forged by welding solid titanium bars with a blowtorch."
+    ],
+    "answer": "A knitted blanket is forged by welding solid titanium bars with a blowtorch.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Knitting loops yarn rather than welding titanium bars with a blowtorch. Interlocking yarn loops and beginner projects like scarves and hats are genuine knitting facts."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Pets",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "A dog leash helps keep a pet safely beside its owner during walks.",
+      "Fresh drinking water is essential for everyday pet care.",
+      "Pet goldfish live happily on dry bookshelves and read mystery novels all afternoon."
+    ],
+    "answer": "Pet goldfish live happily on dry bookshelves and read mystery novels all afternoon.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Goldfish are aquatic fish that require water to breathe and survive, not dry bookshelves or mystery novels. Using a leash on walks and providing fresh water are standard pet care basics."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Real Estate",
+    "difficulty": "Easy",
+    "question": "Which statement is FALSE?",
+    "clues": [],
+    "choices": [
+      "A real estate agent helps buyers and sellers navigate listing and purchasing property.",
+      "A home inspection checks a property's visible condition before a sale closes.",
+      "Every residential house comes with a built-in rocket booster that launches it to Mars on weekends."
+    ],
+    "answer": "Every residential house comes with a built-in rocket booster that launches it to Mars on weekends.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Houses are fixed structures built on land and do not come with rocket boosters to fly to Mars. Real estate agents and home inspections are standard parts of property transactions."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Philosophy",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Ethics is a branch of philosophy that examines right conduct, duty, and moral values.",
+      "Thought experiments help philosophers test ideas and assumptions using imaginary scenarios.",
+      "Logic in philosophy requires solving every argument by rolling a six-sided ice cube."
+    ],
+    "answer": "Logic in philosophy requires solving every argument by rolling a six-sided ice cube.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Philosophical logic evaluates valid inference and reasoning rather than rolling ice cubes. Ethics and thought experiments are central tools in philosophy."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Business and Economics",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "Revenue is the total money a business brings in from selling goods or services.",
+      "A receipt records proof of a completed purchase or payment.",
+      "A bakery's balance sheet measures success solely by counting how many pigeons sit on its sign."
+    ],
+    "answer": "A bakery's balance sheet measures success solely by counting how many pigeons sit on its sign.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A balance sheet summarizes assets, liabilities, and equity at a point in time, not pigeons on a sign. Revenue and receipts are standard business concepts."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Linguistics",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "A dictionary lists words along with definitions, pronunciations, or usage notes.",
+      "Bilingual speakers can communicate fluently in two languages.",
+      "Every spoken language on Earth is written exclusively using neon geometric triangles."
+    ],
+    "answer": "Every spoken language on Earth is written exclusively using neon geometric triangles.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Languages use diverse scripts—such as Latin, Cyrillic, Arabic, Devanagari, and logographic systems—or are primarily oral, not neon geometric triangles. Dictionaries and bilingualism are everyday language facts."
+  },
+  {
+    "question_type": "two_truths_lie",
+    "category": "Riddles and Puzzles",
+    "difficulty": "Easy",
+    "question": "Spot the lie:",
+    "clues": [],
+    "choices": [
+      "A standard jigsaw puzzle consists of interlocking pieces that form a complete picture when assembled.",
+      "A crossword puzzle fills grid squares with words based on numbered clues.",
+      "A standard playing-card deck contains exactly nine hundred and ninety-nine joker cards."
+    ],
+    "answer": "A standard playing-card deck contains exactly nine hundred and ninety-nine joker cards.",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A standard playing-card deck has 52 cards (plus typically two jokers), not 999 jokers. Jigsaw and crossword puzzles are classic puzzle formats."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "General Science",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Everyday Science!",
+    "clues": [
+      "Frozen solid phase of H2O?",
+      "Instrument with a lens used to magnify tiny cells?",
+      "True or False: Pure water freezes at zero Celsius.",
+      "Force resisting motion when two surfaces rub together?",
+      "Glass prism splits white sunlight into a what?",
+      "True or False: Opposite magnetic poles attract."
+    ],
+    "choices": [
+      "Ice",
+      "Microscope",
+      "True",
+      "Friction",
+      "Spectrum",
+      "True"
+    ],
+    "answer": "Ice • Microscope • True • Friction • Spectrum • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Friction converts kinetic motion into thermal energy, which is why rubbing your palms briskly warms them up."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "World Capitals",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Famous Seats of Government!",
+    "clues": [
+      "Spanish metropolis home to the Prado Museum?",
+      "German seat of parliament at the Reichstag building?",
+      "True or False: Toronto is the federal seat of Canada.",
+      "Chinese metropolis home to the Forbidden City?",
+      "North American metropolis built over ancient Tenochtitlan?",
+      "True or False: Brussels hosts Belgium's royal palace."
+    ],
+    "choices": [
+      "Madrid",
+      "Berlin",
+      "False",
+      "Beijing",
+      "Mexico City",
+      "True"
+    ],
+    "answer": "Madrid • Berlin • False • Beijing • Mexico City • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "Mexico City was founded over the island Aztec stronghold of Tenochtitlan in the high-altitude Valley of Mexico."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Horses & Equestrian",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Saddle Up!",
+    "clues": [
+      "Leather seat placed on a horse's back?",
+      "Metal U-shaped protector nailed to a hoof?",
+      "True or False: Horses sleep both standing and lying down.",
+      "Long hair growing along a horse's neck?",
+      "Adult female horse?",
+      "True or False: Ponies are smaller than full-sized horses."
+    ],
+    "choices": [
+      "Saddle",
+      "Horseshoe",
+      "True",
+      "Mane",
+      "Mare",
+      "True"
+    ],
+    "answer": "Saddle • Horseshoe • True • Mane • Mare • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "A specialized tendon-and-ligament stay apparatus lets horses lock their legs and doze comfortably while standing upright."
+  },
+  {
+    "question_type": "rapid_fire_blitz",
+    "category": "Philosophy",
+    "difficulty": "Easy",
+    "question": "Lightning Round: Big Questions!",
+    "clues": [
+      "Greek pupil of Plato who tutored Alexander the Great?",
+      "Branch of philosophy studying beauty and art?",
+      "True or False: Ethics explores right and wrong conduct.",
+      "Chinese yin-yang harmony tradition associated with Laozi?",
+      "Reasoning flaw that weakens an argument?",
+      "True or False: Literal meaning of philosophy is love of wisdom."
+    ],
+    "choices": [
+      "Aristotle",
+      "Aesthetics",
+      "True",
+      "Daoism",
+      "Fallacy",
+      "True"
+    ],
+    "answer": "Aristotle • Aesthetics • True • Daoism • Fallacy • True",
+    "numeric_answer": null,
+    "unit": null,
+    "acceptable_answers": [],
+    "fun_fact": "The English word philosophy comes from the Greek philosophia, combining philos (loving) and sophia (wisdom)."
   }
 ]

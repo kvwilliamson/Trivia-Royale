@@ -38,6 +38,8 @@ def test_bundled_offline_bank_covers_all_42_categories_and_formats():
             assert counts["standard"] >= 2, f"Missing standard in ({cat}, {diff})"
             assert counts["multiple_choice"] >= 1, f"Missing multiple_choice in ({cat}, {diff})"
             assert counts["three_clue"] >= 1, f"Missing three_clue in ({cat}, {diff})"
+            assert counts["two_truths_lie"] >= 1, f"Missing two_truths_lie in ({cat}, {diff})"
+            assert counts["rapid_fire_blitz"] >= 1, f"Missing rapid_fire_blitz in ({cat}, {diff})"
             assert counts["closest_guess"] >= 1, f"Missing closest_guess in ({cat}, {diff})"
 
 
@@ -157,3 +159,24 @@ def test_offline_bank_supports_two_truths_lie_and_blitz_in_mixed_only(tmp_path: 
         "two_truths_lie",
         "rapid_fire_blitz",
     }
+
+
+def test_offline_bank_preserves_distinct_ttl_with_shared_headers_and_shuffles_slots():
+    # Hard offline bank shares "Find the false statement:" across all 42 TTL entries;
+    # ensure deduplication uses full statement signatures rather than collapsing them to 1.
+    hard_mixed = load_fallback_questions(["Hard"], count=25, format_mode="mixed")
+    hard_ttl = [q for q in hard_mixed if q.question_type == "two_truths_lie"]
+    assert len(hard_ttl) >= 3
+
+    lie_indices: set[int] = set()
+    for _ in range(12):
+        batch = load_fallback_questions(["Easy", "Medium", "Hard"], count=30, format_mode="mixed")
+        for q in batch:
+            if q.question_type == "two_truths_lie":
+                assert len(q.choices) == 3
+                assert q.answer in q.choices
+                lie_indices.add(q.choices.index(q.answer))
+            elif q.question_type == "rapid_fire_blitz":
+                assert len(q.clues) == len(q.choices) == 6
+                assert " • ".join(q.choices) == q.answer
+    assert lie_indices == {0, 1, 2}
