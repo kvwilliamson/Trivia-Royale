@@ -3761,6 +3761,35 @@ html, body {
   aspect-ratio: 1 / 1;
   margin: -26px -14px -16px;
   user-select: none;
+  cursor: zoom-in;
+  transition: transform 0.18s ease;
+}
+
+.champion-trophy-stage:hover {
+  transform: scale(1.025);
+}
+
+.champion-trophy-stage:hover .champion-trophy-zoom-cue {
+  opacity: 0.96;
+}
+
+.champion-trophy-zoom-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(7, 11, 28, 0.82);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
 }
 
 .champion-trophy-img {
@@ -3773,12 +3802,357 @@ html, body {
     drop-shadow(0 0 30px rgba(251, 191, 36, 0.36));
 }
 
+.champion-trophy-plaque-target {
+  position: absolute;
+  left: 30.5%;
+  top: 78.8%;
+  width: 39%;
+  height: 8.6%;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.champion-trophy-stage.plaque-just-mounted .champion-trophy-plaque-target {
+  animation: trophyPlaqueLockGlint 0.75s ease-out;
+}
+
+@keyframes trophyPlaqueLockGlint {
+  0% {
+    box-shadow: 0 0 0 0 rgba(254, 240, 138, 0.95), inset 0 0 22px rgba(255, 251, 220, 0.95);
+    background: rgba(254, 243, 199, 0.52);
+  }
+  100% {
+    box-shadow: 0 0 32px 10px rgba(251, 191, 36, 0), inset 0 0 0 rgba(255, 251, 220, 0);
+    background: transparent;
+  }
+}
+
 .champion-trophy-plaque-svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.champion-trophy-plaque-svg.plaque-hidden {
+  opacity: 0;
+}
+
+/* Large Brushed-Brass Plaque Ceremony & Close-Up Overlay */
+.plaque-ceremony-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 48%, rgba(16, 20, 44, 0.42), rgba(4, 7, 20, 0.74));
+  transition: background 0.55s ease, opacity 0.45s ease;
+  cursor: pointer;
+}
+
+.plaque-ceremony-overlay.ceremony-landing {
+  background: transparent;
+  pointer-events: none;
+}
+
+.plaque-ceremony-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 780px;
+}
+
+.plaque-macro-card {
+  position: relative;
+  width: min(90vw, 760px);
+  min-height: 276px;
+  padding: 20px 26px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 248, 214, 0.045) 0px,
+      rgba(255, 248, 214, 0.045) 1px,
+      rgba(74, 42, 6, 0.03) 1px,
+      rgba(74, 42, 6, 0.03) 3px
+    ),
+    linear-gradient(
+      142deg,
+      #f8df8c 0%,
+      #d8a039 24%,
+      #fceda7 48%,
+      #c68d28 74%,
+      #ecd074 100%
+    );
+  border: 4px solid #72490c;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.8),
+    0 0 64px rgba(251, 191, 36, 0.42),
+    inset 0 2px 3px rgba(255, 250, 224, 0.82),
+    inset 0 -3px 6px rgba(84, 50, 6, 0.55);
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+.plaque-macro-card.plaque-enter {
+  animation: plaqueMacroRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes plaqueMacroRise {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.plaque-inner-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 228px;
+  padding: 22px 44px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(92, 54, 9, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 247, 214, 0.52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  font-family: "Copperplate", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+.plaque-rivet {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(circle at 35% 32%, #fff5c8 0%, #c88e24 45%, #5c3607 100%);
+  box-shadow:
+    0 1px 2px rgba(255, 247, 214, 0.65),
+    inset 0 -1px 2px rgba(36, 18, 2, 0.55);
+}
+
+.plaque-rivet.rivet-tl { top: 13px; left: 13px; }
+.plaque-rivet.rivet-tr { top: 13px; right: 13px; }
+.plaque-rivet.rivet-bl { bottom: 13px; left: 13px; }
+.plaque-rivet.rivet-br { bottom: 13px; right: 13px; }
+
+.plaque-macro-year {
+  font-size: clamp(0.82rem, 1.3vw, 1.02rem);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #4f2b06;
+  text-shadow: 0 1px 0 rgba(255, 248, 218, 0.62);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.plaque-macro-year.etched {
+  opacity: 1;
+}
+
+.plaque-macro-team {
+  font-size: clamp(1.85rem, 4.1vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.08;
+  color: #241002;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.plaque-macro-team.long-name {
+  font-size: clamp(1.45rem, 3.1vw, 2.35rem);
+}
+
+.plaque-macro-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76%;
+  gap: 10px;
+  margin: 2px 0;
+  opacity: 0;
+  transform: scaleX(0.15);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.plaque-macro-divider.etched {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.plaque-divider-line {
+  flex: 1;
+  height: 1.8px;
+  background: linear-gradient(90deg, transparent, rgba(84, 48, 7, 0.65), transparent);
+}
+
+.plaque-divider-diamond {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: #5b3407;
+  box-shadow: 0 1px 0 rgba(255, 245, 204, 0.6);
+  flex-shrink: 0;
+}
+
+.plaque-macro-members {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  max-width: 100%;
+  font-size: clamp(1.22rem, 2.3vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.28;
+  color: #2f1703;
+  text-transform: uppercase;
+}
+
+.plaque-macro-members.many-members {
+  font-size: clamp(1.04rem, 1.9vw, 1.52rem);
+  gap: 6px 12px;
+}
+
+.plaque-member-token {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.plaque-member-sep {
+  display: inline-block;
+  color: #5b3407;
+  text-shadow: 0 1px 0 rgba(255, 245, 204, 0.62);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.16s ease, transform 0.18s ease;
+}
+
+.plaque-member-sep.etched {
+  opacity: 0.9;
+  transform: scale(1);
+}
+
+.plaque-ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(-22px) scale(1.42);
+  color: #fff8d6;
+  text-shadow: 0 0 18px rgba(255, 244, 180, 0.95), 0 0 6px #fbbf24;
+  will-change: transform, opacity;
+}
+
+.plaque-ch.space {
+  width: 0.34em;
+  opacity: 1;
+  transform: none;
+}
+
+.plaque-ch.drop-in {
+  animation: plaqueLetterDrop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.plaque-ch.etched-instant {
+  opacity: 1;
+  transform: none;
+  color: #261202;
+  text-shadow:
+    0 1.2px 0 rgba(255, 247, 214, 0.68),
+    0 -0.6px 0 rgba(22, 10, 1, 0.45);
+}
+
+@keyframes plaqueLetterDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.45);
+    color: #fffbe6;
+    text-shadow: 0 0 22px rgba(255, 247, 194, 1), 0 0 10px #f59e0b;
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(1.5px) scale(0.96);
+    color: #fff3b0;
+    text-shadow: 0 0 14px rgba(254, 240, 138, 0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    color: #261202;
+    text-shadow:
+      0 1.2px 0 rgba(255, 247, 214, 0.68),
+      0 -0.6px 0 rgba(22, 10, 1, 0.45);
+  }
+}
+
+.plaque-macro-sheen {
+  position: absolute;
+  top: -25%;
+  left: -65%;
+  width: 44%;
+  height: 150%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(255, 252, 232, 0.05) 34%,
+    rgba(255, 252, 232, 0.62) 50%,
+    rgba(255, 252, 232, 0.05) 66%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  opacity: 0;
+}
+
+.plaque-macro-sheen.sweep {
+  animation: plaquePolishSweep 1.25s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes plaquePolishSweep {
+  0% { left: -65%; opacity: 0; }
+  18% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 125%; opacity: 0; }
+}
+
+.plaque-macro-hint {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.82);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+@media (max-width: 680px) {
+  .plaque-macro-card {
+    min-height: 220px;
+    padding: 14px 16px;
+  }
+  .plaque-inner-frame {
+    min-height: 184px;
+    padding: 16px 22px;
+  }
 }
 
 .champion-identity-col {

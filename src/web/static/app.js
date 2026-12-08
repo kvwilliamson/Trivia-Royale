@@ -674,6 +674,9 @@
     pendingStep1Welcome: null,
     teamIntroRunId: 0,
     teamIntroActive: false,
+    plaqueCeremonyRunId: 0,
+    plaqueCeremonyActive: false,
+    currentPlaqueData: null,
   };
 
   // --- DOM Helpers ---
@@ -5362,19 +5365,24 @@
     return out;
   }
 
-  function buildChampionTrophyHtml({ teamLabel, members = [], score = 0, isTie = false }) {
-    const year = new Date().getFullYear();
+  function buildChampionTrophyHtml({
+    teamLabel,
+    members = [],
+    score = 0,
+    isTie = false,
+    hidePlaqueInitially = false,
+  }) {
     const rawTeam = (teamLabel || "CHAMPION").trim().toUpperCase();
     const cleanMembers = (members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
 
-    // Safe inner engraving width between the 4 corner brass rivets on champion_trophy.png (x: 330..670)
-    const maxSafeWidth = 334;
+    // Safe inner engraving box inside the brass plate on champion_trophy.png (x: 345..655, y: 806..862)
+    const maxSafeWidth = 304;
     let subLines = [];
     if (cleanMembers.length > 0) {
       const joined = cleanMembers.join(" • ");
-      if (joined.length <= 26 || cleanMembers.length <= 2) {
+      if (joined.length <= 24 || cleanMembers.length <= 2) {
         subLines = [joined];
       } else {
         const mid = Math.ceil(cleanMembers.length / 2);
@@ -5388,49 +5396,319 @@
     }
 
     const twoSubLines = subLines.length > 1;
-    const teamMaxFont = twoSubLines ? 32 : 36;
+    const teamMaxFont = twoSubLines ? 23.5 : 28;
     const teamFontSize = Math.max(
-      14,
-      Math.min(teamMaxFont, Number((maxSafeWidth / Math.max(rawTeam.length * 0.78, 1)).toFixed(1)))
+      12.5,
+      Math.min(teamMaxFont, Number((maxSafeWidth / Math.max(rawTeam.length * 0.80, 1)).toFixed(1)))
     );
 
     const longestSub = Math.max(...subLines.map((l) => l.length), 1);
-    const subMaxFont = twoSubLines ? 17.5 : 21;
+    const subMaxFont = twoSubLines ? 13.2 : 16.5;
     const subFontSize = Math.max(
-      10.5,
-      Math.min(subMaxFont, Number((maxSafeWidth / Math.max(longestSub * 0.74, 1)).toFixed(1)))
+      9.2,
+      Math.min(subMaxFont, Number((maxSafeWidth / Math.max(longestSub * 0.76, 1)).toFixed(1)))
     );
 
     const fontStack = "'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
-    const teamY = twoSubLines ? 823 : 830;
-    const dividerY = twoSubLines ? 835 : 844;
+    const teamY = twoSubLines ? 823 : 828;
+    const dividerY = twoSubLines ? 831 : 838;
 
     const renderEngravedText = (text, y, size, weight, tracking, inkColor) => `
-      <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="#fff7d6" fill-opacity="0.62" transform="translate(1.0, 1.3)">${escapeHtml(text)}</text>
+      <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="#fff7d6" fill-opacity="0.6" transform="translate(0.9, 1.1)">${escapeHtml(text)}</text>
       <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="${inkColor}">${escapeHtml(text)}</text>
     `;
 
     const subMarkup = twoSubLines
-      ? renderEngravedText(subLines[0], 854, subFontSize, 700, 1.4, "#2f1703") +
-        renderEngravedText(subLines[1], 873, subFontSize, 700, 1.4, "#2f1703")
-      : renderEngravedText(subLines[0], 868, subFontSize, 700, 1.6, "#2f1703");
+      ? renderEngravedText(subLines[0], 844, subFontSize, 700, 1.1, "#2f1703") +
+        renderEngravedText(subLines[1], 858, subFontSize, 700, 1.1, "#2f1703")
+      : renderEngravedText(subLines[0], 854, subFontSize, 700, 1.3, "#2f1703");
 
     return `
-      <div class="champion-trophy-stage" role="img" aria-label="Trivia Royale Championship Trophy engraved for ${escapeHtml(teamLabel)}">
+      <div
+        id="champion-trophy-stage"
+        class="champion-trophy-stage"
+        role="button"
+        tabindex="0"
+        title="Click to inspect engraved championship plaque"
+        aria-label="Trivia Royale Championship Trophy engraved for ${escapeHtml(teamLabel)} — click to view plaque close-up"
+      >
         <img
           class="champion-trophy-img"
           src="/assets/images/ui/champion_trophy.png?v=1"
           alt="Trivia Royale Championship Trophy"
         />
-        <svg class="champion-trophy-plaque-svg" viewBox="0 0 1000 1000" aria-hidden="true">
-          ${renderEngravedText(`TRIVIA ROYALE • ${year}`, 794, 13.8, 700, 3.0, "#4a2706")}
-          ${renderEngravedText(rawTeam, teamY, teamFontSize, 900, 1.8, "#220f02")}
-          <line x1="364" y1="${dividerY}" x2="636" y2="${dividerY}" stroke="#593307" stroke-opacity="0.52" stroke-width="1.6" />
-          <polygon points="500,${dividerY - 4} 505,${dividerY} 500,${dividerY + 4} 495,${dividerY}" fill="#593307" fill-opacity="0.72" />
+        <div id="champion-trophy-plaque-target" class="champion-trophy-plaque-target" aria-hidden="true"></div>
+        <svg
+          id="champion-trophy-plaque-svg"
+          class="champion-trophy-plaque-svg ${hidePlaqueInitially ? "plaque-hidden" : ""}"
+          viewBox="0 0 1000 1000"
+          aria-hidden="true"
+        >
+          ${renderEngravedText(rawTeam, teamY, teamFontSize, 900, 1.5, "#220f02")}
+          <line x1="378" y1="${dividerY}" x2="622" y2="${dividerY}" stroke="#593307" stroke-opacity="0.52" stroke-width="1.4" />
+          <polygon points="500,${dividerY - 3.2} 504,${dividerY} 500,${dividerY + 3.2} 496,${dividerY}" fill="#593307" fill-opacity="0.72" />
           ${subMarkup}
         </svg>
+        <span class="champion-trophy-zoom-cue" aria-hidden="true">🔍 View Plaque</span>
       </div>
     `;
+  }
+
+  function populatePlaqueMacroDom(plaqueData, { instant = false } = {}) {
+    const yearEl = $("plaque-macro-year");
+    const teamEl = $("plaque-macro-team");
+    const dividerEl = $("plaque-macro-divider");
+    const membersEl = $("plaque-macro-members");
+    const sheenEl = $("plaque-macro-sheen");
+    if (!yearEl || !teamEl || !dividerEl || !membersEl) {
+      return { teamChars: [], memberGroups: [] };
+    }
+
+    const year = new Date().getFullYear();
+    const rawTeam = (plaqueData?.teamLabel || "CHAMPION").trim().toUpperCase();
+    const cleanMembers = (plaqueData?.members || [])
+      .map((m) => String(m || "").trim().toUpperCase())
+      .filter(Boolean);
+    const hasMembers = cleanMembers.length > 0;
+    const displayTokens = hasMembers
+      ? cleanMembers
+      : [`${plaqueData?.isTie ? "CO-CHAMPIONS" : "CHAMPION"} • ${plaqueData?.score ?? 0} PTS`];
+
+    yearEl.textContent = `TRIVIA ROYALE • ${year}`;
+    yearEl.classList.toggle("etched", instant);
+
+    teamEl.innerHTML = "";
+    teamEl.classList.toggle("long-name", rawTeam.length > 18);
+    const teamChars = [];
+    for (const ch of rawTeam) {
+      const span = document.createElement("span");
+      if (ch === " ") {
+        span.className = "plaque-ch space";
+        span.innerHTML = "&nbsp;";
+      } else {
+        span.className = instant ? "plaque-ch etched-instant" : "plaque-ch";
+        span.textContent = ch;
+        teamChars.push(span);
+      }
+      teamEl.appendChild(span);
+    }
+
+    dividerEl.classList.toggle("etched", instant);
+
+    membersEl.innerHTML = "";
+    membersEl.classList.toggle("many-members", cleanMembers.length >= 4);
+    const memberGroups = [];
+    displayTokens.forEach((token, tIdx) => {
+      let sepEl = null;
+      if (hasMembers && tIdx > 0) {
+        sepEl = document.createElement("span");
+        sepEl.className = instant ? "plaque-member-sep etched" : "plaque-member-sep";
+        sepEl.textContent = "•";
+        membersEl.appendChild(sepEl);
+      }
+      const groupSpan = document.createElement("span");
+      groupSpan.className = "plaque-member-token";
+      const chars = [];
+      for (const ch of token) {
+        const span = document.createElement("span");
+        if (ch === " ") {
+          span.className = "plaque-ch space";
+          span.innerHTML = "&nbsp;";
+        } else {
+          span.className = instant ? "plaque-ch etched-instant" : "plaque-ch";
+          span.textContent = ch;
+          chars.push(span);
+        }
+        groupSpan.appendChild(span);
+      }
+      membersEl.appendChild(groupSpan);
+      memberGroups.push({ sepEl, chars });
+    });
+
+    if (sheenEl) {
+      sheenEl.classList.remove("sweep");
+    }
+    return { teamChars, memberGroups };
+  }
+
+  function mountRestingTrophyPlaque({ withGlint = false } = {}) {
+    const svgEl = $("champion-trophy-plaque-svg");
+    if (svgEl) svgEl.classList.remove("plaque-hidden");
+    const stageEl = $("champion-trophy-stage");
+    if (stageEl && withGlint) {
+      stageEl.classList.remove("plaque-just-mounted");
+      void stageEl.offsetWidth;
+      stageEl.classList.add("plaque-just-mounted");
+    }
+  }
+
+  function stopPlaqueCeremony({ mountResting = true } = {}) {
+    state.plaqueCeremonyRunId += 1;
+    state.plaqueCeremonyActive = false;
+    const overlay = $("overlay-plaque-ceremony");
+    const card = $("plaque-macro-card");
+    const sheenEl = $("plaque-macro-sheen");
+    const hintEl = $("plaque-macro-hint");
+    if (overlay) {
+      overlay.classList.add("hidden");
+      overlay.classList.remove("ceremony-landing");
+    }
+    if (card) {
+      card.classList.remove("plaque-enter");
+      card.style.transition = "";
+      card.style.transform = "";
+      card.style.opacity = "";
+    }
+    if (sheenEl) sheenEl.classList.remove("sweep");
+    if (hintEl) hintEl.classList.add("hidden");
+    if (mountResting) {
+      mountRestingTrophyPlaque({ withGlint: false });
+    }
+  }
+
+  function openPlaqueInspectModal() {
+    if (!state.currentPlaqueData) return;
+    stopPlaqueCeremony({ mountResting: true });
+    const overlay = $("overlay-plaque-ceremony");
+    const card = $("plaque-macro-card");
+    const sheenEl = $("plaque-macro-sheen");
+    const hintEl = $("plaque-macro-hint");
+    if (!overlay || !card) return;
+
+    audio.playSfx("button_click");
+    populatePlaqueMacroDom(state.currentPlaqueData, { instant: true });
+    if (hintEl) hintEl.classList.remove("hidden");
+    card.style.transition = "";
+    card.style.transform = "";
+    card.style.opacity = "";
+    overlay.classList.remove("ceremony-landing");
+    overlay.classList.remove("hidden");
+    card.classList.remove("plaque-enter");
+    void card.offsetWidth;
+    card.classList.add("plaque-enter");
+    if (sheenEl) {
+      sheenEl.classList.remove("sweep");
+      void sheenEl.offsetWidth;
+      sheenEl.classList.add("sweep");
+    }
+    state.plaqueCeremonyActive = true;
+  }
+
+  async function runPlaqueCeremony(plaqueData) {
+    const overlay = $("overlay-plaque-ceremony");
+    const card = $("plaque-macro-card");
+    const yearEl = $("plaque-macro-year");
+    const dividerEl = $("plaque-macro-divider");
+    const sheenEl = $("plaque-macro-sheen");
+    const hintEl = $("plaque-macro-hint");
+    if (!overlay || !card) {
+      mountRestingTrophyPlaque({ withGlint: false });
+      return;
+    }
+
+    stopPlaqueCeremony({ mountResting: false });
+    const runId = ++state.plaqueCeremonyRunId;
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const aborted = () =>
+      state.plaqueCeremonyRunId !== runId ||
+      !$("screen-winner")?.classList.contains("active");
+
+    // 1. Let the full Champion screen & blank trophy land for ~1.05s
+    await wait(1050);
+    if (aborted()) return;
+
+    // 2. Show large blank brushed-brass plaque in center stage
+    const { teamChars, memberGroups } = populatePlaqueMacroDom(plaqueData, { instant: false });
+    if (hintEl) hintEl.classList.add("hidden");
+    card.style.transition = "";
+    card.style.transform = "";
+    card.style.opacity = "";
+    overlay.classList.remove("ceremony-landing");
+    overlay.classList.remove("hidden");
+    card.classList.remove("plaque-enter");
+    void card.offsetWidth;
+    card.classList.add("plaque-enter");
+    state.plaqueCeremonyActive = true;
+
+    await wait(440);
+    if (aborted()) return;
+
+    // 3. Etch header + drop in Team Name letter-by-letter
+    if (yearEl) yearEl.classList.add("etched");
+    await wait(130);
+    if (aborted()) return;
+
+    for (const chEl of teamChars) {
+      if (aborted()) return;
+      chEl.classList.add("drop-in");
+      await wait(28);
+    }
+
+    await wait(190);
+    if (aborted()) return;
+    if (dividerEl) dividerEl.classList.add("etched");
+    await wait(220);
+    if (aborted()) return;
+
+    // 4. Engrave each player name one at a time, letter-by-letter
+    for (let gIdx = 0; gIdx < memberGroups.length; gIdx++) {
+      if (aborted()) return;
+      const group = memberGroups[gIdx];
+      if (group.sepEl) {
+        group.sepEl.classList.add("etched");
+        await wait(85);
+        if (aborted()) return;
+      }
+      for (const chEl of group.chars) {
+        if (aborted()) return;
+        chEl.classList.add("drop-in");
+        await wait(36);
+      }
+      if (gIdx < memberGroups.length - 1) {
+        await wait(190);
+      }
+    }
+
+    await wait(260);
+    if (aborted()) return;
+
+    // 5. Diagonal golden polish sheen + readable victory hold
+    if (sheenEl) {
+      sheenEl.classList.remove("sweep");
+      void sheenEl.offsetWidth;
+      sheenEl.classList.add("sweep");
+    }
+    await wait(1850);
+    if (aborted()) return;
+
+    // 6. Drop the large engraved plaque straight onto the trophy pedestal
+    const targetEl = $("champion-trophy-plaque-target");
+    card.classList.remove("plaque-enter");
+    if (targetEl) {
+      const cardRect = card.getBoundingClientRect();
+      const targetRect = targetEl.getBoundingClientRect();
+      const dx = targetRect.left + targetRect.width / 2 - (cardRect.left + cardRect.width / 2);
+      const dy = targetRect.top + targetRect.height / 2 - (cardRect.top + cardRect.height / 2);
+      const scale = Math.max(
+        0.15,
+        Math.min(0.45, targetRect.width / Math.max(cardRect.width, 1))
+      );
+      overlay.classList.add("ceremony-landing");
+      card.style.transition =
+        "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease 0.52s";
+      void card.offsetWidth;
+      card.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+      card.style.opacity = "0.18";
+      await wait(660);
+      if (aborted()) return;
+      mountRestingTrophyPlaque({ withGlint: true });
+      await wait(120);
+      if (aborted()) return;
+    } else {
+      mountRestingTrophyPlaque({ withGlint: true });
+    }
+
+    stopPlaqueCeremony({ mountResting: true });
   }
 
   function renderWinnerScreen() {
@@ -5477,11 +5755,16 @@
         ? champTeams.map((c) => c.name).join(" & ")
         : primaryChamp.name;
       const trophyMembers = resolveChampionMembers(champTeams, gs.teams);
-      const trophyHtml = buildChampionTrophyHtml({
+      const plaqueData = {
         teamLabel: trophyTeamLabel,
         members: trophyMembers,
         score: primaryChamp.score,
         isTie,
+      };
+      state.currentPlaqueData = plaqueData;
+      const trophyHtml = buildChampionTrophyHtml({
+        ...plaqueData,
+        hidePlaqueInitially: true,
       });
 
       const avatarsHtml = champTeams
@@ -5519,8 +5802,21 @@
           openMascotZoom(img.dataset.teamAvatar || "", img.src);
         });
       });
+      const trophyStage = $("champion-trophy-stage");
+      if (trophyStage) {
+        trophyStage.addEventListener("click", openPlaqueInspectModal);
+        trophyStage.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPlaqueInspectModal();
+          }
+        });
+      }
       heroWrap.classList.remove("hidden");
+      runPlaqueCeremony(plaqueData);
     } else if (heroWrap) {
+      state.currentPlaqueData = null;
+      stopPlaqueCeremony({ mountResting: false });
       heroWrap.innerHTML = "";
       heroWrap.classList.add("hidden");
     }
@@ -6051,6 +6347,7 @@
         if (!confirm("Return to setup and end the current match?")) return;
       }
       stopTeamIntroductions();
+      stopPlaqueCeremony({ mountResting: false });
       stopTimer();
       stopPrefetchPolling();
       audio.stopTts();
@@ -6522,15 +6819,20 @@
     $("btn-crown-winner").addEventListener("click", handleCrownWinner);
 
     // Winner Finale
+    $("overlay-plaque-ceremony")?.addEventListener("click", () => {
+      stopPlaqueCeremony({ mountResting: true });
+    });
     $("btn-play-again-same").addEventListener("click", () => {
       audio.playSfx("button_click");
       audio.stopMusic();
+      stopPlaqueCeremony({ mountResting: false });
       const names = (state.game?.teams || []).map((t) => t.name);
       launchGame(names.length ? names : null);
     });
     $("btn-play-again-new-cats").addEventListener("click", async () => {
       audio.playSfx("button_click");
       audio.stopMusic();
+      stopPlaqueCeremony({ mountResting: false });
       stopConfetti();
       const names = (state.game?.teams || []).map((t) => t.name);
       if (names.length) {
@@ -6552,6 +6854,7 @@
     $("btn-new-setup").addEventListener("click", async () => {
       audio.playSfx("button_click");
       audio.stopMusic();
+      stopPlaqueCeremony({ mountResting: false });
       stopConfetti();
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
       state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
@@ -6565,6 +6868,12 @@
     document.addEventListener("keydown", (e) => {
       const tag = (document.activeElement?.tagName || "").toUpperCase();
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (state.plaqueCeremonyActive) {
+        if (e.key === "Escape") {
+          stopPlaqueCeremony({ mountResting: true });
+        }
+        return;
+      }
       if (state.teamIntroActive) {
         if (e.key === "Escape") {
           stopTeamIntroductions();
