@@ -856,41 +856,6 @@ html, body {
   font-family: inherit;
 }
 
-.draft-players-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  max-height: 92px;
-  overflow-y: auto;
-}
-
-.draft-player-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(147, 197, 253, 0.22);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #f1f5f9;
-}
-
-.draft-player-chip-rm {
-  background: none;
-  border: none;
-  color: rgba(203, 213, 225, 0.78);
-  font-size: 0.95rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 2px;
-}
-
-.draft-player-chip-rm:hover {
-  color: #fca5a5;
-}
-
 .draft-players-actions {
   display: flex;
   align-items: center;
@@ -1228,6 +1193,12 @@ html, body {
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(6, 10, 28, 0.92));
   border-color: rgba(56, 189, 248, 0.28);
   padding: 20px 26px;
+}
+
+.step1-next-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
 }
 
 .show-preview-title {

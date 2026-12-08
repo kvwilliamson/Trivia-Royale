@@ -1,209 +1,250 @@
 (() => {
   "use strict";
 
-  const FUN_TEAM_NAMES = [
-    "Quiztopher Walken",
-    "Trivia Newton-John",
-    "Les Quizerables",
-    "Risky Quizness",
-    "Smarty Pints",
-    "Brainy Bunch",
-    "Factastic Four",
-    "The Know-It-Alls",
-    "Ctrl+Alt+Defeat",
-    "Tequila Mockingbird",
-    "Quizzy Osbourne",
-    "The Quizard of Oz",
-    "Let's Get Quizzical",
-    "Quiz Khalifa",
-    "E=MC Hammered",
-    "Agatha Quiztie",
-    "Sherlock Homies",
-    "Lord of the Thinkers",
-    "The Fact Finders",
-    "Mind Over Platter",
-    "No Clue Crew",
-    "The Brain Trust",
-    "Witty Committee",
-    "Puns of Anarchy",
-    "The Smart Alecks",
-    "Trivia Pursuiters",
-    "Fact Checkers",
-    "The Think Tank",
-    "Cerebral Assassins",
-    "Master Minds",
-    "The Answer Key",
-    "Quiznos Subs",
-    "Trivial Matters",
-    "The Guessing Game",
-    "Lucky Guesses",
-    "Wildly Accurate",
-    "Mostly Harmless",
-    "We Thought This Was Bingo",
-    "Google It Later",
-    "No Phones Allowed",
-    "The Human Encyclopedias",
-    "Walking Wikipedias",
-    "The Dewey Decimators",
-    "Bookworms United",
-    "Page Turners",
-    "Plot Twisters",
-    "The Cliffhangers",
-    "Spoiler Alert",
-    "The Final Jeopardy",
-    "Double Downers",
-    "All In Always",
-    "The Underdogs",
-    "Dark Horse Syndicate",
-    "The Comeback Kids",
-    "Last Place Legends",
-    "Second Place Champions",
-    "Participation Trophies",
-    "Just Here For Snacks",
-    "Nacho Average Team",
-    "Taco Bout Smart",
-    "Brie-lliant Minds",
-    "Grate Expectations",
-    "Olive You Guys",
-    "The Brew Crew",
-    "Ale Yeah",
-    "Hoppy Thinkers",
-    "Wine Not Win",
-    "Merlot Expectations",
-    "Pinot Grigio Pros",
-    "Chardonnay All Day",
-    "Espresso Patronum",
-    "Caffeinated Geniuses",
-    "Tea-Rexes",
-    "The Cereal Killers",
-    "Avocado Toastmasters",
-    "Pizza My Mind",
-    "The Crust Fund",
-    "Donut Disturb",
-    "Smart Cookies",
-    "Tough Cookies",
-    "The Gingerbread Men",
-    "Spice Girls of Trivia",
-    "Salt and Pepper Shakers",
-    "The Hot Sauces",
-    "Sizzling Neurons",
-    "Atomic Brains",
-    "Quantum Leapers",
-    "Schrodinger's Cats",
-    "The Lab Rats",
-    "Periodic Table Dancers",
-    "Noble Gases",
-    "Ionic Bondage",
-    "The Big Bangers",
-    "Gravity Defiers",
-    "Rocket Scientists",
-    "Space Cadets",
-    "Astro Nuts",
-    "Cosmic Rays",
-    "Solar Flares",
-    "The Star Gazers",
-    "Moon Walkers",
-    "Mars Rovers",
-    "Galactic Guardians",
-    "Nebula Navigators",
-    "Black Hole Sun",
-    "The Time Travelers",
-    "History Buffs",
-    "Past Masters",
-    "Ancient Aliens",
-    "The Renaissance Men",
-    "Victorian Secrets",
-    "Roaring Twenties",
-    "Disco Infernos",
-    "The 80s Flashbacks",
-    "90s Nostalgia",
-    "Millennium Falcons",
-    "Y2K Survivors",
-    "The Classics",
-    "Old School Cool",
-    "Retro Rebels",
-    "Vintage Vibes",
-    "Golden Oldies",
-    "Silver Foxes",
-    "The Night Owls",
-    "Early Birds",
-    "Clever Foxes",
-    "Slytherin Scholars",
-    "Gryffindor Geeks",
-    "Ravenclaw Royalty",
-    "Hufflepuff Hustlers",
-    "The Hobbits of Trivia",
-    "Fellowship of the Ringers",
-    "Mordor Walkers",
-    "Winter Is Quizzing",
-    "House of Smarts",
-    "The Iron Throners",
-    "Jedi Mind Tricks",
-    "May the Facts Be With You",
-    "Rebel Alliance",
-    "The Droid Squad",
-    "Wookiee Mistakes",
-    "Avengers of Trivia",
-    "Justice League of Nerds",
-    "The Caped Crusaders",
-    "Gotham's Finest",
-    "Wakanda Forever",
-    "Guardians of the Scoreboard",
-    "The Mighty Ducks",
-    "Bad News Bears",
-    "Dream Team",
-    "Benchwarmers",
-    "The Hall of Famers",
-    "Buzzer Beaters",
-    "Hail Mary Passers",
-    "Home Run Hitters",
-    "Grand Slammers",
-    "Hat Trick Heroes",
-    "Checkmate Champs",
-    "The Rookies",
-    "Kingpins",
-    "Ace in the Hole",
-    "Royal Flush",
-    "Full House",
-    "Wild Cards",
-    "Jack of All Trades",
-    "The Jokers",
-    "Comedy Central",
-    "Dad Joke Dynasty",
-    "Pun Intended",
-    "Sarcasm Society",
-    "The Irony Curtain",
-    "Dry Humor Club",
-    "Laughing Matters",
-    "The Giggle Factory",
-    "Smiles Per Hour",
-    "Good Vibrations",
-    "Rock and Rollers",
-    "The Rolling Stones",
-    "Fleetwood Mac and Cheese",
-    "Queen Bees",
-    "Bohemian Rhapsodists",
-    "The Beatles Mania",
-    "Abbey Roadies",
-    "Purple Rainmakers",
-    "Smooth Criminals",
-    "Material Girls",
-    "Dancing Queens",
-    "The Jazz Hands",
-    "Blues Brothers",
-    "Country Roads",
-    "Hip Hop Horray",
-    "Pop Stars",
-    "The One Hit Wonders",
-    "Encore Performers",
-    "Standing Ovation",
-    "Curtain Call",
-    "Center Stage",
-    "Spotlight Stealers",
-    "Showstoppers",
-    "The Headliners",
-    "Trivia Titans",
-  ];
+  // Every fun team name is curated and paired with its best-fit built-in Studio Mascot
+  // for instant Zero-Token / Offline Mode (zero guest names ever enter this pool).
+  const FUN_TEAM_MASCOT_GROUPS = {
+    "auteur-ace": [
+      "Quiztopher Walken",
+      "Les Quizerables",
+      "The Cliffhangers",
+      "Spoiler Alert",
+      "The Final Jeopardy",
+      "Comedy Central",
+      "Encore Performers",
+      "Standing Ovation",
+      "Curtain Call",
+      "Center Stage",
+      "Spotlight Stealers",
+      "Showstoppers",
+      "The Headliners",
+    ],
+    "vinyl-rocker": [
+      "Trivia Newton-John",
+      "Quizzy Osbourne",
+      "Quiz Khalifa",
+      "The 80s Flashbacks",
+      "90s Nostalgia",
+      "Rock and Rollers",
+      "The Rolling Stones",
+      "Fleetwood Mac and Cheese",
+      "Queen Bees",
+      "Bohemian Rhapsodists",
+      "The Beatles Mania",
+      "Abbey Roadies",
+      "Purple Rainmakers",
+      "Blues Brothers",
+      "Country Roads",
+      "Hip Hop Horray",
+      "Pop Stars",
+      "The One Hit Wonders",
+    ],
+    "groovy-octo": [
+      "Let's Get Quizzical",
+      "Disco Infernos",
+      "Roaring Twenties",
+      "Spice Girls of Trivia",
+      "Smooth Criminals",
+      "Material Girls",
+      "Dancing Queens",
+      "The Jazz Hands",
+      "Good Vibrations",
+      "Smiles Per Hour",
+      "The Giggle Factory",
+      "Laughing Matters",
+      "Dad Joke Dynasty",
+      "Pun Intended",
+    ],
+    "wise-owl": [
+      "Brainy Bunch",
+      "The Know-It-Alls",
+      "The Brain Trust",
+      "The Think Tank",
+      "Master Minds",
+      "The Answer Key",
+      "The Human Encyclopedias",
+      "Walking Wikipedias",
+      "The Dewey Decimators",
+      "Bookworms United",
+      "Page Turners",
+      "The Night Owls",
+      "Ravenclaw Royalty",
+      "Espresso Patronum",
+    ],
+    "detective-fox": [
+      "Agatha Quiztie",
+      "Sherlock Homies",
+      "The Fact Finders",
+      "Fact Checkers",
+      "Plot Twisters",
+      "Clever Foxes",
+      "Silver Foxes",
+      "Slytherin Scholars",
+      "The Guessing Game",
+      "Lucky Guesses",
+      "Wildly Accurate",
+      "Trivial Matters",
+      "Trivia Pursuiters",
+    ],
+    "tuxedo-cat": [
+      "Schrodinger's Cats",
+      "Just Here For Snacks",
+      "Nacho Average Team",
+      "Taco Bout Smart",
+      "Brie-lliant Minds",
+      "Grate Expectations",
+      "Olive You Guys",
+      "Caffeinated Geniuses",
+      "Tea-Rexes",
+      "The Cereal Killers",
+      "Avocado Toastmasters",
+      "Pizza My Mind",
+      "The Crust Fund",
+      "Donut Disturb",
+      "Smart Cookies",
+      "Tough Cookies",
+      "Quiznos Subs",
+    ],
+    "captain-orbit": [
+      "Quantum Leapers",
+      "Gravity Defiers",
+      "Rocket Scientists",
+      "Space Cadets",
+      "Astro Nuts",
+      "The Star Gazers",
+      "Moon Walkers",
+      "Mars Rovers",
+      "Galactic Guardians",
+      "Nebula Navigators",
+      "Millennium Falcons",
+      "Jedi Mind Tricks",
+      "May the Facts Be With You",
+      "Rebel Alliance",
+    ],
+    "triviabot-3000": [
+      "Ctrl+Alt+Defeat",
+      "The Droid Squad",
+      "Google It Later",
+      "No Phones Allowed",
+      "Y2K Survivors",
+      "The Time Travelers",
+      "Ancient Aliens",
+      "The Lab Rats",
+      "Periodic Table Dancers",
+      "Noble Gases",
+      "Ionic Bondage",
+      "The Big Bangers",
+    ],
+    "sir-quizalot": [
+      "The Quizard of Oz",
+      "Lord of the Thinkers",
+      "The Hobbits of Trivia",
+      "Fellowship of the Ringers",
+      "Mordor Walkers",
+      "Gryffindor Geeks",
+      "History Buffs",
+      "Past Masters",
+      "Checkmate Champs",
+      "The Renaissance Men",
+    ],
+    "viking-champ": [
+      "Factastic Four",
+      "Avengers of Trivia",
+      "Justice League of Nerds",
+      "The Caped Crusaders",
+      "Gotham's Finest",
+      "Wakanda Forever",
+      "Guardians of the Scoreboard",
+      "The Mighty Ducks",
+      "Dream Team",
+      "The Hall of Famers",
+      "Buzzer Beaters",
+      "Hail Mary Passers",
+      "Home Run Hitters",
+      "Grand Slammers",
+      "Hat Trick Heroes",
+    ],
+    "pirate-captain": [
+      "Risky Quizness",
+      "Smarty Pints",
+      "Tequila Mockingbird",
+      "E=MC Hammered",
+      "Puns of Anarchy",
+      "The Brew Crew",
+      "Ale Yeah",
+      "Hoppy Thinkers",
+      "Double Downers",
+      "All In Always",
+      "Kingpins",
+      "Ace in the Hole",
+      "Royal Flush",
+      "Full House",
+    ],
+    "studio-gent": [
+      "Witty Committee",
+      "Wine Not Win",
+      "Merlot Expectations",
+      "Pinot Grigio Pros",
+      "Chardonnay All Day",
+      "Victorian Secrets",
+      "The Classics",
+      "Vintage Vibes",
+      "Golden Oldies",
+      "Sarcasm Society",
+      "The Irony Curtain",
+      "Dry Humor Club",
+    ],
+    "cool-maverick": [
+      "Old School Cool",
+      "Retro Rebels",
+      "Wild Cards",
+      "Jack of All Trades",
+      "The Jokers",
+      "The Smart Alecks",
+      "No Clue Crew",
+      "Mostly Harmless",
+      "We Thought This Was Bingo",
+      "The Comeback Kids",
+      "Bad News Bears",
+      "The Underdogs",
+    ],
+    "scholar-badger": [
+      "Hufflepuff Hustlers",
+      "Early Birds",
+      "Mind Over Platter",
+      "The Gingerbread Men",
+      "Salt and Pepper Shakers",
+      "Benchwarmers",
+      "The Rookies",
+      "Last Place Legends",
+      "Second Place Champions",
+      "Participation Trophies",
+      "Wookiee Mistakes",
+    ],
+    "ember-dragon": [
+      "The Hot Sauces",
+      "Sizzling Neurons",
+      "Cerebral Assassins",
+      "Trivia Titans",
+      "Solar Flares",
+      "Black Hole Sun",
+      "Cosmic Rays",
+      "Atomic Brains",
+      "Winter Is Quizzing",
+      "House of Smarts",
+      "The Iron Throners",
+      "Dark Horse Syndicate",
+    ],
+  };
+
+  const FUN_TEAM_MASCOT_MAP = {};
+  const FUN_TEAM_NAMES = [];
+  Object.entries(FUN_TEAM_MASCOT_GROUPS).forEach(([mascotId, names]) => {
+    names.forEach((teamName) => {
+      FUN_TEAM_NAMES.push(teamName);
+      FUN_TEAM_MASCOT_MAP[teamName.toLowerCase()] = mascotId;
+    });
+  });
 
   const TEAM_ACCENTS = [
     "#fbbf24", // Gold
@@ -1924,7 +1965,7 @@
     `;
   }
 
-  function renderTeamInputs() {
+  function renderTeamInputs({ skipAutoMascotFetch = false } = {}) {
     syncTeamPicksArray();
     const container = $("team-names-list");
     container.innerHTML = "";
@@ -1981,7 +2022,12 @@
       };
 
       const existingHist = getMascotHistory(currentName);
-      if (existingHist.urls.length > 0) {
+      if (skipAutoMascotFetch) {
+        if (existingHist.urls.length > 0) {
+          avatar.src = existingHist.urls[existingHist.idx];
+        }
+        setAvatarGenerating(true);
+      } else if (existingHist.urls.length > 0) {
         avatar.src = existingHist.urls[existingHist.idx];
       } else {
         setAvatarGenerating(true);
@@ -2342,10 +2388,9 @@
   function renderDraftPlayersPreview() {
     const inputEl = $("draft-players-input");
     const summaryEl = $("draft-split-summary");
-    const chipsEl = $("draft-players-chips");
     const randBtn = $("btn-randomize-teams");
     const introBtn = $("btn-introduce-teams");
-    if (!inputEl || !summaryEl || !chipsEl || !randBtn) return;
+    if (!inputEl || !summaryEl || !randBtn) return;
 
     const names = parsePlayerNames(inputEl.value);
     state.setup.draftRawText = inputEl.value;
@@ -2360,31 +2405,6 @@
         state.setup.teamMembers.slice(0, state.setup.numTeams).some((m) => (m || []).length > 0);
       introBtn.classList.toggle("hidden", !hasRoster);
     }
-
-    chipsEl.innerHTML = "";
-    chipsEl.classList.toggle("hidden", names.length === 0);
-    names.forEach((name, idx) => {
-      const chip = document.createElement("span");
-      chip.className = "draft-player-chip";
-      const label = document.createElement("span");
-      label.textContent = name;
-      const rmBtn = document.createElement("button");
-      rmBtn.type = "button";
-      rmBtn.className = "draft-player-chip-rm";
-      rmBtn.textContent = "×";
-      rmBtn.title = `Remove ${name}`;
-      rmBtn.setAttribute("aria-label", `Remove ${name}`);
-      rmBtn.addEventListener("click", () => {
-        audio.playSfx("button_click");
-        const remaining = names.filter((_, i) => i !== idx);
-        inputEl.value = remaining.join(", ");
-        state.setup.draftRawText = inputEl.value;
-        renderDraftPlayersPreview();
-      });
-      chip.appendChild(label);
-      chip.appendChild(rmBtn);
-      chipsEl.appendChild(chip);
-    });
   }
 
   function toggleDraftPlayersDrawer(forceOpen = null) {
@@ -2402,39 +2422,113 @@
     }
   }
 
-  async function assignRandomDistinctMascots(teamNames) {
-    if (!teamNames || !teamNames.length) return;
-    try {
-      if (!state.mascotLibraryCache) {
-        state.mascotLibraryCache = await apiJson("/api/mascots/library");
-      }
-      const lib = state.mascotLibraryCache || {};
-      const pool = [
-        ...(lib.builtins || []).map((item) => ({ builtinId: item.id, cacheKey: null })),
-        ...(lib.saved || []).map((item) => ({ builtinId: null, cacheKey: item.cache_key })),
-      ];
-      if (!pool.length) return;
+  async function getMascotLibrary() {
+    if (!state.mascotLibraryCache) {
+      state.mascotLibraryCache = await apiJson("/api/mascots/library").catch(() => ({
+        builtins: [],
+        saved: [],
+      }));
+    }
+    return state.mascotLibraryCache || { builtins: [], saved: [] };
+  }
 
-      const picked = shuffleArray(pool);
-      await Promise.all(
-        teamNames.map(async (teamName, idx) => {
-          const choice = picked[idx % picked.length];
+  function pickOfflineMatchedFunTeams(count, lib) {
+    // Build lookup of previously saved AI mascots that match an official FUN_TEAM_NAMES entry
+    // (personal/guest names in saved cache are strictly ignored).
+    const savedByFunKey = new Map();
+    (lib?.saved || []).forEach((item) => {
+      const key = (item.name || "").trim().toLowerCase();
+      if (key && FUN_TEAM_MASCOT_MAP[key] && !savedByFunKey.has(key)) {
+        savedByFunKey.set(key, item.cache_key);
+      }
+    });
+
+    const candidates = shuffleArray(FUN_TEAM_NAMES);
+    const chosen = [];
+    const usedMascotKeys = new Set();
+
+    // Pass 1: select fun names whose matched mascot (saved exact match or curated Studio Mascot) is unique in this game
+    for (const name of candidates) {
+      if (chosen.length >= count) break;
+      const key = name.toLowerCase();
+      const savedKey = savedByFunKey.get(key) || null;
+      const builtinId = savedKey ? null : FUN_TEAM_MASCOT_MAP[key] || null;
+      const uniqKey = savedKey ? `cache:${savedKey}` : `builtin:${builtinId}`;
+      if (usedMascotKeys.has(uniqKey)) continue;
+      usedMascotKeys.add(uniqKey);
+      chosen.push({ name, builtinId, cacheKey: savedKey });
+    }
+
+    // Fallback safety if count somehow exceeds distinct available mascots
+    for (const name of candidates) {
+      if (chosen.length >= count) break;
+      if (chosen.some((c) => c.name === name)) continue;
+      const key = name.toLowerCase();
+      chosen.push({
+        name,
+        builtinId: FUN_TEAM_MASCOT_MAP[key] || null,
+        cacheKey: savedByFunKey.get(key) || null,
+      });
+    }
+    return chosen;
+  }
+
+  async function pinAndPreloadOfflineMascots(assignments) {
+    if (!assignments || !assignments.length) return;
+    await Promise.all(
+      assignments.map(async ({ name, builtinId, cacheKey }) => {
+        if (builtinId || cacheKey) {
           await apiJson("/api/team-icons/assign", {
             method: "POST",
             body: JSON.stringify({
-              team_name: teamName,
-              builtin_id: choice.builtinId,
-              cache_key: choice.cacheKey,
+              team_name: name,
+              builtin_id: builtinId || null,
+              cache_key: cacheKey || null,
             }),
           }).catch(() => {});
-          const key = teamName.toLowerCase();
-          state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
-          await fetchAndStoreMascot(teamName, false);
-        })
-      );
+        }
+        const key = name.toLowerCase();
+        state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+        await fetchAndStoreMascot(name, false);
+      })
+    );
+    state.mascotsGenerated = true;
+    updateTeamActionLabels();
+  }
+
+  async function applyShuffledTeamsAndMascots(nextNames, nextMembers, { offlineAssignments = null } = {}) {
+    const teamCount = nextNames.length;
+    state.setup.teamNames = nextNames;
+    state.setup.teamMembers = nextMembers;
+    state.setup.mascotPrompts = Array.from({ length: teamCount }, () => "");
+    state.setup.pendingMascotPrompts = {};
+
+    if (isZeroTokenMode()) {
+      let assignments = offlineAssignments;
+      if (!assignments) {
+        const lib = await getMascotLibrary();
+        const builtins = shuffleArray(lib.builtins || []);
+        assignments = nextNames.map((name, idx) => ({
+          name,
+          builtinId: builtins.length ? builtins[idx % builtins.length].id : null,
+          cacheKey: null,
+        }));
+      }
+      // Pin & load matched offline mascots BEFORE rendering so no redundant fetch fires
+      await pinAndPreloadOfflineMascots(assignments);
+      renderTeamInputs();
+    } else {
+      // Online Mode: always generate fresh AI mascots via API
       state.mascotsGenerated = true;
       updateTeamActionLabels();
-    } catch (_) {}
+      renderTeamInputs({ skipAutoMascotFetch: true });
+      try {
+        await triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
+      } finally {
+        document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
+        document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
+      }
+    }
   }
 
   async function randomizeDraftedTeams() {
@@ -2446,51 +2540,52 @@
     }
 
     audio.playSfx("button_click");
-    const shuffledPlayers = shuffleArray(players);
-    let teamCount = state.setup.numTeams;
-
-    if (shuffledPlayers.length < teamCount) {
-      teamCount = Math.max(1, Math.min(6, shuffledPlayers.length));
-      state.setup.numTeams = teamCount;
-      document.querySelectorAll("#team-count-pills .choice-pill").forEach((p) => {
-        p.classList.toggle("active", Number(p.dataset.teams) === teamCount);
-      });
-      showToast(`Adjusted to ${teamCount} team${teamCount === 1 ? "" : "s"} to match ${shuffledPlayers.length} player${shuffledPlayers.length === 1 ? "" : "s"}.`);
-    }
-
-    const nextNames = [];
-    const nextMembers = [];
-    if (shuffledPlayers.length === teamCount) {
-      // Exact 1:1 match — each player is their own team
-      for (let i = 0; i < teamCount; i++) {
-        nextNames.push(shuffledPlayers[i]);
-        nextMembers.push([]);
-      }
-    } else {
-      // Distribute players round-robin across teams + assign unique Fun Names
-      const buckets = Array.from({ length: teamCount }, () => []);
-      shuffledPlayers.forEach((player, idx) => {
-        buckets[idx % teamCount].push(player);
-      });
-      const funPool = shuffleArray(FUN_TEAM_NAMES);
-      for (let i = 0; i < teamCount; i++) {
-        nextNames.push(funPool[i % funPool.length]);
-        nextMembers.push(buckets[i]);
-      }
-      state.funNamesGenerated = true;
-    }
-
-    state.setup.teamNames = nextNames;
-    state.setup.teamMembers = nextMembers;
-    state.setup.mascotPrompts = Array.from({ length: teamCount }, () => "");
-    state.setup.pendingMascotPrompts = {};
-    state.setup.draftShuffled = true;
-
-    renderTeamInputs();
     const randBtn = $("btn-randomize-teams");
     if (randBtn) randBtn.disabled = true;
+
     try {
-      await assignRandomDistinctMascots(nextNames);
+      const shuffledPlayers = shuffleArray(players);
+      let teamCount = state.setup.numTeams;
+
+      if (shuffledPlayers.length < teamCount) {
+        teamCount = Math.max(1, Math.min(6, shuffledPlayers.length));
+        state.setup.numTeams = teamCount;
+        document.querySelectorAll("#team-count-pills .choice-pill").forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.teams) === teamCount);
+        });
+        showToast(
+          `Adjusted to ${teamCount} team${teamCount === 1 ? "" : "s"} to match ${shuffledPlayers.length} player${shuffledPlayers.length === 1 ? "" : "s"}.`
+        );
+      }
+
+      let nextNames = [];
+      let nextMembers = [];
+      let offlineAssignments = null;
+
+      if (shuffledPlayers.length === teamCount) {
+        // Exact 1:1 match — each player is their own team
+        nextNames = shuffledPlayers.slice(0, teamCount);
+        nextMembers = Array.from({ length: teamCount }, () => []);
+      } else {
+        // Distribute players round-robin across teams + assign unique Fun Names
+        const buckets = Array.from({ length: teamCount }, () => []);
+        shuffledPlayers.forEach((player, idx) => {
+          buckets[idx % teamCount].push(player);
+        });
+        if (isZeroTokenMode()) {
+          const lib = await getMascotLibrary();
+          offlineAssignments = pickOfflineMatchedFunTeams(teamCount, lib);
+          nextNames = offlineAssignments.map((a) => a.name);
+        } else {
+          const funPool = shuffleArray(FUN_TEAM_NAMES);
+          nextNames = Array.from({ length: teamCount }, (_, i) => funPool[i % funPool.length]);
+        }
+        nextMembers = buckets;
+        state.funNamesGenerated = true;
+      }
+
+      state.setup.draftShuffled = true;
+      await applyShuffledTeamsAndMascots(nextNames, nextMembers, { offlineAssignments });
     } finally {
       renderDraftPlayersPreview();
     }
@@ -5977,15 +6072,24 @@
       }
     });
 
-    $("btn-fun-names").addEventListener("click", () => {
+    $("btn-fun-names").addEventListener("click", async () => {
       audio.playSfx("button_click");
       state.funNamesGenerated = true;
-      state.mascotsGenerated = true;
-      const shuffled = [...FUN_TEAM_NAMES].sort(() => Math.random() - 0.5);
-      for (let i = 0; i < state.setup.numTeams; i++) {
-        state.setup.teamNames[i] = shuffled[i % shuffled.length];
+      const teamCount = state.setup.numTeams;
+      const existingMembers = Array.from({ length: teamCount }, (_, i) =>
+        Array.isArray(state.setup.teamMembers[i]) ? [...state.setup.teamMembers[i]] : []
+      );
+      let nextNames = [];
+      let offlineAssignments = null;
+      if (isZeroTokenMode()) {
+        const lib = await getMascotLibrary();
+        offlineAssignments = pickOfflineMatchedFunTeams(teamCount, lib);
+        nextNames = offlineAssignments.map((a) => a.name);
+      } else {
+        const shuffled = shuffleArray(FUN_TEAM_NAMES);
+        nextNames = Array.from({ length: teamCount }, (_, i) => shuffled[i % shuffled.length]);
       }
-      renderTeamInputs();
+      await applyShuffledTeamsAndMascots(nextNames, existingMembers, { offlineAssignments });
     });
 
     document.querySelectorAll("#format-mode-cards .mode-card").forEach((card) => {

@@ -45,12 +45,14 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert 'value="gemini-kore"' in home_res.text
         assert 'id="btn-draft-players"' in home_res.text
         assert 'id="player-draft-drawer"' in home_res.text
+        assert 'id="draft-players-chips"' not in home_res.text
         assert 'id="overlay-team-intro"' in home_res.text
         assert client.get("/api/health").json()["status"] == "ok"
         assert client.get("/static/styles.css").status_code == 200
         app_js_res = client.get("/static/app.js")
         assert app_js_res.status_code == 200
         assert "select-voice" not in app_js_res.text
+        assert "FUN_TEAM_MASCOT_GROUPS" in app_js_res.text
         assert client.get("/assets/TriviaRoyalIcon(2).png").status_code == 200
         assert client.get("/assets/images/backgrounds/TriviaRoyaleScene(2).jpg").status_code == 200
         assert client.get("/assets/audio/TriviaRoyaleTheme(2).mp3").status_code == 200

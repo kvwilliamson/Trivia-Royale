@@ -119,7 +119,6 @@
                   placeholder="Paste comma, semicolon, newline, or space-separated names (e.g. Maya, Jordan, Sam, Riley, Chris, Taylor)"
                   autocomplete="off"
                 ></textarea>
-                <div id="draft-players-chips" class="draft-players-chips hidden"></div>
                 <div class="draft-players-actions">
                   <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold" disabled>🎲 Randomize Teams</button>
                   <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Accept &amp; Introduce Teams</button>
@@ -186,12 +185,11 @@
               </div>
 
               <div id="step1-show-preview" class="rule-card show-preview-card"></div>
-            </div>
-          </div>
 
-          <div class="wizard-nav">
-            <div></div>
-            <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
+              <div class="step1-next-row">
+                <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
+              </div>
+            </div>
           </div>
         </div>
 
