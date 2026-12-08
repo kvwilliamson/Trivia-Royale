@@ -91,6 +91,7 @@
               <div class="panel-header-row">
                 <h2>Teams</h2>
                 <div class="toolbar-actions">
+                  <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost" title="Paste or type a guest list to randomly split into teams" aria-expanded="false">👥 Draft Players</button>
                   <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
                   <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
                 </div>
@@ -104,6 +105,25 @@
                   <button type="button" class="choice-pill" data-teams="4">4</button>
                   <button type="button" class="choice-pill" data-teams="5">5</button>
                   <button type="button" class="choice-pill" data-teams="6">6</button>
+                </div>
+              </div>
+              <div id="player-draft-drawer" class="draft-players-drawer hidden">
+                <div class="draft-players-head">
+                  <label for="draft-players-input">Paste or Type Guest Names</label>
+                  <span id="draft-split-summary" class="draft-split-pill">Enter names to draft</span>
+                </div>
+                <textarea
+                  id="draft-players-input"
+                  class="text-input draft-players-textarea"
+                  rows="2"
+                  placeholder="Paste comma, semicolon, newline, or space-separated names (e.g. Maya, Jordan, Sam, Riley, Chris, Taylor)"
+                  autocomplete="off"
+                ></textarea>
+                <div id="draft-players-chips" class="draft-players-chips hidden"></div>
+                <div class="draft-players-actions">
+                  <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold" disabled>🎲 Randomize Teams</button>
+                  <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Accept &amp; Introduce Teams</button>
+                  <button type="button" id="btn-clear-draft-players" class="btn btn-sm btn-ghost">Clear</button>
                 </div>
               </div>
               <div id="team-names-list" class="team-inputs-list"></div>
@@ -470,6 +490,17 @@
       <div class="round-banner">
         <div class="round-kicker">GET READY</div>
         <div id="round-banner-text" class="round-title">ROUND 2</div>
+      </div>
+    </div>
+
+    <div id="overlay-team-intro" class="fullscreen-overlay team-intro-overlay hidden" aria-live="polite">
+      <div id="team-intro-card" class="team-intro-card">
+        <div id="team-intro-kicker" class="team-intro-kicker">TEAM 1 OF 4</div>
+        <div class="team-intro-avatar-wrap">
+          <img id="team-intro-avatar" class="team-intro-avatar" alt="Team Mascot" />
+        </div>
+        <h2 id="team-intro-name" class="team-intro-name">Team Name</h2>
+        <div id="team-intro-roster" class="team-intro-roster hidden"></div>
       </div>
     </div>
 

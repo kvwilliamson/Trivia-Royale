@@ -102,6 +102,7 @@ class PronunciationTestRequest(BaseModel):
 class StartGameRequest(BaseModel):
     num_rounds: int = Field(default=5, ge=1, le=25)
     team_names: list[str] = Field(default_factory=lambda: ["Team 1", "Team 2"])
+    team_members: Optional[list[list[str]]] = None
     categories: list[str] = Field(default_factory=list)
     difficulties: list[str] = Field(default_factory=lambda: ["Medium"])
     format_mode: FormatMode = "mixed"
@@ -517,6 +518,7 @@ def create_app(
             state = await session.start(
                 num_rounds=req.num_rounds,
                 team_names=req.team_names,
+                team_members=req.team_members,
                 categories=req.categories,
                 difficulties=req.difficulties,
                 format_mode=req.format_mode,

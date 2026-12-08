@@ -199,7 +199,45 @@ def test_full_game_session_spoiler_protection_scoring_and_final(tmp_path: Path):
         assert state["is_tie"] is False
         assert state["winners"][0]["name"] == "Alpha"
         assert state["winners"][0]["score"] == 20
+        assert state["winners"][0]["members"] == []
         assert hist.count() >= 4
+
+    asyncio.run(scenario())
+
+
+def test_team_members_preserved_in_state_and_winners(tmp_path: Path):
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_members.json")
+        gen = FakeGenerator()
+        session = GameSession(gen, hist)
+
+        state = await session.start(
+            num_rounds=1,
+            team_names=["Quantum Quokkas", "Brainy Bunch"],
+            team_members=[["Maya", "Jordan", "  "], ["Sam", "Riley"]],
+            categories=["Landmarks", "Space"],
+            difficulties=["Medium"],
+            format_mode="classic",
+            timer_seconds=30,
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        assert state["teams"][0]["members"] == ["Maya", "Jordan"]
+        assert state["teams"][1]["members"] == ["Sam", "Riley"]
+
+        session.reveal_answer()
+        await session.score_question(correct=True)
+        session.reveal_answer()
+        await session.score_question(correct=False)
+
+        await session.submit_final_wagers({0: 5, 1: 0})
+        session.reveal_final_answer()
+        final_state = session.score_final_round({0: True, 1: False})
+
+        assert final_state["phase"] == "winner"
+        assert final_state["winners"][0]["name"] == "Quantum Quokkas"
+        assert final_state["winners"][0]["members"] == ["Maya", "Jordan"]
 
     asyncio.run(scenario())
 

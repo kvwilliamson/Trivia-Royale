@@ -43,6 +43,9 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert "voice-picker" not in home_res.text
         assert 'id="cfg-tts-engine"' in home_res.text
         assert 'value="gemini-kore"' in home_res.text
+        assert 'id="btn-draft-players"' in home_res.text
+        assert 'id="player-draft-drawer"' in home_res.text
+        assert 'id="overlay-team-intro"' in home_res.text
         assert client.get("/api/health").json()["status"] == "ok"
         assert client.get("/static/styles.css").status_code == 200
         app_js_res = client.get("/static/app.js")
@@ -84,12 +87,13 @@ def test_config_categories_tts_and_offline_game_flow(tmp_path: Path):
         assert tts_res.headers["content-type"].startswith("audio/mpeg")
         assert tts_res.headers.get("X-TTS-Source") == "local"
 
-        # Start 1-round, 2-team game using offline default bank
+        # Start 1-round, 2-team game using offline default bank (with drafted team members)
         start_res = client.post(
             "/api/game/start",
             json={
                 "num_rounds": 1,
                 "team_names": ["Red", "Blue"],
+                "team_members": [["Alice", "Bob"], ["Carol", "Dave"]],
                 "categories": ["History"],
                 "difficulties": ["Easy"],
                 "format_mode": "classic",
@@ -101,6 +105,8 @@ def test_config_categories_tts_and_offline_game_flow(tmp_path: Path):
         st = start_res.json()
         assert st["phase"] == "playing"
         assert "answer" not in st["question"]
+        assert st["teams"][0]["members"] == ["Alice", "Bob"]
+        assert st["teams"][1]["members"] == ["Carol", "Dave"]
 
         # Turn 1 reveal & score
         rev1 = client.post("/api/game/reveal", json={}).json()
@@ -122,6 +128,7 @@ def test_config_categories_tts_and_offline_game_flow(tmp_path: Path):
         assert fin_sc["phase"] == "winner"
         assert fin_sc["winners"][0]["name"] == "Red"
         assert fin_sc["winners"][0]["score"] == 15
+        assert fin_sc["winners"][0]["members"] == ["Alice", "Bob"]
 
         # Play Again directly from winner phase resets scores & starts fresh match
         replay_res = client.post(

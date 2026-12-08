@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal, Optional, Sequence
 
 from src.ai.generator import QuestionGenerator
@@ -28,6 +28,7 @@ GamePhase = Literal[
 @dataclass
 class TeamState:
     name: str
+    members: list[str] = field(default_factory=list)
     score: int = 0
     streak: int = 0
     best_streak: int = 0
@@ -43,6 +44,7 @@ class TeamState:
         )
         return {
             "name": self.name,
+            "members": list(self.members),
             "score": self.score,
             "streak": self.streak,
             "best_streak": self.best_streak,
@@ -239,6 +241,7 @@ class GameSession:
         *,
         num_rounds: int,
         team_names: Sequence[str],
+        team_members: Optional[Sequence[Sequence[str]]] = None,
         categories: Sequence[str],
         difficulties: Sequence[str],
         format_mode: FormatMode = "mixed",
@@ -249,10 +252,21 @@ class GameSession:
         """Start a new match: generate Batch 1 immediately and prefetch the rest asynchronously."""
         self.reset()
 
-        clean_names = [n.strip() for n in team_names if n.strip()]
-        if not clean_names:
-            clean_names = ["Team 1"]
-        self.teams = [TeamState(name=n) for n in clean_names]
+        raw_members = list(team_members) if team_members else []
+        paired: list[tuple[str, list[str]]] = []
+        for idx, raw_name in enumerate(team_names):
+            clean_name = raw_name.strip()
+            if not clean_name:
+                continue
+            members_for_team = (
+                [m.strip() for m in raw_members[idx] if isinstance(m, str) and m.strip()]
+                if idx < len(raw_members) and raw_members[idx]
+                else []
+            )
+            paired.append((clean_name, members_for_team))
+        if not paired:
+            paired = [("Team 1", [])]
+        self.teams = [TeamState(name=n, members=m) for n, m in paired]
         self.num_rounds = max(1, min(25, int(num_rounds)))
         self.categories = list(categories) if categories else ["General Science", "History", "Movies"]
         self.difficulties = list(difficulties) if difficulties else ["Medium"]

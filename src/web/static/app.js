@@ -592,8 +592,12 @@
       numRounds: 5,
       numTeams: 2,
       teamNames: ["Team 1", "Team 2"],
+      teamMembers: [[], []],
       mascotPrompts: ["", ""],
       pendingMascotPrompts: {},
+      draftDrawerOpen: false,
+      draftRawText: "",
+      draftShuffled: false,
       formatMode: "mixed",
       timerSeconds: 30,
       useSearchGrounding: true,
@@ -621,10 +625,13 @@
     introTimers: [],
     lastQuestionIdSpoken: null,
     teamIconVersions: {},
+    mascotLibraryCache: null,
     mascotPickerTeamIdx: 0,
     mascotsGenerated: false,
     funNamesGenerated: false,
     pendingStep1Welcome: null,
+    teamIntroRunId: 0,
+    teamIntroActive: false,
   };
 
   // --- DOM Helpers ---
@@ -1927,6 +1934,9 @@
     while (state.setup.teamNames.length < state.setup.numTeams) {
       state.setup.teamNames.push(`Team ${state.setup.teamNames.length + 1}`);
     }
+    while (state.setup.teamMembers.length < state.setup.numTeams) {
+      state.setup.teamMembers.push([]);
+    }
     while (state.setup.mascotPrompts.length < state.setup.numTeams) {
       state.setup.mascotPrompts.push("");
     }
@@ -2185,6 +2195,17 @@
       });
 
       nameStack.appendChild(input);
+      const rosterMembers = Array.isArray(state.setup.teamMembers[i])
+        ? state.setup.teamMembers[i].filter(Boolean)
+        : [];
+      if (rosterMembers.length > 0) {
+        const rosterEl = document.createElement("div");
+        rosterEl.className = "team-roster-subtext";
+        rosterEl.innerHTML = `<span class="team-roster-icon" aria-hidden="true">👥</span><span>${escapeHtml(
+          rosterMembers.join(", ")
+        )}</span>`;
+        nameStack.appendChild(rosterEl);
+      }
       nameStack.appendChild(descInput);
 
       const rowActions = document.createElement("div");
@@ -2249,6 +2270,319 @@
     renderTeamDraftBoard();
     renderStep1ShowPreview();
     updateTeamActionLabels();
+    renderDraftPlayersPreview();
+  }
+
+  // --- Player Draft & Randomize + Team Introductions ---
+  function shuffleArray(items) {
+    const arr = [...items];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function parsePlayerNames(rawText) {
+    const text = (rawText || "").trim();
+    if (!text) return [];
+
+    const hasStructuredDelim = /[\r\n,;]/.test(text);
+    let rawParts = [];
+    if (hasStructuredDelim) {
+      rawParts = text
+        .split(/[\r\n,;]+/)
+        .flatMap((chunk) => {
+          const cleaned = chunk.replace(/^\s*(?:[-*•–—]+|\d+[.)])\s*/, "").trim();
+          if (!cleaned) return [];
+          // Handle trailing "Alice, Bob and Carol" or "Bob & Carol" inside structured lists
+          if (/\s+(?:and|&)\s+/i.test(cleaned)) {
+            return cleaned.split(/\s+(?:and|&)\s+/i);
+          }
+          return [cleaned];
+        });
+    } else {
+      const cleaned = text.replace(/^\s*(?:[-*•–—]+|\d+[.)])\s*/, "").trim();
+      rawParts = cleaned
+        .split(/\s+/)
+        .filter((tok) => !/^(?:and|&)$/i.test(tok));
+    }
+
+    const seen = new Set();
+    const out = [];
+    for (const part of rawParts) {
+      const name = part
+        .replace(/^\s*(?:[-*•–—]+|\d+[.)]|and\s+)\s*/i, "")
+        .replace(/[.!?]+$/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!name) continue;
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(name);
+    }
+    return out;
+  }
+
+  function formatSplitPreview(playerCount, teamCount) {
+    if (playerCount === 0) return "Enter names to draft";
+    const effectiveTeams = Math.min(teamCount, playerCount);
+    if (playerCount === effectiveTeams) {
+      return `${playerCount} player${playerCount === 1 ? "" : "s"} → ${effectiveTeams} solo team${effectiveTeams === 1 ? "" : "s"}`;
+    }
+    const base = Math.floor(playerCount / effectiveTeams);
+    const rem = playerCount % effectiveTeams;
+    const sizes = Array.from({ length: effectiveTeams }, (_, idx) => base + (idx < rem ? 1 : 0));
+    const allEqual = sizes.every((s) => s === sizes[0]);
+    const dist = allEqual ? `${effectiveTeams} teams of ${sizes[0]}` : `${effectiveTeams} teams (${sizes.join(", ")})`;
+    return `${playerCount} players → ${dist}`;
+  }
+
+  function renderDraftPlayersPreview() {
+    const inputEl = $("draft-players-input");
+    const summaryEl = $("draft-split-summary");
+    const chipsEl = $("draft-players-chips");
+    const randBtn = $("btn-randomize-teams");
+    const introBtn = $("btn-introduce-teams");
+    if (!inputEl || !summaryEl || !chipsEl || !randBtn) return;
+
+    const names = parsePlayerNames(inputEl.value);
+    state.setup.draftRawText = inputEl.value;
+    summaryEl.textContent = formatSplitPreview(names.length, state.setup.numTeams);
+
+    randBtn.disabled = names.length === 0;
+    randBtn.textContent = state.setup.draftShuffled ? "🔄 Reshuffle Teams" : "🎲 Randomize Teams";
+
+    if (introBtn) {
+      const hasRoster =
+        state.setup.draftShuffled ||
+        state.setup.teamMembers.slice(0, state.setup.numTeams).some((m) => (m || []).length > 0);
+      introBtn.classList.toggle("hidden", !hasRoster);
+    }
+
+    chipsEl.innerHTML = "";
+    chipsEl.classList.toggle("hidden", names.length === 0);
+    names.forEach((name, idx) => {
+      const chip = document.createElement("span");
+      chip.className = "draft-player-chip";
+      const label = document.createElement("span");
+      label.textContent = name;
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "draft-player-chip-rm";
+      rmBtn.textContent = "×";
+      rmBtn.title = `Remove ${name}`;
+      rmBtn.setAttribute("aria-label", `Remove ${name}`);
+      rmBtn.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        const remaining = names.filter((_, i) => i !== idx);
+        inputEl.value = remaining.join(", ");
+        state.setup.draftRawText = inputEl.value;
+        renderDraftPlayersPreview();
+      });
+      chip.appendChild(label);
+      chip.appendChild(rmBtn);
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  function toggleDraftPlayersDrawer(forceOpen = null) {
+    const drawer = $("player-draft-drawer");
+    const btn = $("btn-draft-players");
+    if (!drawer || !btn) return;
+    const nextOpen = forceOpen !== null ? Boolean(forceOpen) : drawer.classList.contains("hidden");
+    state.setup.draftDrawerOpen = nextOpen;
+    drawer.classList.toggle("hidden", !nextOpen);
+    btn.classList.toggle("active", nextOpen);
+    btn.setAttribute("aria-expanded", String(nextOpen));
+    if (nextOpen) {
+      renderDraftPlayersPreview();
+      setTimeout(() => $("draft-players-input")?.focus(), 20);
+    }
+  }
+
+  async function assignRandomDistinctMascots(teamNames) {
+    if (!teamNames || !teamNames.length) return;
+    try {
+      if (!state.mascotLibraryCache) {
+        state.mascotLibraryCache = await apiJson("/api/mascots/library");
+      }
+      const lib = state.mascotLibraryCache || {};
+      const pool = [
+        ...(lib.builtins || []).map((item) => ({ builtinId: item.id, cacheKey: null })),
+        ...(lib.saved || []).map((item) => ({ builtinId: null, cacheKey: item.cache_key })),
+      ];
+      if (!pool.length) return;
+
+      const picked = shuffleArray(pool);
+      await Promise.all(
+        teamNames.map(async (teamName, idx) => {
+          const choice = picked[idx % picked.length];
+          await apiJson("/api/team-icons/assign", {
+            method: "POST",
+            body: JSON.stringify({
+              team_name: teamName,
+              builtin_id: choice.builtinId,
+              cache_key: choice.cacheKey,
+            }),
+          }).catch(() => {});
+          const key = teamName.toLowerCase();
+          state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+          await fetchAndStoreMascot(teamName, false);
+        })
+      );
+      state.mascotsGenerated = true;
+      updateTeamActionLabels();
+    } catch (_) {}
+  }
+
+  async function randomizeDraftedTeams() {
+    const inputEl = $("draft-players-input");
+    const players = parsePlayerNames(inputEl ? inputEl.value : state.setup.draftRawText);
+    if (!players.length) {
+      showToast("Enter or paste at least one player name first!");
+      return;
+    }
+
+    audio.playSfx("button_click");
+    const shuffledPlayers = shuffleArray(players);
+    let teamCount = state.setup.numTeams;
+
+    if (shuffledPlayers.length < teamCount) {
+      teamCount = Math.max(1, Math.min(6, shuffledPlayers.length));
+      state.setup.numTeams = teamCount;
+      document.querySelectorAll("#team-count-pills .choice-pill").forEach((p) => {
+        p.classList.toggle("active", Number(p.dataset.teams) === teamCount);
+      });
+      showToast(`Adjusted to ${teamCount} team${teamCount === 1 ? "" : "s"} to match ${shuffledPlayers.length} player${shuffledPlayers.length === 1 ? "" : "s"}.`);
+    }
+
+    const nextNames = [];
+    const nextMembers = [];
+    if (shuffledPlayers.length === teamCount) {
+      // Exact 1:1 match — each player is their own team
+      for (let i = 0; i < teamCount; i++) {
+        nextNames.push(shuffledPlayers[i]);
+        nextMembers.push([]);
+      }
+    } else {
+      // Distribute players round-robin across teams + assign unique Fun Names
+      const buckets = Array.from({ length: teamCount }, () => []);
+      shuffledPlayers.forEach((player, idx) => {
+        buckets[idx % teamCount].push(player);
+      });
+      const funPool = shuffleArray(FUN_TEAM_NAMES);
+      for (let i = 0; i < teamCount; i++) {
+        nextNames.push(funPool[i % funPool.length]);
+        nextMembers.push(buckets[i]);
+      }
+      state.funNamesGenerated = true;
+    }
+
+    state.setup.teamNames = nextNames;
+    state.setup.teamMembers = nextMembers;
+    state.setup.mascotPrompts = Array.from({ length: teamCount }, () => "");
+    state.setup.pendingMascotPrompts = {};
+    state.setup.draftShuffled = true;
+
+    renderTeamInputs();
+    const randBtn = $("btn-randomize-teams");
+    if (randBtn) randBtn.disabled = true;
+    try {
+      await assignRandomDistinctMascots(nextNames);
+    } finally {
+      renderDraftPlayersPreview();
+    }
+  }
+
+  function stopTeamIntroductions() {
+    if (!state.teamIntroActive) return;
+    state.teamIntroRunId += 1;
+    state.teamIntroActive = false;
+    audio.stopTts();
+    $("overlay-team-intro")?.classList.add("hidden");
+  }
+
+  async function runTeamIntroductions() {
+    const overlay = $("overlay-team-intro");
+    const card = $("team-intro-card");
+    const kickerEl = $("team-intro-kicker");
+    const avatarEl = $("team-intro-avatar");
+    const nameEl = $("team-intro-name");
+    const rosterEl = $("team-intro-roster");
+    if (!overlay || !card || !kickerEl || !avatarEl || !nameEl || !rosterEl) return;
+
+    const count = state.setup.numTeams;
+    const teams = Array.from({ length: count }, (_, idx) => {
+      const name = getSetupTeamDisplayName(idx);
+      const members = Array.isArray(state.setup.teamMembers[idx])
+        ? state.setup.teamMembers[idx].filter(Boolean)
+        : [];
+      const spoken = members.length
+        ? `Team ${idx + 1}: ${name}! Welcome to the stage ${formatSpokenList(members)}!`
+        : `Team ${idx + 1}: ${name}! Welcome to the stage!`;
+      return { idx, name, members, spoken };
+    });
+    if (!teams.length) return;
+
+    toggleDraftPlayersDrawer(false);
+    audio.stopTts();
+
+    const runId = ++state.teamIntroRunId;
+    state.teamIntroActive = true;
+    overlay.classList.remove("hidden");
+
+    // Prefetch first team's intro audio right away
+    if (audio.voiceEngine !== "off") {
+      audio.prefetchTts(teams[0].spoken);
+    }
+
+    for (let i = 0; i < teams.length; i++) {
+      if (state.teamIntroRunId !== runId) return;
+      const t = teams[i];
+
+      // Prefetch the next team's voice line while this team is introduced
+      if (i + 1 < teams.length && audio.voiceEngine !== "off") {
+        audio.prefetchTts(teams[i + 1].spoken);
+      }
+
+      card.style.setProperty("--team-accent", getTeamAccent(t.idx));
+      kickerEl.textContent = `TEAM ${i + 1} OF ${teams.length}`;
+      avatarEl.src = getTeamIconUrl(t.name, false);
+      avatarEl.alt = `${t.name} mascot`;
+      nameEl.textContent = t.name;
+
+      if (t.members.length > 0) {
+        rosterEl.innerHTML = t.members
+          .map((m) => `<span class="team-intro-member-pill">${escapeHtml(m)}</span>`)
+          .join("");
+        rosterEl.classList.remove("hidden");
+      } else {
+        rosterEl.innerHTML = "";
+        rosterEl.classList.add("hidden");
+      }
+
+      card.classList.remove("intro-enter");
+      void card.offsetWidth;
+      card.classList.add("intro-enter");
+
+      audio.playSfx("round_transition", { gain: 0.65 });
+
+      if (audio.voiceEngine !== "off") {
+        await audio.speak(t.spoken);
+      } else {
+        await new Promise((r) => setTimeout(r, 1400));
+      }
+      if (state.teamIntroRunId !== runId) return;
+
+      // 1.25s beat between teams (and a brief beat after the final team)
+      await new Promise((r) => setTimeout(r, 1250));
+      if (state.teamIntroRunId !== runId) return;
+    }
+
+    state.teamIntroActive = false;
+    overlay.classList.add("hidden");
   }
 
   function updateTeamActionLabels() {
@@ -2600,12 +2934,18 @@
     }
 
     try {
+      const teamMembers = teamNames.map((_, idx) =>
+        Array.isArray(state.setup.teamMembers?.[idx])
+          ? state.setup.teamMembers[idx].filter(Boolean)
+          : []
+      );
       const makeStartGamePromise = () =>
         apiJson("/api/game/start", {
           method: "POST",
           body: JSON.stringify({
             num_rounds: state.setup.numRounds,
             team_names: teamNames,
+            team_members: teamMembers,
             categories,
             difficulties,
             format_mode: state.setup.formatMode,
@@ -5407,6 +5747,7 @@
       if (state.game && state.game.phase !== "idle" && state.game.phase !== "winner") {
         if (!confirm("Return to setup and end the current match?")) return;
       }
+      stopTeamIntroductions();
       stopTimer();
       stopPrefetchPolling();
       audio.stopTts();
@@ -5593,6 +5934,33 @@
         state.setup.numTeams = Number(pill.dataset.teams);
         renderTeamInputs();
       });
+    });
+
+    $("btn-draft-players")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      toggleDraftPlayersDrawer();
+    });
+
+    $("draft-players-input")?.addEventListener("input", () => {
+      renderDraftPlayersPreview();
+    });
+
+    $("btn-randomize-teams")?.addEventListener("click", () => {
+      randomizeDraftedTeams();
+    });
+
+    $("btn-introduce-teams")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      runTeamIntroductions();
+    });
+
+    $("btn-clear-draft-players")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      if ($("draft-players-input")) $("draft-players-input").value = "";
+      state.setup.draftRawText = "";
+      state.setup.draftShuffled = false;
+      state.setup.teamMembers = Array.from({ length: state.setup.numTeams }, () => []);
+      renderTeamInputs();
     });
 
     $("btn-generate-icons").addEventListener("click", async () => {
@@ -5856,6 +6224,9 @@
       if (names.length) {
         state.setup.numTeams = names.length;
         state.setup.teamNames = [...names];
+        state.setup.teamMembers = (state.game?.teams || []).map((t) =>
+          Array.isArray(t.members) ? [...t.members] : []
+        );
       }
       state.setup.teamPicks = Array.from({ length: state.setup.numTeams }, () => []);
       state.setup.activeDraftTeam = 0;
@@ -5882,6 +6253,12 @@
     document.addEventListener("keydown", (e) => {
       const tag = (document.activeElement?.tagName || "").toUpperCase();
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (state.teamIntroActive) {
+        if (e.key === "Escape") {
+          stopTeamIntroductions();
+        }
+        return;
+      }
       if (!$("modal-mascot-zoom").classList.contains("hidden")) {
         if (e.key === "Escape") {
           closeMascotZoom();
