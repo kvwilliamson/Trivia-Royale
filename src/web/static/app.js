@@ -4909,11 +4909,12 @@
           tile.setAttribute("aria-hidden", "true");
           tile.tabIndex = -1;
         }
-        if (state.pickedMcIndex === idx) tile.classList.add("picked");
+        const isPicked = Boolean(gs.revealed && state.pickedMcIndex === idx);
+        if (isPicked) tile.classList.add("picked");
         if (gs.revealed && q.answer) {
           if (choiceText.toLowerCase() === q.answer.toLowerCase()) {
             tile.classList.add("correct-reveal");
-          } else if (state.pickedMcIndex === idx) {
+          } else if (isPicked) {
             tile.classList.add("wrong-reveal");
           }
         }
@@ -4948,7 +4949,7 @@
           const card = document.createElement("button");
           card.type = "button";
           card.className = "ttl-card";
-          const isPicked = state.pickedMcIndex === idx;
+          const isPicked = Boolean(gs.revealed && state.pickedMcIndex === idx);
           if (isPicked) card.classList.add("picked");
 
           const isLie = Boolean(
@@ -5752,6 +5753,9 @@
     const originByTeamIdx = {};
     state.timedOutReveal = timedOut;
     state.autoScored = null;
+    if (autoMcIdx === null) {
+      state.pickedMcIndex = null;
+    }
     stopTimer();
     audio.stopMusic();
     audio.stopTts();
