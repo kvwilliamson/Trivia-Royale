@@ -687,46 +687,7 @@ html, body {
   min-width: 0;
 }
 
-.format-head-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
 
-.grounding-mini-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: rgba(6, 10, 28, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--text-muted);
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
-  user-select: none;
-  transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-}
-
-.grounding-mini-pill:hover {
-  border-color: rgba(56, 189, 248, 0.45);
-  color: var(--text-main);
-}
-
-.grounding-mini-pill input[type="checkbox"] {
-  accent-color: var(--sapphire);
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  cursor: pointer;
-}
-
-.grounding-mini-pill:has(input:disabled) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .format-custom-badge {
   font-size: 0.8rem;

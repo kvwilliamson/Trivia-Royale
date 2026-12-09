@@ -6735,7 +6735,7 @@
       state.setup.useSearchGrounding = updated.settings.use_search_grounding;
       const prevTheme = state.setup.mascotTheme;
       state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
-      $("toggle-grounding").checked = state.setup.useSearchGrounding;
+      if ($("toggle-grounding")) $("toggle-grounding").checked = state.setup.useSearchGrounding;
       updateZeroTokenUi();
       if (prevTheme !== state.setup.mascotTheme && !updated.settings.zero_token_mode) {
         triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
@@ -7104,7 +7104,7 @@
       });
     });
 
-    $("toggle-grounding").addEventListener("change", (e) => {
+    $("toggle-grounding")?.addEventListener("change", (e) => {
       state.setup.useSearchGrounding = e.target.checked;
     });
 
@@ -7520,7 +7520,7 @@
       state.setup.timerSeconds = cfg.settings.default_timer_seconds ?? 30;
       state.setup.useSearchGrounding = Boolean(cfg.settings.use_search_grounding);
       state.setup.mascotTheme = cfg.settings.mascot_theme || "vintage_pub";
-      $("toggle-grounding").checked = state.setup.useSearchGrounding;
+      if ($("toggle-grounding")) $("toggle-grounding").checked = state.setup.useSearchGrounding;
 
       document.querySelectorAll("#timer-pills .choice-pill").forEach((pill) => {
         pill.classList.toggle("active", Number(pill.dataset.timer) === state.setup.timerSeconds);
