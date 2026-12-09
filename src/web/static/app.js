@@ -658,8 +658,8 @@
       withAnd: "And in Two Truths and a Lie, you'll see three statements — two are real facts, and one is completely made up. Spot the lie to take the points.",
     },
     rapid_fire_blitz: {
-      base: "In Rapid-Fire Blitz, your team faces six prompts, one at a time, against the clock — have a team captain call out each answer. Every hit adds points, and answering five or more beats a standard question — giving you a shot at more points than any other format.",
-      withAnd: "And in Rapid-Fire Blitz, your team faces six prompts, one at a time, against the clock — have a team captain call out each answer. Every hit adds points, and answering five or more beats a standard question — giving you a shot at more points than any other format.",
+      base: "In Rapid-Fire Blitz, your team gets six prompts one at a time against the clock — the next appears only after you answer or pass. Pick one captain to call out answers, not the whole team. Every hit scores, and five or more beats a standard question for the highest payout in the game.",
+      withAnd: "And in Rapid-Fire Blitz, your team gets six prompts one at a time against the clock — the next appears only after you answer or pass. Pick one captain to call out answers, not the whole team. Every hit scores, and five or more beats a standard question for the highest payout in the game.",
     },
     closest_guess: {
       base: "Closest Guess is a head-to-head showdown where every team plays at once — give your best numerical estimate, and whichever team lands closest takes the points, stealing them right away from the team whose turn it is.",
@@ -1089,12 +1089,33 @@
     if (explainBtn) {
       explainBtn.classList.toggle("hidden", !hasSpecialFormats);
     }
-    if (state.formatExplainMode === "all") {
+    if (state.formatExplainMode === "all" || state.formatExplainMode === "preparing") {
       stopFormatExplainer({ stopAudio: true });
     }
   }
 
   let formatExplainToken = 0;
+  let formatBriefingPrefetchTimer = null;
+
+  function scheduleFormatBriefingPrefetch(delayMs = 350) {
+    if (formatBriefingPrefetchTimer) {
+      clearTimeout(formatBriefingPrefetchTimer);
+      formatBriefingPrefetchTimer = null;
+    }
+    const run = () => {
+      formatBriefingPrefetchTimer = null;
+      if (state.setup.step !== 2 || audio.voiceEngine === "off") return;
+      const briefing = buildFormatBriefingScript(getSelectedFormats());
+      if (briefing && briefing.text) {
+        audio.prefetchTts(briefing.text);
+      }
+    };
+    if (delayMs <= 0) {
+      run();
+    } else {
+      formatBriefingPrefetchTimer = setTimeout(run, delayMs);
+    }
+  }
 
   function clearFormatTileSpotlights() {
     document.querySelectorAll("#format-tiles-grid .format-tile.is-explaining").forEach((el) => {
@@ -1111,9 +1132,16 @@
   function updateExplainFormatsButtonUi() {
     const btn = $("btn-explain-formats");
     if (!btn) return;
-    const isPlayingAll = state.formatExplainMode === "all";
-    btn.classList.toggle("speaking", isPlayingAll);
-    btn.textContent = isPlayingAll ? "⏹ Stop Briefing" : "🎙️ Explain Formats";
+    const mode = state.formatExplainMode;
+    const isBusy = mode === "all" || mode === "preparing";
+    btn.classList.toggle("speaking", isBusy);
+    if (mode === "preparing") {
+      btn.textContent = "⏳ Preparing…";
+    } else if (mode === "all") {
+      btn.textContent = "⏹ Stop Briefing";
+    } else {
+      btn.textContent = "🎙️ Explain Formats";
+    }
   }
 
   function stopFormatExplainer({ stopAudio = false } = {}) {
@@ -1124,6 +1152,7 @@
     updateExplainFormatsButtonUi();
     if (stopAudio && wasActive) {
       audio.stopTts();
+      scheduleFormatBriefingPrefetch(0);
     }
   }
 
@@ -1172,7 +1201,7 @@
   }
 
   function playFormatBriefing() {
-    if (state.formatExplainMode === "all") {
+    if (state.formatExplainMode === "all" || state.formatExplainMode === "preparing") {
       stopFormatExplainer({ stopAudio: true });
       return;
     }
@@ -1185,12 +1214,15 @@
 
     stopFormatExplainer({ stopAudio: true });
     const myToken = ++formatExplainToken;
-    state.formatExplainMode = "all";
+    state.formatExplainMode = "preparing";
     updateExplainFormatsButtonUi();
 
     audio.speak(briefing.text, {
       onPlayStart: (audioEl) => {
-        if (myToken !== formatExplainToken || !audioEl) return;
+        if (myToken !== formatExplainToken) return;
+        state.formatExplainMode = "all";
+        updateExplainFormatsButtonUi();
+        if (!audioEl) return;
         const syncSpotlight = () => {
           if (myToken !== formatExplainToken) return;
           const dur = audioEl.duration;
@@ -1210,6 +1242,7 @@
         state.formatExplainMode = null;
         clearFormatTileSpotlights();
         updateExplainFormatsButtonUi();
+        scheduleFormatBriefingPrefetch(0);
       },
     });
   }
@@ -1341,6 +1374,7 @@
     });
     if (stepNum === 2) {
       renderStep1ShowPreview();
+      scheduleFormatBriefingPrefetch(0);
     } else if (stepNum === 3) {
       renderTeamDraftBoard();
       updateCategoryDraftOfflineLock();
@@ -7240,6 +7274,7 @@
         audio.voiceEngine = chosenVoice;
       }
       audio.prefetched.clear();
+      scheduleFormatBriefingPrefetch(0);
       state.setup.useSearchGrounding = updated.settings.use_search_grounding;
       const prevTheme = state.setup.mascotTheme;
       state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
@@ -7621,6 +7656,7 @@
           state.setup.selectedFormats = new Set(ALL_QUESTION_FORMATS);
         }
         syncFormatDeckUi();
+        scheduleFormatBriefingPrefetch(150);
         renderStep1ShowPreview();
         renderLaunchSummary();
       });
@@ -7653,6 +7689,7 @@
         }
         audio.playSfx("button_click");
         syncFormatDeckUi();
+        scheduleFormatBriefingPrefetch(350);
         renderStep1ShowPreview();
         renderLaunchSummary();
       });
