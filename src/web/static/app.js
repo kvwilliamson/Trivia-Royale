@@ -4547,47 +4547,6 @@
       }, 1200)
     );
   }
-<<<REPLACE>>>
-
-```
-
-```text
-<<<FILE: src/web/static/app.js>>>
-<<<SEARCH>>>
-    $("badge-category").textContent = q.category;
-    $("badge-difficulty").textContent = q.difficulty;
-    $("badge-format").textContent = formatLabel(q.question_type);
-    if (q.question_type === "rapid_fire_blitz" && q.blitz) {
-      $("badge-points").textContent = gs.revealed
-        ? `+${q.blitz.total_points} pts`
-        : `+${q.blitz.points_per_hit}/hit (max ${q.blitz.max_points})`;
-    } else {
-      $("badge-points").textContent = `${q.current_points} pts`;
-    }
-    if ($("badge-grounding")) {
-      $("badge-grounding").classList.toggle("hidden", !q.grounded);
-    }
-<<<REPLACE>>>
-    const fmtMeta = FORMAT_BADGE_META[q.question_type] || FORMAT_BADGE_META.standard;
-    const fmtBadge = $("badge-format");
-    if (fmtBadge) {
-      fmtBadge.className = `q-badge badge-fmt ${fmtMeta.cls}`;
-      fmtBadge.innerHTML = `<span class="q-badge-icon" aria-hidden="true">${fmtMeta.svg}</span><span>${escapeHtml(fmtMeta.label)}</span>`;
-    }
-    $("badge-category").textContent = q.category;
-    $("badge-difficulty").textContent = q.difficulty;
-    if (q.question_type === "rapid_fire_blitz" && q.blitz) {
-      $("badge-points").textContent = gs.revealed
-        ? `+${q.blitz.total_points} pts`
-        : `+${q.blitz.points_per_hit}/hit (max ${q.blitz.max_points})`;
-    } else {
-      $("badge-points").textContent = `${q.current_points} pts`;
-    }
-    if ($("badge-grounding")) {
-      $("badge-grounding").classList.toggle("hidden", !q.grounded);
-    }
-    if (gs.revealed) {
-      clearBadgeStagger();
 
   const DIFFICULTY_POINTS = { Easy: 10, Medium: 15, Hard: 20 };
 
@@ -4752,9 +4711,14 @@
     const pct = gs.total_turns > 0 ? Math.min(100, Math.round((gs.current_turn_num / gs.total_turns) * 100)) : 0;
     $("progress-fill").style.width = `${pct}%`;
 
+    const fmtMeta = FORMAT_BADGE_META[q.question_type] || FORMAT_BADGE_META.standard;
+    const fmtBadge = $("badge-format");
+    if (fmtBadge) {
+      fmtBadge.className = `q-badge badge-fmt ${fmtMeta.cls}`;
+      fmtBadge.innerHTML = `<span class="q-badge-icon" aria-hidden="true">${fmtMeta.svg}</span><span>${escapeHtml(fmtMeta.label)}</span>`;
+    }
     $("badge-category").textContent = q.category;
     $("badge-difficulty").textContent = q.difficulty;
-    $("badge-format").textContent = formatLabel(q.question_type);
     if (q.question_type === "rapid_fire_blitz" && q.blitz) {
       $("badge-points").textContent = gs.revealed
         ? `+${q.blitz.total_points} pts`
@@ -4764,6 +4728,9 @@
     }
     if ($("badge-grounding")) {
       $("badge-grounding").classList.toggle("hidden", !q.grounded);
+    }
+    if (gs.revealed) {
+      clearBadgeStagger();
     }
 
     $("question-text").textContent = q.question;
