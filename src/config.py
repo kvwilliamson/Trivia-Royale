@@ -39,6 +39,34 @@ DEFAULT_MASCOT_THEME = "vintage_pub"
 DEFAULT_HOST_PERSONALITY = "funny"
 DEFAULT_TTS_MODEL = "gemini-3.8-flash-tts"
 
+DEFAULT_SFX_PICKS: dict[str, str] = {
+    "head_to_head": "H2H-17",
+    "correct": "RIGHT-1",
+    "wrong": "WRONG-10",
+    "format_standard": "STD-14",
+    "format_mc": "MC-6",
+    "format_three_clue": "3C-4",
+    "format_two_truths_lie": "TTL-2",
+    "format_rapid_fire_blitz": "BLITZ-3",
+}
+
+
+def _normalize_sfx_picks(
+    raw: Any, base: Optional[dict[str, str]] = None
+) -> dict[str, str]:
+    """Merge user SFX picks onto defaults while ignoring unknown or blank entries."""
+    result = dict(DEFAULT_SFX_PICKS)
+    if isinstance(base, dict):
+        for k, v in base.items():
+            if k in DEFAULT_SFX_PICKS and isinstance(v, str) and v.strip():
+                result[k] = v.strip()
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            if k in DEFAULT_SFX_PICKS and isinstance(v, str) and v.strip():
+                result[k] = v.strip()
+    return result
+
+
 HOST_PERSONALITIES: list[dict[str, str]] = [
     {"id": "funny", "label": "😏 Funny & Roasty Host (Default)"},
     {"id": "wildcard", "label": "🎭 Wildcard Chaos (Random Moods)"},
@@ -139,6 +167,7 @@ class AppSettings(BaseModel):
     host_personality: str = DEFAULT_HOST_PERSONALITY
     enable_team_icons: bool = True
     zero_token_mode: bool = False
+    sfx_picks: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_SFX_PICKS))
 
 
 class ConfigManager:
@@ -212,6 +241,7 @@ class ConfigManager:
             "host_personality": self._raw_config.get("host_personality", DEFAULT_HOST_PERSONALITY),
             "enable_team_icons": self._raw_config.get("enable_team_icons", True),
             "zero_token_mode": self._raw_config.get("zero_token_mode", False),
+            "sfx_picks": _normalize_sfx_picks(self._raw_config.get("sfx_picks")),
         }
         try:
             return AppSettings(**payload)
@@ -256,10 +286,16 @@ class ConfigManager:
             "host_personality",
             "enable_team_icons",
             "zero_token_mode",
+            "sfx_picks",
         }
         for key in allowed_pref_keys:
             if key in updates and updates[key] is not None:
-                merged[key] = updates[key]
+                if key == "sfx_picks":
+                    merged[key] = _normalize_sfx_picks(
+                        updates[key], base=self.settings.sfx_picks
+                    )
+                else:
+                    merged[key] = updates[key]
 
         for secret_key in ("GEMINI_API_KEY", "MISTRAL_API_KEY"):
             if secret_key in updates and updates[secret_key] is not None:
@@ -307,5 +343,6 @@ class ConfigManager:
                 {"id": mid, "label": label} for mid, label in TTS_MODEL_PRESETS
             ],
             "tts_engines": TTS_ENGINES,
+            "default_sfx_picks": dict(DEFAULT_SFX_PICKS),
             "history_count": history_count,
         }

@@ -120,7 +120,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .copy-btn {
+    .save-btn {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
@@ -131,14 +131,43 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+      transition: filter 0.15s, transform 0.1s;
     }
-    .copy-btn:hover { filter: brightness(1.08); }
+    .save-btn:hover { filter: brightness(1.08); }
+    .save-btn.has-changes {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #111827;
+      box-shadow: 0 6px 22px rgba(251, 191, 36, 0.38);
+    }
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .secondary-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { background: rgba(255, 255, 255, 0.13); }
     .copy-status {
       min-height: 18px;
       font-size: 0.82rem;
       font-weight: 700;
       color: var(--emerald);
       text-align: center;
+    }
+    .copy-status.warn { color: var(--gold); }
+    .copy-status.err { color: var(--rose); }
+    .cat-badge.unsaved {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.55);
     }
 
     .main {
@@ -250,7 +279,7 @@
     <aside class="sidebar">
       <div class="brand">
         <h1>📺 Broadcast SFX Studio</h1>
-        <p>Audition all 6 Question Formats and core game cues. Your current live sounds are pre-selected with ★ LIVE IN-GAME.</p>
+        <p>Audition all 6 Question Formats and core cues. Click Save to apply your picks live in Trivia Royale.</p>
       </div>
       <label class="vol-row">
         <span>🔊 Studio Vol</span>
@@ -258,7 +287,11 @@
       </label>
       <nav id="cat-nav" class="cat-nav"></nav>
       <div class="copy-box">
-        <button type="button" id="btn-copy" class="copy-btn">📋 Copy All Selections</button>
+        <button type="button" id="btn-save" class="save-btn">💾 Save Picks to Trivia Royale</button>
+        <div class="secondary-actions">
+          <button type="button" id="btn-reset" class="secondary-btn" title="Restore built-in Studio defaults">↺ Reset Defaults</button>
+          <button type="button" id="btn-copy" class="secondary-btn" title="Copy summary to clipboard">📋 Copy List</button>
+        </div>
         <div id="copy-status" class="copy-status"></div>
       </div>
     </aside>

@@ -1,20 +1,25 @@
 /**
- * Exact Broadcast Sound Studio Web Audio Engine for Trivia Royale.
- * Contains the verbatim Web Audio API recipes auditioned and selected
- * in sfx_studio.html so in-game playback is 100% identical to the Studio:
- *   - head_to_head:      H2H-17   (Big-Band Game-Show Theme Bumper, ~2.4s)
- *   - correct:           RIGHT-1  (Classic 2-Note Game-Show 'Ding-DING!')
- *   - wrong:             WRONG-10 (Crisp Two-Tap Wood Marimba Drop)
- *   - format_standard:         STD-14   (Crisp Marimba Broadcast Tag)
- *   - format_mc:               MC-6     (4 Soft Bubble Waterdrops)
- *   - format_three_clue:       3C-4     (3 Crisp Woodblock Clues)
- *   - format_two_truths_lie:   TTL-2    (Detective Pizzicato Pluck Trio)
- *   - format_rapid_fire_blitz: BLITZ-3  (Turbo 6-Beat Sprint & Lock)
+ * Unified Broadcast Sound Studio Web Audio Engine & Catalog for Trivia Royale.
+ * Shared verbatim by both live gameplay (app.js) and the Broadcast SFX Studio
+ * (sfx_studio.html) so auditioned sounds and in-game cues are 100% identical,
+ * with live user selections persisted in ~/.trivia_royale/config.json.
  */
 (() => {
   "use strict";
 
   const reverbCache = new WeakMap();
+  let clipCurve = null;
+
+  function getClipCurve() {
+    if (clipCurve) return clipCurve;
+    const n = 2048;
+    clipCurve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      clipCurve[i] = Math.tanh(2.4 * x);
+    }
+    return clipCurve;
+  }
 
   function getReverb(ctx) {
     let node = reverbCache.get(ctx);
@@ -122,6 +127,26 @@
     }
   }
 
+  function tubularBell(ctx, bus, freq, t, dur = 1.4, gain = 0.34) {
+    const now = ctx.currentTime + t;
+    malletClick(ctx, bus, t, 2200, gain * 0.3);
+    const ratios = [1.0, 1.498, 2.0, 2.756, 3.98];
+    ratios.forEach((r, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = i === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq * r, now);
+      const d = dur * Math.pow(0.7, i);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain / (i * 1.15 + 1), now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(now);
+      osc.stop(now + d + 0.03);
+    });
+  }
+
   function brassEnsemble(ctx, bus, freqs, t, dur = 0.55, gain = 0.24, cutoffPeak = 2400) {
     const now = ctx.currentTime + t;
     const filter = ctx.createBiquadFilter();
@@ -174,25 +199,6 @@
     });
   }
 
-  function marimbaHit(ctx, bus, freq, t, dur = 0.38, gain = 0.36) {
-    const now = ctx.currentTime + t;
-    malletClick(ctx, bus, t, freq * 2.4, gain * 0.35);
-    [1.0, 3.98].forEach((r, idx) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq * r, now);
-      const d = idx === 0 ? dur : dur * 0.22;
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(gain * (idx === 0 ? 1 : 0.25), now + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
-      osc.connect(g);
-      g.connect(bus);
-      osc.start(now);
-      osc.stop(now + d + 0.02);
-    });
-  }
-
   function harpPluck(ctx, bus, freq, t, dur = 0.75, gain = 0.28) {
     const now = ctx.currentTime + t;
     const filter = ctx.createBiquadFilter();
@@ -215,6 +221,100 @@
     });
     filter.connect(g);
     g.connect(bus);
+  }
+
+  function marimbaHit(ctx, bus, freq, t, dur = 0.38, gain = 0.36) {
+    const now = ctx.currentTime + t;
+    malletClick(ctx, bus, t, freq * 2.4, gain * 0.35);
+    [1.0, 3.98].forEach((r, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq * r, now);
+      const d = idx === 0 ? dur : dur * 0.22;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain * (idx === 0 ? 1 : 0.25), now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(now);
+      osc.stop(now + d + 0.02);
+    });
+  }
+
+  function solenoidBuzzer(ctx, bus, t, dur = 0.55, { fund = 110, cavity = 540, q = 1.7, gain = 0.36, flutterHz = 0, pitchDrop = 1.0 } = {}) {
+    const now = ctx.currentTime + t;
+    malletClick(ctx, bus, t, 900, 0.22);
+    const pre = ctx.createGain();
+    pre.gain.value = 1.1;
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = getClipCurve();
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(cavity, now);
+    bp.Q.value = q;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(1650, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(gain, now + 0.012);
+    env.gain.setValueAtTime(gain * 0.92, now + Math.max(0.02, dur - 0.06));
+    env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    [fund, fund * 1.498, fund * 2.0, fund * 2.51].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = idx % 2 === 0 ? "sawtooth" : "triangle";
+      osc.frequency.setValueAtTime(f, now);
+      if (pitchDrop !== 1.0) osc.frequency.exponentialRampToValueAtTime(f * pitchDrop, now + dur);
+      og.gain.value = 1 / (idx + 1);
+      osc.connect(og);
+      og.connect(pre);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    });
+
+    if (flutterHz > 0) {
+      const lfo = ctx.createOscillator();
+      const lfoG = ctx.createGain();
+      lfo.frequency.value = flutterHz;
+      lfoG.gain.value = gain * 0.22;
+      lfo.connect(lfoG);
+      lfoG.connect(env.gain);
+      lfo.start(now);
+      lfo.stop(now + dur + 0.03);
+    }
+
+    pre.connect(shaper);
+    shaper.connect(bp);
+    bp.connect(lp);
+    lp.connect(env);
+    env.connect(bus);
+  }
+
+  function cymbalSwell(ctx, bus, t, dur = 0.55, gain = 0.24) {
+    const now = ctx.currentTime + t;
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 3200;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gain, now + dur * 0.85);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(hp);
+    hp.connect(g);
+    g.connect(bus);
+    src.start(now);
   }
 
   function wheelTick(ctx, bus, t, { pitch = 1150, bpFreq = 2600, decay = 0.024, gain = 0.32 } = {}) {
@@ -249,102 +349,1438 @@
     osc.stop(now + decay + 0.01);
   }
 
-  const RECIPES = {
-    // H2H-17 — Big-Band Game-Show Theme Bumper (~2.4s)
-    head_to_head: {
-      durationMs: 2450,
-      play(ctx, volume = 1.0) {
-        const bus = createStudioBus(ctx, 0.34, volume);
-        const hits = [
-          { t: 0.0, n: 523.25, d: 0.18 },
-          { t: 0.22, n: 659.25, d: 0.18 },
-          { t: 0.44, n: 783.99, d: 0.26 },
-          { t: 0.78, n: 659.25, d: 0.18 },
-          { t: 1.0, n: 783.99, d: 0.22 },
-          { t: 1.28, n: 1046.5, d: 1.15 },
-        ];
-        hits.forEach((h, i) => {
-          bellChime(ctx, bus, h.n, h.t, h.d + 0.25, 0.3);
-          brassEnsemble(ctx, bus, [h.n * 0.5, h.n * 0.75, h.n], h.t, h.d, i === 5 ? 0.28 : 0.2, 2700);
-        });
-        timpani(ctx, bus, 130.81, 1.28, 0.85, 0.5);
-      },
+  function slotSpin(ctx, bus, { count = 7, startStep = 0.032, slowFactor = 1.22, startPitch = 1300, pitchStep = 1.0, endDing = null, bpFreq = 2800, gain = 0.3 } = {}) {
+    let t = 0;
+    let dt = startStep;
+    let p = startPitch;
+    for (let i = 0; i < count; i++) {
+      wheelTick(ctx, bus, t, { pitch: p, bpFreq, gain: gain * (i === count - 1 ? 1.15 : 0.92) });
+      t += dt;
+      dt *= slowFactor;
+      p *= pitchStep;
+    }
+    if (endDing) {
+      bellChime(ctx, bus, endDing, t + 0.015, 0.38, 0.22, false);
+    }
+  }
+
+  const DEFAULT_PICKS = Object.freeze({
+    head_to_head: "H2H-17",
+    correct: "RIGHT-1",
+    wrong: "WRONG-10",
+    format_standard: "STD-14",
+    format_mc: "MC-6",
+    format_three_clue: "3C-4",
+    format_two_truths_lie: "TTL-2",
+    format_rapid_fire_blitz: "BLITZ-3",
+  });
+
+  const CATEGORIES = [
+    {
+      key: "head_to_head",
+      title: "⚔️ Head-to-Head Alert",
+      short: "Head-to-Head Alert",
+      sub: "Attention-grabbing showdown alert played right before Closest Guess begins",
+      defaultDurationMs: 1350,
+      variants: [
+        {
+          id: "H2H-1",
+          name: "Jeopardy Daily Double Sweep",
+          desc: "Bright shimmering harp + vibraphone cascade like a Daily Double spotlight reveal",
+          durationMs: 1200,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            const notes = [523.25, 587.33, 659.25, 783.99, 987.77, 1046.5, 1174.66, 1318.51, 1567.98, 2093.0];
+            notes.forEach((f, i) => {
+              harpPluck(ctx, bus, f, i * 0.045, 0.55, 0.24);
+              if (i >= 5) bellChime(ctx, bus, f, i * 0.045, 0.75, 0.16);
+            });
+            brassEnsemble(ctx, bus, [261.63, 392.0, 523.25], 0.44, 0.72, 0.24, 2600);
+          },
+        },
+        {
+          id: "H2H-2",
+          name: "Millionaire 'Final Showdown' Spotlight",
+          desc: "Deep studio timpani boom + suspenseful orchestral fifth chord + high chime",
+          durationMs: 1250,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.38, vol);
+            timpani(ctx, bus, 73.42, 0, 1.0, 0.55);
+            brassEnsemble(ctx, bus, [146.83, 220.0, 293.66, 440.0], 0.02, 1.05, 0.26, 2000);
+            bellChime(ctx, bus, 1174.66, 0.12, 1.1, 0.22);
+          },
+        },
+        {
+          id: "H2H-3",
+          name: "Prime-Time Big-Band Double Fanfare",
+          desc: "Two punchy late-night TV show brass hits with timpani accent",
+          durationMs: 1180,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            timpani(ctx, bus, 98.0, 0.0, 0.3, 0.42);
+            brassEnsemble(ctx, bus, [246.94, 329.63, 392.0, 493.88], 0.0, 0.2, 0.25, 2500);
+            timpani(ctx, bus, 110.0, 0.24, 0.7, 0.48);
+            brassEnsemble(ctx, bus, [293.66, 369.99, 440.0, 587.33], 0.24, 0.72, 0.27, 2900);
+            tubularBell(ctx, bus, 1174.66, 0.25, 0.9, 0.22);
+          },
+        },
+        {
+          id: "H2H-4",
+          name: "Championship Ringside Bell (Double Strike)",
+          desc: "Authentic metallic boxing/game-show round bell with warm studio ring",
+          durationMs: 1380,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            tubularBell(ctx, bus, 987.77, 0.0, 0.7, 0.34);
+            tubularBell(ctx, bus, 1318.51, 0.21, 1.15, 0.38);
+            timpani(ctx, bus, 82.41, 0.21, 0.5, 0.32);
+          },
+        },
+        {
+          id: "H2H-5",
+          name: "Cymbal Swell + Showdown Gong",
+          desc: "Crisp orchestral cymbal rush blooming into a resonant studio showdown strike",
+          durationMs: 1650,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.42, vol);
+            cymbalSwell(ctx, bus, 0.0, 0.38, 0.24);
+            timpani(ctx, bus, 65.41, 0.34, 1.0, 0.52);
+            tubularBell(ctx, bus, 392.0, 0.34, 1.3, 0.32);
+            brassEnsemble(ctx, bus, [196.0, 293.66, 392.0], 0.36, 0.85, 0.2, 1900);
+          },
+        },
+        {
+          id: "H2H-6",
+          name: "TV Network Triple Broadcast Chime",
+          desc: "Classic 3-note NBC-style broadcast chime with orchestral bed underneath",
+          durationMs: 1450,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.35, vol);
+            tubularBell(ctx, bus, 587.33, 0.0, 0.55, 0.32);
+            tubularBell(ctx, bus, 739.99, 0.22, 0.55, 0.32);
+            tubularBell(ctx, bus, 880.0, 0.44, 1.0, 0.38);
+            brassEnsemble(ctx, bus, [146.83, 293.66, 440.0], 0.44, 0.75, 0.16, 1700);
+          },
+        },
+        {
+          id: "H2H-7",
+          name: "The Chase 'Face-Off' Dramatic Pulse",
+          desc: "Heart-pumping double low timpani hit + bright upper-register brass octave",
+          durationMs: 1100,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.36, vol);
+            timpani(ctx, bus, 77.78, 0.0, 0.35, 0.52);
+            timpani(ctx, bus, 77.78, 0.19, 0.85, 0.56);
+            brassEnsemble(ctx, bus, [311.13, 466.16, 622.25], 0.19, 0.7, 0.25, 2500);
+          },
+        },
+        {
+          id: "H2H-8",
+          name: "Wheel of Fortune 'Final Spin' Bells",
+          desc: "Bright sparkling bell triad with exciting rising vibraphone flourish",
+          durationMs: 1500,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            [659.25, 783.99, 987.77, 1318.51].forEach((f, i) => {
+              bellChime(ctx, bus, f, i * 0.1, 0.85, 0.3);
+            });
+            bellChime(ctx, bus, 1567.98, 0.45, 1.05, 0.34);
+          },
+        },
+        {
+          id: "H2H-9",
+          name: "Saturday Night Spotlight Horn",
+          desc: "Warm jazz/showband brass chord swell with crisp cymbal kiss",
+          durationMs: 900,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            brassEnsemble(ctx, bus, [261.63, 329.63, 392.0, 493.88, 587.33], 0.0, 0.78, 0.26, 2700);
+            cymbalSwell(ctx, bus, 0.0, 0.22, 0.16);
+            timpani(ctx, bus, 130.81, 0.0, 0.45, 0.4);
+          },
+        },
+        {
+          id: "H2H-10",
+          name: "Breaking News / Lightning Round Alert",
+          desc: "Urgent twin broadcast tone cluster that snaps everyone to attention immediately",
+          durationMs: 1080,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            [0, 0.2].forEach((offset, i) => {
+              const base = i === 0 ? 587.33 : 880.0;
+              tubularBell(ctx, bus, base, offset, i === 0 ? 0.25 : 0.85, 0.3);
+              brassEnsemble(ctx, bus, [base * 0.5, base * 0.75, base], offset, i === 0 ? 0.16 : 0.58, 0.2, 2200);
+            });
+          },
+        },
+        {
+          id: "H2H-11",
+          name: "Extended TV Network Double-Chime Fanfare (~2.4s)",
+          desc: "Builds on H2H-6: two sweeping 3-note broadcast chime phrases + triumphant brass finish",
+          durationMs: 2550,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.36, vol);
+            tubularBell(ctx, bus, 587.33, 0.0, 0.55, 0.3);
+            tubularBell(ctx, bus, 739.99, 0.22, 0.55, 0.3);
+            tubularBell(ctx, bus, 880.0, 0.44, 0.75, 0.34);
+            timpani(ctx, bus, 146.83, 0.92, 0.45, 0.44);
+            tubularBell(ctx, bus, 783.99, 0.96, 0.55, 0.32);
+            tubularBell(ctx, bus, 987.77, 1.18, 0.55, 0.34);
+            tubularBell(ctx, bus, 1174.66, 1.4, 1.25, 0.4);
+            brassEnsemble(ctx, bus, [196.0, 293.66, 493.88, 587.33], 1.4, 1.1, 0.24, 2600);
+          },
+        },
+        {
+          id: "H2H-12",
+          name: "Prime-Time Championship Brass Fanfare (~2.5s)",
+          desc: "Classic Olympic/Monday-Night style rising 5-note horn fanfare with timpani & cymbal",
+          durationMs: 2520,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.36, vol);
+            cymbalSwell(ctx, bus, 0.0, 0.45, 0.2);
+            timpani(ctx, bus, 98.0, 0.35, 0.35, 0.45);
+            brassEnsemble(ctx, bus, [261.63, 392.0, 523.25], 0.38, 0.22, 0.24, 2500);
+            brassEnsemble(ctx, bus, [293.66, 440.0, 587.33], 0.64, 0.22, 0.24, 2600);
+            brassEnsemble(ctx, bus, [329.63, 493.88, 659.25], 0.9, 0.32, 0.25, 2700);
+            timpani(ctx, bus, 130.81, 1.28, 0.95, 0.54);
+            brassEnsemble(ctx, bus, [261.63, 329.63, 392.0, 523.25, 783.99], 1.28, 1.2, 0.28, 3000);
+            tubularBell(ctx, bus, 1046.5, 1.3, 1.2, 0.3);
+          },
+        },
+        {
+          id: "H2H-13",
+          name: "Jeopardy / Wheel Grand Showdown Build (~2.4s)",
+          desc: "Sparkling harp sweep into double-bell fanfare and grand studio chord",
+          durationMs: 2550,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.38, vol);
+            [392.0, 493.88, 587.33, 659.25, 783.99, 987.77, 1174.66, 1318.51].forEach((f, i) =>
+              harpPluck(ctx, bus, f, i * 0.055, 0.7, 0.24)
+            );
+            timpani(ctx, bus, 98.0, 0.5, 0.5, 0.45);
+            brassEnsemble(ctx, bus, [246.94, 392.0, 493.88], 0.52, 0.45, 0.24, 2400);
+            bellChime(ctx, bus, 987.77, 1.05, 0.55, 0.3);
+            bellChime(ctx, bus, 1174.66, 1.25, 0.55, 0.32);
+            bellChime(ctx, bus, 1567.98, 1.45, 1.1, 0.38);
+            brassEnsemble(ctx, bus, [196.0, 293.66, 392.0, 587.33], 1.45, 1.05, 0.26, 2800);
+          },
+        },
+        {
+          id: "H2H-14",
+          name: "SportsCenter / Breaking Alert Triple Pulse (~2.3s)",
+          desc: "Urgent 3-hit broadcast newsroom/arena pulse resolving into a big stadium chord",
+          durationMs: 2420,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            [0.0, 0.34, 0.68].forEach((t) => {
+              timpani(ctx, bus, 110.0, t, 0.28, 0.46);
+              tubularBell(ctx, bus, 880.0, t, 0.38, 0.3);
+              brassEnsemble(ctx, bus, [220.0, 329.63, 440.0], t, 0.24, 0.22, 2400);
+            });
+            cymbalSwell(ctx, bus, 0.95, 0.35, 0.2);
+            timpani(ctx, bus, 146.83, 1.25, 0.9, 0.55);
+            brassEnsemble(ctx, bus, [293.66, 440.0, 587.33, 880.0], 1.25, 1.1, 0.28, 2900);
+            tubularBell(ctx, bus, 1174.66, 1.26, 1.15, 0.34);
+          },
+        },
+        {
+          id: "H2H-15",
+          name: "Millionaire 'Hot Seat' Rising Tension (~2.6s)",
+          desc: "Three escalating timpani + chime pulses building drama into a bright showdown ring",
+          durationMs: 2700,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.4, vol);
+            [
+              { t: 0.0, bass: 73.42, bell: 587.33 },
+              { t: 0.55, bass: 82.41, bell: 659.25 },
+              { t: 1.1, bass: 98.0, bell: 783.99 },
+            ].forEach((s) => {
+              timpani(ctx, bus, s.bass, s.t, 0.5, 0.48);
+              tubularBell(ctx, bus, s.bell, s.t, 0.65, 0.32);
+            });
+            timpani(ctx, bus, 110.0, 1.65, 0.95, 0.56);
+            tubularBell(ctx, bus, 1174.66, 1.65, 1.2, 0.38);
+            brassEnsemble(ctx, bus, [220.0, 329.63, 440.0, 659.25], 1.65, 1.0, 0.24, 2400);
+          },
+        },
+        {
+          id: "H2H-16",
+          name: "Boxing / WrestleMania Ringside Bell + Brass (~2.3s)",
+          desc: "Rapid triple ringside bell ('DING-DING-DING!') followed by a bold arena horn swell",
+          durationMs: 2320,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.36, vol);
+            tubularBell(ctx, bus, 1046.5, 0.0, 0.6, 0.36);
+            tubularBell(ctx, bus, 1046.5, 0.22, 0.6, 0.36);
+            tubularBell(ctx, bus, 1318.51, 0.44, 1.2, 0.42);
+            cymbalSwell(ctx, bus, 0.65, 0.45, 0.22);
+            timpani(ctx, bus, 98.0, 1.08, 0.9, 0.52);
+            brassEnsemble(ctx, bus, [261.63, 392.0, 523.25, 659.25], 1.08, 1.2, 0.28, 2800);
+          },
+        },
+        {
+          id: "H2H-17",
+          name: "Big-Band Game-Show Theme Bumper (~2.4s)",
+          desc: "Upbeat 6-note brass & vibraphone showbiz sting that feels like a live TV bumper",
+          durationMs: 2450,
+          play(ctx, vol = 1.0) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            const hits = [
+              { t: 0.0, n: 523.25, d: 0.18 },
+              { t: 0.22, n: 659.25, d: 0.18 },
+              { t: 0.44, n: 783.99, d: 0.26 },
+              { t: 0.78, n: 659.25, d: 0.18 },
+              { t: 1.0, n: 783.99, d: 0.22 },
+              { t: 1.28, n: 1046.5, d: 1.15 },
+            ];
+            hits.forEach((h, i) => {
+              bellChime(ctx, bus, h.n, h.t, h.d + 0.25, 0.3);
+              brassEnsemble(ctx, bus, [h.n * 0.5, h.n * 0.75, h.n], h.t, h.d, i === 5 ? 0.28 : 0.2, 2700);
+            });
+            timpani(ctx, bus, 130.81, 1.28, 0.85, 0.5);
+          },
+        },
+        {
+          id: "H2H-18",
+          name: "Grand Tubular Carillon + Timpani Roll (~2.5s)",
+          desc: "Lush 5-bell cathedral/studio carillon cascade over a dramatic kettle-drum roll",
+          durationMs: 2400,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.4, vol);
+            [0.0, 0.14, 0.28, 0.42].forEach((t, i) => timpani(ctx, bus, 98.0, t, 0.25, 0.24 + i * 0.06));
+            timpani(ctx, bus, 130.81, 0.58, 0.9, 0.5);
+            [523.25, 659.25, 783.99, 987.77, 1318.51].forEach((f, i) => {
+              tubularBell(ctx, bus, f, 0.58 + i * 0.16, 1.1, 0.34);
+            });
+          },
+        },
+        {
+          id: "H2H-19",
+          name: "The Chase 'Final Showdown' Siren + Chime (~2.4s)",
+          desc: "High-energy dual-octave studio chime call-and-response with punchy bass",
+          durationMs: 2420,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            [0.0, 0.55].forEach((offset, idx) => {
+              const mult = idx === 0 ? 1.0 : 1.122;
+              timpani(ctx, bus, 82.41 * mult, offset, 0.45, 0.48);
+              tubularBell(ctx, bus, 659.25 * mult, offset, 0.45, 0.32);
+              tubularBell(ctx, bus, 987.77 * mult, offset + 0.16, 0.55, 0.34);
+            });
+            timpani(ctx, bus, 110.0, 1.18, 1.0, 0.56);
+            brassEnsemble(ctx, bus, [220.0, 329.63, 440.0, 659.25], 1.18, 1.15, 0.28, 2900);
+            tubularBell(ctx, bus, 1318.51, 1.2, 1.2, 0.36);
+          },
+        },
+        {
+          id: "H2H-20",
+          name: "Royal Trumpet Herald + Cymbal Crash (~2.5s)",
+          desc: "Regal game-show trumpet triplet fanfare announcing an all-play battle",
+          durationMs: 2200,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.38, vol);
+            brassEnsemble(ctx, bus, [392.0, 587.33], 0.0, 0.16, 0.23, 2600);
+            brassEnsemble(ctx, bus, [392.0, 587.33], 0.2, 0.16, 0.23, 2600);
+            brassEnsemble(ctx, bus, [392.0, 587.33], 0.4, 0.16, 0.23, 2600);
+            cymbalSwell(ctx, bus, 0.42, 0.35, 0.22);
+            timpani(ctx, bus, 130.81, 0.62, 0.9, 0.52);
+            brassEnsemble(ctx, bus, [261.63, 329.63, 392.0, 523.25, 783.99], 0.62, 1.45, 0.29, 3000);
+            bellChime(ctx, bus, 1567.98, 0.65, 1.35, 0.32);
+          },
+        },
+      ],
     },
-    // RIGHT-1 — Classic 2-Note Game-Show 'Ding-DING!'
-    correct: {
-      durationMs: 1180,
-      play(ctx, volume = 0.98) {
-        const bus = createStudioBus(ctx, 0.32, volume);
-        bellChime(ctx, bus, 783.99, 0.0, 0.55, 0.32);
-        bellChime(ctx, bus, 1174.66, 0.11, 1.05, 0.38);
-      },
+    {
+      key: "wrong",
+      title: "❌ Incorrect Answer",
+      short: "Incorrect Answer",
+      sub: "Studio buzzer or miss cue when a team answers incorrectly or times out",
+      defaultDurationMs: 650,
+      variants: [
+        {
+          id: "WRONG-1",
+          name: "Family Feud Studio 'X' Buzzer",
+          desc: "Authentic mechanical game-show solenoid horn with real cabinet resonance",
+          durationMs: 600,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            solenoidBuzzer(ctx, bus, 0, 0.56, { fund: 108, cavity: 520, q: 1.5, gain: 0.42 });
+          },
+        },
+        {
+          id: "WRONG-2",
+          name: "Double-Tap Game-Show Strike (Bzz-Bzz!)",
+          desc: "Classic crisp two-pulse TV strike buzzer",
+          durationMs: 580,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            solenoidBuzzer(ctx, bus, 0.0, 0.16, { fund: 118, cavity: 580, q: 1.6, gain: 0.4 });
+            solenoidBuzzer(ctx, bus, 0.21, 0.34, { fund: 112, cavity: 520, q: 1.6, gain: 0.42 });
+          },
+        },
+        {
+          id: "WRONG-3",
+          name: "Password / Match Game Brass Buzzer",
+          desc: "Warm, slightly nasal vintage 1970s CBS studio buzzer",
+          durationMs: 560,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            solenoidBuzzer(ctx, bus, 0.0, 0.52, { fund: 138, cavity: 680, q: 2.3, gain: 0.4, pitchDrop: 0.94 });
+          },
+        },
+        {
+          id: "WRONG-4",
+          name: "Wheel of Fortune 'Bankrupt' Slide Whistle",
+          desc: "Smooth studio slide down with soft brass pedal support",
+          durationMs: 800,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            brassEnsemble(ctx, bus, [196.0, 233.08], 0.0, 0.18, 0.16, 1200);
+            brassEnsemble(ctx, bus, [164.81, 196.0], 0.18, 0.18, 0.16, 1000);
+            brassEnsemble(ctx, bus, [130.81, 155.56], 0.36, 0.42, 0.18, 800);
+          },
+        },
+        {
+          id: "WRONG-5",
+          name: "The Weakest Link Short Lock-Out",
+          desc: "Tight, deep modern British quiz-show 'miss' thud + minor second",
+          durationMs: 460,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            timpani(ctx, bus, 69.3, 0, 0.42, 0.48);
+            brassEnsemble(ctx, bus, [146.83, 155.56, 207.65], 0.0, 0.36, 0.22, 1100);
+          },
+        },
+        {
+          id: "WRONG-6",
+          name: "Price is Right Trombone Sigh",
+          desc: "Warm, playful 4-step studio horn sigh — not harsh, great for party laughs",
+          durationMs: 1380,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            brassEnsemble(ctx, bus, [293.66, 369.99], 0.0, 0.22, 0.19, 1500);
+            brassEnsemble(ctx, bus, [277.18, 349.23], 0.24, 0.22, 0.19, 1350);
+            brassEnsemble(ctx, bus, [261.63, 329.63], 0.48, 0.22, 0.19, 1200);
+            brassEnsemble(ctx, bus, [246.94, 311.13, 123.47], 0.72, 0.62, 0.21, 950);
+          },
+        },
+        {
+          id: "WRONG-7",
+          name: "Deep Studio 'Gong' Miss",
+          desc: "Mellow, dignified low bronze gong + soft timpani thud",
+          durationMs: 920,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.35, vol);
+            timpani(ctx, bus, 73.42, 0.0, 0.55, 0.45);
+            tubularBell(ctx, bus, 146.83, 0.0, 0.9, 0.28);
+            tubularBell(ctx, bus, 138.59, 0.02, 0.85, 0.18);
+          },
+        },
+        {
+          id: "WRONG-8",
+          name: "Clean 2-Note Descending Vibraphone",
+          desc: "Refined, polite NPR / British panel-show 'sorry, nope' double chime",
+          durationMs: 840,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            bellChime(ctx, bus, 392.0, 0.0, 0.4, 0.32, false);
+            bellChime(ctx, bus, 293.66, 0.16, 0.65, 0.34, false);
+          },
+        },
+        {
+          id: "WRONG-9",
+          name: "Heavy Studio Time-Up Horn",
+          desc: "Firm mechanical low-mid horn blast with crisp solenoid clack",
+          durationMs: 720,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            solenoidBuzzer(ctx, bus, 0.0, 0.68, { fund: 92, cavity: 430, q: 1.35, gain: 0.44, flutterHz: 24 });
+          },
+        },
+        {
+          id: "WRONG-10",
+          name: "Crisp Two-Tap Wood Marimba Drop",
+          desc: "Friendly, understated pub-trivia downward double knock",
+          durationMs: 580,
+          play(ctx, vol = 0.98) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            marimbaHit(ctx, bus, 349.23, 0.0, 0.24, 0.38);
+            marimbaHit(ctx, bus, 261.63, 0.14, 0.42, 0.4);
+          },
+        },
+      ],
     },
-    // WRONG-10 — Crisp Two-Tap Wood Marimba Drop
-    wrong: {
-      durationMs: 580,
-      play(ctx, volume = 0.98) {
-        const bus = createStudioBus(ctx, 0.24, volume);
-        marimbaHit(ctx, bus, 349.23, 0.0, 0.24, 0.38);
-        marimbaHit(ctx, bus, 261.63, 0.14, 0.42, 0.4);
-      },
+    {
+      key: "correct",
+      title: "✅ Correct Answer",
+      short: "Correct Answer",
+      sub: "Celebratory ding, bell, or studio chord when a team gets a question right",
+      defaultDurationMs: 1150,
+      variants: [
+        {
+          id: "RIGHT-1",
+          name: "Classic 2-Note Game-Show 'Ding-DING!'",
+          desc: "Crisp crystal vibraphone fifth — clean, iconic, and unmistakable",
+          durationMs: 1180,
+          play(ctx, vol = 0.98) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            bellChime(ctx, bus, 783.99, 0.0, 0.55, 0.32);
+            bellChime(ctx, bus, 1174.66, 0.11, 1.05, 0.38);
+          },
+        },
+        {
+          id: "RIGHT-2",
+          name: "Wheel of Fortune Triple Chime Triad",
+          desc: "Bright rising C-major sparkle chime (ding-ding-DING!)",
+          durationMs: 1350,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            bellChime(ctx, bus, 523.25, 0.0, 0.5, 0.28);
+            bellChime(ctx, bus, 659.25, 0.09, 0.55, 0.3);
+            bellChime(ctx, bus, 1046.5, 0.18, 1.15, 0.38);
+          },
+        },
+        {
+          id: "RIGHT-3",
+          name: "Millionaire 'Correct!' Brass & Chime Flourish",
+          desc: "Warm triumphant studio chord sweep + sparkling high bell",
+          durationMs: 1200,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            brassEnsemble(ctx, bus, [261.63, 329.63, 392.0, 523.25], 0.06, 0.72, 0.23, 2700);
+            bellChime(ctx, bus, 1046.5, 0.0, 0.9, 0.28);
+            bellChime(ctx, bus, 1567.98, 0.12, 1.05, 0.3);
+          },
+        },
+        {
+          id: "RIGHT-4",
+          name: "Jeopardy Brass + Glockenspiel Tag",
+          desc: "Classic 4-note upbeat TV trivia victory cadence",
+          durationMs: 1250,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              bellChime(ctx, bus, f, i * 0.095, i === 3 ? 0.95 : 0.35, 0.28);
+            });
+            brassEnsemble(ctx, bus, [261.63, 329.63, 523.25], 0.285, 0.65, 0.2, 2300);
+          },
+        },
+        {
+          id: "RIGHT-5",
+          name: "Single Golden Desk Bell ('DING!')",
+          desc: "Ultra-clean, punchy single studio hotel/quiz bell — fast & zero clutter",
+          durationMs: 1080,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            tubularBell(ctx, bus, 1318.51, 0.0, 1.05, 0.42);
+          },
+        },
+        {
+          id: "RIGHT-6",
+          name: "Harp Glissando + Warm Studio Chime",
+          desc: "Elegant ascending major-9th harp run landing on a rich chime",
+          durationMs: 1220,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.36, vol);
+            [523.25, 587.33, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) =>
+              harpPluck(ctx, bus, f, i * 0.04, 0.65, 0.22)
+            );
+            bellChime(ctx, bus, 1046.5, 0.2, 1.0, 0.3);
+          },
+        },
+        {
+          id: "RIGHT-7",
+          name: "Family Feud 'Number One Answer' Fanfare",
+          desc: "Exciting rising brass octave punch with bright cymbal sparkle",
+          durationMs: 1000,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            cymbalSwell(ctx, bus, 0.0, 0.2, 0.14);
+            brassEnsemble(ctx, bus, [293.66, 440.0], 0.0, 0.14, 0.22, 2200);
+            brassEnsemble(ctx, bus, [392.0, 493.88, 587.33, 783.99], 0.13, 0.58, 0.25, 2900);
+            bellChime(ctx, bus, 1567.98, 0.13, 0.85, 0.24);
+          },
+        },
+        {
+          id: "RIGHT-8",
+          name: "Price is Right Double-Ding Bell",
+          desc: "Jaunty, joyful rapid twin glockenspiel chime",
+          durationMs: 1020,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            bellChime(ctx, bus, 987.77, 0.0, 0.5, 0.32);
+            bellChime(ctx, bus, 1318.51, 0.1, 0.9, 0.36);
+            bellChime(ctx, bus, 1975.53, 0.1, 0.7, 0.14);
+          },
+        },
+        {
+          id: "RIGHT-9",
+          name: "Warm Vibraphone Major-7th Lift",
+          desc: "Sophisticated late-night quiz chime — smooth, musical, never shrill",
+          durationMs: 1150,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.35, vol);
+            [440.0, 554.37, 659.25, 830.61].forEach((f, i) =>
+              bellChime(ctx, bus, f, i * 0.075, 0.9, 0.24)
+            );
+          },
+        },
+        {
+          id: "RIGHT-10",
+          name: "Championship Timpani + Chime Slam",
+          desc: "Big prime-time scoreboard lock-in hit",
+          durationMs: 1050,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            timpani(ctx, bus, 130.81, 0.0, 0.55, 0.45);
+            tubularBell(ctx, bus, 1046.5, 0.0, 1.0, 0.36);
+            brassEnsemble(ctx, bus, [261.63, 392.0, 523.25], 0.02, 0.52, 0.22, 2600);
+          },
+        },
+      ],
     },
-    // STD-14 — Crisp Marimba Broadcast Tag
-    format_standard: {
-      durationMs: 600,
-      play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.18, volume);
-        marimbaHit(ctx, bus, 783.99, 0.0, 0.16, 0.3);
-        marimbaHit(ctx, bus, 987.77, 0.09, 0.16, 0.3);
-        marimbaHit(ctx, bus, 1174.66, 0.18, 0.28, 0.32);
-        bellChime(ctx, bus, 1567.98, 0.18, 0.4, 0.16, false);
-      },
+    {
+      key: "format_standard",
+      title: "🎯 Standard Q&A Cue",
+      short: "Standard Q&A Selected",
+      sub: "Quick, lightweight wheel/slot/board or broadcast reveal cues before Standard Q&A",
+      defaultDurationMs: 480,
+      variants: [
+        {
+          id: "STD-1",
+          name: "Mini Slot-Machine Reel Spin (Quick)",
+          desc: "6 rapid, crisp mechanical reel ticks stopping cleanly in 0.35s",
+          durationMs: 380,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            slotSpin(ctx, bus, { count: 6, startStep: 0.036, slowFactor: 1.24, startPitch: 1200, bpFreq: 2700, gain: 0.34 });
+          },
+        },
+        {
+          id: "STD-2",
+          name: "Slot Spin + Tiny Lock Ping",
+          desc: "5 crisp wheel ticks settling onto one subtle soft bell",
+          durationMs: 560,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            slotSpin(ctx, bus, { count: 5, startStep: 0.038, slowFactor: 1.22, startPitch: 1050, endDing: 987.77, bpFreq: 2400, gain: 0.3 });
+          },
+        },
+        {
+          id: "STD-3",
+          name: "Price is Right Big Wheel Tick-Burst",
+          desc: "Warm wooden/leather flapper clicking smoothly across 6 pegs",
+          durationMs: 440,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.09, vol);
+            slotSpin(ctx, bus, { count: 6, startStep: 0.042, slowFactor: 1.25, startPitch: 740, pitchStep: 0.98, bpFreq: 1650, gain: 0.36 });
+          },
+        },
+        {
+          id: "STD-4",
+          name: "Crisp Two-Tap Mechanical Counter",
+          desc: "Ultra-fast flip-clock double tick ('tik-tok') in 0.16s",
+          durationMs: 190,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            wheelTick(ctx, bus, 0.0, { pitch: 980, bpFreq: 2400, decay: 0.022, gain: 0.32 });
+            wheelTick(ctx, bus, 0.09, { pitch: 1220, bpFreq: 2900, decay: 0.022, gain: 0.34 });
+          },
+        },
+        {
+          id: "STD-5",
+          name: "Roulette Ball Rim Scatter",
+          desc: "Delicate ivory-on-wood high clicks decelerating fast",
+          durationMs: 420,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            slotSpin(ctx, bus, { count: 7, startStep: 0.028, slowFactor: 1.22, startPitch: 1850, pitchStep: 0.96, bpFreq: 3800, gain: 0.28 });
+          },
+        },
+        {
+          id: "STD-6",
+          name: "Quick Card-Deal Zip",
+          desc: "Breezy 4-card soft tabletop flick",
+          durationMs: 240,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.07, vol);
+            [0, 0.055, 0.11, 0.165].forEach((t, i) =>
+              wheelTick(ctx, bus, t, { pitch: 620 + i * 70, bpFreq: 3200, decay: 0.016, gain: 0.28 })
+            );
+          },
+        },
+        {
+          id: "STD-7",
+          name: "Soft Woodblock Double Pop",
+          desc: "Dry, friendly little hollow wood tap ('bloop-blip')",
+          durationMs: 230,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            marimbaHit(ctx, bus, 659.25, 0.0, 0.09, 0.32);
+            marimbaHit(ctx, bus, 880.0, 0.08, 0.12, 0.32);
+          },
+        },
+        {
+          id: "STD-8",
+          name: "Bicycle Spoke Card Whir",
+          desc: "Tight 8-tick plastic flutter fading quickly to a stop",
+          durationMs: 390,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.06, vol);
+            slotSpin(ctx, bus, { count: 8, startStep: 0.025, slowFactor: 1.18, startPitch: 920, pitchStep: 0.97, bpFreq: 2900, gain: 0.28 });
+          },
+        },
+        {
+          id: "STD-9",
+          name: "Crisp Poker-Chip Stack Snap",
+          desc: "Dry clay-chip double clack",
+          durationMs: 180,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            wheelTick(ctx, bus, 0.0, { pitch: 1550, bpFreq: 3500, decay: 0.018, gain: 0.3 });
+            wheelTick(ctx, bus, 0.075, { pitch: 1750, bpFreq: 3900, decay: 0.018, gain: 0.34 });
+          },
+        },
+        {
+          id: "STD-10",
+          name: "Minimal Single Studio Click-Ping",
+          desc: "Subtle single soft tick + whisper-light tap — stays totally out of the way",
+          durationMs: 350,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            wheelTick(ctx, bus, 0.0, { pitch: 1280, bpFreq: 2600, decay: 0.02, gain: 0.3 });
+            bellChime(ctx, bus, 1046.5, 0.05, 0.28, 0.18, false);
+          },
+        },
+        {
+          id: "STD-11",
+          name: "Broadcast Studio Spotlight Chime",
+          desc: "Clean, authoritative 2-note game-show bell reveal (~0.7s) — classic prime-time polish",
+          durationMs: 750,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            bellChime(ctx, bus, 659.25, 0.0, 0.42, 0.26, true);
+            bellChime(ctx, bus, 987.77, 0.12, 0.62, 0.3, true);
+          },
+        },
+        {
+          id: "STD-12",
+          name: "Velvet Harp Card Reveal",
+          desc: "Silky 4-note ascending harp flourish (~0.7s) as the question badge locks in",
+          durationMs: 700,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+              harpPluck(ctx, bus, f, i * 0.055, 0.52, 0.24)
+            );
+          },
+        },
+        {
+          id: "STD-13",
+          name: "Warm Studio Brass & Bell Stamp",
+          desc: "Compact classy chord swell + bright top chime (~0.75s) for theatrical reveals",
+          durationMs: 760,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            brassEnsemble(ctx, bus, [261.63, 392.0, 523.25], 0.0, 0.42, 0.16, 1900);
+            bellChime(ctx, bus, 1046.5, 0.04, 0.68, 0.28, true);
+          },
+        },
+        {
+          id: "STD-14",
+          name: "Crisp Marimba Broadcast Tag",
+          desc: "Upbeat 3-note warm wooden studio signature (G-B-D, ~0.55s) with subtle sparkle",
+          durationMs: 600,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.18, vol);
+            marimbaHit(ctx, bus, 783.99, 0.0, 0.16, 0.3);
+            marimbaHit(ctx, bus, 987.77, 0.09, 0.16, 0.3);
+            marimbaHit(ctx, bus, 1174.66, 0.18, 0.28, 0.32);
+            bellChime(ctx, bus, 1567.98, 0.18, 0.4, 0.16, false);
+          },
+        },
+      ],
     },
-    // MC-6 — 4 Soft Bubble Waterdrops
-    format_mc: {
-      durationMs: 340,
-      play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.1, volume);
-        [523.25, 587.33, 659.25, 783.99].forEach((f, i) =>
-          marimbaHit(ctx, bus, f, i * 0.065, 0.1, 0.28)
-        );
-      },
+    {
+      key: "format_mc",
+      title: "🔤 Multiple Choice Cue",
+      short: "Multiple Choice Selected",
+      sub: "Light tactile/slot or 4-step A/B/C/D broadcast cues for Multiple Choice",
+      defaultDurationMs: 480,
+      variants: [
+        {
+          id: "MC-1",
+          name: "4-Reel Mini Slot Lock-In",
+          desc: "Rapid spin clicks ending in 4 neat reel-stop snaps",
+          durationMs: 480,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.09, vol);
+            slotSpin(ctx, bus, { count: 5, startStep: 0.03, slowFactor: 1.18, startPitch: 1100, bpFreq: 2500, gain: 0.26 });
+            [0.24, 0.3, 0.36, 0.42].forEach((t, i) =>
+              wheelTick(ctx, bus, t, { pitch: 880 + i * 110, bpFreq: 2700, decay: 0.025, gain: 0.32 })
+            );
+          },
+        },
+        {
+          id: "MC-2",
+          name: "Split-Flap Departure Board (4 Letters)",
+          desc: "Classic airport/train station mechanical flip-board fluttering into A-B-C-D",
+          durationMs: 280,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            for (let i = 0; i < 6; i++) {
+              wheelTick(ctx, bus, i * 0.032, { pitch: 760, bpFreq: 2100, decay: 0.016, gain: 0.25 });
+            }
+            wheelTick(ctx, bus, 0.21, { pitch: 1180, bpFreq: 2600, decay: 0.022, gain: 0.34 });
+          },
+        },
+        {
+          id: "MC-3",
+          name: "4 Crisp Card Flips",
+          desc: "Neat A-B-C-D four-card flick onto the table",
+          durationMs: 280,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            [0, 0.07, 0.14, 0.21].forEach((t, i) =>
+              wheelTick(ctx, bus, t, { pitch: 780 + i * 95, bpFreq: 3100, decay: 0.018, gain: 0.3 })
+            );
+          },
+        },
+        {
+          id: "MC-4",
+          name: "Micro Slot Spin + Tiny Chime",
+          desc: "Quick 6-tick slot whirl finishing with one crisp tiny ding",
+          durationMs: 620,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            slotSpin(ctx, bus, { count: 6, startStep: 0.032, slowFactor: 1.2, startPitch: 1240, endDing: 1174.66, bpFreq: 2900, gain: 0.3 });
+          },
+        },
+        {
+          id: "MC-5",
+          name: "4 Typewriter Key Pops",
+          desc: "Punchy light 4-key mechanical pop sequence",
+          durationMs: 260,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            [0, 0.065, 0.13, 0.195].forEach((t, i) => {
+              wheelTick(ctx, bus, t, { pitch: 1050 + i * 120, bpFreq: 2500, decay: 0.02, gain: 0.32 });
+            });
+          },
+        },
+        {
+          id: "MC-6",
+          name: "4 Soft Bubble Waterdrops",
+          desc: "Rising clean 4-drop pitch pops (super gentle & playful)",
+          durationMs: 340,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            [523.25, 587.33, 659.25, 783.99].forEach((f, i) =>
+              marimbaHit(ctx, bus, f, i * 0.065, 0.1, 0.28)
+            );
+          },
+        },
+        {
+          id: "MC-7",
+          name: "Prize Wheel Short Rattle",
+          desc: "Light plastic peg spin slowing down smoothly in 0.45s",
+          durationMs: 480,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            slotSpin(ctx, bus, { count: 8, startStep: 0.028, slowFactor: 1.21, startPitch: 960, pitchStep: 1.02, bpFreq: 2300, gain: 0.32 });
+          },
+        },
+        {
+          id: "MC-8",
+          name: "4-Pip Studio Board Toggle",
+          desc: "4 feather-light marimba taps rising gently up the scale",
+          durationMs: 360,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.12, vol);
+            [587.33, 659.25, 783.99, 880.0].forEach((f, i) =>
+              marimbaHit(ctx, bus, f, i * 0.06, 0.14, 0.28)
+            );
+          },
+        },
+        {
+          id: "MC-9",
+          name: "Rotary Combo Dial Whirl",
+          desc: "Fast tactile brass-lock clicks settling neatly into place",
+          durationMs: 390,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.09, vol);
+            slotSpin(ctx, bus, { count: 7, startStep: 0.026, slowFactor: 1.2, startPitch: 1450, pitchStep: 0.96, bpFreq: 3300, gain: 0.28 });
+          },
+        },
+        {
+          id: "MC-10",
+          name: "Crisp Abacus / Score-Bead Slide",
+          desc: "Bright 4-bead wooden slide — zip-zip-zip-tock!",
+          durationMs: 240,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            [0, 0.05, 0.1, 0.16].forEach((t, i) =>
+              wheelTick(ctx, bus, t, { pitch: 880 + i * 160, bpFreq: 2200, decay: 0.025, gain: 0.34 })
+            );
+          },
+        },
+        {
+          id: "MC-11",
+          name: "4-Tile Broadcast Chime Cascade",
+          desc: "Crisp rising A-B-C-D studio bells (~0.78s) with a bright locked-in D sparkle",
+          durationMs: 820,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            [587.33, 659.25, 783.99, 1174.66].forEach((f, i) =>
+              bellChime(ctx, bus, f, i * 0.085, i === 3 ? 0.56 : 0.22, i === 3 ? 0.3 : 0.22, i === 3)
+            );
+          },
+        },
+        {
+          id: "MC-12",
+          name: "Quiz-Board 4-Light Lock-In",
+          desc: "Four snappy mechanical board switches culminating in a warm studio chime (~0.72s)",
+          durationMs: 750,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.2, vol);
+            [0, 0.08, 0.16, 0.24].forEach((t, i) => {
+              wheelTick(ctx, bus, t, { pitch: 900 + i * 130, bpFreq: 2600, decay: 0.022, gain: 0.28 });
+              marimbaHit(ctx, bus, [523.25, 659.25, 783.99, 1046.5][i], t, 0.16, 0.26);
+            });
+            bellChime(ctx, bus, 1046.5, 0.24, 0.48, 0.22, true);
+          },
+        },
+        {
+          id: "MC-13",
+          name: "Bright Harp A-B-C-D Arpeggio",
+          desc: "Glittering 4-step harp ascent landing cleanly on a major-9th shimmer (~0.75s)",
+          durationMs: 760,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            [523.25, 659.25, 783.99, 1174.66].forEach((f, i) =>
+              harpPluck(ctx, bus, f, i * 0.075, 0.5, 0.25)
+            );
+          },
+        },
+        {
+          id: "MC-14",
+          name: "Punchy 4-Step Marimba + Brass Pop",
+          desc: "Energetic 4-tap climb capped by a crisp upbeat mini-brass chord (~0.7s)",
+          durationMs: 700,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.22, vol);
+            [440, 523.25, 659.25, 880].forEach((f, i) =>
+              marimbaHit(ctx, bus, f, i * 0.07, 0.14, 0.28)
+            );
+            brassEnsemble(ctx, bus, [440, 554.37, 659.25], 0.22, 0.36, 0.18, 2200);
+          },
+        },
+      ],
     },
-    // 3C-4 — 3 Crisp Woodblock Clues
-    format_three_clue: {
-      durationMs: 320,
-      play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.1, volume);
-        [523.25, 659.25, 783.99].forEach((f, i) =>
-          marimbaHit(ctx, bus, f, i * 0.095, 0.11, 0.32)
-        );
-      },
+    {
+      key: "format_three_clue",
+      title: "💡 Three-Clue Mystery Cue",
+      short: "Three-Clue Selected",
+      sub: "3-tick, woodblock, padlock, or investigative spotlight cues for Three-Clue",
+      defaultDurationMs: 520,
+      variants: [
+        {
+          id: "3C-1",
+          name: "3-Tumbler Combo Padlock Click",
+          desc: "Clean 3-step mechanical lock click ('tik… tik… clack!')",
+          durationMs: 300,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.09, vol);
+            wheelTick(ctx, bus, 0.0, { pitch: 1120, bpFreq: 2800, decay: 0.02, gain: 0.3 });
+            wheelTick(ctx, bus, 0.11, { pitch: 1260, bpFreq: 2800, decay: 0.02, gain: 0.3 });
+            wheelTick(ctx, bus, 0.22, { pitch: 1520, bpFreq: 3200, decay: 0.03, gain: 0.36 });
+          },
+        },
+        {
+          id: "3C-2",
+          name: "Short 3-Reel Slot Spin",
+          desc: "Tight 6-tick slot spinner stopping in 0.35s",
+          durationMs: 380,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            slotSpin(ctx, bus, { count: 6, startStep: 0.034, slowFactor: 1.22, startPitch: 1150, pitchStep: 1.03, bpFreq: 2600, gain: 0.32 });
+          },
+        },
+        {
+          id: "3C-3",
+          name: "3-Clue Slot Whirl + Soft Pip",
+          desc: "Mini spinner into a subtle gentle single chime",
+          durationMs: 560,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            slotSpin(ctx, bus, { count: 5, startStep: 0.034, slowFactor: 1.22, startPitch: 1020, endDing: 880.0, bpFreq: 2500, gain: 0.3 });
+          },
+        },
+        {
+          id: "3C-4",
+          name: "3 Crisp Woodblock Clues",
+          desc: "Light rhythmic 1-2-3 wooden pops — friendly and crisp",
+          durationMs: 320,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.1, vol);
+            [523.25, 659.25, 783.99].forEach((f, i) =>
+              marimbaHit(ctx, bus, f, i * 0.095, 0.11, 0.32)
+            );
+          },
+        },
+        {
+          id: "3C-5",
+          name: "Pocket Watch 3-Tick Escape",
+          desc: "Delicate crisp brass gear 'tick-tick-tick' in 0.28s",
+          durationMs: 260,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.09, vol);
+            [0, 0.09, 0.18].forEach((t, i) =>
+              wheelTick(ctx, bus, t, { pitch: 1750 + i * 120, bpFreq: 3800, decay: 0.016, gain: 0.3 })
+            );
+          },
+        },
+        {
+          id: "3C-6",
+          name: "Safe-Dial Spin & Latch",
+          desc: "Quick 7-click steel dial turn stopping cleanly",
+          durationMs: 420,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            slotSpin(ctx, bus, { count: 7, startStep: 0.026, slowFactor: 1.23, startPitch: 1400, pitchStep: 0.98, bpFreq: 3400, gain: 0.3 });
+          },
+        },
+        {
+          id: "3C-7",
+          name: "3 Gentle Glass Waterdrops",
+          desc: "Minimal rising 3-pip soft studio pop (ultra-lightweight)",
+          durationMs: 460,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.12, vol);
+            [493.88, 587.33, 739.99].forEach((f, i) =>
+              bellChime(ctx, bus, f, i * 0.095, 0.24, 0.22, false)
+            );
+          },
+        },
+        {
+          id: "3C-8",
+          name: "Big-Wheel 3-Peg Roll",
+          desc: "Short leather-on-wood wheel click roll",
+          durationMs: 360,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            slotSpin(ctx, bus, { count: 5, startStep: 0.042, slowFactor: 1.24, startPitch: 780, pitchStep: 1.0, bpFreq: 1700, gain: 0.34 });
+          },
+        },
+        {
+          id: "3C-9",
+          name: "3 Rapid Envelope Unseals",
+          desc: "Three crisp quick card/envelope snaps",
+          durationMs: 240,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.08, vol);
+            [0, 0.08, 0.16].forEach((t, i) =>
+              wheelTick(ctx, bus, t, { pitch: 900 + i * 130, bpFreq: 2900, decay: 0.02, gain: 0.32 })
+            );
+          },
+        },
+        {
+          id: "3C-10",
+          name: "Light Music-Box Trio",
+          desc: "Small delicate wind-up chime 1-2-3 without heavy bass",
+          durationMs: 520,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.14, vol);
+            [783.99, 987.77, 1174.66].forEach((f, i) =>
+              bellChime(ctx, bus, f, i * 0.085, 0.32, 0.2, false)
+            );
+          },
+        },
+        {
+          id: "3C-11",
+          name: "3-Clue Spotlight Escalation",
+          desc: "Three deliberate mystery chimes stepping upward with rich hall tail (~0.88s)",
+          durationMs: 920,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            [587.33, 698.46, 880.0].forEach((f, i) =>
+              bellChime(ctx, bus, f, i * 0.15, i === 2 ? 0.62 : 0.3, 0.26, true)
+            );
+          },
+        },
+        {
+          id: "3C-12",
+          name: "Mystery Harp & Bell Triad",
+          desc: "Intriguing 3-step minor-9th harp plucks answered by a glowing top bell (~0.92s)",
+          durationMs: 950,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            [440.0, 523.25, 659.25].forEach((f, i) =>
+              harpPluck(ctx, bus, f, i * 0.12, 0.55, 0.24)
+            );
+            bellChime(ctx, bus, 987.77, 0.36, 0.58, 0.24, true);
+          },
+        },
+        {
+          id: "3C-13",
+          name: "Detective Timpani + 3 Chimes",
+          desc: "Soft low timpani pulse launching three investigative rising bells (~0.88s)",
+          durationMs: 900,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            timpani(ctx, bus, 110.0, 0.0, 0.45, 0.32);
+            [659.25, 783.99, 1046.5].forEach((f, i) =>
+              bellChime(ctx, bus, f, 0.08 + i * 0.12, 0.48, 0.24, true)
+            );
+          },
+        },
+        {
+          id: "3C-14",
+          name: "Glass-Bell 3-Step Vault Unlock",
+          desc: "Three crisp mechanical tumbler ticks each paired with an ascending crystal bell (~0.8s)",
+          durationMs: 820,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.22, vol);
+            [659.25, 830.61, 987.77].forEach((f, i) => {
+              const t = i * 0.14;
+              wheelTick(ctx, bus, t, { pitch: 1200 + i * 140, bpFreq: 3100, decay: 0.02, gain: 0.24 });
+              bellChime(ctx, bus, f, t + 0.015, 0.44, 0.24, true);
+            });
+          },
+        },
+      ],
     },
-    // TTL-2 — Detective Pizzicato Pluck Trio
-    format_two_truths_lie: {
-      durationMs: 880,
-      play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.24, volume);
-        harpPluck(ctx, bus, 392.0, 0.0, 0.3, 0.28);
-        harpPluck(ctx, bus, 466.16, 0.16, 0.3, 0.28);
-        harpPluck(ctx, bus, 554.37, 0.34, 0.5, 0.3);
-        bellChime(ctx, bus, 1108.73, 0.36, 0.45, 0.14, false);
-      },
+    {
+      key: "format_two_truths_lie",
+      title: "🎭 Two Truths & a Lie Cue",
+      short: "Two Truths & a Lie Selected",
+      sub: "Playful '2 honest beats + 1 mischievous twist' cues (~0.45s–1.1s) for Two Truths & a Lie",
+      defaultDurationMs: 850,
+      variants: [
+        {
+          id: "TTL-1",
+          name: "Sly Marimba 2+1 Twist",
+          desc: "Two steady honest wood taps followed by a sneaky half-step pitch-bent wink (~0.65s)",
+          durationMs: 680,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.18, vol);
+            marimbaHit(ctx, bus, 659.25, 0.0, 0.16, 0.34);
+            marimbaHit(ctx, bus, 659.25, 0.15, 0.16, 0.34);
+            const now = ctx.currentTime + 0.32;
+            malletClick(ctx, bus, 0.32, 1900, 0.11);
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(622.25, now);
+            osc.frequency.exponentialRampToValueAtTime(739.99, now + 0.11);
+            osc.frequency.exponentialRampToValueAtTime(698.46, now + 0.26);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.36, now + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+            osc.connect(g);
+            g.connect(bus);
+            osc.start(now);
+            osc.stop(now + 0.34);
+          },
+        },
+        {
+          id: "TTL-2",
+          name: "Detective Pizzicato Pluck Trio",
+          desc: "Classic whodunit tiptoe: two steady plucks + one quizzical raised-eyebrow tritone (~0.82s)",
+          durationMs: 880,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            harpPluck(ctx, bus, 392.0, 0.0, 0.3, 0.28);
+            harpPluck(ctx, bus, 466.16, 0.16, 0.3, 0.28);
+            harpPluck(ctx, bus, 554.37, 0.34, 0.5, 0.3);
+            bellChime(ctx, bus, 1108.73, 0.36, 0.45, 0.14, false);
+          },
+        },
+        {
+          id: "TTL-3",
+          name: "Studio Eyebrow-Raise Chime",
+          desc: "Two crisp innocent bells ('ding, ding…') answered by a playful upward slide ('…hmm?') (~0.85s)",
+          durationMs: 880,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            bellChime(ctx, bus, 783.99, 0.0, 0.3, 0.24, false);
+            bellChime(ctx, bus, 783.99, 0.16, 0.3, 0.24, false);
+            const now = ctx.currentTime + 0.34;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(739.99, now);
+            osc.frequency.exponentialRampToValueAtTime(932.33, now + 0.18);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.28, now + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+            osc.connect(g);
+            g.connect(bus);
+            osc.start(now);
+            osc.stop(now + 0.48);
+            bellChime(ctx, bus, 932.33, 0.44, 0.42, 0.18, true);
+          },
+        },
+        {
+          id: "TTL-4",
+          name: "Two Taps & a Cheeky Brass Wink",
+          desc: "Two crisp truth taps interrupted by a short, sly muted brass chord (~0.85s)",
+          durationMs: 820,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            marimbaHit(ctx, bus, 523.25, 0.0, 0.14, 0.32);
+            marimbaHit(ctx, bus, 659.25, 0.13, 0.14, 0.32);
+            brassEnsemble(ctx, bus, [311.13, 440.0, 587.33], 0.28, 0.46, 0.2, 1850);
+          },
+        },
+        {
+          id: "TTL-5",
+          name: "Poker-Face 3-Card Deal & Wink",
+          desc: "Three crisp card flips onto the felt ending in an intriguing shimmer chime (~0.75s)",
+          durationMs: 780,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.2, vol);
+            wheelTick(ctx, bus, 0.0, { pitch: 920, bpFreq: 2800, decay: 0.02, gain: 0.28 });
+            wheelTick(ctx, bus, 0.12, { pitch: 920, bpFreq: 2800, decay: 0.02, gain: 0.28 });
+            wheelTick(ctx, bus, 0.26, { pitch: 1240, bpFreq: 3400, decay: 0.024, gain: 0.34 });
+            bellChime(ctx, bus, 880.0, 0.27, 0.48, 0.22, true);
+            bellChime(ctx, bus, 830.61, 0.33, 0.42, 0.14, false);
+          },
+        },
+        {
+          id: "TTL-6",
+          name: "Game-Show Plot-Twist Marimba",
+          desc: "Bouncy syncopated 4-note phrase (C-G-F#-A) — cheeky, bright, and unmistakably playful (~0.75s)",
+          durationMs: 760,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.2, vol);
+            const seq = [
+              { f: 523.25, t: 0.0, d: 0.14 },
+              { f: 783.99, t: 0.12, d: 0.14 },
+              { f: 739.99, t: 0.26, d: 0.14 },
+              { f: 880.0, t: 0.4, d: 0.34 },
+            ];
+            seq.forEach((n) => marimbaHit(ctx, bus, n.f, n.t, n.d, 0.34));
+          },
+        },
+        {
+          id: "TTL-7",
+          name: "Velvet Whodunit Bell Triad",
+          desc: "Smooth noir-glamour minor-major 7th bell arpeggio with classy broadcast shimmer (~1.05s)",
+          durationMs: 1020,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.32, vol);
+            [440.0, 523.25, 659.25, 830.61].forEach((f, i) =>
+              bellChime(ctx, bus, f, i * 0.11, 0.62, 0.24, true)
+            );
+          },
+        },
+        {
+          id: "TTL-8",
+          name: "Cheeky Xylophone Question Mark",
+          desc: "Crisp rising-dipping-rising 4-tap contour landing on an open questioning note (~0.68s)",
+          durationMs: 700,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.16, vol);
+            [659.25, 783.99, 622.25, 932.33].forEach((f, i) =>
+              marimbaHit(ctx, bus, f, i * 0.11, i === 3 ? 0.32 : 0.14, 0.32)
+            );
+            bellChime(ctx, bus, 932.33, 0.33, 0.36, 0.16, false);
+          },
+        },
+        {
+          id: "TTL-9",
+          name: "Spotlight Harp & Sly Tubular Ping",
+          desc: "Two quick truthful harp sweeps followed by a mischievous bright bell ping (~0.92s)",
+          durationMs: 960,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            harpPluck(ctx, bus, 523.25, 0.0, 0.35, 0.24);
+            harpPluck(ctx, bus, 659.25, 0.08, 0.35, 0.24);
+            harpPluck(ctx, bus, 783.99, 0.18, 0.35, 0.24);
+            tubularBell(ctx, bus, 1108.73, 0.32, 0.62, 0.24);
+          },
+        },
+        {
+          id: "TTL-10",
+          name: "Minimalist 3-Pip 'Odd One Out'",
+          desc: "Clean, tight double wood-pip + one unmistakably shifted third chime (~0.48s)",
+          durationMs: 540,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.14, vol);
+            marimbaHit(ctx, bus, 783.99, 0.0, 0.1, 0.3);
+            marimbaHit(ctx, bus, 783.99, 0.11, 0.1, 0.3);
+            bellChime(ctx, bus, 1046.5, 0.24, 0.28, 0.24, false);
+            marimbaHit(ctx, bus, 622.25, 0.24, 0.16, 0.24);
+          },
+        },
+      ],
     },
-    // BLITZ-3 — Turbo 6-Beat Sprint & Lock
-    format_rapid_fire_blitz: {
-      durationMs: 920,
-      play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.2, volume);
-        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
-        scale.forEach((f, i) => {
-          marimbaHit(ctx, bus, f, i * 0.068, 0.11, 0.3);
-          wheelTick(ctx, bus, i * 0.068, { pitch: 1100 + i * 140, bpFreq: 3200, decay: 0.016, gain: 0.2 });
-        });
-        bellChime(ctx, bus, 1567.98, 0.42, 0.48, 0.3, true);
-        bellChime(ctx, bus, 1046.5, 0.42, 0.48, 0.24, false);
-      },
+    {
+      key: "format_rapid_fire_blitz",
+      title: "⚡ Rapid-Fire Blitz Cue",
+      short: "Rapid-Fire Blitz Selected",
+      sub: "High-voltage, fast-paced adrenaline stingers (~0.65s–1.25s) to kick off the 6-question clock",
+      defaultDurationMs: 950,
+      variants: [
+        {
+          id: "BLITZ-1",
+          name: "Lightning Brass Staccato Surge",
+          desc: "Three rapid rising brass punches slamming into a bright bell + timpani peak (~1.05s)",
+          durationMs: 1080,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            const hits = [
+              { t: 0.0, f: 523.25, d: 0.12 },
+              { t: 0.14, f: 659.25, d: 0.12 },
+              { t: 0.28, f: 783.99, d: 0.12 },
+              { t: 0.44, f: 1046.5, d: 0.55 },
+            ];
+            hits.forEach((h, i) => {
+              brassEnsemble(ctx, bus, [h.f * 0.5, h.f * 0.75, h.f], h.t, h.d, i === 3 ? 0.26 : 0.2, 2800);
+              bellChime(ctx, bus, h.f, h.t, h.d + 0.18, i === 3 ? 0.32 : 0.2, i === 3);
+            });
+            timpani(ctx, bus, 130.81, 0.44, 0.55, 0.46);
+          },
+        },
+        {
+          id: "BLITZ-2",
+          name: "3-2-1-GO! Broadcast Countdown",
+          desc: "Three crisp racing-start pips snapping into a triumphant high-octane GO! chime (~1.0s)",
+          durationMs: 1060,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            [587.33, 659.25, 783.99].forEach((f, i) => {
+              bellChime(ctx, bus, f, i * 0.16, 0.18, 0.26, false);
+              wheelTick(ctx, bus, i * 0.16, { pitch: 1200 + i * 150, bpFreq: 3000, decay: 0.018, gain: 0.22 });
+            });
+            bellChime(ctx, bus, 1174.66, 0.5, 0.55, 0.36, true);
+            brassEnsemble(ctx, bus, [587.33, 880.0, 1174.66], 0.5, 0.38, 0.2, 2900);
+            timpani(ctx, bus, 146.83, 0.5, 0.42, 0.38);
+          },
+        },
+        {
+          id: "BLITZ-3",
+          name: "Turbo 6-Beat Sprint & Lock",
+          desc: "Six razor-sharp rising pulses (mirroring 6 Blitz prompts!) crashing into a bright bell (~0.85s)",
+          durationMs: 920,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.2, vol);
+            const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+            scale.forEach((f, i) => {
+              marimbaHit(ctx, bus, f, i * 0.068, 0.11, 0.3);
+              wheelTick(ctx, bus, i * 0.068, { pitch: 1100 + i * 140, bpFreq: 3200, decay: 0.016, gain: 0.2 });
+            });
+            bellChime(ctx, bus, 1567.98, 0.42, 0.48, 0.3, true);
+            bellChime(ctx, bus, 1046.5, 0.42, 0.48, 0.24, false);
+          },
+        },
+        {
+          id: "BLITZ-4",
+          name: "Cymbal Rush & Lightning Impact",
+          desc: "Fast cymbal swell rushing straight into a punchy brass + tubular bell thunderstrike (~0.98s)",
+          durationMs: 1020,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            cymbalSwell(ctx, bus, 0.0, 0.38, 0.28);
+            timpani(ctx, bus, 110.0, 0.36, 0.6, 0.5);
+            brassEnsemble(ctx, bus, [293.66, 440.0, 587.33, 880.0], 0.36, 0.56, 0.25, 3000);
+            tubularBell(ctx, bus, 1174.66, 0.37, 0.65, 0.3);
+          },
+        },
+        {
+          id: "BLITZ-5",
+          name: "Stopwatch Turbo Spin + Bell Stab",
+          desc: "Rapid mechanical stopwatch whirl snapping into a crisp double-chime launch (~0.78s)",
+          durationMs: 880,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.18, vol);
+            slotSpin(ctx, bus, { count: 8, startStep: 0.024, slowFactor: 1.12, startPitch: 1200, pitchStep: 1.05, bpFreq: 3400, gain: 0.28 });
+            bellChime(ctx, bus, 987.77, 0.34, 0.26, 0.26, false);
+            bellChime(ctx, bus, 1318.51, 0.43, 0.44, 0.32, true);
+          },
+        },
+        {
+          id: "BLITZ-6",
+          name: "Prime-Time Speed-Round Fanfare",
+          desc: "Compact heroic 4-note brass+bell bumper — half the length of Closest Guess, double the urgency (~1.15s)",
+          durationMs: 1200,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            const hits = [
+              { t: 0.0, f: 523.25, d: 0.15 },
+              { t: 0.17, f: 783.99, d: 0.15 },
+              { t: 0.34, f: 880.0, d: 0.15 },
+              { t: 0.52, f: 1046.5, d: 0.62 },
+            ];
+            hits.forEach((h, i) => {
+              bellChime(ctx, bus, h.f, h.t, h.d + 0.2, 0.26, i === 3);
+              brassEnsemble(ctx, bus, [h.f * 0.5, h.f * 0.75, h.f], h.t, h.d, i === 3 ? 0.26 : 0.19, 2750);
+            });
+            timpani(ctx, bus, 130.81, 0.0, 0.24, 0.34);
+            timpani(ctx, bus, 130.81, 0.52, 0.55, 0.48);
+          },
+        },
+        {
+          id: "BLITZ-7",
+          name: "Electric Harp Lightning Zip",
+          desc: "Blazing 8-note upward harp streak with cymbal shimmer and bright tubular peak (~0.92s)",
+          durationMs: 960,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            [440, 523.25, 659.25, 783.99, 880, 1046.5, 1318.51, 1760].forEach((f, i) =>
+              harpPluck(ctx, bus, f, i * 0.038, 0.45, 0.24)
+            );
+            cymbalSwell(ctx, bus, 0.08, 0.32, 0.18);
+            tubularBell(ctx, bus, 1318.51, 0.32, 0.62, 0.28);
+          },
+        },
+        {
+          id: "BLITZ-8",
+          name: "Double-Time Timpani & Brass Charge",
+          desc: "Driving low double-kick timpani launching a sharp major-triad broadcast hit (~0.92s)",
+          durationMs: 940,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            timpani(ctx, bus, 98.0, 0.0, 0.22, 0.42);
+            timpani(ctx, bus, 130.81, 0.16, 0.22, 0.45);
+            timpani(ctx, bus, 146.83, 0.32, 0.55, 0.52);
+            brassEnsemble(ctx, bus, [293.66, 440.0, 587.33, 739.99], 0.32, 0.52, 0.26, 2900);
+            bellChime(ctx, bus, 1174.66, 0.32, 0.6, 0.28, true);
+          },
+        },
+        {
+          id: "BLITZ-9",
+          name: "Arcade Power-Up Chime Burst",
+          desc: "Hyper-clean 5-note rising crystal-bell run with crisp woodblock accent — lively, zero brass (~0.72s)",
+          durationMs: 760,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.22, vol);
+            [659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+              bellChime(ctx, bus, f, i * 0.065, i === 4 ? 0.46 : 0.16, i === 4 ? 0.32 : 0.22, i === 4);
+              marimbaHit(ctx, bus, f * 0.5, i * 0.065, 0.08, 0.22);
+            });
+          },
+        },
+        {
+          id: "BLITZ-10",
+          name: "Crisp Studio Alert: Pip-Pip-DING!",
+          desc: "Tight high-energy triple studio chime (G-G-D!) — punches through without drama (~0.68s)",
+          durationMs: 720,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.22, vol);
+            bellChime(ctx, bus, 880.0, 0.0, 0.16, 0.26, false);
+            bellChime(ctx, bus, 880.0, 0.11, 0.16, 0.28, false);
+            bellChime(ctx, bus, 1318.51, 0.24, 0.46, 0.34, true);
+            timpani(ctx, bus, 164.81, 0.24, 0.32, 0.32);
+          },
+        },
+      ],
     },
-    // Subtle secondary beat ticks for Category & Difficulty lock-in
+  ];
+
+  // Auxiliary studio accents (not user-configurable categories)
+  const AUX_RECIPES = {
     badge_category: {
       durationMs: 130,
       play(ctx, volume = 0.6) {
@@ -363,15 +1799,68 @@
     },
   };
 
+  const CATEGORY_MAP = new Map();
+  CATEGORIES.forEach((cat) => {
+    const variantMap = new Map();
+    cat.variants.forEach((v) => variantMap.set(v.id, v));
+    CATEGORY_MAP.set(cat.key, { cat, variantMap });
+  });
+
+  const activePicks = { ...DEFAULT_PICKS };
+
+  function resolveVariant(catKey, variantId) {
+    const entry = CATEGORY_MAP.get(catKey);
+    if (!entry) return null;
+    const requested = variantId ? entry.variantMap.get(variantId) : null;
+    if (requested) return { variant: requested, cat: entry.cat };
+    const fallbackId = DEFAULT_PICKS[catKey];
+    const fallback = (fallbackId && entry.variantMap.get(fallbackId)) || entry.cat.variants[0];
+    return fallback ? { variant: fallback, cat: entry.cat } : null;
+  }
+
   window.TriviaStudioSfx = {
+    getCategories() {
+      return CATEGORIES;
+    },
+    getDefaults() {
+      return { ...DEFAULT_PICKS };
+    },
+    getPicks() {
+      return { ...activePicks };
+    },
+    setPicks(picks) {
+      if (picks && typeof picks === "object") {
+        Object.keys(DEFAULT_PICKS).forEach((catKey) => {
+          const id = picks[catKey];
+          const entry = CATEGORY_MAP.get(catKey);
+          if (typeof id === "string" && entry && entry.variantMap.has(id.trim())) {
+            activePicks[catKey] = id.trim();
+          }
+        });
+      }
+      return { ...activePicks };
+    },
     has(name) {
-      return Object.prototype.hasOwnProperty.call(RECIPES, name);
+      return Object.prototype.hasOwnProperty.call(AUX_RECIPES, name) || CATEGORY_MAP.has(name);
     },
     play(ctx, name, volume = 0.95) {
-      const recipe = RECIPES[name];
-      if (!recipe || !ctx) return 0;
-      recipe.play(ctx, volume);
-      return recipe.durationMs;
+      if (!ctx) return 0;
+      const aux = AUX_RECIPES[name];
+      if (aux) {
+        aux.play(ctx, volume);
+        return aux.durationMs;
+      }
+      const resolved = resolveVariant(name, activePicks[name]);
+      if (!resolved) return 0;
+      resolved.variant.play(ctx, volume);
+      return resolved.variant.durationMs || resolved.cat.defaultDurationMs || 600;
+    },
+    playVariant(ctx, catKey, variantId, volume = 0.95) {
+      if (!ctx) return 0;
+      const resolved = resolveVariant(catKey, variantId);
+      if (!resolved) return 0;
+      resolved.variant.play(ctx, volume);
+      return resolved.variant.durationMs || resolved.cat.defaultDurationMs || 600;
     },
   };
 })();

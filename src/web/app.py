@@ -49,6 +49,7 @@ class ConfigUpdateRequest(BaseModel):
     host_personality: Optional[str] = None
     enable_team_icons: Optional[bool] = None
     zero_token_mode: Optional[bool] = None
+    sfx_picks: Optional[dict[str, str]] = None
     GEMINI_API_KEY: Optional[str] = None
     MISTRAL_API_KEY: Optional[str] = None
 
