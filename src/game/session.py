@@ -173,7 +173,7 @@ class GameSession:
         if self.format_mode != "mixed" or "closest_guess" not in self.allowed_formats:
             return 0
         total_turns = max(1, self.num_rounds * max(1, len(self.teams)))
-        if self.allowed_formats == ["closest_guess"]:
+        if self._has_custom_formats():
             return total_turns + 4
         # Keep Head-to-Head around ~12-15% of regular turns (at least 1 in mixed mode)
         return max(1, int(total_turns * 0.15 + 0.3))
@@ -182,7 +182,7 @@ class GameSession:
         if self.format_mode != "mixed" or "rapid_fire_blitz" not in self.allowed_formats:
             return 0
         total_turns = max(1, self.num_rounds * max(1, len(self.teams)))
-        if self.allowed_formats == ["rapid_fire_blitz"]:
+        if self._has_custom_formats():
             return total_turns + 4
         return max(1, int(total_turns * 0.15 + 0.3))
 
@@ -192,23 +192,27 @@ class GameSession:
         *,
         is_final: bool = False,
     ) -> list[TriviaQuestion]:
+        allowed_set = set(self.allowed_formats)
+        eligible_questions = [
+            q for q in questions if is_final or q.question_type in allowed_set
+        ]
         max_cg = 0 if is_final else self._max_closest_guess_count()
         current_cg = sum(
             1 for rq in self.regular_questions if rq.question_type == "closest_guess"
         )
-        has_non_cg_option = any(q.question_type != "closest_guess" for q in questions) or bool(
-            self.regular_questions
-        )
+        has_non_cg_option = any(
+            q.question_type != "closest_guess" for q in eligible_questions
+        ) or bool(self.regular_questions)
         max_blitz = 0 if is_final else self._max_blitz_count()
         current_blitz = sum(
             1 for rq in self.regular_questions if rq.question_type == "rapid_fire_blitz"
         )
         has_non_blitz_option = any(
-            q.question_type != "rapid_fire_blitz" for q in questions
+            q.question_type != "rapid_fire_blitz" for q in eligible_questions
         ) or bool(self.regular_questions)
 
         accepted: list[TriviaQuestion] = []
-        for q in questions:
+        for q in eligible_questions:
             if not is_final and q.question_type == "closest_guess":
                 if current_cg >= max_cg and has_non_cg_option:
                     continue
@@ -297,6 +301,8 @@ class GameSession:
 
     def _ensure_format_in_active_window(self, q_type: str, start_idx: int) -> None:
         """Promote a specialty format out of the skip-spare tail if none is in the active game turns."""
+        if q_type not in self.allowed_formats:
+            return
         total_turns = self.num_rounds * max(1, len(self.teams))
         n = len(self.regular_questions)
         if total_turns <= 1 or n <= total_turns:
@@ -328,6 +334,19 @@ class GameSession:
                 ),
                 None,
             )
+        if swap_idx is None:
+            active_counts: dict[str, int] = {}
+            for q in self.regular_questions[:total_turns]:
+                active_counts[q.question_type] = active_counts.get(q.question_type, 0) + 1
+            swap_idx = next(
+                (
+                    i
+                    for i in range(total_turns - 1, min_slot - 1, -1)
+                    if self.regular_questions[i].question_type != q_type
+                    and active_counts.get(self.regular_questions[i].question_type, 0) >= 2
+                ),
+                None,
+            )
         if swap_idx is not None:
             self.regular_questions[swap_idx], self.regular_questions[spare_idx] = (
                 self.regular_questions[spare_idx],
@@ -336,10 +355,15 @@ class GameSession:
 
     def _space_unplayed_closest_guess(self, start_idx: int) -> None:
         """Ensure unplayed Head-to-Head, Blitz, and TTL turns appear in active turns and stay spaced."""
-        self._ensure_format_in_active_window("two_truths_lie", start_idx)
-        self._ensure_format_in_active_window("rapid_fire_blitz", start_idx)
-        self._space_unplayed_type("closest_guess", start_idx)
-        self._space_unplayed_type("rapid_fire_blitz", start_idx)
+        if "two_truths_lie" in self.allowed_formats:
+            self._ensure_format_in_active_window("two_truths_lie", start_idx)
+        if "rapid_fire_blitz" in self.allowed_formats:
+            self._ensure_format_in_active_window("rapid_fire_blitz", start_idx)
+        if "closest_guess" in self.allowed_formats:
+            self._ensure_format_in_active_window("closest_guess", start_idx)
+            self._space_unplayed_type("closest_guess", start_idx)
+        if "rapid_fire_blitz" in self.allowed_formats:
+            self._space_unplayed_type("rapid_fire_blitz", start_idx)
 
     def _record_displayed_question(self, q: Optional[TriviaQuestion]) -> None:
         if not q or q.source == "default" or q.id in self._recorded_question_ids:

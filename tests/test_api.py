@@ -440,3 +440,44 @@ def test_rapid_fire_blitz_api_endpoints(tmp_path: Path):
         scored = client.post("/api/game/score", json={"correct": True, "blitz_hits": 3}).json()
         assert scored["feedback"]["points_delta"] == 15
         assert scored["state"]["teams"][0]["score"] == 15
+
+
+def test_custom_allowed_formats_end_to_end_offline_and_zero_token(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        cfg_res = client.post("/api/config", json={"zero_token_mode": True})
+        assert cfg_res.status_code == 200
+        assert cfg_res.json()["settings"]["zero_token_mode"] is True
+
+        allowed = ["two_truths_lie", "rapid_fire_blitz"]
+        start_res = client.post(
+            "/api/game/start",
+            json={
+                "num_rounds": 3,
+                "team_names": ["Red", "Blue"],
+                "categories": ["Science", "History", "Movies"],
+                "difficulties": ["Medium"],
+                "format_mode": "mixed",
+                "allowed_formats": allowed,
+                "timer_seconds": 30,
+                "use_default_bank": True,
+            },
+        )
+        assert start_res.status_code == 200
+        st = start_res.json()
+        assert st["phase"] == "playing"
+        assert st["allowed_formats"] == allowed
+
+        seen_types: list[str] = []
+        for _ in range(6):
+            q = st["question"]
+            assert q is not None
+            assert q["question_type"] in set(allowed)
+            seen_types.append(q["question_type"])
+            rev = client.post("/api/game/reveal", json={})
+            assert rev.status_code == 200
+            sc = client.post("/api/game/score", json={"correct": True})
+            assert sc.status_code == 200
+            st = sc.json()["state"]
+
+        assert len(seen_types) == 6
+        assert st["phase"] == "final_wagers"

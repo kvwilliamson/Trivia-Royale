@@ -46,6 +46,21 @@ class FakeGenerator:
             )
             return [q], self.last_meta
 
+        if format_mode == "classic":
+            return [
+                TriviaQuestion(
+                    question_type="standard",
+                    category="History",
+                    difficulty="Medium",
+                    question=f"Classic Question {i + 1}?",
+                    answer=f"Classic Answer {i + 1}",
+                    source="gemini",
+                    model_used="gemini-4-hydrogen",
+                    grounded=True,
+                )
+                for i in range(count)
+            ], self.last_meta
+
         items = [
             TriviaQuestion(
                 question_type="three_clue",
@@ -577,5 +592,168 @@ def test_rapid_fire_blitz_spoiler_protection_step_scoring_and_undo(tmp_path: Pat
         assert undone["revealed"] is True
         assert undone["teams"][0]["score"] == 0
         assert undone["question"]["blitz"]["hits"] == 2
+
+    asyncio.run(scenario())
+
+
+def test_custom_subset_two_truths_and_blitz_not_throttled(tmp_path: Path):
+    class CustomTtlBlitzGenerator:
+        def __init__(self):
+            self.last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+            self.seq = 0
+            self.calls = []
+
+        async def generate_batch(self, *, count, is_final=False, **kwargs):
+            self.calls.append((count, is_final, kwargs.get("allowed_formats")))
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="History",
+                        difficulty="Medium",
+                        question="Final Q?",
+                        answer="Final A",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            out = []
+            # Inject a leaked standard question first to verify defense-in-depth rejection
+            self.seq += 1
+            out.append(
+                TriviaQuestion(
+                    question_type="standard",
+                    category="History",
+                    difficulty="Medium",
+                    question=f"Leaked standard #{self.seq}?",
+                    answer=f"Leaked answer {self.seq}",
+                )
+            )
+            for idx in range(count):
+                self.seq += 1
+                n = self.seq
+                if idx % 2 == 0:
+                    out.append(
+                        TriviaQuestion(
+                            question_type="two_truths_lie",
+                            category="Science",
+                            difficulty="Medium",
+                            question=f"Spot the lie #{n}:",
+                            choices=[f"Truth A {n}", f"Truth B {n}", f"Lie C {n}"],
+                            answer=f"Lie C {n}",
+                        )
+                    )
+                else:
+                    out.append(
+                        TriviaQuestion(
+                            question_type="rapid_fire_blitz",
+                            category="Science",
+                            difficulty="Medium",
+                            question=f"Lightning Round #{n}!",
+                            clues=[f"P1 {n}?", f"P2 {n}?", f"P3 {n}?", f"P4 {n}?"],
+                            choices=[f"A1 {n}", f"A2 {n}", f"A3 {n}", f"A4 {n}"],
+                            answer=f"A1 {n} • A2 {n} • A3 {n} • A4 {n}",
+                        )
+                    )
+            return out, self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_ttl_blitz.json")
+        gen = CustomTtlBlitzGenerator()
+        session = GameSession(gen, hist)  # type: ignore[arg-type]
+        await session.start(
+            num_rounds=5,
+            team_names=["Team A", "Team B"],
+            categories=["Science", "History"],
+            difficulties=["Medium"],
+            format_mode="mixed",
+            allowed_formats=["two_truths_lie", "rapid_fire_blitz"],
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        active = session.regular_questions[:10]
+        assert len(active) == 10
+        types = [q.question_type for q in active]
+        assert set(types) == {"two_truths_lie", "rapid_fire_blitz"}
+        assert types.count("rapid_fire_blitz") > 1
+        assert all(
+            allowed == ["two_truths_lie", "rapid_fire_blitz"]
+            for _, is_fin, allowed in gen.calls
+            if not is_fin
+        )
+
+    asyncio.run(scenario())
+
+
+def test_custom_subset_blitz_and_closest_guess_no_starvation_and_standard_final(tmp_path: Path):
+    class BlitzClosestGenerator:
+        def __init__(self):
+            self.last_meta = {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False}
+            self.seq = 0
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="Geography",
+                        difficulty="Hard",
+                        question="Final Standard Q?",
+                        answer="Final Standard A",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            out = []
+            for idx in range(count):
+                self.seq += 1
+                n = self.seq
+                if idx % 2 == 0:
+                    out.append(
+                        TriviaQuestion(
+                            question_type="rapid_fire_blitz",
+                            category="Geography",
+                            difficulty="Medium",
+                            question=f"Blitz Round #{n}!",
+                            clues=[f"Q1 {n}?", f"Q2 {n}?", f"Q3 {n}?", f"Q4 {n}?"],
+                            choices=[f"A1 {n}", f"A2 {n}", f"A3 {n}", f"A4 {n}"],
+                            answer=f"A1 {n} • A2 {n} • A3 {n} • A4 {n}",
+                        )
+                    )
+                else:
+                    out.append(
+                        TriviaQuestion(
+                            question_type="closest_guess",
+                            category="Geography",
+                            difficulty="Medium",
+                            question=f"How tall is peak #{n} in feet?",
+                            answer=f"{10000 + n * 100} feet",
+                            numeric_answer=float(10000 + n * 100),
+                            unit="feet",
+                        )
+                    )
+            return out, self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_blitz_cg.json")
+        session = GameSession(BlitzClosestGenerator(), hist)  # type: ignore[arg-type]
+        await session.start(
+            num_rounds=5,
+            team_names=["Team A", "Team B"],
+            categories=["Geography"],
+            difficulties=["Medium"],
+            format_mode="mixed",
+            allowed_formats=["rapid_fire_blitz", "closest_guess"],
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        active = session.regular_questions[:10]
+        assert len(active) == 10
+        types = [q.question_type for q in active]
+        assert set(types) == {"rapid_fire_blitz", "closest_guess"}
+        assert types.count("rapid_fire_blitz") > 1
+        assert types.count("closest_guess") > 1
+        assert session.final_question is not None
+        assert session.final_question.question_type == "standard"
 
     asyncio.run(scenario())

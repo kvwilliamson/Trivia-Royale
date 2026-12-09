@@ -200,6 +200,7 @@ class QuestionGenerator:
                     errors.append("Gemini API key not configured.")
                     continue
                 try:
+                    only_disallowed_formats = False
                     for attempt in range(2):
                         avoid_combined = self._build_avoid_list(
                             session_avoid_items, categories, extra_rejected
@@ -228,10 +229,16 @@ class QuestionGenerator:
                             meta["errors"] = errors
                             self.last_meta = meta
                             return deduped, meta
+                        only_disallowed_formats = bool(raw_qs) and not filtered_qs
                         if not raw_qs or attempt == 1:
                             break
                         extra_rejected.extend(_format_rejected_avoid(q) for q in raw_qs)
-                    errors.append("Gemini returned only duplicate questions.")
+                    if only_disallowed_formats:
+                        errors.append(
+                            f"Gemini returned only disallowed formats (allowed_formats: {', '.join(enabled_formats)})."
+                        )
+                    else:
+                        errors.append("Gemini returned only duplicate questions.")
                 except Exception as exc:
                     msg = f"Gemini ({settings.gemini_model}) failed: {exc}"
                     logger.warning(msg)
@@ -243,6 +250,7 @@ class QuestionGenerator:
                     errors.append("Mistral API key not configured.")
                     continue
                 try:
+                    only_disallowed_formats = False
                     for attempt in range(2):
                         avoid_combined = self._build_avoid_list(
                             session_avoid_items, categories, extra_rejected
@@ -270,10 +278,16 @@ class QuestionGenerator:
                             meta["errors"] = errors
                             self.last_meta = meta
                             return deduped, meta
+                        only_disallowed_formats = bool(raw_qs) and not filtered_qs
                         if not raw_qs or attempt == 1:
                             break
                         extra_rejected.extend(_format_rejected_avoid(q) for q in raw_qs)
-                    errors.append("Mistral returned only duplicate questions.")
+                    if only_disallowed_formats:
+                        errors.append(
+                            f"Mistral returned only disallowed formats (allowed_formats: {', '.join(enabled_formats)})."
+                        )
+                    else:
+                        errors.append("Mistral returned only duplicate questions.")
                 except Exception as exc:
                     msg = f"Mistral ({settings.mistral_model}) failed: {exc}"
                     logger.warning(msg)

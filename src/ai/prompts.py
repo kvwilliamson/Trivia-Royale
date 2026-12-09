@@ -147,18 +147,18 @@ def build_generation_prompt(
             "three_clue": "`three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).",
             "two_truths_lie": (
                 f"`two_truths_lie` ({ttl_note}): 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
-                if len(enabled_formats) > 1
+                if is_all_six
                 else "`two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
             ),
             "rapid_fire_blitz": (
                 f"`rapid_fire_blitz` ({blitz_note}): a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme."
-                if len(enabled_formats) > 1
+                if is_all_six
                 else "`rapid_fire_blitz`: a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme."
             ),
             "closest_guess": (
                 f"`closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
                 "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
-                if len(enabled_formats) > 1
+                if is_all_six
                 else "`closest_guess`: a fun numerical estimation question (year, height, population, distance, percentage, count). "
                 "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
             ),

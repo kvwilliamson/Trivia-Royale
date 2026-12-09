@@ -248,3 +248,119 @@ def test_generate_warmup_tidbit_live_and_offline_fallback(tmp_path: Path, monkey
     assert fallback["source"] == "default"
     assert fallback["question"]
     assert fallback["answer"]
+
+
+def test_build_generation_prompt_custom_subset_small_batch_no_contradictions():
+    _, user_prompt = build_generation_prompt(
+        categories=["Science", "History"],
+        difficulties=["Medium"],
+        count=3,
+        format_mode="mixed",
+        allowed_formats=["two_truths_lie", "rapid_fire_blitz"],
+        avoid_items=[],
+        is_final=False,
+        use_search_grounding=False,
+    )
+    assert "STRICT FORMAT RULE" in user_prompt
+    assert "`two_truths_lie`" in user_prompt
+    assert "`rapid_fire_blitz`" in user_prompt
+    assert "do NOT include" not in user_prompt
+    assert "EXACTLY 1" not in user_prompt
+    for excluded in ("`standard`", "`multiple_choice`", "`three_clue`", "`closest_guess`"):
+        assert excluded not in user_prompt
+
+
+def test_generator_filters_disallowed_formats_and_reports_format_error(tmp_path: Path, monkeypatch):
+    from src.ai.schemas import TriviaQuestion
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=g-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "cfg.json")
+    hist = QuestionHistory(history_file=tmp_path / "hist.json")
+    gen = QuestionGenerator(cfg, hist)
+
+    captured_prompts: list[str] = []
+
+    def fake_gemini_mixed(**kwargs):
+        captured_prompts.append(kwargs["user_prompt"])
+        return [
+            TriviaQuestion(
+                question_type="standard",
+                category="Science",
+                difficulty="Medium",
+                question="Disallowed standard question?",
+                answer="Nope",
+                source="gemini",
+            ),
+            TriviaQuestion(
+                question_type="two_truths_lie",
+                category="Science",
+                difficulty="Medium",
+                question="Spot the lie:",
+                choices=["Fact 1", "Fact 2", "Fake 3"],
+                answer="Fake 3",
+                source="gemini",
+            ),
+            TriviaQuestion(
+                question_type="rapid_fire_blitz",
+                category="Science",
+                difficulty="Medium",
+                question="Lightning Round: Elements!",
+                clues=["Q1?", "Q2?", "Q3?", "Q4?"],
+                choices=["A1", "A2", "A3", "A4"],
+                answer="A1 • A2 • A3 • A4",
+                source="gemini",
+            ),
+        ], {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False, "grounding_queries": []}
+
+    monkeypatch.setattr("src.ai.generator.generate_gemini_batch", fake_gemini_mixed)
+
+    qs, meta = asyncio.run(
+        gen.generate_batch(
+            categories=["Science"],
+            difficulties=["Medium"],
+            count=3,
+            format_mode="mixed",
+            allowed_formats=["two_truths_lie", "rapid_fire_blitz"],
+        )
+    )
+    assert meta["provider"] == "gemini"
+    assert [q.question_type for q in qs] == ["two_truths_lie", "rapid_fire_blitz"]
+    assert captured_prompts
+    assert "`two_truths_lie`" in captured_prompts[0]
+    assert "`rapid_fire_blitz`" in captured_prompts[0]
+    assert "`standard`" not in captured_prompts[0]
+
+    # When Gemini returns ONLY disallowed formats, generator reports disallowed allowed_formats
+    # (not "duplicate") and falls back to offline bank with ONLY allowed formats.
+    def fake_gemini_only_disallowed(**kwargs):
+        return [
+            TriviaQuestion(
+                question_type="standard",
+                category="Science",
+                difficulty="Medium",
+                question="Only standard question?",
+                answer="Standard",
+                source="gemini",
+            )
+        ], {"provider": "gemini", "model_used": "gemini-4-hydrogen", "grounded": False, "grounding_queries": []}
+
+    monkeypatch.setattr("src.ai.generator.generate_gemini_batch", fake_gemini_only_disallowed)
+
+    fallback_qs, fallback_meta = asyncio.run(
+        gen.generate_batch(
+            categories=["Science"],
+            difficulties=["Medium"],
+            count=4,
+            format_mode="mixed",
+            allowed_formats=["two_truths_lie", "rapid_fire_blitz"],
+        )
+    )
+    assert fallback_meta["provider"] == "default"
+    assert len(fallback_qs) == 4
+    assert all(q.question_type in {"two_truths_lie", "rapid_fire_blitz"} for q in fallback_qs)
+    assert any(
+        "disallowed" in err.lower() and "allowed_formats" in err
+        for err in fallback_meta["errors"]
+    )
+    assert not any("duplicate" in err.lower() for err in fallback_meta["errors"])
