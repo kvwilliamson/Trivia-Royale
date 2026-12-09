@@ -4588,7 +4588,6 @@
     }
     if (gs.revealed) {
       clearBadgeStagger();
-    }
 
   const DIFFICULTY_POINTS = { Easy: 10, Medium: 15, Hard: 20 };
 
