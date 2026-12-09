@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from pathlib import Path
 
 from src.ai.fallback_bank import DIFFICULTY_FILES, load_fallback_questions
 from src.ai.schemas import LLMQuestionItem, normalize_question

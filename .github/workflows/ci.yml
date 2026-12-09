@@ -12,43 +12,24 @@ jobs:
 
     steps:
     - name: Check out repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
 
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
-        python-version: 3.11
-
-    - name: Install tkinter
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y python3-tk
-        python -c "import tkinter; print(tkinter)"  # Verify tkinter installation
+        python-version: "3.11"
+        cache: pip
 
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        # Remove tkinter from requirements before installing
-        grep -v "^tkinter" requirements.txt > requirements_filtered.txt
-        pip install -r requirements_filtered.txt
-        pip install flake8 black pytest
+        pip install -r requirements.txt
 
     - name: Run linting
       run: |
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        black . --check || echo "Formatting issues detected. Run 'black .' locally to fix them."
-        
-    - name: Check for tests directory
-      id: check_tests
-      run: |
-        if [ -d "tests" ]; then
-          echo "tests_exist=true" >> $GITHUB_OUTPUT
-        else
-          echo "tests_exist=false" >> $GITHUB_OUTPUT
-          echo "No tests directory found. Skipping tests."
-        fi
-        
+        python -m flake8 src tests scripts TriviaRoyale.py --count --select=E9,F63,F7,F82 --show-source --statistics
+        python -m black src tests scripts TriviaRoyale.py --check || echo "Formatting issues detected. Run 'black .' locally to fix them."
+
     - name: Run tests
-      if: steps.check_tests.outputs.tests_exist == 'true'
       run: |
-        pytest tests/
+        python -m pytest -q
