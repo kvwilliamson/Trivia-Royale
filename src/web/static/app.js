@@ -7511,6 +7511,12 @@
       const fresh = await apiJson("/api/config");
       if (state.config) {
         state.config.history_count = fresh.history_count;
+        if (fresh.settings?.sfx_picks) {
+          state.config.settings.sfx_picks = fresh.settings.sfx_picks;
+        }
+      }
+      if (window.TriviaStudioSfx?.setPicks && fresh.settings?.sfx_picks) {
+        window.TriviaStudioSfx.setPicks(fresh.settings.sfx_picks);
       }
       if ($("cfg-history-count")) {
         $("cfg-history-count").textContent = String(fresh.history_count || 0);
@@ -8593,6 +8599,9 @@
       ]);
       state.config = cfg;
       state.categoriesData = cats;
+      if (window.TriviaStudioSfx?.setPicks && cfg.settings?.sfx_picks) {
+        window.TriviaStudioSfx.setPicks(cfg.settings.sfx_picks);
+      }
 
       const voiceAlias = { "Kokoro-82M": "uncle-buck", "Piper": "piper", "edge-tts": "princess" };
       const rawVoice = cfg.settings.tts_engine || "gemini-kore";
@@ -8614,6 +8623,27 @@
     } catch (err) {
       showToast(`Startup warning: ${err.message}`);
     }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "trivia_royale_sfx_picks" && e.newValue && window.TriviaStudioSfx?.setPicks) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          window.TriviaStudioSfx.setPicks(parsed);
+          if (state.config?.settings) state.config.settings.sfx_picks = parsed;
+        } catch (_) {}
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (!window.TriviaStudioSfx?.setPicks) return;
+      apiJson("/api/config")
+        .then((fresh) => {
+          if (fresh?.settings?.sfx_picks) {
+            window.TriviaStudioSfx.setPicks(fresh.settings.sfx_picks);
+            if (state.config?.settings) state.config.settings.sfx_picks = fresh.settings.sfx_picks;
+          }
+        })
+        .catch(() => {});
+    });
 
     startIntroSequence();
   }

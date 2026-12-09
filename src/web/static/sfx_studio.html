@@ -309,6 +309,7 @@
     </main>
   </div>
 
+  <script src="/static/sfx_studio_engine.js"></script>
   <script>
     const Ctx = window.AudioContext || window.webkitAudioContext;
     let actx = null;
@@ -1950,29 +1951,45 @@
       },
     ];
 
-    const CURRENT_IN_GAME_IDS = new Set([
-      "H2H-17",
-      "RIGHT-1",
-      "WRONG-10",
-      "STD-14",
-      "MC-6",
-      "3C-4",
-      "TTL-2",
-      "BLITZ-3",
-    ]);
+    const studioEngine = window.TriviaStudioSfx;
+    const STUDIO_CATS = studioEngine?.getCategories ? studioEngine.getCategories() : CATEGORIES;
+    const STUDIO_DEFAULTS = studioEngine?.getDefaults
+      ? studioEngine.getDefaults()
+      : {
+          head_to_head: "H2H-17",
+          correct: "RIGHT-1",
+          wrong: "WRONG-10",
+          format_standard: "STD-14",
+          format_mc: "MC-6",
+          format_three_clue: "3C-4",
+          format_two_truths_lie: "TTL-2",
+          format_rapid_fire_blitz: "BLITZ-3",
+        };
 
-    const selected = {};
-    CATEGORIES.forEach((cat) => {
-      const live = cat.variants.find((v) => CURRENT_IN_GAME_IDS.has(v.id));
-      if (live) selected[cat.key] = live;
-    });
-    let activeCatKey = "format_two_truths_lie";
+    let savedPicks = { ...STUDIO_DEFAULTS };
+    let draftPicks = { ...STUDIO_DEFAULTS };
+    let activeCatKey = "format_standard";
+
+    function getVolume() {
+      return parseFloat(document.getElementById("vol-slider").value || "0.95");
+    }
+
+    function setStatus(msg, cls = "") {
+      const el = document.getElementById("copy-status");
+      el.textContent = msg;
+      el.className = "copy-status" + (cls ? " " + cls : "");
+    }
+
+    function hasUnsavedChanges() {
+      return STUDIO_CATS.some((c) => draftPicks[c.key] !== savedPicks[c.key]);
+    }
 
     function buildClipboardSummary() {
       const lines = ["Sound Effect Picks:"];
-      CATEGORIES.forEach((cat) => {
-        const pick = selected[cat.key];
-        lines.push(`- ${cat.short}: ${pick ? `${pick.id} — ${pick.name}` : "(not selected)"}`);
+      STUDIO_CATS.forEach((cat) => {
+        const id = draftPicks[cat.key];
+        const v = cat.variants.find((item) => item.id === id);
+        lines.push(`- ${cat.short}: ${v ? `${v.id} — ${v.name}` : "(not selected)"}`);
       });
       return lines.join("\n");
     }
@@ -1980,8 +1997,9 @@
     function renderSidebar() {
       const nav = document.getElementById("cat-nav");
       nav.innerHTML = "";
-      CATEGORIES.forEach((cat) => {
-        const pick = selected[cat.key];
+      STUDIO_CATS.forEach((cat) => {
+        const pickId = draftPicks[cat.key];
+        const isDirty = pickId !== savedPicks[cat.key];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "cat-btn" + (cat.key === activeCatKey ? " active" : "");
@@ -1990,7 +2008,7 @@
             <div class="cat-btn-title">${cat.title}</div>
             <div class="cat-btn-sub">${cat.variants.length} broadcast options</div>
           </div>
-          <span class="cat-badge ${pick ? "picked" : ""}">${pick ? "✓ " + pick.id : "Pick 1"}</span>
+          <span class="cat-badge ${isDirty ? "unsaved" : "picked"}">${isDirty ? "• " : "✓ "}${pickId}</span>
         `;
         btn.addEventListener("click", () => {
           activeCatKey = cat.key;
@@ -1999,39 +2017,40 @@
         });
         nav.appendChild(btn);
       });
+
+      const saveBtn = document.getElementById("btn-save");
+      const dirty = hasUnsavedChanges();
+      saveBtn.classList.toggle("has-changes", dirty);
+      saveBtn.textContent = dirty
+        ? "💾 Save Changes to Trivia Royale"
+        : "✓ Saved in Trivia Royale";
       document.getElementById("picks-preview").textContent = buildClipboardSummary();
     }
 
     function renderStage() {
-      const cat = CATEGORIES.find((c) => c.key === activeCatKey) || CATEGORIES[0];
+      const cat = STUDIO_CATS.find((c) => c.key === activeCatKey) || STUDIO_CATS[0];
       document.getElementById("stage-title").textContent = cat.title;
       document.getElementById("stage-sub").textContent = cat.sub;
 
+      const liveId = savedPicks[cat.key];
       const curBtn = document.getElementById("btn-play-current");
-      const liveVariant = cat.variants.find((v) => CURRENT_IN_GAME_IDS.has(v.id));
-      if (liveVariant) {
-        curBtn.classList.remove("hidden");
-        curBtn.style.display = "inline-block";
-        curBtn.textContent = `▶ Play Current In-Game (${liveVariant.id})`;
-        curBtn.onclick = () => {
-          liveVariant.play(getCtx());
-        };
-      } else if (cat.currentWav) {
-        curBtn.classList.remove("hidden");
-        curBtn.style.display = "inline-block";
-        curBtn.textContent = "▶ Play Current In-Game";
-        curBtn.onclick = () => {
-          new Audio(cat.currentWav).play().catch(() => {});
-        };
-      } else {
-        curBtn.style.display = "none";
-      }
+      curBtn.classList.remove("hidden");
+      curBtn.style.display = "inline-block";
+      curBtn.textContent = `▶ Play Current In-Game (${liveId})`;
+      curBtn.onclick = () => {
+        if (studioEngine?.playVariant) {
+          studioEngine.playVariant(getCtx(), cat.key, liveId, getVolume());
+        } else {
+          const v = cat.variants.find((item) => item.id === liveId);
+          if (v) v.play(getCtx(), getVolume());
+        }
+      };
 
       const list = document.getElementById("sfx-list");
       list.innerHTML = "";
-      cat.variants.forEach((item, idx) => {
-        const isPicked = selected[cat.key]?.id === item.id;
-        const isLive = CURRENT_IN_GAME_IDS.has(item.id);
+      cat.variants.forEach((item) => {
+        const isPicked = draftPicks[cat.key] === item.id;
+        const isLive = liveId === item.id;
         const row = document.createElement("div");
         row.className = "sfx-row" + (isPicked ? " selected" : "");
         row.innerHTML = `
@@ -2043,17 +2062,16 @@
           <button type="button" class="pick-btn">${isPicked ? "✓ Selected" : "Select"}</button>
         `;
         row.querySelector(".play-btn").addEventListener("click", () => {
-          const ctx = getCtx();
           row.classList.add("playing");
           setTimeout(() => row.classList.remove("playing"), 750);
-          item.play(ctx);
+          if (studioEngine?.playVariant) {
+            studioEngine.playVariant(getCtx(), cat.key, item.id, getVolume());
+          } else {
+            item.play(getCtx(), getVolume());
+          }
         });
         row.querySelector(".pick-btn").addEventListener("click", () => {
-          if (selected[cat.key]?.id === item.id) {
-            delete selected[cat.key];
-          } else {
-            selected[cat.key] = item;
-          }
+          draftPicks[cat.key] = item.id;
           renderSidebar();
           renderStage();
         });
@@ -2061,21 +2079,72 @@
       });
     }
 
-    document.getElementById("btn-copy").addEventListener("click", async () => {
-      const text = buildClipboardSummary();
-      const status = document.getElementById("copy-status");
+    async function savePicks() {
+      const saveBtn = document.getElementById("btn-save");
+      saveBtn.disabled = true;
+      setStatus("Saving to Trivia Royale...", "warn");
       try {
-        await navigator.clipboard.writeText(text);
-        status.textContent = `✓ Copied all ${CATEGORIES.length} categories to clipboard!`;
-      } catch (_) {
-        prompt("Copy your selections:", text);
-        status.textContent = "Copied via dialog.";
+        const res = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sfx_picks: draftPicks }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const persisted = data?.settings?.sfx_picks || draftPicks;
+        savedPicks = { ...STUDIO_DEFAULTS, ...persisted };
+        draftPicks = { ...savedPicks };
+        if (studioEngine?.setPicks) studioEngine.setPicks(savedPicks);
+        try {
+          localStorage.setItem("trivia_royale_sfx_picks", JSON.stringify(savedPicks));
+        } catch (_) {}
+        renderSidebar();
+        renderStage();
+        setStatus("✓ Saved! Active immediately in Trivia Royale.");
+        setTimeout(() => setStatus(""), 4500);
+      } catch (err) {
+        setStatus(`✗ Could not save: ${err.message}`, "err");
+      } finally {
+        saveBtn.disabled = false;
       }
-      setTimeout(() => { status.textContent = ""; }, 4000);
+    }
+
+    document.getElementById("btn-save").addEventListener("click", savePicks);
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      draftPicks = { ...STUDIO_DEFAULTS };
+      renderSidebar();
+      renderStage();
+      setStatus("Defaults staged — click Save to apply.", "warn");
     });
 
-    renderSidebar();
-    renderStage();
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      const text = buildClipboardSummary();
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus(`✓ Copied all ${STUDIO_CATS.length} categories to clipboard!`);
+      } catch (_) {
+        prompt("Copy your selections:", text);
+        setStatus("Copied via dialog.");
+      }
+      setTimeout(() => setStatus(""), 4000);
+    });
+
+    (async () => {
+      try {
+        const res = await fetch("/api/config");
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.settings?.sfx_picks) {
+            savedPicks = { ...STUDIO_DEFAULTS, ...data.settings.sfx_picks };
+            draftPicks = { ...savedPicks };
+            if (studioEngine?.setPicks) studioEngine.setPicks(savedPicks);
+          }
+        }
+      } catch (_) {}
+      renderSidebar();
+      renderStage();
+    })();
   </script>
 </body>
 </html>

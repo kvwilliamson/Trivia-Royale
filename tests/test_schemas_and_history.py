@@ -256,11 +256,18 @@ def test_config_manager_upgrades_deprecated_env_and_hides_secrets(tmp_path: Path
     assert pub["has_mistral_key"] is True
     assert pub["history_count"] == 4
 
-    cm.update({"gemini_model": "gemini-4-neon", "use_search_grounding": False})
+    cm.update({
+        "gemini_model": "gemini-4-neon",
+        "use_search_grounding": False,
+        "sfx_picks": {"format_standard": "STD-11", "unknown_cat": "X-1"},
+    })
     assert cfg_file.exists()
     cm_reloaded = ConfigManager(env_path=env_file, config_file=cfg_file)
     assert cm_reloaded.settings.gemini_model == "gemini-4-neon"
     assert cm_reloaded.settings.use_search_grounding is False
+    assert cm_reloaded.settings.sfx_picks["format_standard"] == "STD-11"
+    assert cm_reloaded.settings.sfx_picks["format_two_truths_lie"] == "TTL-2"
+    assert "unknown_cat" not in cm_reloaded.settings.sfx_picks
 
     # Legacy preview models also upgrade cleanly when no explicit config.json override exists
     monkeypatch.setenv("AI_MODEL", "gemini-3-flash-preview")
