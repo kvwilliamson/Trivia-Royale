@@ -5272,10 +5272,19 @@
             }
           }
 
+          const isBlitzIntro = q.question_type === "rapid_fire_blitz" && Boolean(q.blitz?.prompts?.length);
+          const blitzPerHit = q.blitz?.points_per_hit || 4;
+          const blitzBriefingSpeech = isBlitzIntro
+            ? `${(q.question || "Rapid-Fire Blitz").trim()}. ${blitzPerHit} points per answer.`
+            : "";
+          const blitzFirstPromptSpeech = isBlitzIntro
+            ? `Prompt 1: ${q.blitz.prompts[0] || ""}`
+            : "";
+
           audio.speak(introSpeech, {
             onPlayStart: () => {
-              // Prefetch the question text once intro audio has started playing (zero contention on Turn 1)
-              audio.prefetchTts(buildQuestionSpeechText(q));
+              // Prefetch the next spoken line once intro audio has started playing (zero contention on Turn 1)
+              audio.prefetchTts(isBlitzIntro ? blitzBriefingSpeech : buildQuestionSpeechText(q));
             },
             onDone: () => {
               setTimeout(() => {
@@ -5290,14 +5299,34 @@
                 if (showMc) $("mc-choices-grid").classList.remove("hidden");
                 if (showTtl && $("ttl-choices-list")) $("ttl-choices-list").classList.remove("hidden");
                 if (showClues) $("clues-container").classList.remove("hidden");
-                if (showBlitz && $("blitz-stage-panel")) $("blitz-stage-panel").classList.remove("hidden");
                 if (showCg) $("closest-guess-inputs").classList.remove("hidden");
                 const isBlitzQ = q.question_type === "rapid_fire_blitz";
                 if (!isBlitzQ) preActions.classList.remove("hidden");
                 const turnTimerSeconds = isBlitzQ
                   ? Math.max(35, gs.timer_seconds || 35)
                   : gs.timer_seconds;
-                if (q.question_type === "multiple_choice" && q.choices?.length) {
+                if (isBlitzIntro) {
+                  audio.speak(blitzBriefingSpeech, {
+                    onPlayStart: () => {
+                      audio.prefetchTts(blitzFirstPromptSpeech);
+                    },
+                    onDone: () => {
+                      if (
+                        state.game?.phase !== "playing" ||
+                        state.game.revealed ||
+                        state.game.question?.id !== q.id
+                      ) {
+                        return;
+                      }
+                      if (showBlitz && $("blitz-stage-panel")) {
+                        $("blitz-stage-panel").classList.remove("hidden");
+                      }
+                      audio.playThinkingTheme();
+                      startTimer(turnTimerSeconds);
+                      audio.speak(blitzFirstPromptSpeech);
+                    },
+                  });
+                } else if (q.question_type === "multiple_choice" && q.choices?.length) {
                   runStagedMcQuestionSequence(q, {
                     onComplete: () => {
                       if (isActiveMcTurn(q.id)) {
@@ -5307,6 +5336,9 @@
                     },
                   });
                 } else {
+                  if (showBlitz && $("blitz-stage-panel")) {
+                    $("blitz-stage-panel").classList.remove("hidden");
+                  }
                   audio.speak(buildQuestionSpeechText(q), {
                     onDone: () => {
                       if (
@@ -8674,6 +8706,8 @@
         const isBlitzTurn = state.game.question?.question_type === "rapid_fire_blitz";
         if (!state.game.revealed) {
           if (isBlitzTurn) {
+            const blitzPanelEl = $("blitz-stage-panel");
+            if (!blitzPanelEl || blitzPanelEl.classList.contains("hidden")) return;
             const promptShown = Boolean(state.game.question?.blitz?.prompt_revealed);
             const isTrueFalse = Boolean(state.game.question?.blitz?.current_is_true_false);
             if (!promptShown && isTrueFalse) {
