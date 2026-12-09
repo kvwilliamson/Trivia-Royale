@@ -658,8 +658,8 @@
       withAnd: "And in Two Truths and a Lie, you'll see three statements — two are real facts, and one is completely made up. Spot the lie to take the points.",
     },
     rapid_fire_blitz: {
-      base: "In Rapid-Fire Blitz, your team gets six prompts one at a time against the clock — the next appears only after you answer or pass. Pick one captain to call out answers, not the whole team. Every hit scores, and five or more beats a standard question for the highest payout in the game.",
-      withAnd: "And in Rapid-Fire Blitz, your team gets six prompts one at a time against the clock — the next appears only after you answer or pass. Pick one captain to call out answers, not the whole team. Every hit scores, and five or more beats a standard question for the highest payout in the game.",
+      base: "In Rapid-Fire Blitz, your team gets six questions one at a time against the clock — the next appears only after you answer or pass. Pick one captain to call out answers, not the whole team. Every hit scores, and five or more beats a standard question for the highest payout in the game.",
+      withAnd: "And in Rapid-Fire Blitz, your team gets six questions one at a time against the clock — the next appears only after you answer or pass. Pick one captain to call out answers, not the whole team. Every hit scores, and five or more beats a standard question for the highest payout in the game.",
     },
     closest_guess: {
       base: "Closest Guess is a head-to-head showdown where every team plays at once — give your best numerical estimate, and whichever team lands closest takes the points, stealing them right away from the team whose turn it is.",
