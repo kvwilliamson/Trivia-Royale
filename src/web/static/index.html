@@ -153,9 +153,15 @@
                     <h3>Question Formats</h3>
                     <span id="format-custom-badge" class="format-custom-badge hidden">Custom</span>
                   </div>
-                  <div id="format-preset-switch" class="format-preset-switch" role="group" aria-label="Format Preset">
-                    <button type="button" class="format-preset-btn active" data-preset="mixed">All Mixed</button>
-                    <button type="button" class="format-preset-btn" data-preset="classic">Classic</button>
+                  <div class="format-head-controls">
+                    <label class="grounding-mini-pill" title="Live Google Search Grounding — fact-checks answers &amp; includes current 2025–2026 events">
+                      <input id="toggle-grounding" type="checkbox" checked />
+                      <span>🔍 Live Search</span>
+                    </label>
+                    <div id="format-preset-switch" class="format-preset-switch" role="group" aria-label="Format Preset">
+                      <button type="button" class="format-preset-btn active" data-preset="mixed">All Mixed</button>
+                      <button type="button" class="format-preset-btn" data-preset="classic">Classic</button>
+                    </div>
                   </div>
                 </div>
                 <div id="format-tiles-grid" class="format-tiles-grid">
@@ -272,14 +278,6 @@
                   <button type="button" class="choice-pill" data-timer="45">45s</button>
                   <button type="button" class="choice-pill" data-timer="60">60s</button>
                 </div>
-              </div>
-
-              <div class="rule-card rule-switch-card switch-row">
-                <div>
-                  <label for="toggle-grounding" class="rule-switch-title">Live Google Search Grounding</label>
-                  <div class="muted">Fact-checks answers &amp; includes current 2025–2026 events</div>
-                </div>
-                <input id="toggle-grounding" type="checkbox" class="switch-input" checked />
               </div>
 
               <div id="step1-show-preview" class="rule-card show-preview-card"></div>
