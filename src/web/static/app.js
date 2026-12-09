@@ -757,6 +757,14 @@
     return data;
   }
 
+  function syncMusicMuteUi() {
+    const muted = Boolean(audio.musicMuted);
+    if ($("music-icon")) $("music-icon").textContent = muted ? "🔇" : "🎵";
+    if ($("btn-music-toggle")) $("btn-music-toggle").classList.toggle("muted-off", muted);
+    if ($("intro-music-icon")) $("intro-music-icon").textContent = muted ? "🔇" : "🎵";
+    if ($("btn-intro-music")) $("btn-intro-music").classList.toggle("muted-off", muted);
+  }
+
   function showScreen(screenId) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     $(screenId).classList.add("active");
@@ -765,6 +773,7 @@
     } else {
       $("studio-hud").classList.remove("hidden");
     }
+    syncMusicMuteUi();
   }
 
   audio.speakingCallback = null;
@@ -787,8 +796,13 @@
       audio.prefetchTts(welcomeLine);
     }
 
-    const played = await audio.playIntroTheme();
-    $("btn-start-music").classList.toggle("hidden", played);
+    syncMusicMuteUi();
+    if (!audio.musicMuted) {
+      const played = await audio.playIntroTheme();
+      $("btn-start-music").classList.toggle("hidden", played);
+    } else {
+      $("btn-start-music").classList.add("hidden");
+    }
 
     state.introTimers.push(setTimeout(() => $("intro-sub-1").classList.add("visible"), 1400));
     state.introTimers.push(setTimeout(() => $("intro-sub-2").classList.add("visible"), 2900));
@@ -6782,6 +6796,14 @@
       if (ok) $("btn-start-music").classList.add("hidden");
     });
     $("btn-enter-studio").addEventListener("click", enterStudioFromIntro);
+    $("btn-intro-music")?.addEventListener("click", async () => {
+      const muted = audio.toggleMusicMute();
+      syncMusicMuteUi();
+      if (!muted && (!audio.musicAudio.src || audio.musicAudio.ended)) {
+        const played = await audio.playIntroTheme();
+        $("btn-start-music").classList.toggle("hidden", played);
+      }
+    });
     $("btn-intro-settings").addEventListener("click", openSettingsModal);
 
     // HUD
@@ -6809,9 +6831,8 @@
     $("cfg-zero-token")?.addEventListener("change", updateLlmSummaryPill);
 
     $("btn-music-toggle").addEventListener("click", () => {
-      const muted = audio.toggleMusicMute();
-      $("music-icon").textContent = muted ? "🔇" : "🎵";
-      $("btn-music-toggle").classList.toggle("muted-off", muted);
+      audio.toggleMusicMute();
+      syncMusicMuteUi();
     });
 
     $("btn-sfx-toggle").addEventListener("click", () => {

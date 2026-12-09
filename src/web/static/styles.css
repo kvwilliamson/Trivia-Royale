@@ -382,7 +382,19 @@ html, body {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: 14px;
+}
+
+.intro-music-btn {
+  padding: 8px 13px;
+  font-size: 0.9rem;
+  border-radius: 10px;
+}
+
+.intro-music-btn.muted-off {
+  opacity: 0.72;
+  border-color: rgba(248, 113, 113, 0.45);
 }
 
 /* --- BUTTONS & CONTROLS --- */
