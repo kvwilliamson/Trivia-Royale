@@ -541,3 +541,32 @@ def test_sfx_hidden_ids_config_api_round_trip(tmp_path: Path):
         assert studio_engine.status_code == 200
         assert "setHiddenIds" in studio_engine.text
         assert "getHiddenIds" in studio_engine.text
+
+
+def test_start_game_validation_and_stage_dom_anchors(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        # Reject >6 teams
+        too_many = client.post(
+            "/api/game/start",
+            json={
+                "team_names": ["T1", "T2", "T3", "T4", "T5", "T6", "T7"],
+                "use_default_bank": True,
+            },
+        )
+        assert too_many.status_code == 422
+
+        # Reject invalid difficulty
+        bad_diff = client.post(
+            "/api/game/start",
+            json={
+                "team_names": ["T1", "T2"],
+                "difficulties": ["Impossible"],
+                "use_default_bank": True,
+            },
+        )
+        assert bad_diff.status_code == 422
+
+        # Stage card and search-verified badge anchors exist in index.html
+        html = client.get("/").text
+        assert 'id="question-card"' in html
+        assert 'id="badge-grounding"' in html

@@ -276,6 +276,7 @@
       this.voiceEngine = "gemini-kore";
       this.speakingCallback = null;
       this.prefetched = new Map();
+      this.audioCache = new Map();
       this.lastFallbackToastAt = 0;
 
       this.sfxPaths = {
@@ -291,6 +292,8 @@
         format_standard: "/assets/audio/sfx/format_standard.wav?v=1",
         format_mc: "/assets/audio/sfx/format_mc.wav?v=1",
         format_three_clue: "/assets/audio/sfx/format_three_clue.wav?v=1",
+        format_two_truths_lie: "/assets/audio/sfx/format_mc.wav?v=1",
+        format_rapid_fire_blitz: "/assets/audio/sfx/format_three_clue.wav?v=1",
       };
       this.sfxCtx = null;
       this.sfxBuffers = new Map();
@@ -566,7 +569,13 @@
         const cacheKey = `${this.voiceEngine}::${cleaned}`;
         let blob = null;
         let ttsSource = "";
-        if (this.prefetched.has(cacheKey)) {
+        if (this.audioCache.has(cacheKey)) {
+          const hit = this.audioCache.get(cacheKey);
+          this.audioCache.delete(cacheKey);
+          this.audioCache.set(cacheKey, hit);
+          blob = hit.blob;
+          ttsSource = hit.source || "";
+        } else if (this.prefetched.has(cacheKey)) {
           const cached = await this.prefetched.get(cacheKey);
           this.prefetched.delete(cacheKey);
           if (cached && cached.blob) {
@@ -608,6 +617,16 @@
           if (lastErr || !blob) {
             throw lastErr || new Error("TTS returned empty audio");
           }
+        }
+
+        if (blob && ttsSource !== "fallback") {
+          if (this.audioCache.has(cacheKey)) {
+            this.audioCache.delete(cacheKey);
+          } else if (this.audioCache.size >= 8) {
+            const oldestKey = this.audioCache.keys().next().value;
+            this.audioCache.delete(oldestKey);
+          }
+          this.audioCache.set(cacheKey, { blob, source: ttsSource });
         }
 
         if (
@@ -2411,15 +2430,6 @@
         : "";
     }
 
-    const groundingToggle = $("toggle-grounding");
-    if (groundingToggle) {
-      groundingToggle.checked = active ? false : Boolean(state.setup.useSearchGrounding);
-      groundingToggle.disabled = active;
-      groundingToggle.title = active
-        ? "Paused while Zero-Token Mode is active"
-        : "";
-    }
-
     const teamList = $("team-names-list");
     if (teamList) {
       teamList.classList.toggle("zero-token-cards", active);
@@ -3565,7 +3575,7 @@
     } else if (offlineBank) {
       categoriesHtml = `<div class="launch-cat-pills"><span class="launch-warn-note">📦 Offline Question Bank enabled — no specific topics drafted, so questions will mix across all 42 built-in categories.</span></div>`;
     } else {
-      categoriesHtml = `<div class="launch-cat-pills"><span class="launch-warn-note">No categories drafted yet — go back to Step 2 to pick topics.</span></div>`;
+      categoriesHtml = `<div class="launch-cat-pills"><span class="launch-warn-note">No categories drafted yet — go back to Step 3 to pick topics.</span></div>`;
     }
 
     $("launch-summary").innerHTML = items.map((x) => `<span>${x}</span>`).join("") + categoriesHtml;
@@ -3613,7 +3623,7 @@
     const effectiveOfflineBank = isEffectiveOfflineBank();
 
     if (!effectiveOfflineBank && categories.length === 0) {
-      const msg = "Please draft at least one category in Step 2 or enable the Offline Default Bank.";
+      const msg = "Please draft at least one category in Step 3 or enable the Offline Default Bank.";
       $("setup-error").textContent = msg;
       $("setup-error").classList.remove("hidden");
       showToast(msg, 4000);
@@ -4474,7 +4484,7 @@
         const horizontalCurve = endPt.x >= startPt.x ? 95 : -95;
         const ctrlPt = {
           x: (startPt.x + endPt.x) / 2 + horizontalCurve,
-          y: Math.min(startPt.y, endPt.y) - 90,
+          y: Math.max(44, Math.min(startPt.y, endPt.y) - 90),
         };
 
         spawnScoreShockwave(startPt.x, startPt.y, false);
@@ -4486,6 +4496,7 @@
 
         const applyImpact = () => {
           if (flyer.parentNode) flyer.remove();
+          if (!podium.isConnected) return;
           audio.playSfx("score_change");
           spawnScoreShockwave(endPt.x, endPt.y, true);
           spawnImpactBurst(endPt.x, endPt.y);
@@ -4515,6 +4526,10 @@
           let lastSparkTs = 0;
 
           const tick = (now) => {
+            if (!podium.isConnected) {
+              if (flyer.parentNode) flyer.remove();
+              return;
+            }
             const rawT = Math.min(1, Math.max(0, (now - startTs) / totalDuration));
             let x = startPt.x;
             let y = startPt.y;
@@ -4943,7 +4958,10 @@
     }
     const sep = /[.!?:]$/.test(qText) ? " " : ". ";
     if (q.question_type === "three_clue" && q.clues?.length) {
-      return `${qText}${sep}Clue 1: ${q.clues[0]}`;
+      const cluesSpeech = q.clues
+        .map((clue, idx) => `Clue ${idx + 1}: ${clue}`)
+        .join(" ");
+      return `${qText}${sep}${cluesSpeech}`;
     }
     if (q.question_type === "two_truths_lie" && q.choices?.length) {
       const stmts = q.choices
@@ -4956,9 +4974,9 @@
       const activePrompt = q.blitz.prompts[idx] || "";
       if (idx === 0) {
         const perHit = q.blitz.points_per_hit || 4;
-        return `${(q.question || "Rapid-Fire Blitz").trim()}. ${perHit} points per answer. Prompt 1: ${activePrompt}`;
+        return `${(q.question || "Rapid-Fire Blitz").trim()}. ${perHit} points per answer. Question 1: ${activePrompt}`;
       }
-      return `Prompt ${idx + 1}: ${activePrompt}`;
+      return `Question ${idx + 1}: ${activePrompt}`;
     }
     return qText;
   }
@@ -5243,7 +5261,7 @@
         const isPicked = Boolean(gs.revealed && state.pickedMcIndex === idx);
         if (isPicked) tile.classList.add("picked");
         if (gs.revealed && q.answer) {
-          if (choiceText.toLowerCase() === q.answer.toLowerCase()) {
+          if (choiceText.trim().toLowerCase() === q.answer.trim().toLowerCase()) {
             tile.classList.add("correct-reveal");
           } else if (isPicked) {
             tile.classList.add("wrong-reveal");
@@ -5284,7 +5302,7 @@
           if (isPicked) card.classList.add("picked");
 
           const isLie = Boolean(
-            gs.revealed && q.answer && stmtText.toLowerCase() === q.answer.toLowerCase()
+            gs.revealed && q.answer && stmtText.trim().toLowerCase() === q.answer.trim().toLowerCase()
           );
           if (gs.revealed && q.answer) {
             if (isLie) {
@@ -5421,7 +5439,7 @@
     if (q.question_type === "closest_guess" && !gs.revealed) {
       if (cgEl.dataset.qid !== q.id) {
         cgEl.dataset.qid = q.id;
-        cgEl.innerHTML = `<div class="muted">Optional: Enter each team's numerical guess${q.unit ? ` (${q.unit})` : ""} for automatic distance scoring, or judge verbally.</div><div class="closest-inputs-grid"></div>`;
+        cgEl.innerHTML = `<div class="muted">Optional: Enter each team's numerical guess${q.unit ? ` (${escapeHtml(q.unit)})` : ""} for automatic distance scoring, or judge verbally.</div><div class="closest-inputs-grid"></div>`;
         const grid = cgEl.querySelector(".closest-inputs-grid");
         const cgCount = (gs.teams || []).length;
         grid.classList.toggle("cg-teams-3-4", cgCount === 3 || cgCount === 4);
@@ -5614,7 +5632,7 @@
             ? `${(q.question || "Rapid-Fire Blitz").trim()}. ${blitzPerHit} points per answer.`
             : "";
           const blitzFirstPromptSpeech = isBlitzIntro
-            ? `Prompt 1: ${q.blitz.prompts[0] || ""}`
+            ? `Question 1: ${q.blitz.prompts[0] || ""}`
             : "";
 
           audio.speak(introSpeech, {
@@ -5941,7 +5959,9 @@
     return String(str)
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;");
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
   }
 
   // --- Gameplay Actions ---
@@ -7724,8 +7744,7 @@
     const sorted = [...gs.teams].sort((a, b) => b.score - a.score);
     const topScore = sorted.length ? sorted[0].score : 0;
     const champTeams = winners.length ? winners : sorted.slice(0, 1);
-    const champNameSet = new Set(champTeams.map((c) => c.name));
-    const runnerUps = sorted.filter((t) => !champNameSet.has(t.name));
+    const runnerUps = sorted.filter((t) => t.score < topScore);
 
     const heroWrap = $("winner-champion-hero");
     if (heroWrap && champTeams.length > 0) {
@@ -7809,9 +7828,13 @@
     } else {
       podium.classList.remove("hidden");
       const baseRankOffset = champTeams.length;
+      let prevScore = null;
+      let prevRank = baseRankOffset;
       podium.innerHTML = runnerUps
         .map((t, idx) => {
-          const rank = baseRankOffset + idx + 1;
+          const rank = prevScore !== null && t.score === prevScore ? prevRank : baseRankOffset + idx + 1;
+          prevScore = t.score;
+          prevRank = rank;
           const medal = rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
           return `
             <div class="runnerup-card">
@@ -7942,6 +7965,13 @@
     const zeroToken = modalOpen && $("cfg-zero-token")
       ? Boolean($("cfg-zero-token").checked)
       : isZeroTokenMode();
+    ["cfg-grounding", "cfg-team-icons", "cfg-tts-model"].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.disabled = zeroToken;
+        el.title = zeroToken ? "Paused while Zero-Token Mode is active" : "";
+      }
+    });
     if (zeroToken) {
       pill.textContent = "🛡️ Zero-Token Mode Active • Live AI Paused";
       return;
@@ -8358,7 +8388,6 @@
       state.setup.useSearchGrounding = updated.settings.use_search_grounding;
       const prevTheme = state.setup.mascotTheme;
       state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
-      if ($("toggle-grounding")) $("toggle-grounding").checked = state.setup.useSearchGrounding;
       updateZeroTokenUi();
       if (prevTheme !== state.setup.mascotTheme && !updated.settings.zero_token_mode) {
         triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
@@ -8789,10 +8818,6 @@
         state.setup.timerSeconds = Number(pill.dataset.timer);
         renderStep1ShowPreview();
       });
-    });
-
-    $("toggle-grounding")?.addEventListener("change", (e) => {
-      state.setup.useSearchGrounding = e.target.checked;
     });
 
     $("btn-step1-next").addEventListener("click", () => {
@@ -9310,7 +9335,6 @@
       state.setup.timerSeconds = cfg.settings.default_timer_seconds ?? 30;
       state.setup.useSearchGrounding = Boolean(cfg.settings.use_search_grounding);
       state.setup.mascotTheme = cfg.settings.mascot_theme || "vintage_pub";
-      if ($("toggle-grounding")) $("toggle-grounding").checked = state.setup.useSearchGrounding;
 
       document.querySelectorAll("#timer-pills .choice-pill").forEach((pill) => {
         pill.classList.toggle("active", Number(pill.dataset.timer) === state.setup.timerSeconds);

@@ -366,3 +366,42 @@ def test_offline_tts_normalizes_comma_numbers_and_phonetics():
     assert "three thousand" in out
     assert "pro-tag-uh-nist" in out
     assert "Loov-ruh" in out
+
+
+def test_tts_rejects_off_and_preserves_inflight_on_caller_cancel(tmp_path: Path, monkeypatch):
+    import time
+    import pytest
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    svc = TTSService(models_dir=tmp_path / "models", config_manager=cfg)
+
+    with pytest.raises(ValueError, match="muted"):
+        asyncio.run(svc.synthesize_with_meta("Hello", "off"))
+
+    calls = 0
+    wav = _make_wav_bytes()
+
+    def _slow_kokoro(self, text, voice_name="af_heart"):
+        nonlocal calls
+        calls += 1
+        time.sleep(0.12)
+        return wav, "audio/wav"
+
+    monkeypatch.setattr(TTSService, "_synthesize_kokoro_sync", _slow_kokoro)
+
+    async def _scenario():
+        t1 = asyncio.create_task(svc.synthesize_with_meta("Coalesce cancel test", "uncle-buck"))
+        await asyncio.sleep(0.02)
+        t1.cancel()
+        try:
+            await t1
+        except asyncio.CancelledError:
+            pass
+        # Second caller should still coalesce onto the already-running task (1 total synthesis)
+        res = await svc.synthesize_with_meta("Coalesce cancel test", "uncle-buck")
+        assert res[0] == wav
+        assert calls == 1
+
+    asyncio.run(_scenario())

@@ -269,3 +269,38 @@ def test_offline_warmup_tidbit_uses_standard_bank_and_records_history(tmp_path: 
         assert res2.status_code == 200
         assert res2.json()["question"] != data["question"]
 
+
+def test_zero_token_mode_blocks_config_test_and_live_model_refresh(tmp_path: Path, monkeypatch):
+    import src.web.app as web_app_mod
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-gemini\nMISTRAL_API_KEY=fake-mistral\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    cfg.update({"zero_token_mode": True})
+    hist = QuestionHistory(history_file=tmp_path / "history.json")
+    gen = QuestionGenerator(cfg, hist)
+    icons = TeamIconService(cfg, icons_dir=tmp_path / "team_icons")
+    tts = TTSService(models_dir=tmp_path / "models", config_manager=cfg)
+
+    monkeypatch.setattr(web_app_mod, "test_gemini_connection", _forbid("test_gemini_connection"))
+    monkeypatch.setattr(web_app_mod, "test_mistral_connection", _forbid("test_mistral_connection"))
+    monkeypatch.setattr(web_app_mod, "list_available_models", _forbid("list_available_models"))
+
+    app = create_app(
+        config_manager=cfg,
+        history=hist,
+        generator=gen,
+        tts_service=tts,
+        icon_service=icons,
+    )
+    with TestClient(app) as client:
+        test_res = client.post("/api/config/test", json={})
+        assert test_res.status_code == 200
+        assert test_res.json()["gemini"]["ok"] is False
+        assert "Zero-Token" in test_res.json()["gemini"]["message"]
+
+        models_res = client.get("/api/models?refresh=true")
+        assert models_res.status_code == 200
+        assert models_res.json()["live_gemini"] == []
+        assert "Zero-Token" in (models_res.json()["live_error"] or "")
+

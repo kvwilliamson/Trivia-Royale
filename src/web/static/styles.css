@@ -139,6 +139,7 @@ html, body {
   font-size: 1.1rem;
 }
 
+.stage-card.head-to-head-alert-flash,
 .question-card.head-to-head-alert-flash {
   animation: headToHeadAlertPulse 1.65s ease-out;
 }
@@ -3019,7 +3020,7 @@ html, body {
 }
 
 .scoreboard-grid.sb-teams-5-6 .team-podium {
-  min-height: 76px;
+  min-height: 84px;
   padding: 8px 12px;
   gap: 10px;
 }

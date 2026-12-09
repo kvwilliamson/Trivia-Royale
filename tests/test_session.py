@@ -771,3 +771,62 @@ def test_custom_subset_blitz_and_closest_guess_no_starvation_and_standard_final(
         assert session.final_question.question_type == "standard"
 
     asyncio.run(scenario())
+
+
+def test_session_score_requires_reveal_and_supports_final_undo_and_adjust_preservation(
+    tmp_path: Path,
+):
+    import pytest
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_guards.json")
+        gen = FakeGenerator()
+        session = GameSession(gen, hist)  # type: ignore[arg-type]
+        await session.start(
+            num_rounds=1,
+            team_names=["Alpha", "Beta"],
+            categories=["Science"],
+            difficulties=["Medium"],
+            format_mode="classic",
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        # Scoring before reveal is rejected
+        with pytest.raises(ValueError, match="revealed"):
+            await session.score_question(correct=True)
+
+        # Reveal is idempotent
+        st1 = session.reveal_answer()
+        st2 = session.reveal_answer()
+        assert st1["revealed"] is True and st2["revealed"] is True
+
+        # Score Turn 1, then manually adjust Beta +5, then Undo: Beta's +5 adjustment persists
+        await session.score_question(correct=True)
+        session.adjust_score(1, 5)
+        reverted = session.undo_last_score()
+        assert reverted["teams"][0]["score"] == 0
+        assert reverted["teams"][1]["score"] == 5
+
+        # Complete both turns and enter Final
+        await session.score_question(correct=True)
+        session.reveal_answer()
+        await session.score_question(correct=True)
+        await session.submit_final_wagers({0: 5, 1: 5})
+        session.reveal_final_answer()
+
+        # Missing team index rejected
+        with pytest.raises(ValueError, match="Missing final round results"):
+            session.score_final_round({0: True})
+
+        won = session.score_final_round({0: True, 1: False})
+        assert won["phase"] == "winner"
+        assert won["can_undo_score"] is True
+        assert won["final_results"] == {0: True, 1: False}
+
+        # Undo from winner returns cleanly to final_answer
+        back = session.undo_last_score()
+        assert back["phase"] == "final_answer"
+        assert back["final_revealed"] is True
+
+    asyncio.run(scenario())

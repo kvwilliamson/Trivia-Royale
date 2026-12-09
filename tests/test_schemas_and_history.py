@@ -366,3 +366,31 @@ def test_config_manager_sfx_hidden_ids_normalization_and_persistence(tmp_path: P
     )
     from_disk = ConfigManager(env_path=env_file, config_file=cfg_file)
     assert from_disk.settings.sfx_hidden_ids == ["MC-1", "BLITZ-2"]
+
+
+def test_config_manager_per_field_recovery_preserves_zero_token_and_upgrades_deprecated(
+    tmp_path: Path,
+):
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg_file = tmp_path / "config.json"
+    cfg_file.write_text(
+        json.dumps(
+            {
+                "zero_token_mode": True,
+                "tts_engine": "corrupted-legacy-engine",
+                "gemini_model": "gemini-2.0-flash",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    cm = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert cm.settings.zero_token_mode is True
+    assert cm.settings.gemini_model == "gemini-4-hydrogen"
+    assert cm.settings.tts_engine == "gemini-kore"
+
+    # Subsequent valid updates succeed instead of failing on stale corrupted keys
+    updated = cm.update({"read_fun_facts": False})
+    assert updated.zero_token_mode is True
+    assert updated.read_fun_facts is False

@@ -313,3 +313,41 @@ def test_cross_team_mascot_reuse_and_strict_no_text_prompt(tmp_path: Path, monke
     d_kelly3, _, s_kelly3 = asyncio.run(svc2.get_or_generate_icon("Kelly"))
     assert s_jeff2 == "builtin" and d_jeff2 != kelly_png
     assert s_kelly3 == "ai" and d_kelly3 == kelly_png
+
+
+def test_live_mode_transient_fallback_not_cached_and_fuzzy_icon_ref_preserved(
+    tmp_path: Path, monkeypatch
+):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    icons_dir = tmp_path / "icons_transient"
+    svc = TeamIconService(cfg, icons_dir=icons_dir)
+
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x22" * 64
+    attempts = 0
+
+    def _flaky_gen(self, subject: str, variant: int, theme: str = "vintage_pub") -> bytes:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise RuntimeError("transient network error")
+        return png_bytes
+
+    monkeypatch.setattr(TeamIconService, "_generate_ai_icon_sync", _flaky_gen)
+
+    # First call falls back to SVG without poisoning _mem_cache
+    _d1, mime1, src1 = asyncio.run(svc.get_or_generate_icon("Cosmic Owls"))
+    assert src1 == "fallback" and mime1 == "image/svg+xml"
+
+    # Second call retries AI and succeeds
+    d2, mime2, src2 = asyncio.run(svc.get_or_generate_icon("Cosmic Owls"))
+    assert src2 == "ai" and mime2 == "image/png" and d2 == png_bytes and attempts == 2
+
+    # Fuzzy match preserves resolved disk cache key on repeated lookups
+    _df1, _, sf1 = asyncio.run(svc.get_or_generate_icon("Cosmik Owls"))
+    kind1, id1 = svc.get_last_icon_ref("Cosmik Owls")
+    _df2, _, sf2 = asyncio.run(svc.get_or_generate_icon("Cosmik Owls"))
+    kind2, id2 = svc.get_last_icon_ref("Cosmik Owls")
+    assert sf1 == "ai" and sf2 == "ai"
+    assert kind1 == "cache" and kind2 == "cache" and id1 == id2 and svc._disk_path(id2).exists()
