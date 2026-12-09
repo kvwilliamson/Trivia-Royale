@@ -4806,10 +4806,16 @@
           </div>
           <div class="blitz-actions">
             ${
-              b.prompt_revealed
+              b.current_is_true_false && !b.prompt_revealed
                 ? `
-                  <button type="button" id="btn-blitz-hit" class="btn btn-success btn-xl">✓ Got It (+${b.points_per_hit} pts) <span class="kbd">Y</span></button>
-                  <button type="button" id="btn-blitz-miss" class="btn btn-danger btn-xl">✗ Miss <span class="kbd">N</span></button>
+                  <button type="button" id="btn-blitz-true" class="btn btn-success btn-xl">✓ True <span class="kbd">T</span></button>
+                  <button type="button" id="btn-blitz-false" class="btn btn-danger btn-xl">✗ False <span class="kbd">F</span></button>
+                  <button type="button" id="btn-blitz-pass" class="btn btn-ghost btn-lg">⏭️ Pass <span class="kbd">X</span></button>
+                `
+                : b.prompt_revealed
+                ? `
+                  <button type="button" id="btn-blitz-hit" class="btn btn-success btn-xl">✓ Correct (+${b.points_per_hit} pts) <span class="kbd">Y</span></button>
+                  <button type="button" id="btn-blitz-miss" class="btn btn-danger btn-xl">✗ Incorrect <span class="kbd">N</span></button>
                 `
                 : `
                   <button type="button" id="btn-blitz-reveal" class="btn btn-primary btn-xl">✨ Reveal Prompt Answer <span class="kbd">Enter</span></button>
@@ -4819,6 +4825,8 @@
           </div>
         `;
         blitzEl.classList.remove("hidden");
+        $("btn-blitz-true")?.addEventListener("click", () => handleBlitzGrade(false, false, "True"));
+        $("btn-blitz-false")?.addEventListener("click", () => handleBlitzGrade(false, false, "False"));
         $("btn-blitz-reveal")?.addEventListener("click", () => handleBlitzRevealPrompt());
         $("btn-blitz-pass")?.addEventListener("click", () => handleBlitzGrade(false, true));
         $("btn-blitz-hit")?.addEventListener("click", () => handleBlitzGrade(true, false));
@@ -4867,7 +4875,8 @@
     if (!gs.revealed) {
       state.scoringInProgress = false;
       setScoringActionsLocked(false);
-      preActions.classList.remove("hidden");
+      const isBlitzTurn = q.question_type === "rapid_fire_blitz";
+      preActions.classList.toggle("hidden", isBlitzTurn);
       revealPanel.classList.add("hidden");
       const canMoreClues = q.question_type === "three_clue" && q.clues_revealed < q.clues_total;
       nextClueBtn.classList.toggle("hidden", !canMoreClues);
@@ -4880,15 +4889,9 @@
       }
       const revealBtn = $("btn-reveal-answer");
       if (revealBtn) {
-        if (q.question_type === "rapid_fire_blitz") {
-          revealBtn.innerHTML = `⚡ End Blitz Early`;
-          revealBtn.classList.remove("btn-primary", "btn-xl");
-          revealBtn.classList.add("btn-ghost");
-        } else {
-          revealBtn.innerHTML = `✨ Reveal Answer <span class="kbd">Enter</span>`;
-          revealBtn.classList.add("btn-primary", "btn-xl");
-          revealBtn.classList.remove("btn-ghost");
-        }
+        revealBtn.innerHTML = `✨ Reveal Answer <span class="kbd">Enter</span>`;
+        revealBtn.classList.add("btn-primary", "btn-xl");
+        revealBtn.classList.remove("btn-ghost");
       }
 
       if (speakQuestion && state.lastQuestionIdSpoken !== q.id) {
@@ -5014,8 +5017,8 @@
                 if (showClues) $("clues-container").classList.remove("hidden");
                 if (showBlitz && $("blitz-stage-panel")) $("blitz-stage-panel").classList.remove("hidden");
                 if (showCg) $("closest-guess-inputs").classList.remove("hidden");
-                preActions.classList.remove("hidden");
                 const isBlitzQ = q.question_type === "rapid_fire_blitz";
+                if (!isBlitzQ) preActions.classList.remove("hidden");
                 const turnTimerSeconds = isBlitzQ
                   ? Math.max(35, gs.timer_seconds || 35)
                   : gs.timer_seconds;
@@ -5333,16 +5336,26 @@
     });
   }
 
-  async function handleBlitzGrade(gotIt, passed = false) {
+  async function handleBlitzGrade(gotIt, passed = false, chosenAnswer = null) {
     if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
     if (state.game.question?.question_type !== "rapid_fire_blitz") return;
     return runSingleFlight("blitzStep", async () => {
-      audio.playSfx(gotIt ? "correct" : "wrong", { gain: gotIt ? 0.95 : 0.75 });
+      if (chosenAnswer === null) {
+        audio.playSfx(gotIt ? "correct" : "wrong", { gain: gotIt ? 0.95 : 0.75 });
+      }
       try {
+        const payload = { got_it: Boolean(gotIt), passed: Boolean(passed) };
+        if (chosenAnswer !== null) {
+          payload.chosen_answer = String(chosenAnswer);
+        }
         const res = await apiJson("/api/game/blitz/grade", {
           method: "POST",
-          body: JSON.stringify({ got_it: Boolean(gotIt), passed: Boolean(passed) }),
+          body: JSON.stringify(payload),
         });
+        if (chosenAnswer !== null) {
+          const isHit = res.outcome === "hit";
+          audio.playSfx(isHit ? "correct" : "wrong", { gain: isHit ? 0.95 : 0.75 });
+        }
         state.game = res.state;
         const q = res.state.question;
         if (res.completed) {
@@ -8043,7 +8056,18 @@
         if (!state.game.revealed) {
           if (isBlitzTurn) {
             const promptShown = Boolean(state.game.question?.blitz?.prompt_revealed);
-            if (!promptShown && (e.key === "Enter" || e.key === " ")) {
+            const isTrueFalse = Boolean(state.game.question?.blitz?.current_is_true_false);
+            if (!promptShown && isTrueFalse) {
+              if (key === "t") {
+                handleBlitzGrade(false, false, "True");
+              } else if (key === "f") {
+                handleBlitzGrade(false, false, "False");
+              } else if (key === "x") {
+                handleBlitzGrade(false, true);
+              } else if (key === "p") {
+                toggleTimerPause();
+              }
+            } else if (!promptShown && (e.key === "Enter" || e.key === " ")) {
               e.preventDefault();
               handleBlitzRevealPrompt();
             } else if (promptShown && (key === "y" || e.key === "Enter")) {
@@ -8053,8 +8077,6 @@
               handleBlitzGrade(false, false);
             } else if (!promptShown && key === "x") {
               handleBlitzGrade(false, true);
-            } else if (key === "r") {
-              $("btn-replay-tts").click();
             } else if (key === "p") {
               toggleTimerPause();
             }

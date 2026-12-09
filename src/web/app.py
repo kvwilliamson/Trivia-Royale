@@ -123,8 +123,9 @@ class ScoreRequest(BaseModel):
 
 
 class BlitzGradeRequest(BaseModel):
-    got_it: bool
+    got_it: bool = False
     passed: bool = False
+    chosen_answer: Optional[str] = None
 
 
 class AdjustScoreRequest(BaseModel):
@@ -564,7 +565,11 @@ def create_app(
     @app.post("/api/game/blitz/grade")
     async def grade_blitz_prompt(req: BlitzGradeRequest) -> dict[str, Any]:
         try:
-            state, meta = session.grade_blitz_prompt(got_it=req.got_it, passed=req.passed)
+            state, meta = session.grade_blitz_prompt(
+                got_it=req.got_it,
+                passed=req.passed,
+                chosen_answer=req.chosen_answer,
+            )
             return {"state": state, **meta}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

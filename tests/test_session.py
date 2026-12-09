@@ -567,10 +567,16 @@ def test_rapid_fire_blitz_spoiler_protection_step_scoring_and_undo(tmp_path: Pat
         assert meta2["completed"] is False
 
         # Prompt 3: hit (+4 -> 8)
+        assert state["question"]["blitz"]["current_is_true_false"] is False
         session.reveal_blitz_prompt()
         state, meta3 = session.grade_blitz_prompt(got_it=True)
         assert meta3["hits"] == 2
         assert meta3["total_points"] == 8
+
+        # Prompt 4 is True/False: flagged without leaking answer, and graded directly via chosen_answer
+        assert state["question"]["blitz"]["current_is_true_false"] is True
+        assert state["question"]["blitz"]["current_answer"] is None
+        assert state["question"]["blitz"]["answers"] == []
 
         # Simulate timeout on Prompt 4 -> reveals full recap with 2 hits (8 pts)
         revealed = session.reveal_answer()

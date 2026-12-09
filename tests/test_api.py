@@ -388,9 +388,14 @@ def test_rapid_fire_blitz_api_endpoints(tmp_path: Path):
                     category="Rodents",
                     difficulty="Hard",  # +5 pts/hit
                     question="Lightning Round: Rodents!",
-                    clues=["Largest rodent?", "Dam-building rodent?", "Spiny rodent?", "Wheel-running pet?"],
-                    choices=["Capybara", "Beaver", "Porcupine", "Hamster"],
-                    answer="Capybara • Beaver • Porcupine • Hamster",
+                    clues=[
+                        "Largest rodent?",
+                        "Dam-building rodent?",
+                        "True or False: Capybaras are semi-aquatic.",
+                        "True or False: Porcupines can shoot their quills.",
+                    ],
+                    choices=["Capybara", "Beaver", "True", "False"],
+                    answer="Capybara • Beaver • True • False",
                 )
             ], self.last_meta
 
@@ -430,9 +435,20 @@ def test_rapid_fire_blitz_api_endpoints(tmp_path: Path):
         assert g1.json()["hit_points"] == 5
         assert g1.json()["completed"] is False
 
-        for hit in (False, True, True):
-            client.post("/api/game/blitz/reveal")
-            last = client.post("/api/game/blitz/grade", json={"got_it": hit}).json()
+        # Prompt 2 (standard): reveal + miss
+        client.post("/api/game/blitz/reveal")
+        g2 = client.post("/api/game/blitz/grade", json={"got_it": False}).json()
+        assert g2["state"]["question"]["blitz"]["current_is_true_false"] is True
+        assert g2["state"]["question"]["blitz"]["current_answer"] is None
+
+        # Prompt 3 (True/False): single-click True -> hit
+        g3 = client.post("/api/game/blitz/grade", json={"chosen_answer": "True"}).json()
+        assert g3["outcome"] == "hit"
+        assert g3["state"]["question"]["blitz"]["current_is_true_false"] is True
+
+        # Prompt 4 (True/False): single-click False -> hit & completes blitz
+        last = client.post("/api/game/blitz/grade", json={"chosen_answer": "False"}).json()
+        assert last["outcome"] == "hit"
         assert last["completed"] is True
         assert last["hits"] == 3
         assert last["total_points"] == 15

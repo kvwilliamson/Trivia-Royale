@@ -579,6 +579,12 @@ class GameSession:
     def _blitz_hits(self) -> int:
         return sum(1 for r in self.blitz_results if r == "hit")
 
+    @staticmethod
+    def _is_blitz_true_false_prompt(q: TriviaQuestion, idx: int) -> bool:
+        if not (0 <= idx < len(q.choices)):
+            return False
+        return q.choices[idx].strip().lower() in ("true", "false")
+
     def current_question_points(self) -> int:
         q = self.current_question
         if not q:
@@ -630,8 +636,9 @@ class GameSession:
     def grade_blitz_prompt(
         self,
         *,
-        got_it: bool,
+        got_it: bool = False,
         passed: bool = False,
+        chosen_answer: Optional[str] = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Record hit/miss/pass for the active blitz prompt and advance to the next prompt."""
         if self.phase != "playing" or self.revealed:
@@ -641,6 +648,14 @@ class GameSession:
             raise ValueError("Current question is not a Rapid-Fire Blitz round.")
         if not (0 <= self.blitz_index < len(q.clues)):
             raise ValueError("No active blitz prompt remaining.")
+
+        if chosen_answer is not None and not passed:
+            expected = (
+                q.choices[self.blitz_index].strip().lower()
+                if self.blitz_index < len(q.choices)
+                else ""
+            )
+            got_it = chosen_answer.strip().lower() == expected
 
         outcome = "hit" if got_it else ("pass" if passed else "miss")
         self.blitz_results.append(outcome)
@@ -654,6 +669,7 @@ class GameSession:
         hits = self._blitz_hits()
         meta = {
             "outcome": outcome,
+            "got_it": bool(got_it),
             "completed": self.revealed,
             "hit_points": per_hit if got_it else 0,
             "hits": hits,
@@ -991,6 +1007,11 @@ class GameSession:
                 "total_prompts": len(q.clues),
                 "current_index": cur_idx,
                 "prompt_revealed": self.blitz_prompt_revealed,
+                "current_is_true_false": (
+                    self._is_blitz_true_false_prompt(q, cur_idx)
+                    if not self.revealed
+                    else False
+                ),
                 "current_answer": cur_answer,
                 "results": list(self.blitz_results),
                 "points_per_hit": per_hit,
