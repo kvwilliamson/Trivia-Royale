@@ -757,6 +757,15 @@
     plaqueCeremonyRunId: 0,
     plaqueCeremonyActive: false,
     currentPlaqueData: null,
+    autoAdvanceTimerId: null,
+    roundBannerTimerId: null,
+    roundBannerEpoch: 0,
+    turnTimerStartedQid: null,
+    timerPausedByModal: false,
+    blitzPausedByReveal: false,
+    settingsCloseTimerId: null,
+    previewAudio: null,
+    previewAudioUrl: null,
   };
 
   // --- DOM Helpers ---
@@ -2030,6 +2039,7 @@
   function closeMascotZoom() {
     state.mascotZoomCandidate = null;
     $("modal-mascot-zoom")?.classList.add("hidden");
+    resumeTimerFromModal();
   }
 
   function stepMascotZoomCandidate(delta) {
@@ -2091,6 +2101,7 @@
     $("mascot-zoom-setup-actions")?.classList.toggle("hidden", !hasSetupTeam);
     const hintEl = $("mascot-zoom-hint");
     if (hintEl) hintEl.textContent = "Click anywhere or press ESC to close";
+    pauseTimerForModal();
     $("modal-mascot-zoom").classList.remove("hidden");
   }
 
@@ -3951,7 +3962,23 @@
       applyGameState(gameState, { speakQuestion: true });
       startPrefetchPolling();
     } catch (err) {
+      readyClicked = true;
       if (statusIntervalId) clearInterval(statusIntervalId);
+      if (warmupBeatTimer) {
+        clearTimeout(warmupBeatTimer);
+        warmupBeatTimer = null;
+      }
+      if (revealReadyTimer) {
+        clearTimeout(revealReadyTimer);
+        revealReadyTimer = null;
+      }
+      if (resolveWarmupBeat) {
+        resolveWarmupBeat();
+        resolveWarmupBeat = null;
+      }
+      if (readyBtn) readyBtn.removeEventListener("click", finishAndStartRound1);
+      if (skipWarmupBtn) skipWarmupBtn.removeEventListener("click", finishAndStartRound1);
+      audio.stopTts();
       audio.stopMusic();
       $("overlay-loading").classList.add("hidden");
       const msg = `Could not start game: ${err.message}`;
@@ -4013,6 +4040,96 @@
       clearInterval(state.timer.intervalId);
       state.timer.intervalId = null;
     }
+    state.timerPausedByModal = false;
+    state.blitzPausedByReveal = false;
+  }
+
+  function pauseTimerForModal() {
+    if (state.timer.intervalId && !state.timer.paused) {
+      state.timer.paused = true;
+      state.timerPausedByModal = true;
+      renderTimerRing();
+    }
+  }
+
+  function resumeTimerFromModal() {
+    if (!state.timerPausedByModal) return;
+    const settingsOpen = !$("modal-settings")?.classList.contains("hidden");
+    const zoomOpen = !$("modal-mascot-zoom")?.classList.contains("hidden");
+    if (settingsOpen || zoomOpen) return;
+    state.timerPausedByModal = false;
+    if (state.timer.intervalId && state.timer.paused) {
+      state.timer.paused = false;
+      renderTimerRing();
+    }
+  }
+
+  function ensureTurnTimerStarted(q) {
+    if (
+      !q ||
+      state.game?.phase !== "playing" ||
+      state.game.revealed ||
+      state.game.question?.id !== q.id
+    ) {
+      return;
+    }
+    if (state.turnTimerStartedQid !== q.id) {
+      const isBlitzQ = q.question_type === "rapid_fire_blitz";
+      const secs = isBlitzQ
+        ? Math.max(35, state.game.timer_seconds || 35)
+        : state.game.timer_seconds;
+      startTimer(secs);
+    }
+  }
+
+  function clearAutoAdvanceTimer() {
+    if (state.autoAdvanceTimerId) {
+      clearTimeout(state.autoAdvanceTimerId);
+      state.autoAdvanceTimerId = null;
+    }
+  }
+
+  function cancelRoundBanner() {
+    state.roundBannerEpoch = (state.roundBannerEpoch || 0) + 1;
+    if (state.roundBannerTimerId) {
+      clearTimeout(state.roundBannerTimerId);
+      state.roundBannerTimerId = null;
+    }
+    $("overlay-round")?.classList.add("hidden");
+  }
+
+  function cleanupActiveMatchUi() {
+    state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
+    clearBadgeStagger();
+    cancelMcSequence();
+    cancelRoundBanner();
+    clearAutoAdvanceTimer();
+    stopTimer();
+    stopPrefetchPolling();
+    stopTeamIntroductions();
+    stopPlaqueCeremony({ mountResting: false });
+    stopConfetti();
+    audio.stopTts();
+    audio.stopMusic();
+    state.scoringInProgress = false;
+    setScoringActionsLocked(false);
+    state.autoScored = null;
+    state.timedOutReveal = false;
+    state.autoAdvancePaused = false;
+    state.challengeOverturnClosest = false;
+    state.pickedMcIndex = null;
+    state.closestWinnerPicks = new Set();
+    state.blitzRecapQid = null;
+    state.blitzRecapFlags = [];
+    state.blitzChallengeIndices = new Set();
+    state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
+    state.turnTimerStartedQid = null;
+    state.lastQuestionIdSpoken = null;
+    $("google-item-picker")?.classList.add("hidden");
+    $("google-recheck-bar")?.classList.add("hidden");
+    $("overlay-feedback")?.classList.add("hidden");
+    const cgEl = $("closest-guess-inputs");
+    if (cgEl) delete cgEl.dataset.qid;
   }
 
   function renderTimerRing() {
@@ -4028,6 +4145,7 @@
 
   function startTimer(seconds) {
     stopTimer();
+    state.turnTimerStartedQid = state.game?.question?.id || null;
     const widget = $("timer-widget");
     if (!seconds || seconds <= 0) {
       widget.classList.add("hidden");
@@ -4063,8 +4181,10 @@
           );
         } else if (state.game?.question?.question_type === "rapid_fire_blitz") {
           audio.stopMusic();
-          showToast("⚡ Time's up! Rapid-Fire Blitz complete!", 3500);
-          handleRevealAnswer({ timedOut: true });
+          if (!_inFlightActions.has("blitzStep")) {
+            showToast("⚡ Time's up! Rapid-Fire Blitz complete!", 3500);
+            handleRevealAnswer({ timedOut: true });
+          }
         } else {
           showToast("⏰ Time's up! Defaulting to 0 pts.");
           handleRevealAnswer({ timedOut: true });
@@ -4076,6 +4196,8 @@
   function toggleTimerPause() {
     if (!state.timer.intervalId) return;
     state.timer.paused = !state.timer.paused;
+    state.timerPausedByModal = false;
+    state.blitzPausedByReveal = false;
     renderTimerRing();
   }
 
@@ -4182,6 +4304,7 @@
       "standard-scoring-actions",
       "timeout-scoring-actions",
       "closest-scoring-actions",
+      "blitz-scoring-actions",
     ].forEach((id) => {
       const el = $(id);
       if (el) el.classList.toggle("scoring-locked", Boolean(locked));
@@ -4486,7 +4609,14 @@
         method: "POST",
         body: JSON.stringify({ team_idx: teamIdx, delta }),
       });
-      state.game = updated;
+      if (state.game && Array.isArray(updated?.teams)) {
+        state.game.teams = updated.teams;
+        if (state.autoScored?.res?.state) {
+          state.autoScored.res.state.teams = updated.teams;
+        }
+      } else {
+        state.game = updated;
+      }
       renderScoreboard("scoreboard-bar");
       renderScoreboard("final-scoreboard-bar");
     } catch (err) {
@@ -5748,7 +5878,9 @@
                 </div>`
             )
             .join("");
-          state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
+          if (!state.challengeOverturnClosest) {
+            state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
+          }
         } else {
           evalEl.classList.add("hidden");
         }
@@ -5843,6 +5975,8 @@
                   if (wasTimerRunning) {
                     state.timer.paused = false;
                     renderTimerRing();
+                  } else {
+                    ensureTurnTimerStarted(state.game.question);
                   }
                   audio.playThinkingTheme();
                 }
@@ -5852,6 +5986,8 @@
             state.timer.paused = false;
             renderTimerRing();
             audio.playThinkingTheme();
+          } else {
+            ensureTurnTimerStarted(res.state.question);
           }
         } catch (err) {
           if (wasTimerRunning) {
@@ -5869,10 +6005,13 @@
   async function handleBlitzRevealPrompt() {
     if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
     if (state.game.question?.question_type !== "rapid_fire_blitz") return;
+    if (_inFlightActions.has("revealAnswer")) return;
     return runSingleFlight("blitzStep", async () => {
       audio.playSfx("button_click");
-      if (state.timer.intervalId && !state.timer.paused) {
+      const pausedByReveal = Boolean(state.timer.intervalId && !state.timer.paused);
+      if (pausedByReveal) {
         state.timer.paused = true;
+        state.blitzPausedByReveal = true;
         renderTimerRing();
       }
       try {
@@ -5880,6 +6019,11 @@
         state.game = res.state;
         renderPlayingScreen(false);
       } catch (err) {
+        if (pausedByReveal && state.timer.intervalId) {
+          state.timer.paused = false;
+          state.blitzPausedByReveal = false;
+          renderTimerRing();
+        }
         showToast(err.message);
       }
     });
@@ -5888,7 +6032,9 @@
   async function handleBlitzGrade(gotIt, passed = false, chosenAnswer = null) {
     if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
     if (state.game.question?.question_type !== "rapid_fire_blitz") return;
-    return runSingleFlight("blitzStep", async () => {
+    if (_inFlightActions.has("revealAnswer")) return;
+    let shouldTimeoutReveal = false;
+    await runSingleFlight("blitzStep", async () => {
       if (chosenAnswer === null) {
         audio.playSfx(gotIt ? "correct" : "wrong", { gain: gotIt ? 0.95 : 0.75 });
       }
@@ -5918,10 +6064,13 @@
               ? `Blitz complete! Nice work—${res.hits} out of ${res.total_prompts} for ${res.total_points} points!`
               : `Blitz complete! Tough set—0 out of ${res.total_prompts} this time.`;
           audio.speak(readFacts && q?.fun_fact ? `${summary} ${q.fun_fact}` : summary);
+        } else if (state.timer.total > 0 && state.timer.remaining <= 0) {
+          shouldTimeoutReveal = true;
         } else {
           renderPlayingScreen(false);
-          if (state.timer.intervalId && state.timer.paused) {
+          if (state.blitzPausedByReveal && state.timer.intervalId && state.timer.paused) {
             state.timer.paused = false;
+            state.blitzPausedByReveal = false;
             renderTimerRing();
           }
           if (q?.blitz?.prompts?.[q.blitz.current_index]) {
@@ -5932,10 +6081,15 @@
         showToast(err.message);
       }
     });
+    if (shouldTimeoutReveal && state.game?.phase === "playing" && !state.game.revealed) {
+      showToast("⚡ Time's up! Rapid-Fire Blitz complete!", 3500);
+      handleRevealAnswer({ timedOut: true });
+    }
   }
 
   function handleMcPick(idx, originEl = null) {
     if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    if (_inFlightActions.has("revealAnswer")) return;
     const choices = state.game.question?.choices || [];
     if (idx < 0 || idx >= choices.length) return;
     state.pickedMcIndex = idx;
@@ -5949,19 +6103,29 @@
   }
 
   function advanceAfterAutoScore() {
+    clearAutoAdvanceTimer();
     const pending = state.autoScored;
     if (!pending || !pending.res) return;
     state.autoScored = null;
+    state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
+    const myEpoch = state.scoreTransitionEpoch;
     audio.stopTts();
     const res = pending.res;
     const fb = res.feedback || {};
     if (fb.round_changed && !fb.entering_final) {
+      state.scoringInProgress = true;
+      setScoringActionsLocked(true);
       const isFinalRegular = Boolean(
         res.state?.num_rounds > 1 && fb.next_round === res.state.num_rounds
       );
       showRoundBanner(
         fb.next_round,
-        () => applyGameState(res.state, { speakQuestion: true }),
+        () => {
+          if (state.scoreTransitionEpoch !== myEpoch) return;
+          state.scoringInProgress = false;
+          setScoringActionsLocked(false);
+          applyGameState(res.state, { speakQuestion: true });
+        },
         isFinalRegular
       );
     } else {
@@ -5971,6 +6135,12 @@
 
   async function handleRevealAnswer(opts = {}) {
     if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+    if (
+      state.game.question?.question_type === "rapid_fire_blitz" &&
+      _inFlightActions.has("blitzStep")
+    ) {
+      return;
+    }
     return runSingleFlight(
       "revealAnswer",
       () => _handleRevealAnswerImpl(opts),
@@ -6165,9 +6335,12 @@
               if (!state.autoScored || state.autoAdvancePaused) return;
               audio.speak(reaction, {
                 onDone: () => {
-                  setTimeout(() => {
+                  const delayMs = audio.voiceEngine === "off" ? 2600 : 200;
+                  clearAutoAdvanceTimer();
+                  state.autoAdvanceTimerId = setTimeout(() => {
+                    state.autoAdvanceTimerId = null;
                     if (!state.autoAdvancePaused) advanceAfterAutoScore();
-                  }, 200);
+                  }, delayMs);
                 },
               });
             },
@@ -6333,8 +6506,6 @@
           return;
         }
         advanced = true;
-        state.scoringInProgress = false;
-        setScoringActionsLocked(false);
         if (fb.round_changed && !fb.entering_final) {
           const isFinalRegular = Boolean(
             res.state?.num_rounds > 1 && fb.next_round === res.state.num_rounds
@@ -6343,11 +6514,15 @@
             fb.next_round,
             () => {
               if (state.scoreTransitionEpoch !== myEpoch) return;
+              state.scoringInProgress = false;
+              setScoringActionsLocked(false);
               applyGameState(res.state, { speakQuestion: true });
             },
             isFinalRegular
           );
         } else {
+          state.scoringInProgress = false;
+          setScoringActionsLocked(false);
           applyGameState(res.state, { speakQuestion: true });
         }
       };
@@ -6402,17 +6577,21 @@
         state.timedOutReveal = false;
         state.autoAdvancePaused = false;
         state.challengeOverturnClosest = false;
+        state.pickedMcIndex = null;
+        state.blitzRecapQid = null;
+        state.blitzRecapFlags = [];
         state.blitzChallengeIndices = new Set();
         state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
         $("google-item-picker")?.classList.add("hidden");
         $("google-recheck-bar")?.classList.add("hidden");
+        clearAutoAdvanceTimer();
+        cancelRoundBanner();
         clearBadgeStagger();
         cancelMcSequence();
         stopTimer();
         audio.stopMusic();
         audio.stopTts();
         audio.playSfx("button_click");
-        $("overlay-round-banner")?.classList.add("hidden");
         $("overlay-feedback")?.classList.add("hidden");
         try {
           const updated = await apiJson("/api/game/undo-score", { method: "POST" });
@@ -6483,6 +6662,8 @@
   }
 
   function showRoundBanner(roundNum, onComplete, isFinalRegular = false) {
+    cancelRoundBanner();
+    const myBannerEpoch = state.roundBannerEpoch;
     const overlay = $("overlay-round");
     $("round-banner-text").textContent = isFinalRegular
       ? `FINAL ROUND • ROUND ${roundNum}`
@@ -6491,17 +6672,21 @@
     audio.playSfx("round_transition");
     let finished = false;
     const done = () => {
-      if (finished) return;
+      if (finished || state.roundBannerEpoch !== myBannerEpoch) return;
       finished = true;
+      state.roundBannerTimerId = null;
       overlay.classList.add("hidden");
       onComplete();
     };
     if (audio.voiceEngine === "off") {
-      setTimeout(done, 1250);
+      state.roundBannerTimerId = setTimeout(done, 1250);
     } else {
       const pool = isFinalRegular ? "finalRegularRoundTransitions" : "roundTransitions";
       audio.speak(hostLine(pool, { round: roundNum }), {
-        onDone: () => setTimeout(done, 250),
+        onDone: () => {
+          if (state.roundBannerEpoch !== myBannerEpoch) return;
+          state.roundBannerTimerId = setTimeout(done, 250);
+        },
       });
     }
   }
@@ -6862,6 +7047,10 @@
           input.select();
         });
         input.addEventListener("input", () => {
+          if (state.wagersMasked) {
+            const digits = input.value.replace(/\D+/g, "");
+            if (digits !== input.value) input.value = digits;
+          }
           syncWagerCardVisuals(card, team.score, input.value);
         });
         input.addEventListener("change", () => {
@@ -7806,11 +7995,7 @@
       const modelUsed = resp.headers.get("X-TTS-Model") || source;
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
-      audio.stopTts();
-      const el = new Audio(url);
-      el.onended = () => URL.revokeObjectURL(url);
-      el.onerror = () => URL.revokeObjectURL(url);
-      await el.play();
+      await playPreviewAudioUrl(url);
 
       if (statusEl) {
         if (source === "ai") {
@@ -7830,9 +8015,61 @@
     }
   }
 
+  function stopPreviewAudio() {
+    if (state.previewAudio) {
+      try {
+        state.previewAudio.pause();
+        state.previewAudio.currentTime = 0;
+      } catch (_) {}
+      state.previewAudio = null;
+    }
+    if (state.previewAudioUrl) {
+      try {
+        URL.revokeObjectURL(state.previewAudioUrl);
+      } catch (_) {}
+      state.previewAudioUrl = null;
+    }
+  }
+
+  async function playPreviewAudioUrl(url) {
+    stopPreviewAudio();
+    const el = new Audio(url);
+    state.previewAudio = el;
+    state.previewAudioUrl = url;
+    const cleanup = () => {
+      if (state.previewAudio === el) {
+        state.previewAudio = null;
+      }
+      if (state.previewAudioUrl === url) {
+        state.previewAudioUrl = null;
+      }
+      try {
+        URL.revokeObjectURL(url);
+      } catch (_) {}
+    };
+    el.onended = cleanup;
+    el.onerror = cleanup;
+    await el.play();
+  }
+
+  function closeSettingsModal() {
+    if (state.settingsCloseTimerId) {
+      clearTimeout(state.settingsCloseTimerId);
+      state.settingsCloseTimerId = null;
+    }
+    stopPreviewAudio();
+    $("modal-settings")?.classList.add("hidden");
+    resumeTimerFromModal();
+  }
+
   function openSettingsModal(opts = {}) {
     const cfg = state.config;
     if (!cfg) return;
+    if (state.settingsCloseTimerId) {
+      clearTimeout(state.settingsCloseTimerId);
+      state.settingsCloseTimerId = null;
+    }
+    pauseTimerForModal();
     const expandLlm = Boolean(opts && opts.expandLlm === true);
     $("cfg-provider").value = cfg.settings.primary_provider;
     populateModelSelects(cfg.gemini_presets, cfg.mistral_presets);
@@ -8012,11 +8249,7 @@
       const spokenHeader = decodeURIComponent(resp.headers.get("X-Spoken-Preview") || "");
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
-      audio.stopTts();
-      const el = new Audio(url);
-      el.onended = () => URL.revokeObjectURL(url);
-      el.onerror = () => URL.revokeObjectURL(url);
-      await el.play();
+      await playPreviewAudioUrl(url);
       if (statusEl) {
         statusEl.textContent = spokenHeader ? `▶ Spoke: "${spokenHeader}"` : "▶ Played preview.";
       }
@@ -8139,7 +8372,11 @@
         );
       }
       $("settings-save-status").textContent = "Saved ✓";
-      setTimeout(() => $("modal-settings").classList.add("hidden"), 450);
+      if (state.settingsCloseTimerId) clearTimeout(state.settingsCloseTimerId);
+      state.settingsCloseTimerId = setTimeout(() => {
+        state.settingsCloseTimerId = null;
+        closeSettingsModal();
+      }, 450);
     } catch (err) {
       $("settings-save-status").textContent = `Error: ${err.message}`;
     }
@@ -8189,16 +8426,8 @@
       if (state.game && state.game.phase !== "idle" && state.game.phase !== "winner") {
         if (!confirm("Return to setup and end the current match?")) return;
       }
-      clearBadgeStagger();
-      cancelMcSequence();
-      stopTeamIntroductions();
-      stopPlaqueCeremony({ mountResting: false });
-      stopTimer();
-      stopPrefetchPolling();
-      audio.stopTts();
-      audio.stopMusic();
+      cleanupActiveMatchUi();
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
-      state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
       state.game = null;
       updateUndoScoreButton();
       showScreen("screen-setup");
@@ -8253,7 +8482,7 @@
       state.fallbackBannerDismissed = true;
       $("ai-fallback-banner").classList.add("hidden");
     });
-    $("btn-close-settings").addEventListener("click", () => $("modal-settings").classList.add("hidden"));
+    $("btn-close-settings").addEventListener("click", closeSettingsModal);
     $("modal-mascot-zoom").addEventListener("click", closeMascotZoom);
     $("mascot-zoom-card")?.addEventListener("click", (e) => {
       if (state.mascotZoomCandidate) {
@@ -8752,7 +8981,23 @@
         return;
       }
       const text = state.game.revealed ? q.answer : buildQuestionSpeechText(q);
-      audio.speak(text);
+      if (!state.game.revealed) {
+        audio.speak(text, {
+          onDone: () => {
+            if (
+              state.game?.phase === "playing" &&
+              !state.game.revealed &&
+              state.game.question?.id === q.id &&
+              state.turnTimerStartedQid !== q.id
+            ) {
+              audio.playThinkingTheme();
+              ensureTurnTimerStarted(q);
+            }
+          },
+        });
+      } else {
+        audio.speak(text);
+      }
     });
 
     $("btn-mark-correct").addEventListener("click", (e) => handleScore(true, null, e.currentTarget));
@@ -8817,28 +9062,27 @@
     });
     $("btn-play-again-same").addEventListener("click", () => {
       audio.playSfx("button_click");
-      audio.stopMusic();
-      stopPlaqueCeremony({ mountResting: false });
       const names = (state.game?.teams || []).map((t) => t.name);
+      cleanupActiveMatchUi();
       launchGame(names.length ? names : null);
     });
     $("btn-play-again-new-cats").addEventListener("click", async () => {
       audio.playSfx("button_click");
-      audio.stopMusic();
-      stopPlaqueCeremony({ mountResting: false });
-      stopConfetti();
       const names = (state.game?.teams || []).map((t) => t.name);
+      const members = (state.game?.teams || []).map((t) =>
+        Array.isArray(t.members) ? [...t.members] : []
+      );
+      cleanupActiveMatchUi();
       if (names.length) {
         state.setup.numTeams = names.length;
         state.setup.teamNames = [...names];
-        state.setup.teamMembers = (state.game?.teams || []).map((t) =>
-          Array.isArray(t.members) ? [...t.members] : []
-        );
+        state.setup.teamMembers = members;
       }
       state.setup.teamPicks = Array.from({ length: state.setup.numTeams }, () => []);
       state.setup.activeDraftTeam = 0;
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
       state.game = null;
+      updateUndoScoreButton();
       renderTeamInputs();
       renderCategories();
       showScreen("screen-setup");
@@ -8846,11 +9090,8 @@
     });
     $("btn-new-setup").addEventListener("click", async () => {
       audio.playSfx("button_click");
-      audio.stopMusic();
-      stopPlaqueCeremony({ mountResting: false });
-      stopConfetti();
+      cleanupActiveMatchUi();
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
-      state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
       state.game = null;
       updateUndoScoreButton();
       showScreen("screen-setup");
@@ -8895,7 +9136,22 @@
         return;
       }
       if (!$("modal-settings").classList.contains("hidden")) {
-        if (e.key === "Escape") $("modal-settings").classList.add("hidden");
+        if (e.key === "Escape") closeSettingsModal();
+        return;
+      }
+
+      if (!$("overlay-loading")?.classList.contains("hidden")) {
+        return;
+      }
+
+      if (!$("overlay-round")?.classList.contains("hidden")) {
+        return;
+      }
+
+      if (!$("google-item-picker")?.classList.contains("hidden")) {
+        if (e.key === "Escape") {
+          $("google-item-picker").classList.add("hidden");
+        }
         return;
       }
 
@@ -8908,13 +9164,23 @@
       }
 
       if (inInput) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const key = e.key.toLowerCase();
+      const isBlitzTfActive = Boolean(
+        state.game?.phase === "playing" &&
+          !state.game.revealed &&
+          state.game.question?.question_type === "rapid_fire_blitz" &&
+          !$("blitz-stage-panel")?.classList.contains("hidden") &&
+          !state.game.question?.blitz?.prompt_revealed &&
+          state.game.question?.blitz?.current_is_true_false
+      );
       if (key === "m") {
         $("btn-music-toggle").click();
-      } else if (key === "f") {
+      } else if (key === "f" && !isBlitzTfActive) {
         $("btn-fullscreen").click();
       } else if (state.game?.phase === "playing") {
+        if (state.scoringInProgress) return;
         const isBlitzTurn = state.game.question?.question_type === "rapid_fire_blitz";
         if (!state.game.revealed) {
           if (isBlitzTurn) {
@@ -8935,7 +9201,7 @@
             } else if (!promptShown && (e.key === "Enter" || e.key === " ")) {
               e.preventDefault();
               handleBlitzRevealPrompt();
-            } else if (promptShown && (key === "y" || e.key === "Enter")) {
+            } else if (promptShown && key === "y") {
               e.preventDefault();
               handleBlitzGrade(true, false);
             } else if (promptShown && key === "n") {
@@ -8945,42 +9211,48 @@
             } else if (key === "p") {
               toggleTimerPause();
             }
-          } else if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleRevealAnswer();
-          } else if (
-            state.game.question?.question_type === "multiple_choice" &&
-            ["a", "b", "c", "d"].includes(key)
-          ) {
-            const mcIdx = ["a", "b", "c", "d"].indexOf(key);
-            const mcGridEl = $("mc-choices-grid");
-            const targetTile = mcGridEl?.querySelectorAll(".mc-tile")?.[mcIdx];
-            if (
-              mcGridEl &&
-              !mcGridEl.classList.contains("hidden") &&
-              targetTile &&
-              !targetTile.classList.contains("mc-tile-staged-hidden")
+          } else {
+            if ($("pre-reveal-actions")?.classList.contains("hidden")) return;
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleRevealAnswer();
+            } else if (
+              state.game.question?.question_type === "multiple_choice" &&
+              ["a", "b", "c", "d"].includes(key)
             ) {
-              audio.playSfx("button_click");
-              handleMcPick(mcIdx, targetTile);
+              const mcIdx = ["a", "b", "c", "d"].indexOf(key);
+              const mcGridEl = $("mc-choices-grid");
+              const targetTile = mcGridEl?.querySelectorAll(".mc-tile")?.[mcIdx];
+              if (
+                mcGridEl &&
+                !mcGridEl.classList.contains("hidden") &&
+                targetTile &&
+                !targetTile.classList.contains("mc-tile-staged-hidden")
+              ) {
+                audio.playSfx("button_click");
+                handleMcPick(mcIdx, targetTile);
+              }
+            } else if (
+              state.game.question?.question_type === "two_truths_lie" &&
+              ["1", "2", "3", "a", "b", "c"].includes(key)
+            ) {
+              const ttlListEl = $("ttl-choices-list");
+              if (ttlListEl && !ttlListEl.classList.contains("hidden")) {
+                const ttlIdx = ["1", "2", "3"].includes(key)
+                  ? ["1", "2", "3"].indexOf(key)
+                  : ["a", "b", "c"].indexOf(key);
+                audio.playSfx("button_click");
+                handleMcPick(ttlIdx);
+              }
+            } else if (key === "c" && !$("btn-next-clue").classList.contains("hidden")) {
+              handleNextClue();
+            } else if (key === "x" && !$("btn-skip-question").classList.contains("hidden")) {
+              handleSkipQuestion();
+            } else if (key === "r" && !$("btn-replay-tts").classList.contains("hidden")) {
+              $("btn-replay-tts").click();
+            } else if (key === "p") {
+              toggleTimerPause();
             }
-          } else if (
-            state.game.question?.question_type === "two_truths_lie" &&
-            ["1", "2", "3", "a", "b", "c"].includes(key)
-          ) {
-            const ttlIdx = ["1", "2", "3"].includes(key)
-              ? ["1", "2", "3"].indexOf(key)
-              : ["a", "b", "c"].indexOf(key);
-            audio.playSfx("button_click");
-            handleMcPick(ttlIdx);
-          } else if (key === "c" && !$("btn-next-clue").classList.contains("hidden")) {
-            handleNextClue();
-          } else if (key === "x" && !$("btn-skip-question").classList.contains("hidden")) {
-            handleSkipQuestion();
-          } else if (key === "r" && !$("btn-replay-tts").classList.contains("hidden")) {
-            $("btn-replay-tts").click();
-          } else if (key === "p") {
-            toggleTimerPause();
           }
         } else {
           if (isBlitzTurn && (e.key === "Enter" || e.key === " ")) {
@@ -9009,6 +9281,7 @@
           }
         }
       } else if (state.game?.phase === "final_question" && !state.game.final_revealed) {
+        if ($("final-pre-reveal")?.classList.contains("hidden")) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           handleFinalReveal();

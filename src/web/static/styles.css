@@ -4880,6 +4880,10 @@ html, body {
   opacity: 0;
 }
 
+.wager-console.is-masked .wager-slider::-moz-range-thumb {
+  opacity: 0;
+}
+
 /* Calm 0-Point Team State */
 .wager-card-zero {
   opacity: 0.88;
