@@ -1069,7 +1069,7 @@
       const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
       state.pendingStep1Welcome = null;
       audio.speak(welcome);
-    } else if (stepNum === 2) {
+    } else if (stepNum === 3) {
       syncTeamPicksArray();
       const maxPicks = getMaxPicksPerTeam();
       const maxPicksWord = getMaxPicksPerTeamWord();
@@ -1100,7 +1100,7 @@
           );
         }
       }
-    } else if (stepNum === 3) {
+    } else if (stepNum === 4) {
       audio.speak(hostLine("step3Prompts"));
     }
   }
@@ -1122,7 +1122,7 @@
       const nextName = getSetupTeamDisplayName(nextTeam);
       audio.speak(cleanSpoken, {
         onDone: () => {
-          if (state.setup.step === 2) {
+          if (state.setup.step === 3) {
             audio.speak(
               hostLine("step2Handoffs", {
                 team: nextName,
@@ -1140,7 +1140,7 @@
 
   function setWizardStep(stepNum, { speakPrompt = true, fromStep1 = false } = {}) {
     const prevStep = state.setup.step;
-    if (prevStep === 2 && stepNum !== 2) {
+    if (prevStep === 3 && stepNum !== 3) {
       flushUncommittedDraftInputs({ announce: false });
     }
     state.setup.step = stepNum;
@@ -1151,13 +1151,17 @@
       sec.classList.toggle("active", sec.id === `setup-step-${stepNum}`);
     });
     if (stepNum === 2) {
+      renderStep1ShowPreview();
+    } else if (stepNum === 3) {
       renderTeamDraftBoard();
       updateCategoryDraftOfflineLock();
-    } else if (stepNum === 3) {
+    } else if (stepNum === 4) {
       renderLaunchSummary();
     }
     if (speakPrompt) {
-      speakSetupStepPrompt(stepNum, { forceWelcome: fromStep1 || prevStep === 1 });
+      speakSetupStepPrompt(stepNum, {
+        forceWelcome: fromStep1 || prevStep === 1 || prevStep === 2,
+      });
     }
   }
 
@@ -1396,7 +1400,7 @@
   }
 
   function renderTeamDraftBoard() {
-    if (state.setup.step !== 2) return;
+    if (state.setup.step !== 3) return;
     syncTeamPicksArray();
     const board = $("team-draft-board");
     if (!board) return;
@@ -2104,7 +2108,7 @@
           strippedAny = true;
         }
       }
-      if (strippedAny && state.setup.step === 2) {
+      if (strippedAny && state.setup.step === 3) {
         renderTeamDraftBoard();
       }
     }
@@ -2204,51 +2208,170 @@
     const preview = $("step1-show-preview");
     if (!preview) return;
     const s = state.setup;
-    const totalQuestions = s.numRounds * s.numTeams + 1;
+    const regularQuestions = s.numRounds * s.numTeams;
+    const totalQuestions = regularQuestions + 1;
     const secPerTurn = s.timerSeconds > 0 ? s.timerSeconds + 20 : 45;
     const estMinutes = Math.max(3, Math.round((totalQuestions * secPerTurn) / 60));
     const cfg = state.config?.settings;
     const zeroToken = isZeroTokenMode();
+    const useOfflineBank = !zeroToken && Boolean(s.useDefaultBank);
+    const isOfflineMode = zeroToken || useOfflineBank;
+
     const rawModel =
       cfg?.primary_provider === "mistral"
         ? cfg.mistral_model
         : cfg?.gemini_model || "gemini-4-hydrogen";
-    const aiLabel = zeroToken ? "🛡️ Zero-Token Bank" : formatModelDisplayName(rawModel);
+    const engineLabel = zeroToken
+      ? "🛡️ Zero-Token Bank"
+      : useOfflineBank
+        ? "📦 Offline Bank"
+        : `✦ ${formatModelDisplayName(rawModel)}`;
+    const enginePillClass = zeroToken
+      ? "broadcast-engine-pill is-zero"
+      : useOfflineBank
+        ? "broadcast-engine-pill is-bank"
+        : "broadcast-engine-pill";
+
+    const voiceId = audio.voiceEngine || cfg?.tts_engine || "gemini-kore";
     const voiceSel = $("cfg-tts-engine");
     const matchedVoiceOpt = voiceSel
-      ? Array.from(voiceSel.options).find((o) => o.value === audio.voiceEngine)
+      ? Array.from(voiceSel.options).find((o) => o.value === voiceId)
       : null;
-    const cfgVoice = (state.config?.tts_engines || []).find(
-      (e) => e.id === audio.voiceEngine
-    );
-    const rawVoiceText = matchedVoiceOpt?.text || cfgVoice?.label || audio.voiceEngine;
+    const cfgVoice = (state.config?.tts_engines || []).find((e) => e.id === voiceId);
+    const rawVoiceText = matchedVoiceOpt?.text || cfgVoice?.label || voiceId;
     const baseVoiceClean = rawVoiceText
       .replace(/^[^\wA-Za-z]+/, "")
       .replace(/\s*\([^)]*\)\s*$/, "")
       .trim();
-    const isCloudVoice =
-      (audio.voiceEngine || "").startsWith("gemini-") || audio.voiceEngine === "edge-tts";
-    const voiceClean = zeroToken && isCloudVoice ? `${baseVoiceClean} (Local)` : baseVoiceClean;
+    const shortVoiceName = baseVoiceClean.split(/\s+[—–-]\s+/)[0].trim() || baseVoiceClean;
+    const isGeminiVoice = voiceId.startsWith("gemini-");
+    const isCloudVoice = isGeminiVoice || voiceId === "edge-tts";
 
+    let hostVal = "";
+    if (voiceId === "off") {
+      hostVal = "🔇 Muted";
+    } else if (zeroToken && isCloudVoice) {
+      hostVal = "🖥️ Local Voice (Kokoro)";
+    } else if (isGeminiVoice) {
+      hostVal = `🎙️ Gemini AI • ${shortVoiceName}`;
+    } else {
+      hostVal = `🖥️ Local • ${shortVoiceName}`;
+    }
+
+    const personalityLabels = {
+      funny: "😏 Funny & Roasty",
+      wildcard: "🎭 Wildcard Chaos",
+      upbeat: "😄 Upbeat & Hype",
+      stern: "😤 Stern Quizmaster",
+    };
+    const personalityLabel = personalityLabels[getHostPersonality()] || "😏 Funny & Roasty";
+
+    const formatDotColors = {
+      standard: "#38bdf8",
+      multiple_choice: "#a78bfa",
+      three_clue: "#fbbf24",
+      two_truths_lie: "#34d399",
+      rapid_fire_blitz: "#fb923c",
+      closest_guess: "#22d3ee",
+    };
+    const selectedFormats = getSelectedFormats();
+    const formatDotsHtml = selectedFormats
+      .map(
+        (fmt) =>
+          `<span class="bchip-dot" style="background:${formatDotColors[fmt] || "#38bdf8"};color:${formatDotColors[fmt] || "#38bdf8"}"></span>`
+      )
+      .join("");
+    const clockSub = s.timerSeconds > 0 ? `${s.timerSeconds}s Shot-Clock` : "Untimed Play";
+
+    const teams = Array.from({ length: s.numTeams }, (_, i) => {
+      const name = getSetupTeamDisplayName(i);
+      return {
+        name,
+        accent: getTeamAccent(i),
+        src: getTeamIconUrl(name, false),
+      };
+    });
+
+    let matchupHtml = "";
+    if (teams.length === 1) {
+      const t = teams[0];
+      matchupHtml = `
+        <div class="matchup-solo">
+          <img class="matchup-avatar" src="${escapeHtml(t.src)}" data-team-avatar="${escapeHtml(t.name)}" alt="${escapeHtml(t.name)}" style="--team-accent:${t.accent}" />
+          <div class="matchup-solo-meta">
+            <div class="matchup-name">${escapeHtml(t.name)}</div>
+            <div class="matchup-sub">Solo Run • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"}</div>
+          </div>
+        </div>
+      `;
+    } else if (teams.length === 2) {
+      const [t0, t1] = teams;
+      matchupHtml = `
+        <div class="matchup-side">
+          <img class="matchup-avatar" src="${escapeHtml(t0.src)}" data-team-avatar="${escapeHtml(t0.name)}" alt="${escapeHtml(t0.name)}" style="--team-accent:${t0.accent}" />
+          <div class="matchup-name" title="${escapeHtml(t0.name)}">${escapeHtml(t0.name)}</div>
+        </div>
+        <span class="matchup-vs">VS</span>
+        <div class="matchup-side right">
+          <img class="matchup-avatar" src="${escapeHtml(t1.src)}" data-team-avatar="${escapeHtml(t1.name)}" alt="${escapeHtml(t1.name)}" style="--team-accent:${t1.accent}" />
+          <div class="matchup-name" title="${escapeHtml(t1.name)}">${escapeHtml(t1.name)}</div>
+        </div>
+      `;
+    } else {
+      const avatarsHtml = teams
+        .map(
+          (t) =>
+            `<img class="matchup-avatar" src="${escapeHtml(t.src)}" data-team-avatar="${escapeHtml(t.name)}" alt="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" style="--team-accent:${t.accent}" />`
+        )
+        .join("");
+      matchupHtml = `
+        <div class="matchup-multi">
+          <div class="matchup-avatar-row">${avatarsHtml}</div>
+          <div class="matchup-multi-meta"><span>${teams.length} Teams</span> • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"} • Grand Finale</div>
+        </div>
+      `;
+    }
+
+    preview.classList.toggle("is-offline", isOfflineMode);
     preview.innerHTML = `
-      <div class="show-preview-title">Tonight's Show Preview</div>
-      <div class="show-preview-grid">
-        <div class="preview-spec-item">
-          <span class="preview-spec-label">Questions</span>
-          <span class="preview-spec-val">${totalQuestions} <span class="preview-spec-sub">(incl. Final)</span></span>
+      <div class="broadcast-header">
+        <div class="broadcast-onair">
+          <span class="broadcast-dot" aria-hidden="true"></span>
+          <span>${isOfflineMode ? "OFFLINE STUDIO" : "ON AIR"} • TONIGHT'S BROADCAST</span>
         </div>
-        <div class="preview-spec-item">
-          <span class="preview-spec-label">Est. Time</span>
-          <span class="preview-spec-val">~${estMinutes} min</span>
+        <button type="button" class="${enginePillClass}" data-open-settings="llm" title="Open AI & Studio Settings">
+          ${escapeHtml(engineLabel)}
+        </button>
+      </div>
+
+      <div class="broadcast-matchup">
+        ${matchupHtml}
+      </div>
+
+      <div class="broadcast-chips">
+        <div class="broadcast-chip">
+          <span class="bchip-label">Show Deck</span>
+          <span class="bchip-val">${totalQuestions} Qs</span>
+          <span class="bchip-sub">
+            <span class="bchip-dots" aria-hidden="true">${formatDotsHtml}</span>
+            <span>${regularQuestions} + Final</span>
+          </span>
         </div>
-        <div class="preview-spec-item">
-          <span class="preview-spec-label">AI Model</span>
-          <span class="preview-spec-val">${escapeHtml(aiLabel)}</span>
+
+        <div class="broadcast-chip">
+          <span class="bchip-label">Pacing</span>
+          <span class="bchip-val">~${estMinutes} min</span>
+          <span class="bchip-sub">${escapeHtml(clockSub)}</span>
         </div>
-        <div class="preview-spec-item">
-          <span class="preview-spec-label">Announcer</span>
-          <span class="preview-spec-val">${escapeHtml(voiceClean)}</span>
-        </div>
+
+        <button type="button" class="broadcast-chip broadcast-chip-wide clickable" data-open-settings="voice" title="Change announcer voice or host personality">
+          <span class="bchip-label">Host &amp; Vibe</span>
+          <span class="bchip-val bchip-val-host">${escapeHtml(hostVal)}</span>
+          <span class="bchip-sub bchip-host-row">
+            <span>${escapeHtml(personalityLabel)}</span>
+            <span class="bchip-settings-hint">⚙️ Change</span>
+          </span>
+        </button>
       </div>
     `;
   }
@@ -2258,6 +2381,7 @@
     const container = $("team-names-list");
     container.innerHTML = "";
     container.classList.remove("two-col");
+    container.classList.toggle("teams-grid-2col", state.setup.numTeams >= 3);
     container.classList.toggle("zero-token-cards", isZeroTokenMode());
     container.classList.toggle("compact-teams", state.setup.numTeams === 3 || state.setup.numTeams === 4);
     container.classList.toggle("dense-teams", state.setup.numTeams >= 5);
@@ -7192,11 +7316,19 @@
       tab.addEventListener("click", () => {
         audio.playSfx("button_click");
         const nextStep = Number(tab.dataset.step);
-        if (nextStep === 2 && state.setup.step === 1) {
+        const prevStep = state.setup.step;
+        if (nextStep >= 2 && prevStep === 1) {
           triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
         }
-        setWizardStep(nextStep);
+        setWizardStep(nextStep, { fromStep1: prevStep <= 2 && nextStep === 3 });
       });
+    });
+
+    $("step1-show-preview")?.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-open-settings]");
+      if (!trigger) return;
+      audio.playSfx("button_click");
+      openSettingsModal({ expandLlm: trigger.dataset.openSettings === "llm" });
     });
 
     document.querySelectorAll("#rounds-pills .choice-pill").forEach((pill) => {
@@ -7300,6 +7432,7 @@
           state.setup.selectedFormats = new Set(ALL_QUESTION_FORMATS);
         }
         syncFormatDeckUi();
+        renderStep1ShowPreview();
         renderLaunchSummary();
       });
     });
@@ -7320,6 +7453,7 @@
         }
         audio.playSfx("button_click");
         syncFormatDeckUi();
+        renderStep1ShowPreview();
         renderLaunchSummary();
       });
     });
@@ -7341,18 +7475,28 @@
     $("btn-step1-next").addEventListener("click", () => {
       audio.playSfx("button_click");
       triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
-      setWizardStep(2, { fromStep1: true });
+      setWizardStep(2);
     });
 
-    // Setup Step 2
+    // Setup Step 2 (Gameplay)
+    $("btn-step2-prev").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(1);
+    });
+    $("btn-step2-next").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(3, { fromStep1: true });
+    });
+
+    // Setup Step 3 (Categories)
     // Suppress slot blur-commit when clicking category chips/buttons so live filtering never commits partial filter text
     $("categories-groups")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("custom-cats-row")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-random-team-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-random-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-clear-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
-    $("btn-step2-prev")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
-    $("btn-step2-next")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-step3-prev")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-step3-next")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
 
     $("btn-random-team-cats")?.addEventListener("click", () => {
       audio.playSfx("button_click");
@@ -7431,19 +7575,20 @@
       state.setup.useDefaultBank = e.target.checked;
       updateCategoryDraftOfflineLock();
       renderCategories();
+      renderStep1ShowPreview();
       renderLaunchSummary();
     });
 
-    $("btn-step2-prev").addEventListener("click", () => {
+    $("btn-step3-prev").addEventListener("click", () => {
       audio.playSfx("button_click");
-      setWizardStep(1);
+      setWizardStep(2);
     });
-    $("btn-step2-next").addEventListener("click", () => {
+    $("btn-step3-next").addEventListener("click", () => {
       audio.playSfx("button_click");
-      setWizardStep(3);
+      setWizardStep(4);
     });
 
-    // Setup Step 3
+    // Setup Step 4 (Difficulty & Launch)
     document.querySelectorAll("#difficulty-cards .diff-card").forEach((card) => {
       card.addEventListener("click", () => {
         audio.playSfx("button_click");
@@ -7475,9 +7620,9 @@
       });
     });
 
-    $("btn-step3-prev").addEventListener("click", () => {
+    $("btn-step4-prev").addEventListener("click", () => {
       audio.playSfx("button_click");
-      setWizardStep(2);
+      setWizardStep(3);
     });
     $("btn-launch-game").addEventListener("click", () => {
       audio.playSfx("button_click");
@@ -7576,7 +7721,7 @@
       renderTeamInputs();
       renderCategories();
       showScreen("screen-setup");
-      setWizardStep(2);
+      setWizardStep(3);
     });
     $("btn-new-setup").addEventListener("click", async () => {
       audio.playSfx("button_click");

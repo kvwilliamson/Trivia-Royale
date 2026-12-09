@@ -84,64 +84,73 @@
     <section id="screen-setup" class="screen">
       <div class="setup-container">
         <div class="setup-stepper">
-          <button class="step-tab active" data-step="1"><span class="step-num">1</span> Team &amp; Gameplay Setup</button>
+          <button class="step-tab active" data-step="1"><span class="step-num">1</span> Teams</button>
           <div class="step-connector"></div>
-          <button class="step-tab" data-step="2"><span class="step-num">2</span> Categories</button>
+          <button class="step-tab" data-step="2"><span class="step-num">2</span> Gameplay</button>
           <div class="step-connector"></div>
-          <button class="step-tab" data-step="3"><span class="step-num">3</span> Difficulty &amp; Launch</button>
+          <button class="step-tab" data-step="3"><span class="step-num">3</span> Categories</button>
+          <div class="step-connector"></div>
+          <button class="step-tab" data-step="4"><span class="step-num">4</span> Difficulty &amp; Launch</button>
         </div>
 
-        <!-- Step 1: Team & Gameplay Setup -->
+        <!-- Step 1: Teams -->
         <div id="setup-step-1" class="wizard-step active">
-          <div class="wizard-grid">
-            <div class="panel-card teams-panel-card">
-              <div class="panel-header-row">
-                <h2>Teams</h2>
-                <div class="toolbar-actions">
-                  <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost" title="Paste or type a guest list to randomly split into teams" aria-expanded="false">👥 Draft Players</button>
-                  <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
-                  <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
-                </div>
+          <div class="panel-card teams-panel-card teams-stage-card">
+            <div class="panel-header-row">
+              <h2>Teams</h2>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost" title="Paste or type a guest list to randomly split into teams" aria-expanded="false">👥 Draft Players</button>
+                <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
+                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
               </div>
-              <div class="field-group">
-                <label>How Many Teams?</label>
-                <div class="pill-row" id="team-count-pills">
-                  <button type="button" class="choice-pill" data-teams="1">1</button>
-                  <button type="button" class="choice-pill active" data-teams="2">2</button>
-                  <button type="button" class="choice-pill" data-teams="3">3</button>
-                  <button type="button" class="choice-pill" data-teams="4">4</button>
-                  <button type="button" class="choice-pill" data-teams="5">5</button>
-                  <button type="button" class="choice-pill" data-teams="6">6</button>
-                </div>
-              </div>
-              <div id="player-draft-drawer" class="draft-players-drawer hidden">
-                <div class="draft-players-head">
-                  <label for="draft-players-input">Paste or Type Guest Names</label>
-                  <span id="draft-split-summary" class="draft-split-pill">Enter names to draft</span>
-                </div>
-                <textarea
-                  id="draft-players-input"
-                  class="text-input draft-players-textarea"
-                  rows="2"
-                  placeholder="Paste comma, semicolon, newline, or space-separated names (e.g. Maya, Jordan, Sam, Riley, Chris, Taylor)"
-                  autocomplete="off"
-                ></textarea>
-                <div class="draft-players-actions">
-                  <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold" disabled>🎲 Randomize Teams</button>
-                  <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Accept &amp; Introduce Teams</button>
-                  <button type="button" id="btn-clear-draft-players" class="btn btn-sm btn-ghost">Clear</button>
-                </div>
-              </div>
-              <div id="team-names-list" class="team-inputs-list"></div>
             </div>
+            <div class="field-group team-count-bar">
+              <label>How Many Teams?</label>
+              <div class="pill-row" id="team-count-pills">
+                <button type="button" class="choice-pill" data-teams="1">1</button>
+                <button type="button" class="choice-pill active" data-teams="2">2</button>
+                <button type="button" class="choice-pill" data-teams="3">3</button>
+                <button type="button" class="choice-pill" data-teams="4">4</button>
+                <button type="button" class="choice-pill" data-teams="5">5</button>
+                <button type="button" class="choice-pill" data-teams="6">6</button>
+              </div>
+            </div>
+            <div id="player-draft-drawer" class="draft-players-drawer hidden">
+              <div class="draft-players-head">
+                <label for="draft-players-input">Paste or Type Guest Names</label>
+                <span id="draft-split-summary" class="draft-split-pill">Enter names to draft</span>
+              </div>
+              <textarea
+                id="draft-players-input"
+                class="text-input draft-players-textarea"
+                rows="2"
+                placeholder="Paste comma, semicolon, newline, or space-separated names (e.g. Maya, Jordan, Sam, Riley, Chris, Taylor)"
+                autocomplete="off"
+              ></textarea>
+              <div class="draft-players-actions">
+                <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold" disabled>🎲 Randomize Teams</button>
+                <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Accept &amp; Introduce Teams</button>
+                <button type="button" id="btn-clear-draft-players" class="btn btn-sm btn-ghost">Clear</button>
+              </div>
+            </div>
+            <div id="team-names-list" class="team-inputs-list"></div>
+          </div>
 
+          <div class="wizard-nav wizard-nav-end">
+            <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Gameplay →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Gameplay & Tonight's Broadcast -->
+        <div id="setup-step-2" class="wizard-step">
+          <div class="gameplay-grid">
             <div class="rules-cards-stack">
-              <div class="rule-card">
-                <div class="rule-card-head">
+              <div class="rule-card rule-compact-row">
+                <div class="rule-timer-label">
+                  <span class="rule-timer-icon" aria-hidden="true">🎯</span>
                   <h3>Rounds</h3>
-                  <span class="muted">1 question per team each round</span>
                 </div>
-                <div class="pill-row" id="rounds-pills">
+                <div class="pill-row rounds-pills-compact" id="rounds-pills">
                   <button type="button" class="choice-pill" data-rounds="3">3</button>
                   <button type="button" class="choice-pill active" data-rounds="5">5</button>
                   <button type="button" class="choice-pill" data-rounds="8">8</button>
@@ -280,18 +289,21 @@
                   <button type="button" class="choice-pill" data-timer="60">60s</button>
                 </div>
               </div>
-
-              <div id="step1-show-preview" class="rule-card show-preview-card"></div>
-
-              <div class="step1-next-row">
-                <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
-              </div>
             </div>
+
+            <div class="broadcast-column">
+              <div id="step1-show-preview" class="rule-card broadcast-card"></div>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" id="btn-step2-prev" class="btn btn-ghost">← Back: Teams</button>
+            <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
           </div>
         </div>
 
-        <!-- Step 2: Categories -->
-        <div id="setup-step-2" class="wizard-step">
+        <!-- Step 3: Categories -->
+        <div id="setup-step-3" class="wizard-step">
           <div class="panel-card">
             <div id="category-draft-workspace" class="category-draft-workspace">
               <div id="team-draft-board" class="team-draft-board"></div>
@@ -303,14 +315,14 @@
           </div>
 
           <div class="wizard-nav">
-            <button type="button" id="btn-step2-prev" class="btn btn-ghost">← Back</button>
+            <button type="button" id="btn-step3-prev" class="btn btn-ghost">← Back: Gameplay</button>
             <button type="button" id="btn-clear-cats" class="btn btn-ghost">Clear All</button>
-            <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg">Next: Difficulty →</button>
+            <button type="button" id="btn-step3-next" class="btn btn-primary btn-lg">Next: Difficulty →</button>
           </div>
         </div>
 
-        <!-- Step 3: Difficulty & Launch -->
-        <div id="setup-step-3" class="wizard-step">
+        <!-- Step 4: Difficulty & Launch -->
+        <div id="setup-step-4" class="wizard-step">
           <div class="panel-card launch-panel">
             <h2>Select Difficulty</h2>
             <p class="launch-subtitle">Pick one or more difficulty tiers for the round mix.</p>
@@ -345,7 +357,7 @@
           </div>
 
           <div class="wizard-nav">
-            <button type="button" id="btn-step3-prev" class="btn btn-ghost">← Back</button>
+            <button type="button" id="btn-step4-prev" class="btn btn-ghost">← Back: Categories</button>
             <button type="button" id="btn-launch-game" class="btn btn-gold btn-xl">🚀 Launch Trivia Royale</button>
           </div>
         </div>
