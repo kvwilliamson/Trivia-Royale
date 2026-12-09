@@ -3229,6 +3229,8 @@ html, body {
 }
 
 .q-badge {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -3238,7 +3240,16 @@ html, body {
   font-weight: 800;
   letter-spacing: 0.35px;
   line-height: 1.15;
-  transition: opacity 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  transition: opacity 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.q-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.42) 50%, transparent 78%);
+  transform: translateX(-140%);
+  pointer-events: none;
 }
 
 .q-badge-icon {
@@ -3258,29 +3269,73 @@ html, body {
 
 .q-badge.badge-staged-hidden {
   opacity: 0;
-  transform: translateY(-4px) scale(0.95);
+  transform: translateY(-7px) scale(0.88);
   pointer-events: none;
 }
 
-.q-badge.badge-reveal-flash {
-  animation: badgeStaggerFlash 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+.q-badge.badge-format-spotlight {
+  animation: badgeFormatSpotlight 0.88s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
-@keyframes badgeStaggerFlash {
+.q-badge.badge-format-spotlight::after {
+  animation: badgeSheenSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.q-badge.badge-reveal-flash {
+  animation: badgeStaggerFlash 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.q-badge.badge-reveal-flash::after {
+  animation: badgeSheenSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+@keyframes badgeFormatSpotlight {
   0% {
     opacity: 0;
-    transform: translateY(-5px) scale(0.92);
+    transform: translateY(-10px) scale(0.82);
     box-shadow: 0 0 0 rgba(255, 255, 255, 0);
   }
-  35% {
+  32% {
     opacity: 1;
-    transform: translateY(0) scale(1.08);
-    box-shadow: 0 0 22px rgba(251, 191, 36, 0.72), 0 0 36px rgba(56, 189, 248, 0.35);
+    transform: translateY(0) scale(1.15);
+    box-shadow: 0 0 28px currentColor, 0 0 46px rgba(251, 191, 36, 0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.42);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
     box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes badgeStaggerFlash {
+  0% {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.88);
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.78), 0 0 38px rgba(56, 189, 248, 0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes badgeSheenSweep {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(160%);
   }
 }
 
@@ -3290,7 +3345,10 @@ html, body {
     transform: none;
     pointer-events: auto;
   }
-  .q-badge.badge-reveal-flash {
+  .q-badge.badge-format-spotlight,
+  .q-badge.badge-format-spotlight::after,
+  .q-badge.badge-reveal-flash,
+  .q-badge.badge-reveal-flash::after {
     animation: none;
   }
 }

@@ -5,9 +5,11 @@
  *   - head_to_head:      H2H-17   (Big-Band Game-Show Theme Bumper, ~2.4s)
  *   - correct:           RIGHT-1  (Classic 2-Note Game-Show 'Ding-DING!')
  *   - wrong:             WRONG-10 (Crisp Two-Tap Wood Marimba Drop)
- *   - format_standard:   STD-7    (Soft Woodblock Double Pop)
- *   - format_mc:         MC-6     (4 Soft Bubble Waterdrops)
- *   - format_three_clue: 3C-10    (Light Music-Box Trio)
+ *   - format_standard:         STD-7    (Soft Woodblock Double Pop)
+ *   - format_mc:               MC-6     (4 Soft Bubble Waterdrops)
+ *   - format_three_clue:       3C-10    (Light Music-Box Trio)
+ *   - format_two_truths_lie:   TTL-2    (Detective Pizzicato Pluck Trio)
+ *   - format_rapid_fire_blitz: BLITZ-3  (Turbo 6-Beat Sprint & Lock)
  */
 (() => {
   "use strict";
@@ -191,6 +193,62 @@
     });
   }
 
+  function harpPluck(ctx, bus, freq, t, dur = 0.75, gain = 0.28) {
+    const now = ctx.currentTime + t;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(Math.min(7000, freq * 6), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(300, freq * 1.4), now + dur * 0.7);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gain, now + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+    [0, 3].forEach((det) => {
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.detune.setValueAtTime(det, now);
+      osc.connect(filter);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    });
+    filter.connect(g);
+    g.connect(bus);
+  }
+
+  function wheelTick(ctx, bus, t, { pitch = 1150, bpFreq = 2600, decay = 0.024, gain = 0.32 } = {}) {
+    const now = ctx.currentTime + t;
+    const dur = 0.014;
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = bpFreq;
+    bp.Q.value = 2.4;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(gain * 0.85, now);
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(bus);
+    src.start(now);
+
+    const osc = ctx.createOscillator();
+    const og = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(pitch * 1.25, now);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.72, now + decay);
+    og.gain.setValueAtTime(gain * 0.6, now);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+    osc.connect(og);
+    og.connect(bus);
+    osc.start(now);
+    osc.stop(now + decay + 0.01);
+  }
+
   const RECIPES = {
     // H2H-17 — Big-Band Game-Show Theme Bumper (~2.4s)
     head_to_head: {
@@ -257,6 +315,48 @@
         [783.99, 987.77, 1174.66].forEach((f, i) =>
           bellChime(ctx, bus, f, i * 0.085, 0.32, 0.2, false)
         );
+      },
+    },
+    // TTL-2 — Detective Pizzicato Pluck Trio
+    format_two_truths_lie: {
+      durationMs: 880,
+      play(ctx, volume = 0.95) {
+        const bus = createStudioBus(ctx, 0.24, volume);
+        harpPluck(ctx, bus, 392.0, 0.0, 0.3, 0.28);
+        harpPluck(ctx, bus, 466.16, 0.16, 0.3, 0.28);
+        harpPluck(ctx, bus, 554.37, 0.34, 0.5, 0.3);
+        bellChime(ctx, bus, 1108.73, 0.36, 0.45, 0.14, false);
+      },
+    },
+    // BLITZ-3 — Turbo 6-Beat Sprint & Lock
+    format_rapid_fire_blitz: {
+      durationMs: 920,
+      play(ctx, volume = 0.95) {
+        const bus = createStudioBus(ctx, 0.2, volume);
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        scale.forEach((f, i) => {
+          marimbaHit(ctx, bus, f, i * 0.068, 0.11, 0.3);
+          wheelTick(ctx, bus, i * 0.068, { pitch: 1100 + i * 140, bpFreq: 3200, decay: 0.016, gain: 0.2 });
+        });
+        bellChime(ctx, bus, 1567.98, 0.42, 0.48, 0.3, true);
+        bellChime(ctx, bus, 1046.5, 0.42, 0.48, 0.24, false);
+      },
+    },
+    // Subtle secondary beat ticks for Category & Difficulty lock-in
+    badge_category: {
+      durationMs: 130,
+      play(ctx, volume = 0.6) {
+        const bus = createStudioBus(ctx, 0.1, volume);
+        wheelTick(ctx, bus, 0.0, { pitch: 1050, bpFreq: 2400, decay: 0.02, gain: 0.22 });
+        marimbaHit(ctx, bus, 659.25, 0.0, 0.09, 0.2);
+      },
+    },
+    badge_difficulty: {
+      durationMs: 260,
+      play(ctx, volume = 0.65) {
+        const bus = createStudioBus(ctx, 0.14, volume);
+        wheelTick(ctx, bus, 0.0, { pitch: 1280, bpFreq: 2800, decay: 0.02, gain: 0.22 });
+        bellChime(ctx, bus, 987.77, 0.02, 0.24, 0.16, false);
       },
     },
   };

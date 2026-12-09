@@ -4506,54 +4506,87 @@
     return (FORMAT_BADGE_META[qType] || FORMAT_BADGE_META.standard).label;
   }
 
+  const FORMAT_REVEAL_TIMING = {
+    standard: { catMs: 1050, diffMs: 1900, doneMs: 2150, playStepTicks: true },
+    multiple_choice: { catMs: 1050, diffMs: 1900, doneMs: 2150, playStepTicks: true },
+    three_clue: { catMs: 1100, diffMs: 1950, doneMs: 2200, playStepTicks: true },
+    two_truths_lie: { catMs: 1200, diffMs: 2050, doneMs: 2300, playStepTicks: true },
+    rapid_fire_blitz: { catMs: 1200, diffMs: 2050, doneMs: 2300, playStepTicks: true },
+    closest_guess: { catMs: 1350, diffMs: 2250, doneMs: 2550, playStepTicks: false },
+  };
+
   let badgeStaggerTimers = [];
+  let badgeStaggerResolvers = [];
 
   function clearBadgeStagger() {
     badgeStaggerTimers.forEach((id) => clearTimeout(id));
     badgeStaggerTimers = [];
+    const pending = badgeStaggerResolvers;
+    badgeStaggerResolvers = [];
+    pending.forEach((resolve) => resolve());
     ["badge-format", "badge-category", "badge-difficulty", "badge-points"].forEach((id) => {
       const el = $(id);
       if (el) {
-        el.classList.remove("badge-staged-hidden", "badge-reveal-flash");
+        el.classList.remove("badge-staged-hidden", "badge-reveal-flash", "badge-format-spotlight");
       }
     });
   }
 
-  function flashBadge(el) {
+  function flashBadge(el, animClass = "badge-reveal-flash") {
     if (!el) return;
-    el.classList.remove("badge-staged-hidden", "badge-reveal-flash");
+    el.classList.remove("badge-staged-hidden", "badge-reveal-flash", "badge-format-spotlight");
     void el.offsetWidth;
-    el.classList.add("badge-reveal-flash");
+    el.classList.add(animClass);
   }
 
-  function startStaggeredBadgeReveal(questionId) {
+  function startStaggeredBadgeReveal(questionId, questionType = "standard") {
     clearBadgeStagger();
+    const timing = FORMAT_REVEAL_TIMING[questionType] || FORMAT_REVEAL_TIMING.standard;
     const fmtEl = $("badge-format");
     const catEl = $("badge-category");
     const diffEl = $("badge-difficulty");
     const ptsEl = $("badge-points");
     const stagedEls = [catEl, diffEl, ptsEl].filter(Boolean);
     stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
-    flashBadge(fmtEl);
+    flashBadge(fmtEl, "badge-format-spotlight");
 
     const isCurrentTurn = () =>
       state.game?.phase === "playing" &&
       !state.game?.revealed &&
       state.game?.question?.id === questionId;
 
-    badgeStaggerTimers.push(
-      setTimeout(() => {
-        if (isCurrentTurn()) flashBadge(catEl);
-      }, 600)
-    );
-    badgeStaggerTimers.push(
-      setTimeout(() => {
-        if (isCurrentTurn()) {
-          flashBadge(diffEl);
-          flashBadge(ptsEl);
-        }
-      }, 1200)
-    );
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      badgeStaggerResolvers.push(done);
+
+      badgeStaggerTimers.push(
+        setTimeout(() => {
+          if (!isCurrentTurn()) return;
+          flashBadge(catEl, "badge-reveal-flash");
+          if (timing.playStepTicks) {
+            audio.playSfx("badge_category", { gain: 0.55 });
+          }
+        }, timing.catMs)
+      );
+
+      badgeStaggerTimers.push(
+        setTimeout(() => {
+          if (!isCurrentTurn()) return;
+          flashBadge(diffEl, "badge-reveal-flash");
+          flashBadge(ptsEl, "badge-reveal-flash");
+          if (timing.playStepTicks) {
+            audio.playSfx("badge_difficulty", { gain: 0.62 });
+          }
+        }, timing.diffMs)
+      );
+
+      badgeStaggerTimers.push(setTimeout(done, timing.doneMs));
+    });
   }
 
   const DIFFICULTY_POINTS = { Easy: 10, Medium: 15, Hard: 20 };
@@ -5009,7 +5042,7 @@
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
         state.blitzChallengeIndices = new Set();
-        startStaggeredBadgeReveal(q.id);
+        const badgeRevealPromise = startStaggeredBadgeReveal(q.id, q.question_type);
         audio.stopMusic();
         const isBlitz = q.question_type === "rapid_fire_blitz";
         const effectiveTimer = isBlitz
@@ -5076,9 +5109,12 @@
               void qCard.offsetWidth;
               qCard.classList.add("head-to-head-alert-flash");
             }
-            // Prefetch the Head-to-Head intro while the alert sound plays so the host comes in seamlessly
+            // Prefetch the Head-to-Head intro while the alert sound & staged badges play out
             audio.prefetchTts(introSpeech);
-            await audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 550 });
+            await Promise.all([
+              badgeRevealPromise,
+              audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 550 }),
+            ]);
             if (
               state.game?.phase !== "playing" ||
               state.game.revealed ||
@@ -5091,12 +5127,16 @@
               standard: "format_standard",
               multiple_choice: "format_mc",
               three_clue: "format_three_clue",
-              two_truths_lie: "format_three_clue",
-              rapid_fire_blitz: "head_to_head",
+              two_truths_lie: "format_two_truths_lie",
+              rapid_fire_blitz: "format_rapid_fire_blitz",
+              closest_guess: "head_to_head",
             };
             const cueName = formatSfxMap[q.question_type] || "format_standard";
             audio.prefetchTts(introSpeech);
-            await audio.playSfxAndWait(cueName, { gain: 1.35, gapMs: 90 });
+            await Promise.all([
+              badgeRevealPromise,
+              audio.playSfxAndWait(cueName, { gain: 1.35, gapMs: 90 }),
+            ]);
             if (
               state.game?.phase !== "playing" ||
               state.game.revealed ||
