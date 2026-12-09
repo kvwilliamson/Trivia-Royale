@@ -305,6 +305,26 @@
       return this.sfxCtx;
     }
 
+    async _resumeSfxContext(ctx, timeoutMs = 120) {
+      if (!ctx) return false;
+      if (ctx.state === "running") return true;
+      if (ctx.state !== "suspended") return false;
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(ok);
+        };
+        const timer = setTimeout(() => done(ctx.state === "running"), timeoutMs);
+        ctx
+          .resume()
+          .then(() => done(ctx.state === "running"))
+          .catch(() => done(false));
+      });
+    }
+
     playSfx(name, { gain = 0.72 } = {}) {
       if (this.sfxMuted) return;
       if (window.TriviaStudioSfx?.has(name)) {
@@ -312,11 +332,14 @@
           const ctx = this._ensureSfxContext();
           if (ctx) {
             if (ctx.state === "suspended") {
-              ctx.resume().then(() => window.TriviaStudioSfx.play(ctx, name, Math.min(1.1, gain))).catch(() => {});
-            } else {
-              window.TriviaStudioSfx.play(ctx, name, Math.min(1.1, gain));
+              // Nudge unlock without queueing transient SFX that would burst on next click
+              ctx.resume().catch(() => {});
+              return;
             }
-            return;
+            if (ctx.state === "running") {
+              window.TriviaStudioSfx.play(ctx, name, Math.min(1.1, gain));
+              return;
+            }
           }
         } catch (_) {}
       }
@@ -336,7 +359,7 @@
           const ctx = this._ensureSfxContext();
           if (ctx) {
             if (ctx.state === "suspended") {
-              await ctx.resume().catch(() => {});
+              await this._resumeSfxContext(ctx, 120);
             }
             if (ctx.state === "running") {
               const studioVol = gain >= 1.5 ? 1.05 : Math.min(1.05, Math.max(0.65, gain));
@@ -357,7 +380,7 @@
         const ctx = this._ensureSfxContext();
         if (ctx) {
           if (ctx.state === "suspended") {
-            await ctx.resume().catch(() => {});
+            await this._resumeSfxContext(ctx, 120);
           }
           if (ctx.state === "running") {
             let buffer = this.sfxBuffers.get(name);
@@ -4642,6 +4665,16 @@
     const ptsEl = $("badge-points");
     const finalCat = actualCategory || catEl?.textContent || "";
     const finalDiff = actualDifficulty || diffEl?.textContent || "";
+
+    const prefersReducedMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    if (prefersReducedMotion) {
+      if (catEl && finalCat) catEl.textContent = finalCat;
+      if (diffEl && finalDiff) diffEl.textContent = finalDiff;
+      return Promise.resolve();
+    }
+
     badgeRestoreActuals = () => {
       if (catEl && finalCat) catEl.textContent = finalCat;
       if (diffEl && finalDiff) diffEl.textContent = finalDiff;
@@ -4656,13 +4689,17 @@
       !state.game?.revealed &&
       state.game?.question?.id === questionId;
 
-    const prefersReducedMotion = Boolean(
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-    const catStartMs = timing.catStartMs;
-    const catLockMs = catStartMs + (prefersReducedMotion ? 0 : SLOT_CAT_LOCK_OFFSET_MS);
+    const h2hDurationMs =
+      questionType === "closest_guess" && window.TriviaStudioSfx?.getDurationMs
+        ? window.TriviaStudioSfx.getDurationMs("head_to_head")
+        : 0;
+    const catStartMs =
+      h2hDurationMs > 0
+        ? Math.max(timing.catStartMs, h2hDurationMs + 120)
+        : timing.catStartMs;
+    const catLockMs = catStartMs + SLOT_CAT_LOCK_OFFSET_MS;
     const diffStartMs = catLockMs + SLOT_GAP_AFTER_CAT_MS;
-    const diffLockMs = diffStartMs + (prefersReducedMotion ? 0 : SLOT_DIFF_LOCK_OFFSET_MS);
+    const diffLockMs = diffStartMs + SLOT_DIFF_LOCK_OFFSET_MS;
     const doneMs = diffLockMs + SLOT_DONE_SETTLE_MS;
 
     return new Promise((resolve) => {
@@ -4943,6 +4980,7 @@
     updateUndoScoreButton();
 
     if (gameState.phase === "idle") {
+      clearBadgeStagger();
       stopTimer();
       cancelMcSequence();
       audio.stopTts();
@@ -4958,6 +4996,7 @@
     }
 
     if (gameState.phase === "final_wagers") {
+      clearBadgeStagger();
       stopTimer();
       cancelMcSequence();
       audio.stopTts();
@@ -4968,13 +5007,16 @@
     }
 
     if (gameState.phase === "final_question" || gameState.phase === "final_answer") {
+      clearBadgeStagger();
       stopTimer();
+      cancelMcSequence();
       showScreen("screen-final-stage");
       renderFinalStageScreen(speakQuestion);
       return;
     }
 
     if (gameState.phase === "winner") {
+      clearBadgeStagger();
       stopTimer();
       cancelMcSequence();
       audio.stopTts();
@@ -5023,6 +5065,10 @@
     const pct = gs.total_turns > 0 ? Math.min(100, Math.round((gs.current_turn_num / gs.total_turns) * 100)) : 0;
     $("progress-fill").style.width = `${pct}%`;
 
+    if (gs.revealed) {
+      clearBadgeStagger();
+      cancelMcSequence();
+    }
     const fmtMeta = FORMAT_BADGE_META[q.question_type] || FORMAT_BADGE_META.standard;
     const fmtBadge = $("badge-format");
     if (fmtBadge) {
@@ -5040,10 +5086,6 @@
     }
     if ($("badge-grounding")) {
       $("badge-grounding").classList.toggle("hidden", !q.grounded);
-    }
-    if (gs.revealed) {
-      clearBadgeStagger();
-      cancelMcSequence();
     }
 
     $("question-text").textContent = q.question;
@@ -6364,6 +6406,8 @@
         state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
         $("google-item-picker")?.classList.add("hidden");
         $("google-recheck-bar")?.classList.add("hidden");
+        clearBadgeStagger();
+        cancelMcSequence();
         stopTimer();
         audio.stopMusic();
         audio.stopTts();
@@ -6389,6 +6433,8 @@
       "skipQuestion",
       async () => {
         if (!state.game || state.game.phase !== "playing" || state.game.revealed) return;
+        clearBadgeStagger();
+        cancelMcSequence();
         stopTimer();
         audio.stopMusic();
         audio.stopTts();
@@ -8143,6 +8189,8 @@
       if (state.game && state.game.phase !== "idle" && state.game.phase !== "winner") {
         if (!confirm("Return to setup and end the current match?")) return;
       }
+      clearBadgeStagger();
+      cancelMcSequence();
       stopTeamIntroductions();
       stopPlaqueCeremony({ mountResting: false });
       stopTimer();

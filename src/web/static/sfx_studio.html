@@ -347,7 +347,7 @@
   <script>
     const Ctx = window.AudioContext || window.webkitAudioContext;
     let actx = null;
-    let reverbNode = null;
+    const studioOutputCache = new WeakMap();
     let clipCurve = null;
 
     function getClipCurve() {
@@ -367,8 +367,9 @@
       return actx;
     }
 
-    function getReverb(ctx) {
-      if (reverbNode) return reverbNode;
+    function getStudioOutput(ctx) {
+      let cached = studioOutputCache.get(ctx);
+      if (cached) return cached;
       const len = Math.floor(ctx.sampleRate * 1.15);
       const ir = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
@@ -382,34 +383,35 @@
           data[i] = lp * early * Math.exp(-3.4 * t);
         }
       }
-      reverbNode = ctx.createConvolver();
-      reverbNode.buffer = ir;
-      return reverbNode;
-    }
-
-    function createStudioBus(ctx, wetAmt = 0.26) {
-      const vol = parseFloat(document.getElementById("vol-slider").value || "0.95");
-      const input = ctx.createGain();
-      const dry = ctx.createGain();
-      const wet = ctx.createGain();
-      const master = ctx.createGain();
+      const rev = ctx.createConvolver();
+      rev.buffer = ir;
       const comp = ctx.createDynamicsCompressor();
-      dry.gain.value = 0.88;
-      wet.gain.value = wetAmt;
-      master.gain.value = vol;
       comp.threshold.value = -4;
       comp.knee.value = 6;
       comp.ratio.value = 8;
       comp.attack.value = 0.003;
       comp.release.value = 0.14;
 
-      input.connect(dry);
-      input.connect(getReverb(ctx));
-      getReverb(ctx).connect(wet);
-      dry.connect(master);
-      wet.connect(master);
-      master.connect(comp);
+      rev.connect(comp);
       comp.connect(ctx.destination);
+      cached = { rev, comp };
+      studioOutputCache.set(ctx, cached);
+      return cached;
+    }
+
+    function createStudioBus(ctx, wetAmt = 0.26) {
+      const vol = parseFloat(document.getElementById("vol-slider").value || "0.95");
+      const { rev, comp } = getStudioOutput(ctx);
+      const input = ctx.createGain();
+      const dry = ctx.createGain();
+      const wetSend = ctx.createGain();
+      dry.gain.value = 0.88 * vol;
+      wetSend.gain.value = wetAmt * vol;
+
+      input.connect(dry);
+      input.connect(wetSend);
+      dry.connect(comp);
+      wetSend.connect(rev);
       return input;
     }
 

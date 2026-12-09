@@ -7,7 +7,7 @@
 (() => {
   "use strict";
 
-  const reverbCache = new WeakMap();
+  const studioOutputCache = new WeakMap();
   let clipCurve = null;
 
   function getClipCurve() {
@@ -21,9 +21,9 @@
     return clipCurve;
   }
 
-  function getReverb(ctx) {
-    let node = reverbCache.get(ctx);
-    if (node) return node;
+  function getStudioOutput(ctx) {
+    let cached = studioOutputCache.get(ctx);
+    if (cached) return cached;
     const len = Math.floor(ctx.sampleRate * 1.15);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -37,35 +37,34 @@
         data[i] = lp * early * Math.exp(-3.4 * t);
       }
     }
-    node = ctx.createConvolver();
-    node.buffer = ir;
-    reverbCache.set(ctx, node);
-    return node;
-  }
-
-  function createStudioBus(ctx, wetAmt = 0.26, volume = 0.95) {
-    const input = ctx.createGain();
-    const dry = ctx.createGain();
-    const wet = ctx.createGain();
-    const master = ctx.createGain();
+    const rev = ctx.createConvolver();
+    rev.buffer = ir;
     const comp = ctx.createDynamicsCompressor();
-    dry.gain.value = 0.88;
-    wet.gain.value = wetAmt;
-    master.gain.value = volume;
     comp.threshold.value = -4;
     comp.knee.value = 6;
     comp.ratio.value = 8;
     comp.attack.value = 0.003;
     comp.release.value = 0.14;
 
-    const rev = getReverb(ctx);
-    input.connect(dry);
-    input.connect(rev);
-    rev.connect(wet);
-    dry.connect(master);
-    wet.connect(master);
-    master.connect(comp);
+    rev.connect(comp);
     comp.connect(ctx.destination);
+    cached = { rev, comp };
+    studioOutputCache.set(ctx, cached);
+    return cached;
+  }
+
+  function createStudioBus(ctx, wetAmt = 0.26, volume = 0.95) {
+    const { rev, comp } = getStudioOutput(ctx);
+    const input = ctx.createGain();
+    const dry = ctx.createGain();
+    const wetSend = ctx.createGain();
+    dry.gain.value = 0.88 * volume;
+    wetSend.gain.value = wetAmt * volume;
+
+    input.connect(dry);
+    input.connect(wetSend);
+    dry.connect(comp);
+    wetSend.connect(rev);
     return input;
   }
 
@@ -1931,6 +1930,13 @@
     },
     has(name) {
       return Object.prototype.hasOwnProperty.call(AUX_RECIPES, name) || CATEGORY_MAP.has(name);
+    },
+    getDurationMs(name) {
+      const aux = AUX_RECIPES[name];
+      if (aux) return aux.durationMs || 0;
+      const resolved = resolveVariant(name, activePicks[name]);
+      if (!resolved) return 0;
+      return resolved.variant.durationMs || resolved.cat.defaultDurationMs || 600;
     },
     play(ctx, name, volume = 0.95) {
       if (!ctx) return 0;
