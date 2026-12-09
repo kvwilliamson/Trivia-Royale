@@ -497,3 +497,41 @@ def test_custom_allowed_formats_end_to_end_offline_and_zero_token(tmp_path: Path
 
         assert len(seen_types) == 6
         assert st["phase"] == "final_wagers"
+
+
+def test_sfx_hidden_ids_config_api_round_trip(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        initial = client.get("/api/config")
+        assert initial.status_code == 200
+        assert initial.json()["settings"]["sfx_hidden_ids"] == []
+
+        upd = client.post(
+            "/api/config",
+            json={
+                "sfx_picks": {"head_to_head": "H2H-2"},
+                "sfx_hidden_ids": [" H2H-1 ", "", "H2H-1", "WRONG-3"],
+            },
+        )
+        assert upd.status_code == 200
+        upd_settings = upd.json()["settings"]
+        assert upd_settings["sfx_picks"]["head_to_head"] == "H2H-2"
+        assert upd_settings["sfx_hidden_ids"] == ["H2H-1", "WRONG-3"]
+
+        persisted = client.get("/api/config")
+        assert persisted.status_code == 200
+        assert persisted.json()["settings"]["sfx_hidden_ids"] == ["H2H-1", "WRONG-3"]
+
+        restored = client.post("/api/config", json={"sfx_hidden_ids": []})
+        assert restored.status_code == 200
+        assert restored.json()["settings"]["sfx_hidden_ids"] == []
+        assert client.get("/api/config").json()["settings"]["sfx_hidden_ids"] == []
+
+        studio_html = client.get("/static/sfx_studio.html")
+        assert studio_html.status_code == 200
+        assert "btn-restore-hidden" in studio_html.text
+        assert "trivia_royale_sfx_hidden_ids" in studio_html.text
+
+        studio_engine = client.get("/static/sfx_studio_engine.js")
+        assert studio_engine.status_code == 200
+        assert "setHiddenIds" in studio_engine.text
+        assert "getHiddenIds" in studio_engine.text

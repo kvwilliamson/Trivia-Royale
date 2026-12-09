@@ -7506,18 +7506,33 @@
     $("modal-settings").classList.remove("hidden");
   }
 
+  function syncStudioSfxSettings(sfxSettings) {
+    if (!sfxSettings || typeof sfxSettings !== "object") return;
+    if (Array.isArray(sfxSettings.sfx_hidden_ids)) {
+      if (state.config?.settings) {
+        state.config.settings.sfx_hidden_ids = sfxSettings.sfx_hidden_ids;
+      }
+      if (window.TriviaStudioSfx?.setHiddenIds) {
+        window.TriviaStudioSfx.setHiddenIds(sfxSettings.sfx_hidden_ids);
+      }
+    }
+    if (sfxSettings.sfx_picks && typeof sfxSettings.sfx_picks === "object") {
+      if (state.config?.settings) {
+        state.config.settings.sfx_picks = sfxSettings.sfx_picks;
+      }
+      if (window.TriviaStudioSfx?.setPicks) {
+        window.TriviaStudioSfx.setPicks(sfxSettings.sfx_picks);
+      }
+    }
+  }
+
   async function refreshSettingsLiveCounts() {
     try {
       const fresh = await apiJson("/api/config");
       if (state.config) {
         state.config.history_count = fresh.history_count;
-        if (fresh.settings?.sfx_picks) {
-          state.config.settings.sfx_picks = fresh.settings.sfx_picks;
-        }
       }
-      if (window.TriviaStudioSfx?.setPicks && fresh.settings?.sfx_picks) {
-        window.TriviaStudioSfx.setPicks(fresh.settings.sfx_picks);
-      }
+      syncStudioSfxSettings(fresh.settings);
       if ($("cfg-history-count")) {
         $("cfg-history-count").textContent = String(fresh.history_count || 0);
       }
@@ -8599,9 +8614,7 @@
       ]);
       state.config = cfg;
       state.categoriesData = cats;
-      if (window.TriviaStudioSfx?.setPicks && cfg.settings?.sfx_picks) {
-        window.TriviaStudioSfx.setPicks(cfg.settings.sfx_picks);
-      }
+      syncStudioSfxSettings(cfg.settings);
 
       const voiceAlias = { "Kokoro-82M": "uncle-buck", "Piper": "piper", "edge-tts": "princess" };
       const rawVoice = cfg.settings.tts_engine || "gemini-kore";
@@ -8625,22 +8638,21 @@
     }
 
     window.addEventListener("storage", (e) => {
-      if (e.key === "trivia_royale_sfx_picks" && e.newValue && window.TriviaStudioSfx?.setPicks) {
+      if (e.key === "trivia_royale_sfx_picks" && e.newValue) {
         try {
-          const parsed = JSON.parse(e.newValue);
-          window.TriviaStudioSfx.setPicks(parsed);
-          if (state.config?.settings) state.config.settings.sfx_picks = parsed;
+          syncStudioSfxSettings({ sfx_picks: JSON.parse(e.newValue) });
+        } catch (_) {}
+      } else if (e.key === "trivia_royale_sfx_hidden_ids" && e.newValue) {
+        try {
+          syncStudioSfxSettings({ sfx_hidden_ids: JSON.parse(e.newValue) });
         } catch (_) {}
       }
     });
     window.addEventListener("focus", () => {
-      if (!window.TriviaStudioSfx?.setPicks) return;
+      if (!window.TriviaStudioSfx) return;
       apiJson("/api/config")
         .then((fresh) => {
-          if (fresh?.settings?.sfx_picks) {
-            window.TriviaStudioSfx.setPicks(fresh.settings.sfx_picks);
-            if (state.config?.settings) state.config.settings.sfx_picks = fresh.settings.sfx_picks;
-          }
+          syncStudioSfxSettings(fresh?.settings);
         })
         .catch(() => {});
     });

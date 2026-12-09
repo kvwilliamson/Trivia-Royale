@@ -1807,15 +1807,42 @@
   });
 
   const activePicks = { ...DEFAULT_PICKS };
+  let hiddenIds = new Set();
+
+  function normalizeHiddenIds(ids) {
+    if (!ids || typeof ids === "string" || typeof ids[Symbol.iterator] !== "function") {
+      return [];
+    }
+    const seen = new Set();
+    const out = [];
+    for (const item of ids) {
+      if (typeof item !== "string") continue;
+      const cleaned = item.trim();
+      if (!cleaned || seen.has(cleaned)) continue;
+      seen.add(cleaned);
+      out.push(cleaned);
+    }
+    return out;
+  }
 
   function resolveVariant(catKey, variantId) {
     const entry = CATEGORY_MAP.get(catKey);
     if (!entry) return null;
     const requested = variantId ? entry.variantMap.get(variantId) : null;
-    if (requested) return { variant: requested, cat: entry.cat };
+    if (requested && !hiddenIds.has(requested.id)) {
+      return { variant: requested, cat: entry.cat };
+    }
     const fallbackId = DEFAULT_PICKS[catKey];
-    const fallback = (fallbackId && entry.variantMap.get(fallbackId)) || entry.cat.variants[0];
-    return fallback ? { variant: fallback, cat: entry.cat } : null;
+    const fallback = fallbackId ? entry.variantMap.get(fallbackId) : null;
+    if (fallback && !hiddenIds.has(fallback.id)) {
+      return { variant: fallback, cat: entry.cat };
+    }
+    const firstVisible = entry.cat.variants.find((v) => !hiddenIds.has(v.id));
+    if (firstVisible) {
+      return { variant: firstVisible, cat: entry.cat };
+    }
+    const lastResort = requested || fallback || entry.cat.variants[0];
+    return lastResort ? { variant: lastResort, cat: entry.cat } : null;
   }
 
   window.TriviaStudioSfx = {
@@ -1839,6 +1866,13 @@
         });
       }
       return { ...activePicks };
+    },
+    getHiddenIds() {
+      return Array.from(hiddenIds);
+    },
+    setHiddenIds(ids) {
+      hiddenIds = new Set(normalizeHiddenIds(ids));
+      return Array.from(hiddenIds);
     },
     has(name) {
       return Object.prototype.hasOwnProperty.call(AUX_RECIPES, name) || CATEGORY_MAP.has(name);

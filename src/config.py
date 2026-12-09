@@ -67,6 +67,23 @@ def _normalize_sfx_picks(
     return result
 
 
+def _normalize_sfx_hidden_ids(raw: Any) -> list[str]:
+    """Normalize and deduplicate hidden SFX variant IDs while preserving order."""
+    if not isinstance(raw, (list, tuple)):
+        return []
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        cleaned = item.strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        result.append(cleaned)
+    return result
+
+
 HOST_PERSONALITIES: list[dict[str, str]] = [
     {"id": "funny", "label": "😏 Funny & Roasty Host (Default)"},
     {"id": "wildcard", "label": "🎭 Wildcard Chaos (Random Moods)"},
@@ -168,6 +185,7 @@ class AppSettings(BaseModel):
     enable_team_icons: bool = True
     zero_token_mode: bool = False
     sfx_picks: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_SFX_PICKS))
+    sfx_hidden_ids: list[str] = Field(default_factory=list)
 
 
 class ConfigManager:
@@ -242,6 +260,9 @@ class ConfigManager:
             "enable_team_icons": self._raw_config.get("enable_team_icons", True),
             "zero_token_mode": self._raw_config.get("zero_token_mode", False),
             "sfx_picks": _normalize_sfx_picks(self._raw_config.get("sfx_picks")),
+            "sfx_hidden_ids": _normalize_sfx_hidden_ids(
+                self._raw_config.get("sfx_hidden_ids")
+            ),
         }
         try:
             return AppSettings(**payload)
@@ -287,6 +308,7 @@ class ConfigManager:
             "enable_team_icons",
             "zero_token_mode",
             "sfx_picks",
+            "sfx_hidden_ids",
         }
         for key in allowed_pref_keys:
             if key in updates and updates[key] is not None:
@@ -294,6 +316,8 @@ class ConfigManager:
                     merged[key] = _normalize_sfx_picks(
                         updates[key], base=self.settings.sfx_picks
                     )
+                elif key == "sfx_hidden_ids":
+                    merged[key] = _normalize_sfx_hidden_ids(updates[key])
                 else:
                     merged[key] = updates[key]
 

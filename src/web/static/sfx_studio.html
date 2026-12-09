@@ -155,6 +155,13 @@
       cursor: pointer;
     }
     .secondary-btn:hover { background: rgba(255, 255, 255, 0.13); }
+    .restore-btn {
+      width: 100%;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+    }
+    .restore-btn:hover { background: rgba(56, 189, 248, 0.22); }
     .copy-status {
       min-height: 18px;
       font-size: 0.82rem;
@@ -261,6 +268,32 @@
       border-color: var(--emerald);
       color: #03271e;
     }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .delete-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.12);
+      color: #fecdd3;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .delete-btn:hover:not(:disabled) {
+      background: rgba(251, 113, 133, 0.25);
+      border-color: rgba(251, 113, 133, 0.65);
+    }
+    .delete-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
     .picks-preview {
       margin-top: 22px;
       padding: 14px 16px;
@@ -292,6 +325,7 @@
           <button type="button" id="btn-reset" class="secondary-btn" title="Restore built-in Studio defaults">↺ Reset Defaults</button>
           <button type="button" id="btn-copy" class="secondary-btn" title="Copy summary to clipboard">📋 Copy List</button>
         </div>
+        <button type="button" id="btn-restore-hidden" class="secondary-btn restore-btn" style="display:none" title="Restore all hidden sound effects">♻️ Restore Hidden</button>
         <div id="copy-status" class="copy-status"></div>
       </div>
     </aside>
@@ -1968,7 +2002,39 @@
 
     let savedPicks = { ...STUDIO_DEFAULTS };
     let draftPicks = { ...STUDIO_DEFAULTS };
+    let savedHiddenIds = [];
+    let draftHiddenIds = [];
     let activeCatKey = "format_standard";
+
+    function normalizeHiddenList(ids) {
+      if (!Array.isArray(ids)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const item of ids) {
+        if (typeof item !== "string") continue;
+        const cleaned = item.trim();
+        if (!cleaned || seen.has(cleaned)) continue;
+        seen.add(cleaned);
+        out.push(cleaned);
+      }
+      return out;
+    }
+
+    function getVisibleVariants(cat) {
+      const hiddenSet = new Set(draftHiddenIds);
+      return cat.variants.filter((v) => !hiddenSet.has(v.id));
+    }
+
+    function ensureValidDraftPicks() {
+      STUDIO_CATS.forEach((cat) => {
+        const visible = getVisibleVariants(cat);
+        if (visible.length === 0) return;
+        const current = draftPicks[cat.key];
+        if (!visible.some((v) => v.id === current)) {
+          draftPicks[cat.key] = visible[0].id;
+        }
+      });
+    }
 
     function getVolume() {
       return parseFloat(document.getElementById("vol-slider").value || "0.95");
@@ -1981,7 +2047,16 @@
     }
 
     function hasUnsavedChanges() {
-      return STUDIO_CATS.some((c) => draftPicks[c.key] !== savedPicks[c.key]);
+      if (STUDIO_CATS.some((c) => draftPicks[c.key] !== savedPicks[c.key])) {
+        return true;
+      }
+      const savedSet = new Set(savedHiddenIds);
+      const draftSet = new Set(draftHiddenIds);
+      if (savedSet.size !== draftSet.size) return true;
+      for (const id of draftSet) {
+        if (!savedSet.has(id)) return true;
+      }
+      return false;
     }
 
     function buildClipboardSummary() {
@@ -1991,6 +2066,9 @@
         const v = cat.variants.find((item) => item.id === id);
         lines.push(`- ${cat.short}: ${v ? `${v.id} — ${v.name}` : "(not selected)"}`);
       });
+      if (draftHiddenIds.length > 0) {
+        lines.push("", `Hidden Sounds (${draftHiddenIds.length}): ${draftHiddenIds.join(", ")}`);
+      }
       return lines.join("\n");
     }
 
@@ -1998,15 +2076,20 @@
       const nav = document.getElementById("cat-nav");
       nav.innerHTML = "";
       STUDIO_CATS.forEach((cat) => {
+        const visible = getVisibleVariants(cat);
         const pickId = draftPicks[cat.key];
         const isDirty = pickId !== savedPicks[cat.key];
+        const countText =
+          visible.length < cat.variants.length
+            ? `${visible.length} of ${cat.variants.length} broadcast options`
+            : `${visible.length} broadcast options`;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "cat-btn" + (cat.key === activeCatKey ? " active" : "");
         btn.innerHTML = `
           <div>
             <div class="cat-btn-title">${cat.title}</div>
-            <div class="cat-btn-sub">${cat.variants.length} broadcast options</div>
+            <div class="cat-btn-sub">${countText}</div>
           </div>
           <span class="cat-badge ${isDirty ? "unsaved" : "picked"}">${isDirty ? "• " : "✓ "}${pickId}</span>
         `;
@@ -2017,6 +2100,16 @@
         });
         nav.appendChild(btn);
       });
+
+      const restoreBtn = document.getElementById("btn-restore-hidden");
+      if (restoreBtn) {
+        if (draftHiddenIds.length > 0) {
+          restoreBtn.style.display = "block";
+          restoreBtn.textContent = `♻️ Restore Hidden (${draftHiddenIds.length})`;
+        } else {
+          restoreBtn.style.display = "none";
+        }
+      }
 
       const saveBtn = document.getElementById("btn-save");
       const dirty = hasUnsavedChanges();
@@ -2046,9 +2139,11 @@
         }
       };
 
+      const visibleVariants = getVisibleVariants(cat);
+      const canDelete = visibleVariants.length > 1;
       const list = document.getElementById("sfx-list");
       list.innerHTML = "";
-      cat.variants.forEach((item) => {
+      visibleVariants.forEach((item, idx) => {
         const isPicked = draftPicks[cat.key] === item.id;
         const isLive = liveId === item.id;
         const row = document.createElement("div");
@@ -2059,7 +2154,10 @@
             <div class="sfx-name">${item.id} — ${item.name}${isLive ? '<span class="live-badge">★ LIVE IN-GAME</span>' : ""}</div>
             <div class="sfx-desc">${item.desc}</div>
           </div>
-          <button type="button" class="pick-btn">${isPicked ? "✓ Selected" : "Select"}</button>
+          <div class="row-actions">
+            <button type="button" class="pick-btn">${isPicked ? "✓ Selected" : "Select"}</button>
+            <button type="button" class="delete-btn"${canDelete ? ` title="Hide ${item.id} from Studio"` : ' disabled title="At least one sound must remain in this category"'}>🗑️ Delete</button>
+          </div>
         `;
         row.querySelector(".play-btn").addEventListener("click", () => {
           row.classList.add("playing");
@@ -2075,6 +2173,25 @@
           renderSidebar();
           renderStage();
         });
+        row.querySelector(".delete-btn").addEventListener("click", () => {
+          if (visibleVariants.length <= 1) {
+            setStatus("At least one sound must remain in each category.", "warn");
+            return;
+          }
+          if (!draftHiddenIds.includes(item.id)) {
+            draftHiddenIds = [...draftHiddenIds, item.id];
+          }
+          if (draftPicks[cat.key] === item.id) {
+            const remaining = getVisibleVariants(cat);
+            const nextVariant = remaining[idx] || remaining[0];
+            if (nextVariant) {
+              draftPicks[cat.key] = nextVariant.id;
+            }
+          }
+          renderSidebar();
+          renderStage();
+          setStatus(`Hid ${item.id} — click Save to persist.`, "warn");
+        });
         list.appendChild(row);
       });
     }
@@ -2087,16 +2204,27 @@
         const res = await fetch("/api/config", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sfx_picks: draftPicks }),
+          body: JSON.stringify({
+            sfx_picks: draftPicks,
+            sfx_hidden_ids: draftHiddenIds,
+          }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const persisted = data?.settings?.sfx_picks || draftPicks;
+        const persistedHidden = normalizeHiddenList(
+          data?.settings?.sfx_hidden_ids ?? draftHiddenIds
+        );
         savedPicks = { ...STUDIO_DEFAULTS, ...persisted };
         draftPicks = { ...savedPicks };
+        savedHiddenIds = persistedHidden;
+        draftHiddenIds = [...savedHiddenIds];
+        ensureValidDraftPicks();
+        if (studioEngine?.setHiddenIds) studioEngine.setHiddenIds(savedHiddenIds);
         if (studioEngine?.setPicks) studioEngine.setPicks(savedPicks);
         try {
           localStorage.setItem("trivia_royale_sfx_picks", JSON.stringify(savedPicks));
+          localStorage.setItem("trivia_royale_sfx_hidden_ids", JSON.stringify(savedHiddenIds));
         } catch (_) {}
         renderSidebar();
         renderStage();
@@ -2113,9 +2241,18 @@
 
     document.getElementById("btn-reset").addEventListener("click", () => {
       draftPicks = { ...STUDIO_DEFAULTS };
+      const defaultSet = new Set(Object.values(STUDIO_DEFAULTS));
+      draftHiddenIds = draftHiddenIds.filter((id) => !defaultSet.has(id));
       renderSidebar();
       renderStage();
       setStatus("Defaults staged — click Save to apply.", "warn");
+    });
+
+    document.getElementById("btn-restore-hidden").addEventListener("click", () => {
+      draftHiddenIds = [];
+      renderSidebar();
+      renderStage();
+      setStatus("All hidden sounds restored — click Save to apply.", "warn");
     });
 
     document.getElementById("btn-copy").addEventListener("click", async () => {
@@ -2138,8 +2275,14 @@
           if (data?.settings?.sfx_picks) {
             savedPicks = { ...STUDIO_DEFAULTS, ...data.settings.sfx_picks };
             draftPicks = { ...savedPicks };
-            if (studioEngine?.setPicks) studioEngine.setPicks(savedPicks);
           }
+          if (Array.isArray(data?.settings?.sfx_hidden_ids)) {
+            savedHiddenIds = normalizeHiddenList(data.settings.sfx_hidden_ids);
+            draftHiddenIds = [...savedHiddenIds];
+          }
+          if (studioEngine?.setHiddenIds) studioEngine.setHiddenIds(savedHiddenIds);
+          if (studioEngine?.setPicks) studioEngine.setPicks(savedPicks);
+          ensureValidDraftPicks();
         }
       } catch (_) {}
       renderSidebar();

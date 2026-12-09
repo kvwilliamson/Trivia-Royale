@@ -329,3 +329,40 @@ def test_question_history_and_guard_handle_two_truths_lie_headers_and_shuffled_c
     reloaded = QuestionHistory(history_file=hist_file, max_entries=20)
     assert reloaded.is_duplicate_question(ttl_1_shuffled) is True
     assert reloaded.is_duplicate_question(ttl_2) is False
+
+
+def test_config_manager_sfx_hidden_ids_normalization_and_persistence(tmp_path: Path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg_file = tmp_path / "config.json"
+
+    cm = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert cm.settings.sfx_hidden_ids == []
+    assert cm.to_public_dict()["settings"]["sfx_hidden_ids"] == []
+
+    updated = cm.update({
+        "sfx_hidden_ids": [" H2H-1 ", "", "   ", "WRONG-2", "H2H-1", 123, None, "STD-3 "],  # type: ignore[list-item]
+    })
+    assert updated.sfx_hidden_ids == ["H2H-1", "WRONG-2", "STD-3"]
+    assert cm.to_public_dict()["settings"]["sfx_hidden_ids"] == ["H2H-1", "WRONG-2", "STD-3"]
+
+    reloaded = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert reloaded.settings.sfx_hidden_ids == ["H2H-1", "WRONG-2", "STD-3"]
+
+    # Updating unrelated setting preserves sfx_hidden_ids
+    reloaded.update({"use_search_grounding": False})
+    assert reloaded.settings.sfx_hidden_ids == ["H2H-1", "WRONG-2", "STD-3"]
+
+    # Clearing with empty list restores all
+    cleared = reloaded.update({"sfx_hidden_ids": []})
+    assert cleared.sfx_hidden_ids == []
+    reloaded_cleared = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert reloaded_cleared.settings.sfx_hidden_ids == []
+
+    # Dirty values directly in config.json are normalized during _build_settings()
+    cfg_file.write_text(
+        json.dumps({"sfx_hidden_ids": ["  MC-1 ", 42, "", "MC-1", "BLITZ-2"]}),
+        encoding="utf-8",
+    )
+    from_disk = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert from_disk.settings.sfx_hidden_ids == ["MC-1", "BLITZ-2"]
