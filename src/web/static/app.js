@@ -864,6 +864,14 @@
     ).join("|");
   }
 
+  function getMaxPicksPerTeam(numTeams = state.setup.numTeams) {
+    return Number(numTeams) >= 4 ? 2 : 3;
+  }
+
+  function getMaxPicksPerTeamWord(numTeams = state.setup.numTeams) {
+    return getMaxPicksPerTeam(numTeams) === 2 ? "two" : "three";
+  }
+
   function speakSetupStepPrompt(stepNum, { forceWelcome = false } = {}) {
     if (stepNum === 1) {
       const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
@@ -871,12 +879,14 @@
       audio.speak(welcome);
     } else if (stepNum === 2) {
       syncTeamPicksArray();
+      const maxPicks = getMaxPicksPerTeam();
+      const maxPicksWord = getMaxPicksPerTeamWord();
       const allNames = Array.from({ length: state.setup.numTeams }, (_, i) =>
         getSetupTeamDisplayName(i)
       );
       const hasOpenSlots = state.setup.teamPicks
         .slice(0, state.setup.numTeams)
-        .some((picks) => (picks || []).length < 3);
+        .some((picks) => (picks || []).length < maxPicks);
       if (forceWelcome || hasOpenSlots) {
         const alreadyIntroduced = Boolean(
           state.setup.introducedTeamsKey &&
@@ -885,15 +895,17 @@
         if (alreadyIntroduced) {
           const firstOpenIdx = state.setup.teamPicks
             .slice(0, state.setup.numTeams)
-            .findIndex((picks) => (picks || []).length < 3);
+            .findIndex((picks) => (picks || []).length < maxPicks);
           const targetIdx = firstOpenIdx !== -1 ? firstOpenIdx : state.setup.activeDraftTeam;
           const targetTeam = getSetupTeamDisplayName(targetIdx);
           const pool =
             allNames.length === 1 ? "step2OpenersPostIntroSolo" : "step2OpenersPostIntro";
-          audio.speak(hostLine(pool, { team: targetTeam }));
+          audio.speak(hostLine(pool, { team: targetTeam, maxPicks, maxPicksWord }));
         } else {
           const pool = allNames.length === 1 ? "step2OpenersSolo" : "step2Openers";
-          audio.speak(hostLine(pool, { teams: formatSpokenList(allNames) }));
+          audio.speak(
+            hostLine(pool, { teams: formatSpokenList(allNames), maxPicks, maxPicksWord })
+          );
         }
       }
     } else if (stepNum === 3) {
@@ -906,19 +918,26 @@
     if (!raw) return;
     // Ensure terminal punctuation so short 1-word typed categories always synthesize cleanly
     const cleanSpoken = /[.!?]$/.test(raw) ? raw : `${raw}.`;
+    const maxPicks = getMaxPicksPerTeam();
     const nextTeam = state.setup.activeDraftTeam;
-    const prevComplete = (state.setup.teamPicks[prevTeamIdx] || []).length >= 3;
+    const prevComplete = (state.setup.teamPicks[prevTeamIdx] || []).length >= maxPicks;
     const nextNeedsPicks =
       nextTeam !== prevTeamIdx &&
       prevComplete &&
-      (state.setup.teamPicks[nextTeam] || []).length < 3;
+      (state.setup.teamPicks[nextTeam] || []).length < maxPicks;
 
     if (nextNeedsPicks) {
       const nextName = getSetupTeamDisplayName(nextTeam);
       audio.speak(cleanSpoken, {
         onDone: () => {
           if (state.setup.step === 2) {
-            audio.speak(hostLine("step2Handoffs", { team: nextName }));
+            audio.speak(
+              hostLine("step2Handoffs", {
+                team: nextName,
+                maxPicks,
+                maxPicksWord: getMaxPicksPerTeamWord(),
+              })
+            );
           }
         },
       });
@@ -951,8 +970,14 @@
   }
 
   function syncTeamPicksArray() {
+    const maxPicks = getMaxPicksPerTeam();
     while (state.setup.teamPicks.length < state.setup.numTeams) {
       state.setup.teamPicks.push([]);
+    }
+    for (let t = 0; t < state.setup.teamPicks.length; t++) {
+      if (Array.isArray(state.setup.teamPicks[t]) && state.setup.teamPicks[t].length > maxPicks) {
+        state.setup.teamPicks[t] = state.setup.teamPicks[t].slice(0, maxPicks);
+      }
     }
     if (state.setup.activeDraftTeam >= state.setup.numTeams) {
       state.setup.activeDraftTeam = 0;
@@ -1039,26 +1064,27 @@
       return false;
     }
 
+    const maxPicks = getMaxPicksPerTeam();
     let targetTeam =
       targetTeamIdx !== null && targetTeamIdx >= 0 && targetTeamIdx < state.setup.numTeams
         ? targetTeamIdx
         : state.setup.activeDraftTeam;
-    if ((state.setup.teamPicks[targetTeam] || []).length >= 3) {
+    if ((state.setup.teamPicks[targetTeam] || []).length >= maxPicks) {
       const openIdx = state.setup.teamPicks
         .slice(0, state.setup.numTeams)
-        .findIndex((arr) => arr.length < 3);
+        .findIndex((arr) => arr.length < maxPicks);
       if (openIdx === -1) {
-        showToast("All team slots (3 per team) are filled — remove a pick to swap!");
+        showToast(`All team slots (${maxPicks} per team) are filled — remove a pick to swap!`);
         return false;
       }
       targetTeam = openIdx;
     }
 
     state.setup.teamPicks[targetTeam].push(clean);
-    if (state.setup.teamPicks[targetTeam].length >= 3) {
+    if (state.setup.teamPicks[targetTeam].length >= maxPicks) {
       const nextOpen = state.setup.teamPicks
         .slice(0, state.setup.numTeams)
-        .findIndex((arr) => arr.length < 3);
+        .findIndex((arr) => arr.length < maxPicks);
       if (nextOpen !== -1) {
         state.setup.activeDraftTeam = nextOpen;
       }
@@ -1188,8 +1214,9 @@
     board.classList.toggle("draft-teams-4", n === 4);
     board.classList.toggle("draft-teams-5-6", n >= 5);
 
+    const maxPicks = getMaxPicksPerTeam();
     let totalPicks = 0;
-    const targetTotal = state.setup.numTeams * 3;
+    const targetTotal = state.setup.numTeams * maxPicks;
 
     for (let t = 0; t < state.setup.numTeams; t++) {
       const picks = state.setup.teamPicks[t] || [];
@@ -1254,7 +1281,7 @@
         const allCats = (state.categoriesData && state.categoriesData.all) || [];
         const available = allCats.filter((c) => !findCategoryOwner(c));
         const newlyPicked = [];
-        while (state.setup.teamPicks[t].length < 3 && available.length > 0) {
+        while (state.setup.teamPicks[t].length < maxPicks && available.length > 0) {
           const pickIdx = Math.floor(Math.random() * available.length);
           const chosen = available.splice(pickIdx, 1)[0];
           state.setup.teamPicks[t].push(chosen);
@@ -1262,7 +1289,7 @@
         }
         const nextOpen = state.setup.teamPicks
           .slice(0, state.setup.numTeams)
-          .findIndex((arr) => arr.length < 3);
+          .findIndex((arr) => arr.length < maxPicks);
         state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
         renderCategories();
         const quip = hostLine("randomFillQuips");
@@ -1274,7 +1301,7 @@
 
       const countEl = document.createElement("span");
       countEl.className = "draft-count-pill";
-      countEl.textContent = `${picks.length}/3`;
+      countEl.textContent = `${picks.length}/${maxPicks}`;
       actions.appendChild(randBtn);
       actions.appendChild(countEl);
 
@@ -1284,7 +1311,7 @@
 
       const slots = document.createElement("div");
       slots.className = "draft-slots";
-      for (let s = 0; s < 3; s++) {
+      for (let s = 0; s < maxPicks; s++) {
         const slot = document.createElement("div");
         if (picks[s]) {
           slot.className = "draft-slot filled";
@@ -7017,12 +7044,13 @@
       audio.playSfx("button_click");
       flushUncommittedDraftInputs({ announce: false });
       syncTeamPicksArray();
+      const maxPicks = getMaxPicksPerTeam();
       const t = state.setup.activeDraftTeam;
       const teamName = getSetupTeamDisplayName(t);
       const allCats = (state.categoriesData && state.categoriesData.all) || [];
       const available = allCats.filter((c) => !findCategoryOwner(c));
       const newlyPicked = [];
-      while (state.setup.teamPicks[t].length < 3 && available.length > 0) {
+      while (state.setup.teamPicks[t].length < maxPicks && available.length > 0) {
         const pickIdx = Math.floor(Math.random() * available.length);
         const chosen = available.splice(pickIdx, 1)[0];
         state.setup.teamPicks[t].push(chosen);
@@ -7030,13 +7058,13 @@
       }
       const nextOpen = state.setup.teamPicks
         .slice(0, state.setup.numTeams)
-        .findIndex((arr) => arr.length < 3);
+        .findIndex((arr) => arr.length < maxPicks);
       state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
       renderCategories();
       const quip = hostLine("randomFillQuips");
       const spoken = newlyPicked.length
         ? `${quip} ${formatRandomCategorySummary(teamName, newlyPicked)}.`
-        : `${teamName} already has 3 selections.`;
+        : `${teamName} already has ${maxPicks} selections.`;
       speakCategorySelection(spoken, t);
     });
 
@@ -7044,6 +7072,7 @@
       audio.playSfx("button_click");
       flushUncommittedDraftInputs({ announce: false });
       syncTeamPicksArray();
+      const maxPicks = getMaxPicksPerTeam();
       const beforeCounts = state.setup.teamPicks
         .slice(0, state.setup.numTeams)
         .map((arr) => arr.length);
@@ -7051,7 +7080,7 @@
       for (const candidate of pool) {
         const allFilled = state.setup.teamPicks
           .slice(0, state.setup.numTeams)
-          .every((arr) => arr.length >= 3);
+          .every((arr) => arr.length >= maxPicks);
         if (allFilled) break;
         if (!findCategoryOwner(candidate)) {
           addCategoryPick(candidate);
