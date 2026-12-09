@@ -2335,13 +2335,16 @@
     preview.classList.toggle("is-offline", isOfflineMode);
     preview.innerHTML = `
       <div class="broadcast-header">
-        <div class="broadcast-onair">
-          <span class="broadcast-dot" aria-hidden="true"></span>
-          <span>${isOfflineMode ? "OFFLINE STUDIO" : "ON AIR"} • TONIGHT'S BROADCAST</span>
+        <h3 class="broadcast-title">Tonight's Broadcast</h3>
+        <div class="broadcast-header-pills">
+          <span class="broadcast-status-pill">
+            <span class="broadcast-dot" aria-hidden="true"></span>
+            <span>${isOfflineMode ? "Offline Studio" : "On Air"}</span>
+          </span>
+          <button type="button" class="${enginePillClass}" data-open-settings="llm" title="Open AI & Studio Settings">
+            ${escapeHtml(engineLabel)}
+          </button>
         </div>
-        <button type="button" class="${enginePillClass}" data-open-settings="llm" title="Open AI & Studio Settings">
-          ${escapeHtml(engineLabel)}
-        </button>
       </div>
 
       <div class="broadcast-matchup">
