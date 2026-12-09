@@ -4973,8 +4973,12 @@
       }
       const isTtlTurn = q.question_type === "two_truths_lie";
       const isThreeClueTurn = q.question_type === "three_clue";
+      const isStandardTurn = q.question_type === "standard";
       $("btn-replay-tts")?.classList.toggle("hidden", isTtlTurn);
-      $("btn-skip-question")?.classList.toggle("hidden", isTtlTurn || isThreeClueTurn);
+      $("btn-skip-question")?.classList.toggle(
+        "hidden",
+        isTtlTurn || isThreeClueTurn || isStandardTurn
+      );
       const revealBtn = $("btn-reveal-answer");
       if (revealBtn) {
         if (isTtlTurn) {
