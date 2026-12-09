@@ -5,9 +5,9 @@
  *   - head_to_head:      H2H-17   (Big-Band Game-Show Theme Bumper, ~2.4s)
  *   - correct:           RIGHT-1  (Classic 2-Note Game-Show 'Ding-DING!')
  *   - wrong:             WRONG-10 (Crisp Two-Tap Wood Marimba Drop)
- *   - format_standard:         STD-7    (Soft Woodblock Double Pop)
+ *   - format_standard:         STD-14   (Crisp Marimba Broadcast Tag)
  *   - format_mc:               MC-6     (4 Soft Bubble Waterdrops)
- *   - format_three_clue:       3C-10    (Light Music-Box Trio)
+ *   - format_three_clue:       3C-4     (3 Crisp Woodblock Clues)
  *   - format_two_truths_lie:   TTL-2    (Detective Pizzicato Pluck Trio)
  *   - format_rapid_fire_blitz: BLITZ-3  (Turbo 6-Beat Sprint & Lock)
  */
@@ -288,13 +288,15 @@
         marimbaHit(ctx, bus, 261.63, 0.14, 0.42, 0.4);
       },
     },
-    // STD-7 — Soft Woodblock Double Pop
+    // STD-14 — Crisp Marimba Broadcast Tag
     format_standard: {
-      durationMs: 230,
+      durationMs: 600,
       play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.1, volume);
-        marimbaHit(ctx, bus, 659.25, 0.0, 0.09, 0.32);
-        marimbaHit(ctx, bus, 880.0, 0.08, 0.12, 0.32);
+        const bus = createStudioBus(ctx, 0.18, volume);
+        marimbaHit(ctx, bus, 783.99, 0.0, 0.16, 0.3);
+        marimbaHit(ctx, bus, 987.77, 0.09, 0.16, 0.3);
+        marimbaHit(ctx, bus, 1174.66, 0.18, 0.28, 0.32);
+        bellChime(ctx, bus, 1567.98, 0.18, 0.4, 0.16, false);
       },
     },
     // MC-6 — 4 Soft Bubble Waterdrops
@@ -307,13 +309,13 @@
         );
       },
     },
-    // 3C-10 — Light Music-Box Trio
+    // 3C-4 — 3 Crisp Woodblock Clues
     format_three_clue: {
-      durationMs: 520,
+      durationMs: 320,
       play(ctx, volume = 0.95) {
-        const bus = createStudioBus(ctx, 0.14, volume);
-        [783.99, 987.77, 1174.66].forEach((f, i) =>
-          bellChime(ctx, bus, f, i * 0.085, 0.32, 0.2, false)
+        const bus = createStudioBus(ctx, 0.1, volume);
+        [523.25, 659.25, 783.99].forEach((f, i) =>
+          marimbaHit(ctx, bus, f, i * 0.095, 0.11, 0.32)
         );
       },
     },
