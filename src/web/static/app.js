@@ -4880,7 +4880,7 @@
             <div class="blitz-live-tally">⚡ ${b.hits}/${b.total_prompts} • <strong>+${b.total_points} pts</strong></div>
           </div>
           <div class="blitz-prompt-card">
-            <div class="blitz-prompt-kicker">PROMPT ${idx + 1} OF ${b.total_prompts} • +${b.points_per_hit} PTS</div>
+            <div class="blitz-prompt-kicker">QUESTION ${idx + 1} OF ${b.total_prompts} • +${b.points_per_hit} PTS</div>
             <div class="blitz-prompt-text">${escapeHtml(activePrompt)}</div>
             ${
               b.prompt_revealed && b.current_answer
@@ -4902,7 +4902,7 @@
                   <button type="button" id="btn-blitz-miss" class="btn btn-danger btn-xl">✗ Incorrect <span class="kbd">N</span></button>
                 `
                 : `
-                  <button type="button" id="btn-blitz-reveal" class="btn btn-primary btn-xl">✨ Reveal Prompt Answer <span class="kbd">Enter</span></button>
+                  <button type="button" id="btn-blitz-reveal" class="btn btn-primary btn-xl">✨ Reveal Answer <span class="kbd">Enter</span></button>
                   <button type="button" id="btn-blitz-pass" class="btn btn-ghost btn-lg">⏭️ Pass <span class="kbd">X</span></button>
                 `
             }
