@@ -99,19 +99,20 @@ def _select_balanced(
     # Target ratios for Mixed Mode: ~30% standard, ~18% MC, ~16% 3-clue, ~14% TTL, ~10% blitz, ~12% closest
     targets: dict[str, int] = {
         "closest_guess": max(1, round(limit * 0.12)) if (limit >= 4 and by_type["closest_guess"]) else 0,
-        "rapid_fire_blitz": max(1, round(limit * 0.10)) if (limit >= 5 and by_type["rapid_fire_blitz"]) else 0,
+        "rapid_fire_blitz": max(1, round(limit * 0.10)) if (limit >= 4 and by_type["rapid_fire_blitz"]) else 0,
         "two_truths_lie": max(1, round(limit * 0.14)) if (limit >= 4 and by_type["two_truths_lie"]) else 0,
         "multiple_choice": max(1, round(limit * 0.18)) if (limit >= 2 and by_type["multiple_choice"]) else 0,
         "three_clue": max(1, round(limit * 0.16)) if (limit >= 3 and by_type["three_clue"]) else 0,
     }
     max_specialty = max(0, limit - 1) if (limit >= 2 and by_type["standard"]) else limit
-    trim_order = (
+    trim_order = [
+        "closest_guess",
         "rapid_fire_blitz",
         "two_truths_lie",
-        "closest_guess",
         "three_clue",
         "multiple_choice",
-    )
+    ]
+    random.shuffle(trim_order)
     while sum(targets.values()) > max_specialty:
         trimmed = False
         for qt in trim_order:

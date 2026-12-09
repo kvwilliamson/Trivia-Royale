@@ -284,8 +284,49 @@ class GameSession:
                 last_idx = i
             i += 1
 
+    def _ensure_format_in_active_window(self, q_type: str, start_idx: int) -> None:
+        """Promote a specialty format out of the skip-spare tail if none is in the active game turns."""
+        total_turns = self.num_rounds * max(1, len(self.teams))
+        n = len(self.regular_questions)
+        if total_turns <= 1 or n <= total_turns:
+            return
+        if any(q.question_type == q_type for q in self.regular_questions[:total_turns]):
+            return
+        spare_idx = next(
+            (i for i in range(total_turns, n) if self.regular_questions[i].question_type == q_type),
+            None,
+        )
+        if spare_idx is None:
+            return
+        min_slot = max(start_idx, 1 if q_type in ("closest_guess", "rapid_fire_blitz") else 0)
+        swap_idx = next(
+            (
+                i
+                for i in range(total_turns - 1, min_slot - 1, -1)
+                if self.regular_questions[i].question_type == "standard"
+            ),
+            None,
+        )
+        if swap_idx is None:
+            swap_idx = next(
+                (
+                    i
+                    for i in range(total_turns - 1, min_slot - 1, -1)
+                    if self.regular_questions[i].question_type
+                    not in ("closest_guess", "rapid_fire_blitz", "two_truths_lie")
+                ),
+                None,
+            )
+        if swap_idx is not None:
+            self.regular_questions[swap_idx], self.regular_questions[spare_idx] = (
+                self.regular_questions[spare_idx],
+                self.regular_questions[swap_idx],
+            )
+
     def _space_unplayed_closest_guess(self, start_idx: int) -> None:
-        """Ensure unplayed Head-to-Head and Rapid-Fire Blitz turns stay well-spaced."""
+        """Ensure unplayed Head-to-Head, Blitz, and TTL turns appear in active turns and stay spaced."""
+        self._ensure_format_in_active_window("two_truths_lie", start_idx)
+        self._ensure_format_in_active_window("rapid_fire_blitz", start_idx)
         self._space_unplayed_type("closest_guess", start_idx)
         self._space_unplayed_type("rapid_fire_blitz", start_idx)
 

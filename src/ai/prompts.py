@@ -90,8 +90,13 @@ def build_generation_prompt(
             if max_cg == 1
             else "do NOT include `closest_guess` in this tiny batch unless count >= 4"
         )
+        ttl_note = (
+            "MUST include at least 1 `two_truths_lie` question in this batch"
+            if count >= 4
+            else "optional in this tiny batch"
+        )
         blitz_note = (
-            "include AT MOST 1 `rapid_fire_blitz` round in this batch"
+            "MUST include EXACTLY 1 `rapid_fire_blitz` round in this batch"
             if count >= 4
             else "do NOT include `rapid_fire_blitz` in this tiny batch unless count >= 4"
         )
@@ -101,7 +106,7 @@ def build_generation_prompt(
             "- ~30-35% `standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).\n"
             "- ~16-18% `multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.\n"
             "- ~14-16% `three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).\n"
-            "- ~14-15% `two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth).\n"
+            f"- ~14-15% `two_truths_lie` ({ttl_note}): 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth).\n"
             f"- ~12% `rapid_fire_blitz` ({blitz_note}): a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme.\n"
             f"- ~12% `closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
             "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
