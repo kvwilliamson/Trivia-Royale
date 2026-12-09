@@ -765,14 +765,138 @@
     if ($("btn-intro-music")) $("btn-intro-music").classList.toggle("muted-off", muted);
   }
 
+  // --- Auto-Hide Top HUD (Chrome-style hover-reveal overlay) ---
+  let hudHideTimer = null;
+  let hudPointerInside = false;
+  let hudKeyboardFocusInside = false;
+  const HUD_TRIGGER_Y = 14;
+  const HUD_HIDE_DELAY_MS = 280;
+
+  function isHudAllowed() {
+    const hud = $("studio-hud");
+    if (!hud || hud.classList.contains("hidden")) return false;
+    const blockingOverlay = document.querySelector(
+      ".modal-backdrop:not(.hidden), .fullscreen-overlay:not(.hidden), .plaque-ceremony-overlay:not(.hidden)"
+    );
+    return !blockingOverlay;
+  }
+
+  function clearHudHideTimer() {
+    if (hudHideTimer) {
+      clearTimeout(hudHideTimer);
+      hudHideTimer = null;
+    }
+  }
+
+  function setHudRevealed(revealed) {
+    clearHudHideTimer();
+    const hud = $("studio-hud");
+    if (!hud) return;
+    if (revealed && isHudAllowed()) {
+      hud.classList.add("hud-revealed");
+    } else {
+      hud.classList.remove("hud-revealed");
+    }
+  }
+
+  function scheduleHudHide(delayMs = HUD_HIDE_DELAY_MS) {
+    clearHudHideTimer();
+    hudHideTimer = setTimeout(() => {
+      hudHideTimer = null;
+      if (!hudPointerInside && !hudKeyboardFocusInside) {
+        $("studio-hud")?.classList.remove("hud-revealed");
+      }
+    }, delayMs);
+  }
+
+  function initHudAutoHide() {
+    const hud = $("studio-hud");
+    const hotzone = $("hud-hover-zone");
+    if (!hud) return;
+
+    hotzone?.addEventListener("mouseenter", () => {
+      if (isHudAllowed()) setHudRevealed(true);
+    });
+
+    hud.addEventListener("mouseenter", () => {
+      hudPointerInside = true;
+      if (isHudAllowed()) setHudRevealed(true);
+    });
+
+    hud.addEventListener("mouseleave", (e) => {
+      hudPointerInside = false;
+      scheduleHudHide(e.clientY <= HUD_TRIGGER_Y ? 360 : HUD_HIDE_DELAY_MS);
+    });
+
+    hud.addEventListener("focusin", (e) => {
+      if (e.target && typeof e.target.matches === "function" && e.target.matches(":focus-visible")) {
+        hudKeyboardFocusInside = true;
+        if (isHudAllowed()) setHudRevealed(true);
+      }
+    });
+
+    hud.addEventListener("focusout", (e) => {
+      if (!hud.contains(e.relatedTarget)) {
+        hudKeyboardFocusInside = false;
+        if (!hudPointerInside) scheduleHudHide(180);
+      }
+    });
+
+    document.addEventListener(
+      "mousemove",
+      (e) => {
+        if (!isHudAllowed()) {
+          if (hud.classList.contains("hud-revealed")) setHudRevealed(false);
+          return;
+        }
+        if (e.clientY <= HUD_TRIGGER_Y) {
+          setHudRevealed(true);
+          return;
+        }
+        if (hud.classList.contains("hud-revealed")) {
+          const keepOpenBottom = (hud.offsetHeight || 58) + 16;
+          if (e.clientY <= keepOpenBottom || hudPointerInside || hudKeyboardFocusInside) {
+            clearHudHideTimer();
+          } else if (!hudHideTimer) {
+            scheduleHudHide();
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    document.documentElement.addEventListener("mouseleave", () => {
+      hudPointerInside = false;
+      if (hud.classList.contains("hud-revealed") && !hudKeyboardFocusInside) {
+        scheduleHudHide(320);
+      }
+    });
+
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!isHudAllowed()) return;
+        const touch = e.touches && e.touches[0];
+        if (!touch) return;
+        if (touch.clientY <= 24) {
+          setHudRevealed(true);
+        } else if (hud.classList.contains("hud-revealed") && !hud.contains(e.target)) {
+          setHudRevealed(false);
+        }
+      },
+      { passive: true }
+    );
+  }
+
   function showScreen(screenId) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     $(screenId).classList.add("active");
-    if (screenId === "screen-intro") {
-      $("studio-hud").classList.add("hidden");
-    } else {
-      $("studio-hud").classList.remove("hidden");
-    }
+    const isIntro = screenId === "screen-intro";
+    $("studio-hud").classList.toggle("hidden", isIntro);
+    $("hud-hover-zone")?.classList.toggle("hidden", isIntro);
+    hudPointerInside = false;
+    hudKeyboardFocusInside = false;
+    setHudRevealed(false);
     syncMusicMuteUi();
   }
 
@@ -6864,6 +6988,7 @@
     $("btn-intro-settings").addEventListener("click", openSettingsModal);
 
     // HUD
+    initHudAutoHide();
     $("btn-home").addEventListener("click", async () => {
       audio.playSfx("button_click");
       if (state.game && state.game.phase !== "idle" && state.game.phase !== "winner") {
@@ -6906,7 +7031,12 @@
       }
     });
 
-    $("btn-settings").addEventListener("click", () => openSettingsModal({ expandLlm: false }));
+    $("btn-settings").addEventListener("click", () => {
+      hudPointerInside = false;
+      hudKeyboardFocusInside = false;
+      setHudRevealed(false);
+      openSettingsModal({ expandLlm: false });
+    });
     $("btn-fix-ai-keys").addEventListener("click", () => openSettingsModal({ expandLlm: true }));
     if ($("btn-test-voice")) {
       $("btn-test-voice").addEventListener("click", testBilingualVoice);
