@@ -272,6 +272,7 @@
       this.ttsAudio = null;
       this.ttsAbort = null;
       this.ttsUrl = null;
+      this.ttsGeneration = 0;
       this.voiceEngine = "gemini-kore";
       this.speakingCallback = null;
       this.prefetched = new Map();
@@ -480,6 +481,7 @@
     }
 
     stopTts() {
+      this.ttsGeneration += 1;
       if (this.ttsAbort) {
         this.ttsAbort.abort();
         this.ttsAbort = null;
@@ -4596,6 +4598,14 @@
     return pts ? `For ${pts} points, ` : "";
   }
 
+  const MC_CHOICE_LETTERS = ["A", "B", "C", "D"];
+
+  function buildMcChoiceSpeechText(choiceText, idx) {
+    const letter = MC_CHOICE_LETTERS[idx] || String(idx + 1);
+    const cleaned = String(choiceText || "").trim();
+    return cleaned ? `${letter}: ${cleaned}` : letter;
+  }
+
   function buildQuestionSpeechText(q) {
     if (!q) return "";
     let qText = (q.question || "").trim();
@@ -4608,11 +4618,6 @@
     const sep = /[.!?:]$/.test(qText) ? " " : ". ";
     if (q.question_type === "three_clue" && q.clues?.length) {
       return `${qText}${sep}Clue 1: ${q.clues[0]}`;
-    }
-    if (q.question_type === "multiple_choice" && q.choices?.length) {
-      const letters = ["A", "B", "C", "D"];
-      const opts = q.choices.map((c, i) => `${letters[i]}: ${c}`).join(". ");
-      return `${qText}${sep}${opts}`;
     }
     if (q.question_type === "two_truths_lie" && q.choices?.length) {
       const stmts = q.choices
@@ -4630,6 +4635,110 @@
       return `Prompt ${idx + 1}: ${activePrompt}`;
     }
     return qText;
+  }
+
+  let mcSequenceEpoch = 0;
+  let mcSequenceTimers = [];
+  let mcTurnCompletedQid = null;
+
+  function cancelMcSequence() {
+    mcSequenceEpoch += 1;
+    mcSequenceTimers.forEach((id) => clearTimeout(id));
+    mcSequenceTimers = [];
+  }
+
+  function isActiveMcTurn(qId) {
+    return Boolean(
+      state.game?.phase === "playing" &&
+        !state.game.revealed &&
+        state.game.question?.id === qId
+    );
+  }
+
+  function waitMcStep(ms, epoch, expectedGen, qId) {
+    return new Promise((resolve) => {
+      const timerId = setTimeout(() => {
+        mcSequenceTimers = mcSequenceTimers.filter((id) => id !== timerId);
+        resolve(
+          epoch === mcSequenceEpoch &&
+            audio.ttsGeneration === expectedGen &&
+            isActiveMcTurn(qId)
+        );
+      }, ms);
+      mcSequenceTimers.push(timerId);
+    });
+  }
+
+  async function speakMcUtterance(text, { onPlayStart } = {}) {
+    const expectedGen = audio.ttsGeneration + 1;
+    let doneFired = false;
+    await audio.speak(text, {
+      onPlayStart,
+      onDone: () => {
+        doneFired = true;
+      },
+    });
+    return { completed: doneFired, ttsGen: expectedGen };
+  }
+
+  function revealMcTile(tileEl) {
+    if (!tileEl || !tileEl.classList.contains("mc-tile-staged-hidden")) return;
+    tileEl.classList.remove("mc-tile-staged-hidden", "mc-tile-reveal-in");
+    tileEl.removeAttribute("aria-hidden");
+    tileEl.tabIndex = 0;
+    void tileEl.offsetWidth;
+    tileEl.classList.add("mc-tile-reveal-in");
+  }
+
+  async function runStagedMcQuestionSequence(q, { onComplete = null } = {}) {
+    if (!q) return;
+    cancelMcSequence();
+    const epoch = mcSequenceEpoch;
+    const isStillActive = (expectedGen) =>
+      isActiveMcTurn(q.id) &&
+      epoch === mcSequenceEpoch &&
+      (expectedGen === null || audio.ttsGeneration === expectedGen);
+
+    const choices = Array.isArray(q.choices) ? q.choices : [];
+    const qRes = await speakMcUtterance(buildQuestionSpeechText(q), {
+      onPlayStart: () => {
+        if (choices.length > 0) {
+          audio.prefetchTts(buildMcChoiceSpeechText(choices[0], 0));
+        }
+      },
+    });
+    if (!qRes.completed || !isStillActive(qRes.ttsGen)) return;
+
+    let lastGen = qRes.ttsGen;
+    const postQuestionPause = audio.voiceEngine === "off" ? 450 : 150;
+    if (!(await waitMcStep(postQuestionPause, epoch, lastGen, q.id))) return;
+
+    for (let idx = 0; idx < choices.length; idx += 1) {
+      if (!isStillActive(lastGen)) return;
+      const tiles = document.querySelectorAll("#mc-choices-grid .mc-tile");
+      revealMcTile(tiles[idx]);
+
+      const optRes = await speakMcUtterance(buildMcChoiceSpeechText(choices[idx], idx), {
+        onPlayStart: () => {
+          if (idx + 1 < choices.length) {
+            audio.prefetchTts(buildMcChoiceSpeechText(choices[idx + 1], idx + 1));
+          }
+        },
+      });
+      if (!optRes.completed || !isStillActive(optRes.ttsGen)) return;
+
+      lastGen = optRes.ttsGen;
+      if (idx < choices.length - 1) {
+        const betweenPause = audio.voiceEngine === "off" ? 420 : 140;
+        if (!(await waitMcStep(betweenPause, epoch, lastGen, q.id))) return;
+      }
+    }
+
+    if (!isStillActive(lastGen)) return;
+    mcTurnCompletedQid = q.id;
+    if (typeof onComplete === "function") {
+      onComplete();
+    }
   }
 
   function updateUndoScoreButton(highlightFresh = false) {
@@ -4676,6 +4785,7 @@
 
     if (gameState.phase === "idle") {
       stopTimer();
+      cancelMcSequence();
       audio.stopTts();
       audio.stopMusic();
       showScreen("screen-setup");
@@ -4690,6 +4800,7 @@
 
     if (gameState.phase === "final_wagers") {
       stopTimer();
+      cancelMcSequence();
       audio.stopTts();
       showScreen("screen-final-wagers");
       renderFinalWagersScreen();
@@ -4706,6 +4817,7 @@
 
     if (gameState.phase === "winner") {
       stopTimer();
+      cancelMcSequence();
       audio.stopTts();
       showScreen("screen-winner");
       renderWinnerScreen();
@@ -4772,6 +4884,7 @@
     }
     if (gs.revealed) {
       clearBadgeStagger();
+      cancelMcSequence();
     }
 
     $("question-text").textContent = q.question;
@@ -4782,10 +4895,20 @@
     if (q.question_type === "multiple_choice" && q.choices?.length) {
       mcGrid.classList.remove("hidden");
       const letters = ["A", "B", "C", "D"];
+      const shouldStageMc = Boolean(
+        !gs.revealed &&
+          speakQuestion &&
+          state.lastQuestionIdSpoken !== q.id
+      );
       q.choices.forEach((choiceText, idx) => {
         const tile = document.createElement("button");
         tile.type = "button";
         tile.className = "mc-tile";
+        if (shouldStageMc) {
+          tile.classList.add("mc-tile-staged-hidden");
+          tile.setAttribute("aria-hidden", "true");
+          tile.tabIndex = -1;
+        }
         if (state.pickedMcIndex === idx) tile.classList.add("picked");
         if (gs.revealed && q.answer) {
           if (choiceText.toLowerCase() === q.answer.toLowerCase()) {
@@ -5036,6 +5159,8 @@
 
       if (speakQuestion && state.lastQuestionIdSpoken !== q.id) {
         state.lastQuestionIdSpoken = q.id;
+        mcTurnCompletedQid = null;
+        cancelMcSequence();
         state.timedOutReveal = false;
         state.pickedMcIndex = null;
         state.closestWinnerPicks = new Set();
@@ -5171,18 +5296,29 @@
                 const turnTimerSeconds = isBlitzQ
                   ? Math.max(35, gs.timer_seconds || 35)
                   : gs.timer_seconds;
-                audio.speak(buildQuestionSpeechText(q), {
-                  onDone: () => {
-                    if (
-                      state.game?.phase === "playing" &&
-                      !state.game.revealed &&
-                      state.game.question?.id === q.id
-                    ) {
-                      audio.playThinkingTheme();
-                      startTimer(turnTimerSeconds);
-                    }
-                  },
-                });
+                if (q.question_type === "multiple_choice" && q.choices?.length) {
+                  runStagedMcQuestionSequence(q, {
+                    onComplete: () => {
+                      if (isActiveMcTurn(q.id)) {
+                        audio.playThinkingTheme();
+                        startTimer(turnTimerSeconds);
+                      }
+                    },
+                  });
+                } else {
+                  audio.speak(buildQuestionSpeechText(q), {
+                    onDone: () => {
+                      if (
+                        state.game?.phase === "playing" &&
+                        !state.game.revealed &&
+                        state.game.question?.id === q.id
+                      ) {
+                        audio.playThinkingTheme();
+                        startTimer(turnTimerSeconds);
+                      }
+                    },
+                  });
+                }
               }, 150);
             },
           });
@@ -8348,6 +8484,25 @@
     $("btn-replay-tts").addEventListener("click", () => {
       const q = state.game?.question;
       if (!q) return;
+      if (
+        !state.game.revealed &&
+        q.question_type === "multiple_choice" &&
+        q.choices?.length
+      ) {
+        const needsTurnStart = mcTurnCompletedQid !== q.id;
+        const turnTimerSeconds = state.game.timer_seconds;
+        runStagedMcQuestionSequence(q, {
+          onComplete: needsTurnStart
+            ? () => {
+                if (isActiveMcTurn(q.id)) {
+                  audio.playThinkingTheme();
+                  startTimer(turnTimerSeconds);
+                }
+              }
+            : null,
+        });
+        return;
+      }
       const text = state.game.revealed ? q.answer : buildQuestionSpeechText(q);
       audio.speak(text);
     });
@@ -8548,8 +8703,17 @@
             ["a", "b", "c", "d"].includes(key)
           ) {
             const mcIdx = ["a", "b", "c", "d"].indexOf(key);
-            audio.playSfx("button_click");
-            handleMcPick(mcIdx);
+            const mcGridEl = $("mc-choices-grid");
+            const targetTile = mcGridEl?.querySelectorAll(".mc-tile")?.[mcIdx];
+            if (
+              mcGridEl &&
+              !mcGridEl.classList.contains("hidden") &&
+              targetTile &&
+              !targetTile.classList.contains("mc-tile-staged-hidden")
+            ) {
+              audio.playSfx("button_click");
+              handleMcPick(mcIdx, targetTile);
+            }
           } else if (
             state.game.question?.question_type === "two_truths_lie" &&
             ["1", "2", "3", "a", "b", "c"].includes(key)

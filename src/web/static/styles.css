@@ -3525,6 +3525,44 @@ html, body {
   flex-shrink: 0;
 }
 
+.mc-tile.mc-tile-staged-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px) scale(0.96);
+  pointer-events: none;
+}
+
+.mc-tile.mc-tile-reveal-in {
+  animation: mcTileRevealIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mcTileRevealIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+    box-shadow: 0 0 0 rgba(167, 139, 250, 0);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1.015);
+    box-shadow: 0 0 22px rgba(167, 139, 250, 0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-tile.mc-tile-staged-hidden {
+    transform: none;
+  }
+  .mc-tile.mc-tile-reveal-in {
+    animation: none;
+  }
+}
+
 /* --- TWO TRUTHS & A LIE --- */
 .ttl-stack {
   display: flex;

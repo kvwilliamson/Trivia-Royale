@@ -54,6 +54,8 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert css_res.status_code == 200
         assert "championGoldStrobe" in css_res.text
         assert "plaqueLetterDrop" in css_res.text
+        assert ".mc-tile.mc-tile-staged-hidden" in css_res.text
+        assert ".mc-tile.mc-tile-reveal-in" in css_res.text
         app_js_res = client.get("/static/app.js")
         assert app_js_res.status_code == 200
         assert "select-voice" not in app_js_res.text
@@ -62,6 +64,10 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert "buildChampionTrophyHtml" in app_js_res.text
         assert "resolveChampionMembers" in app_js_res.text
         assert "runPlaqueCeremony" in app_js_res.text
+        assert "buildMcChoiceSpeechText" in app_js_res.text
+        assert "runStagedMcQuestionSequence" in app_js_res.text
+        assert "mc-tile-staged-hidden" in app_js_res.text
+        assert "cancelMcSequence" in app_js_res.text
         banter_js_res = client.get("/static/host_banter.js")
         assert banter_js_res.status_code == 200
         assert "step2OpenersPostIntro" in banter_js_res.text
