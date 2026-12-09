@@ -5171,7 +5171,8 @@
 
       // Fun Fact & grounding queries
       const ffBox = $("fun-fact-box");
-      if (q.fun_fact) {
+      const showFacts = state.config?.settings?.read_fun_facts ?? true;
+      if (showFacts && q.fun_fact) {
         ffBox.classList.remove("hidden");
         $("fun-fact-text").textContent = q.fun_fact;
         const gqWrap = $("grounding-queries-wrap");
@@ -6279,7 +6280,8 @@
       }
 
       const ffBox = $("final-fun-fact-box");
-      if (fq.fun_fact) {
+      const showFacts = state.config?.settings?.read_fun_facts ?? true;
+      if (showFacts && fq.fun_fact) {
         ffBox.classList.remove("hidden");
         $("final-fun-fact-text").textContent = fq.fun_fact;
       } else {
