@@ -167,6 +167,10 @@ def test_config_categories_tts_and_offline_game_flow(tmp_path: Path):
         # Clear history
         clr = client.delete("/api/history").json()
         assert clr["cleared"] is True
+        assert clr["history_count"] == 0
+        cfg_after = client.get("/api/config").json()
+        assert cfg_after["history_count"] == 0
+        assert cfg_after["settings"]["host_personality"] == "funny"
 
 
 def test_config_test_endpoint_and_fallback_errors(tmp_path: Path, monkeypatch):

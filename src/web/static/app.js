@@ -785,7 +785,7 @@
 
   // --- Setup Wizard & Dynamic Host Scripts ---
   function getHostPersonality() {
-    return state.config?.settings?.host_personality || "wildcard";
+    return state.config?.settings?.host_personality || "funny";
   }
 
   function hostLine(category, vars = {}) {
@@ -6407,7 +6407,7 @@
           .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
           .join("");
       }
-      hostSel.value = cfg.settings.host_personality || "wildcard";
+      hostSel.value = cfg.settings.host_personality || "funny";
     }
     $("cfg-gemini-key").value = "";
     $("cfg-mistral-key").value = "";
@@ -6427,16 +6427,37 @@
     if (drawer) drawer.open = expandLlm;
     const pronDrawer = $("pronunciation-lab-drawer");
     if (pronDrawer) pronDrawer.open = false;
+    refreshSettingsLiveCounts();
     loadPronunciationRules();
     updateLlmSummaryPill();
     $("modal-settings").classList.remove("hidden");
+  }
+
+  async function refreshSettingsLiveCounts() {
+    try {
+      const fresh = await apiJson("/api/config");
+      if (state.config) {
+        state.config.history_count = fresh.history_count;
+      }
+      if ($("cfg-history-count")) {
+        $("cfg-history-count").textContent = String(fresh.history_count || 0);
+      }
+    } catch (_) {}
   }
 
   async function loadPronunciationRules() {
     try {
       const data = await apiJson("/api/pronunciations");
       renderPronunciationRules(data);
-    } catch (_) {}
+    } catch (err) {
+      if ($("pron-status")) {
+        $("pron-status").textContent = `Could not load saved rules (${err.message}). Make sure the Trivia Royale server is running and refresh the page.`;
+      }
+      const list = $("pron-rules-list");
+      if (list && !list.children.length) {
+        list.innerHTML = `<div class="muted small-note">Unable to reach /api/pronunciations — restart or refresh the studio to view saved rules.</div>`;
+      }
+    }
   }
 
   function renderPronunciationRules(data) {
@@ -6727,6 +6748,11 @@
     }
     $("btn-pron-listen")?.addEventListener("click", () => previewPronunciation());
     $("btn-pron-save")?.addEventListener("click", savePronunciationRule);
+    $("pronunciation-lab-drawer")?.addEventListener("toggle", (e) => {
+      if (e.currentTarget.open) {
+        loadPronunciationRules();
+      }
+    });
     ["cfg-provider", "cfg-gemini-model", "cfg-mistral-model"].forEach((id) => {
       const el = $(id);
       if (el) el.addEventListener("change", updateLlmSummaryPill);
@@ -6824,9 +6850,24 @@
     $("btn-test-connections").addEventListener("click", testConnections);
     $("btn-fetch-models").addEventListener("click", fetchLiveModels);
     $("btn-clear-history").addEventListener("click", async () => {
-      const res = await apiJson("/api/history", { method: "DELETE" });
-      $("cfg-history-count").textContent = String(res.history_count || 0);
-      showToast("Question history cleared");
+      const btn = $("btn-clear-history");
+      const statusEl = $("settings-save-status");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiJson("/api/history", { method: "DELETE" });
+        const count = Number(res.history_count || 0);
+        if (state.config) {
+          state.config.history_count = count;
+        }
+        $("cfg-history-count").textContent = String(count);
+        if (statusEl) statusEl.textContent = "History cleared ✓";
+        showToast("Question history cleared");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Clear history failed: ${err.message}`;
+        showToast(`Could not clear history: ${err.message}`, 3600);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
 
     // Stepper & Setup Step 1

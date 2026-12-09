@@ -313,11 +313,13 @@ class PronunciationManager:
     def __init__(self, rules_file: Optional[Path] = None) -> None:
         self.rules_file = rules_file or PRONUNCIATIONS_FILE
         self._lock = Lock()
+        self._loaded_mtime: Optional[float] = None
         self._user_rules: list[dict[str, str]] = self._load_user_rules()
 
     def _load_user_rules(self) -> list[dict[str, str]]:
         try:
             if self.rules_file.exists():
+                self._loaded_mtime = self.rules_file.stat().st_mtime
                 raw = json.loads(self.rules_file.read_text(encoding="utf-8"))
                 if isinstance(raw, list):
                     cleaned: list[dict[str, str]] = []
@@ -330,18 +332,38 @@ class PronunciationManager:
                         if src and spk:
                             cleaned.append({"source": src, "spoken": spk, "scope": scope})
                     return cleaned
+            else:
+                self._loaded_mtime = None
         except Exception as exc:
             logger.warning("Could not load custom pronunciations from %s: %s", self.rules_file, exc)
         return []
+
+    def _refresh_if_changed_locked(self) -> None:
+        try:
+            if not self.rules_file.exists():
+                if self._loaded_mtime is not None:
+                    self._loaded_mtime = None
+                    self._user_rules = []
+                return
+            mtime = self.rules_file.stat().st_mtime
+            if self._loaded_mtime != mtime:
+                self._user_rules = self._load_user_rules()
+        except Exception as exc:
+            logger.warning("Could not refresh custom pronunciations from %s: %s", self.rules_file, exc)
 
     def _save_user_rules(self) -> None:
         self.rules_file.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.rules_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(self._user_rules, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(self.rules_file)
+        try:
+            self._loaded_mtime = self.rules_file.stat().st_mtime
+        except OSError:
+            self._loaded_mtime = None
 
     def list_public(self) -> dict[str, Any]:
         with self._lock:
+            self._refresh_if_changed_locked()
             return {
                 "user_rules": list(self._user_rules),
                 "builtin_offline_count": len(DEFAULT_OFFLINE_RULES) + len(_CASE_SENSITIVE_OFFLINE_ACRONYMS),
@@ -356,6 +378,7 @@ class PronunciationManager:
         norm_scope: RuleScope = "all" if scope == "all" else "offline"
         record = {"source": src, "spoken": spk, "scope": norm_scope}
         with self._lock:
+            self._refresh_if_changed_locked()
             self._user_rules = [
                 r for r in self._user_rules if r["source"].lower() != src.lower()
             ]
@@ -368,6 +391,7 @@ class PronunciationManager:
         if not target:
             return False
         with self._lock:
+            self._refresh_if_changed_locked()
             before = len(self._user_rules)
             self._user_rules = [r for r in self._user_rules if r["source"].lower() != target]
             changed = len(self._user_rules) != before
@@ -383,6 +407,7 @@ class PronunciationManager:
             for r in DEFAULT_OFFLINE_RULES:
                 by_key[r["source"].lower()] = r
         with self._lock:
+            self._refresh_if_changed_locked()
             for r in self._user_rules:
                 if include_offline or r["scope"] == "all":
                     by_key[r["source"].lower()] = r

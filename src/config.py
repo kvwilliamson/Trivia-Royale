@@ -36,13 +36,13 @@ DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
 DEFAULT_MISTRAL_MODEL = "mistral-large-latest"
 DEFAULT_IMAGE_MODEL = "gemini-nano-banana-2.1"
 DEFAULT_MASCOT_THEME = "vintage_pub"
-DEFAULT_HOST_PERSONALITY = "wildcard"
+DEFAULT_HOST_PERSONALITY = "funny"
 DEFAULT_TTS_MODEL = "gemini-3.8-flash-tts"
 
 HOST_PERSONALITIES: list[dict[str, str]] = [
-    {"id": "wildcard", "label": "🎭 Wildcard Chaos (Random Moods — Default)"},
+    {"id": "funny", "label": "😏 Funny & Roasty Host (Default)"},
+    {"id": "wildcard", "label": "🎭 Wildcard Chaos (Random Moods)"},
     {"id": "upbeat", "label": "😄 Upbeat & Hype Host"},
-    {"id": "funny", "label": "😏 Funny & Roasty Host"},
     {"id": "stern", "label": "😤 Stern Quizmaster"},
 ]
 

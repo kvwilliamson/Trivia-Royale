@@ -1512,7 +1512,7 @@
     return MOODS[idx];
   }
 
-  function pickStep1Welcome(personality = "wildcard") {
+  function pickStep1Welcome(personality = "funny") {
     const mood = resolveMood(personality);
     const comp = STEP1_COMPOSER[mood];
     const standalone = SCRIPTS.step1Welcomes?.[mood] || [];
@@ -1535,7 +1535,7 @@
     return MOODS.flatMap((m) => group[m] || []);
   }
 
-  function pick(category, vars = {}, personality = "wildcard") {
+  function pick(category, vars = {}, personality = "funny") {
     if (category === "step1Welcomes") {
       return pickStep1Welcome(personality);
     }
@@ -1557,7 +1557,7 @@
     question,
     streakMilestone = false,
     streakCount = 3,
-    personality = "wildcard",
+    personality = "funny",
   }) {
     const team = teamName || "Team";
     const pts = pointsDelta || 0;
