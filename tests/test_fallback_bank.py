@@ -180,3 +180,33 @@ def test_offline_bank_preserves_distinct_ttl_with_shared_headers_and_shuffles_sl
                 assert len(q.clues) == len(q.choices) == 6
                 assert " • ".join(q.choices) == q.answer
     assert lie_indices == {0, 1, 2}
+
+
+def test_offline_bank_respects_custom_allowed_formats_subset():
+    subset = ["standard", "three_clue", "two_truths_lie"]
+    qs = load_fallback_questions(
+        ["Easy", "Medium", "Hard"],
+        count=12,
+        categories=["History", "Movies", "General Science"],
+        format_mode="mixed",
+        allowed_formats=subset,
+    )
+    assert len(qs) == 12
+    q_types = {q.question_type for q in qs}
+    assert q_types <= set(subset)
+    assert "multiple_choice" not in q_types
+    assert "rapid_fire_blitz" not in q_types
+    assert "closest_guess" not in q_types
+    assert len(q_types) >= 2
+
+    # Final question always remains standard even when standard isn't in allowed_formats
+    final_qs = load_fallback_questions(
+        ["Medium"],
+        count=1,
+        categories=["History"],
+        format_mode="mixed",
+        allowed_formats=["multiple_choice", "three_clue"],
+        is_final=True,
+    )
+    assert len(final_qs) == 1
+    assert final_qs[0].question_type == "standard"

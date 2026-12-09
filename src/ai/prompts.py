@@ -3,10 +3,43 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Sequence
+from typing import Literal, Optional, Sequence
 
 
 FormatMode = Literal["mixed", "classic"]
+
+ALL_QUESTION_FORMATS: tuple[str, ...] = (
+    "standard",
+    "multiple_choice",
+    "three_clue",
+    "two_truths_lie",
+    "rapid_fire_blitz",
+    "closest_guess",
+)
+
+FORMAT_MIX_WEIGHTS: dict[str, int] = {
+    "standard": 30,
+    "multiple_choice": 18,
+    "three_clue": 16,
+    "two_truths_lie": 14,
+    "rapid_fire_blitz": 10,
+    "closest_guess": 12,
+}
+
+
+def resolve_allowed_formats(
+    format_mode: FormatMode = "mixed",
+    allowed_formats: Optional[Sequence[str]] = None,
+) -> tuple[str, ...]:
+    """Resolve the canonical tuple of enabled question types from format_mode + optional allowed_formats."""
+    if allowed_formats:
+        valid = {fmt.strip() for fmt in allowed_formats if isinstance(fmt, str) and fmt.strip()}
+        ordered = tuple(fmt for fmt in ALL_QUESTION_FORMATS if fmt in valid)
+        if ordered:
+            return ordered
+    if format_mode == "classic":
+        return ("standard",)
+    return ALL_QUESTION_FORMATS
 
 
 def _build_difficulty_clause(difficulties: Sequence[str]) -> str:
@@ -38,6 +71,7 @@ def build_generation_prompt(
     difficulties: Sequence[str],
     count: int,
     format_mode: FormatMode = "mixed",
+    allowed_formats: Optional[Sequence[str]] = None,
     avoid_items: Sequence[str] = (),
     is_final: bool = False,
     use_search_grounding: bool = True,
@@ -75,6 +109,8 @@ def build_generation_prompt(
             "Rely strictly on high-confidence verified facts. Never fabricate uncertain statistics or obscure dates."
         )
 
+    enabled_formats = ("standard",) if is_final else resolve_allowed_formats(format_mode, allowed_formats)
+
     if is_final:
         format_clause = (
             "Generate EXACTLY 1 memorable Final Wager Question. "
@@ -83,7 +119,11 @@ def build_generation_prompt(
             "A great Final Question is crisp, exciting, and leads to an unmistakable 1-to-4 word answer. "
             "Include `acceptable_answers` (e.g. surname-only or common variants) and a punchy 1-sentence `fun_fact`."
         )
-    elif format_mode == "mixed":
+    elif enabled_formats == ("standard",):
+        format_clause = (
+            f"Generate EXACTLY {count} distinct `standard` trivia questions (`question_type` = \"standard\", `clues` = [], `choices` = [], `numeric_answer` = null)."
+        )
+    else:
         max_cg = 1 if count >= 4 else 0
         cg_note = (
             f"include AT MOST {max_cg} `closest_guess` question in this batch"
@@ -100,21 +140,60 @@ def build_generation_prompt(
             if count >= 4
             else "do NOT include `rapid_fire_blitz` in this tiny batch unless count >= 4"
         )
-        format_clause = (
-            f"Generate EXACTLY {count} distinct trivia questions across the requested categories and difficulties, "
-            "mixing formats across the batch approximately as:\n"
-            "- ~30-35% `standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).\n"
-            "- ~16-18% `multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.\n"
-            "- ~14-16% `three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).\n"
-            f"- ~14-15% `two_truths_lie` ({ttl_note}): 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth).\n"
-            f"- ~12% `rapid_fire_blitz` ({blitz_note}): a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme.\n"
-            f"- ~12% `closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
-            "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
-        )
-    else:
-        format_clause = (
-            f"Generate EXACTLY {count} distinct `standard` trivia questions (`question_type` = \"standard\", `clues` = [], `choices` = [], `numeric_answer` = null)."
-        )
+        is_all_six = len(enabled_formats) == len(ALL_QUESTION_FORMATS)
+        format_specs: dict[str, str] = {
+            "standard": "`standard`: direct, engaging open-ended questions (`clues`: [], `choices`: []).",
+            "multiple_choice": "`multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.",
+            "three_clue": "`three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).",
+            "two_truths_lie": (
+                f"`two_truths_lie` ({ttl_note}): 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
+                if len(enabled_formats) > 1
+                else "`two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
+            ),
+            "rapid_fire_blitz": (
+                f"`rapid_fire_blitz` ({blitz_note}): a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme."
+                if len(enabled_formats) > 1
+                else "`rapid_fire_blitz`: a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme."
+            ),
+            "closest_guess": (
+                f"`closest_guess` ({cg_note}): a fun numerical estimation question (year, height, population, distance, percentage, count). "
+                "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
+                if len(enabled_formats) > 1
+                else "`closest_guess`: a fun numerical estimation question (year, height, population, distance, percentage, count). "
+                "Set `numeric_answer` to the exact float/integer, `unit` to a short unit string (e.g. 'year', 'feet', 'miles', 'million', '%'), and `answer` to the formatted string (e.g. '1969' or '29,032 feet')."
+            ),
+        }
+        if is_all_six:
+            format_clause = (
+                f"Generate EXACTLY {count} distinct trivia questions across the requested categories and difficulties, "
+                "mixing formats across the batch approximately as:\n"
+                f"- ~30-35% {format_specs['standard']}\n"
+                f"- ~16-18% {format_specs['multiple_choice']}\n"
+                f"- ~14-16% {format_specs['three_clue']}\n"
+                f"- ~14-15% {format_specs['two_truths_lie']}\n"
+                f"- ~12% {format_specs['rapid_fire_blitz']}\n"
+                f"- ~12% {format_specs['closest_guess']}"
+            )
+        elif len(enabled_formats) == 1:
+            only_fmt = enabled_formats[0]
+            format_clause = (
+                f"Generate EXACTLY {count} distinct trivia questions across the requested categories and difficulties. "
+                f"STRICT FORMAT RULE: EVERY single question MUST use `question_type` = \"{only_fmt}\" only:\n"
+                f"- 100% {format_specs[only_fmt]}"
+            )
+        else:
+            weight_sum = sum(FORMAT_MIX_WEIGHTS.get(fmt, 15) for fmt in enabled_formats)
+            enabled_list = ", ".join(f'"{fmt}"' for fmt in enabled_formats)
+            bullet_lines = [
+                f"- ~{max(10, round((FORMAT_MIX_WEIGHTS.get(fmt, 15) / weight_sum) * 100))}% {format_specs[fmt]}"
+                for fmt in enabled_formats
+            ]
+            format_clause = (
+                f"Generate EXACTLY {count} distinct trivia questions across the requested categories and difficulties. "
+                f"STRICT FORMAT RULE: Use ONLY these enabled `question_type` values ({enabled_list}); never output any other format. "
+                "Mix the enabled formats across the batch approximately as:\n"
+                + "\n".join(bullet_lines)
+            )
 
     avoid_block = ""
     if avoid_items:

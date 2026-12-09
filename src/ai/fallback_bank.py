@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from src.ai.history import QuestionHistory, SessionQuestionGuard, signature_from_question
+from src.ai.prompts import ALL_QUESTION_FORMATS, FORMAT_MIX_WEIGHTS, resolve_allowed_formats
 from src.ai.schemas import DifficultyLevel, LLMQuestionItem, TriviaQuestion, normalize_question
 from src.config import ASSETS_DIR
 
@@ -76,64 +77,93 @@ def _select_balanced(
     limit: int,
     *,
     format_mode: str,
+    allowed_formats: Optional[Sequence[str]] = None,
     is_final: bool,
     preferred_cats: list[str],
 ) -> list[TriviaQuestion]:
-    """Pick `limit` questions respecting Classic vs Mixed format ratios and category spread."""
+    """Pick `limit` questions respecting enabled format ratios and category spread."""
     if limit <= 0 or not candidates:
         return []
-    if is_final or format_mode != "mixed":
+    enabled = ("standard",) if is_final else resolve_allowed_formats(format_mode, allowed_formats)  # type: ignore[arg-type]
+    if is_final or len(enabled) <= 1:
         return _pick_round_robin_by_category(candidates, limit, preferred_cats)
 
-    by_type: dict[str, list[TriviaQuestion]] = {
-        "standard": [],
-        "multiple_choice": [],
-        "three_clue": [],
-        "two_truths_lie": [],
-        "rapid_fire_blitz": [],
-        "closest_guess": [],
-    }
+    by_type: dict[str, list[TriviaQuestion]] = {qt: [] for qt in ALL_QUESTION_FORMATS}
     for q in candidates:
         by_type.setdefault(q.question_type, []).append(q)
 
-    # Target ratios for Mixed Mode: ~30% standard, ~18% MC, ~16% 3-clue, ~14% TTL, ~10% blitz, ~12% closest
-    targets: dict[str, int] = {
-        "closest_guess": max(1, round(limit * 0.12)) if (limit >= 4 and by_type["closest_guess"]) else 0,
-        "rapid_fire_blitz": max(1, round(limit * 0.10)) if (limit >= 4 and by_type["rapid_fire_blitz"]) else 0,
-        "two_truths_lie": max(1, round(limit * 0.14)) if (limit >= 4 and by_type["two_truths_lie"]) else 0,
-        "multiple_choice": max(1, round(limit * 0.18)) if (limit >= 2 and by_type["multiple_choice"]) else 0,
-        "three_clue": max(1, round(limit * 0.16)) if (limit >= 3 and by_type["three_clue"]) else 0,
-    }
-    max_specialty = max(0, limit - 1) if (limit >= 2 and by_type["standard"]) else limit
-    trim_order = [
-        "closest_guess",
-        "rapid_fire_blitz",
-        "two_truths_lie",
-        "three_clue",
-        "multiple_choice",
-    ]
-    random.shuffle(trim_order)
-    while sum(targets.values()) > max_specialty:
-        trimmed = False
-        for qt in trim_order:
-            if targets[qt] > 0 and sum(targets.values()) > max_specialty:
-                targets[qt] -= 1
-                trimmed = True
-        if not trimmed:
-            break
-    std_target = max(0, limit - sum(targets.values()))
+    enabled_set = set(enabled)
+    is_full_mix = len(enabled) == len(ALL_QUESTION_FORMATS)
+
+    if is_full_mix:
+        # Target ratios for Mixed Mode: ~30% standard, ~18% MC, ~16% 3-clue, ~14% TTL, ~10% blitz, ~12% closest
+        targets: dict[str, int] = {
+            "closest_guess": max(1, round(limit * 0.12)) if (limit >= 4 and by_type["closest_guess"]) else 0,
+            "rapid_fire_blitz": max(1, round(limit * 0.10)) if (limit >= 4 and by_type["rapid_fire_blitz"]) else 0,
+            "two_truths_lie": max(1, round(limit * 0.14)) if (limit >= 4 and by_type["two_truths_lie"]) else 0,
+            "multiple_choice": max(1, round(limit * 0.18)) if (limit >= 2 and by_type["multiple_choice"]) else 0,
+            "three_clue": max(1, round(limit * 0.16)) if (limit >= 3 and by_type["three_clue"]) else 0,
+        }
+        max_specialty = max(0, limit - 1) if (limit >= 2 and by_type["standard"]) else limit
+        trim_order = [
+            "closest_guess",
+            "rapid_fire_blitz",
+            "two_truths_lie",
+            "three_clue",
+            "multiple_choice",
+        ]
+        random.shuffle(trim_order)
+        while sum(targets.values()) > max_specialty:
+            trimmed = False
+            for qt in trim_order:
+                if targets[qt] > 0 and sum(targets.values()) > max_specialty:
+                    targets[qt] -= 1
+                    trimmed = True
+            if not trimmed:
+                break
+        targets["standard"] = max(0, limit - sum(targets.values()))
+        pick_order = (
+            "closest_guess",
+            "rapid_fire_blitz",
+            "two_truths_lie",
+            "multiple_choice",
+            "three_clue",
+            "standard",
+        )
+    else:
+        available_types = [qt for qt in enabled if by_type.get(qt)]
+        if len(available_types) <= 1:
+            return _pick_round_robin_by_category(candidates, limit, preferred_cats)
+        total_weight = sum(FORMAT_MIX_WEIGHTS.get(qt, 15) for qt in available_types)
+        anchor = "standard" if "standard" in available_types else available_types[0]
+        non_anchor = [qt for qt in available_types if qt != anchor]
+        targets = {qt: 0 for qt in ALL_QUESTION_FORMATS}
+        for qt in non_anchor:
+            share = FORMAT_MIX_WEIGHTS.get(qt, 15) / total_weight
+            targets[qt] = max(1, round(limit * share)) if limit >= 2 else 0
+        max_non_anchor = max(0, limit - 1) if limit >= 2 else limit
+        trim_order = list(non_anchor)
+        random.shuffle(trim_order)
+        while sum(targets[qt] for qt in non_anchor) > max_non_anchor:
+            trimmed = False
+            for qt in trim_order:
+                if targets[qt] > 0 and sum(targets[k] for k in non_anchor) > max_non_anchor:
+                    targets[qt] -= 1
+                    trimmed = True
+            if not trimmed:
+                break
+        targets[anchor] = max(0, limit - sum(targets[qt] for qt in non_anchor))
+        pick_order = tuple(non_anchor) + (anchor,)
 
     chosen: list[TriviaQuestion] = []
     chosen_ids: set[str] = set()
 
-    for q_type, target in (
-        ("closest_guess", targets["closest_guess"]),
-        ("rapid_fire_blitz", targets["rapid_fire_blitz"]),
-        ("two_truths_lie", targets["two_truths_lie"]),
-        ("multiple_choice", targets["multiple_choice"]),
-        ("three_clue", targets["three_clue"]),
-        ("standard", std_target),
-    ):
+    for q_type in pick_order:
+        if q_type not in enabled_set:
+            continue
+        target = targets.get(q_type, 0)
+        if target <= 0:
+            continue
         picks = _pick_round_robin_by_category(by_type[q_type], target, preferred_cats)
         for q in picks:
             if q.id not in chosen_ids:
@@ -155,6 +185,7 @@ def load_fallback_questions(
     *,
     categories: Sequence[str] = (),
     format_mode: str = "classic",
+    allowed_formats: Optional[Sequence[str]] = None,
     assets_dir: Optional[Path] = None,
     history: Optional[QuestionHistory] = None,
     session_seen_fps: Optional[set[str]] = None,
@@ -166,7 +197,8 @@ def load_fallback_questions(
     if not chosen_diffs:
         chosen_diffs = ["Medium"]
 
-    require_standard = is_final or format_mode != "mixed"
+    enabled_formats = ("standard",) if is_final else resolve_allowed_formats(format_mode, allowed_formats)  # type: ignore[arg-type]
+    enabled_set = set(enabled_formats)
     requested_cats = [c.strip().lower() for c in categories if (c or "").strip()]
     requested_cat_set = set(requested_cats)
 
@@ -193,7 +225,7 @@ def load_fallback_questions(
                 if raw_q_type not in _VALID_Q_TYPES:
                     raw_q_type = "standard"
                 # Never strip clues/choices off a specialty question to fake a standard/final Q&A
-                if require_standard and raw_q_type != "standard":
+                if raw_q_type not in enabled_set:
                     continue
 
                 raw_cat = str(raw.get("category") or "Classic Bank").strip() or "Classic Bank"
@@ -231,7 +263,7 @@ def load_fallback_questions(
                     grounded=False,
                     is_final=is_final,
                 )
-                if normalized:
+                if normalized and normalized.question_type in enabled_set:
                     pool.append(normalized)
         except Exception as exc:
             logger.warning("Failed reading default bank %s: %s", file_path, exc)
@@ -294,6 +326,7 @@ def load_fallback_questions(
             eligible,
             count - len(selected),
             format_mode=format_mode,
+            allowed_formats=enabled_formats,
             is_final=is_final,
             preferred_cats=requested_cats,
         )

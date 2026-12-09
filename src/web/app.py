@@ -106,6 +106,7 @@ class StartGameRequest(BaseModel):
     categories: list[str] = Field(default_factory=list)
     difficulties: list[str] = Field(default_factory=lambda: ["Medium"])
     format_mode: FormatMode = "mixed"
+    allowed_formats: Optional[list[str]] = None
     timer_seconds: int = Field(default=30, ge=0, le=120)
     use_default_bank: bool = False
     use_search_grounding: Optional[bool] = None
@@ -529,6 +530,7 @@ def create_app(
                 categories=req.categories,
                 difficulties=req.difficulties,
                 format_mode=req.format_mode,
+                allowed_formats=req.allowed_formats,
                 timer_seconds=req.timer_seconds,
                 use_default_bank=effective_default_bank,
                 use_search_grounding=False if cfg.settings.zero_token_mode else grounding,

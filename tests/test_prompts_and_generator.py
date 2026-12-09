@@ -47,6 +47,22 @@ def test_build_generation_prompt_modes_and_avoid():
     assert "ALLOWED CATEGORIES ONLY" in user_final
     assert "Cats, France" in user_final
 
+    _, user_custom = build_generation_prompt(
+        categories=["Music", "Movies"],
+        difficulties=["Medium"],
+        count=6,
+        format_mode="mixed",
+        allowed_formats=["standard", "three_clue", "two_truths_lie"],
+        avoid_items=[],
+        is_final=False,
+        use_search_grounding=False,
+    )
+    assert "STRICT FORMAT RULE" in user_custom
+    assert "`three_clue`" in user_custom
+    assert "`two_truths_lie`" in user_custom
+    assert "`rapid_fire_blitz`" not in user_custom
+    assert "`closest_guess`" not in user_custom
+
 
 def test_parse_llm_json_batch_variants():
     fenced = """Here you go:

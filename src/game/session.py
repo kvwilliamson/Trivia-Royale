@@ -11,7 +11,7 @@ from typing import Any, Literal, Optional, Sequence
 
 from src.ai.generator import QuestionGenerator
 from src.ai.history import QuestionHistory, SessionQuestionGuard, fingerprint_text
-from src.ai.prompts import FormatMode
+from src.ai.prompts import ALL_QUESTION_FORMATS, FormatMode, resolve_allowed_formats
 from src.ai.schemas import TriviaQuestion
 
 logger = logging.getLogger("trivia_royale.session")
@@ -85,6 +85,7 @@ class GameSession:
         self.categories: list[str] = []
         self.difficulties: list[str] = []
         self.format_mode: FormatMode = "mixed"
+        self.allowed_formats: list[str] = list(ALL_QUESTION_FORMATS)
         self.timer_seconds: int = 30
         self.use_default_bank: bool = False
         self.use_search_grounding: bool = True
@@ -123,6 +124,7 @@ class GameSession:
         self.teams = []
         self.categories = []
         self.difficulties = []
+        self.allowed_formats = list(ALL_QUESTION_FORMATS)
         self.regular_questions = []
         self.final_question = None
         self.final_revealed = False
@@ -162,17 +164,26 @@ class GameSession:
             items.append(self._format_avoid_item(q))
         return items
 
+    def _has_custom_formats(self) -> bool:
+        return self.allowed_formats != ["standard"] and set(self.allowed_formats) != set(
+            ALL_QUESTION_FORMATS
+        )
+
     def _max_closest_guess_count(self) -> int:
-        if self.format_mode != "mixed":
+        if self.format_mode != "mixed" or "closest_guess" not in self.allowed_formats:
             return 0
         total_turns = max(1, self.num_rounds * max(1, len(self.teams)))
+        if self.allowed_formats == ["closest_guess"]:
+            return total_turns + 4
         # Keep Head-to-Head around ~12-15% of regular turns (at least 1 in mixed mode)
         return max(1, int(total_turns * 0.15 + 0.3))
 
     def _max_blitz_count(self) -> int:
-        if self.format_mode != "mixed":
+        if self.format_mode != "mixed" or "rapid_fire_blitz" not in self.allowed_formats:
             return 0
         total_turns = max(1, self.num_rounds * max(1, len(self.teams)))
+        if self.allowed_formats == ["rapid_fire_blitz"]:
+            return total_turns + 4
         return max(1, int(total_turns * 0.15 + 0.3))
 
     def _accept_unique_questions(
@@ -345,6 +356,7 @@ class GameSession:
         categories: Sequence[str],
         difficulties: Sequence[str],
         format_mode: FormatMode = "mixed",
+        allowed_formats: Optional[Sequence[str]] = None,
         timer_seconds: int = 30,
         use_default_bank: bool = False,
         use_search_grounding: bool = True,
@@ -370,7 +382,8 @@ class GameSession:
         self.num_rounds = max(1, min(25, int(num_rounds)))
         self.categories = list(categories) if categories else ["General Science", "History", "Movies"]
         self.difficulties = list(difficulties) if difficulties else ["Medium"]
-        self.format_mode = format_mode
+        self.allowed_formats = list(resolve_allowed_formats(format_mode, allowed_formats))
+        self.format_mode = "classic" if self.allowed_formats == ["standard"] else "mixed"
         self.timer_seconds = max(0, min(120, int(timer_seconds)))
         self.use_default_bank = bool(use_default_bank)
         self.use_search_grounding = bool(use_search_grounding)
@@ -379,6 +392,9 @@ class GameSession:
         self._regular_target_count = total_turns + 2  # +2 skip spares
 
         initial_batch_size = min(self._regular_target_count, max(len(self.teams), 4))
+        format_kwargs: dict[str, Any] = (
+            {"allowed_formats": self.allowed_formats} if self._has_custom_formats() else {}
+        )
         async with self._generation_lock:
             qs, _meta = await self.generator.generate_batch(
                 categories=self.categories,
@@ -390,6 +406,7 @@ class GameSession:
                 use_default_bank=self.use_default_bank,
                 use_search_grounding=self.use_search_grounding,
                 is_final=False,
+                **format_kwargs,
             )
             self.regular_questions.extend(self._accept_unique_questions(qs))
             self._space_unplayed_closest_guess(0)
@@ -420,6 +437,11 @@ class GameSession:
                     # Re-check inside lock
                     if len(self.regular_questions) >= self._regular_target_count:
                         break
+                    format_kwargs: dict[str, Any] = (
+                        {"allowed_formats": self.allowed_formats}
+                        if self._has_custom_formats()
+                        else {}
+                    )
                     qs, _ = await self.generator.generate_batch(
                         categories=self.categories,
                         difficulties=self.difficulties,
@@ -430,6 +452,7 @@ class GameSession:
                         use_default_bank=self.use_default_bank,
                         use_search_grounding=self.use_search_grounding,
                         is_final=False,
+                        **format_kwargs,
                     )
                     accepted = self._accept_unique_questions(qs)
                     if not accepted:
@@ -473,6 +496,9 @@ class GameSession:
             if self.question_cursor < len(self.regular_questions):
                 return
             needed = max(4, len(self.teams))
+            format_kwargs: dict[str, Any] = (
+                {"allowed_formats": self.allowed_formats} if self._has_custom_formats() else {}
+            )
             qs, _ = await self.generator.generate_batch(
                 categories=self.categories,
                 difficulties=self.difficulties,
@@ -483,6 +509,7 @@ class GameSession:
                 use_default_bank=self.use_default_bank,
                 use_search_grounding=self.use_search_grounding,
                 is_final=False,
+                **format_kwargs,
             )
             self.regular_questions.extend(self._accept_unique_questions(qs))
             self._space_unplayed_closest_guess(self.question_cursor)
@@ -1023,6 +1050,7 @@ class GameSession:
             "current_turn_num": current_turn_num,
             "total_turns": total_turns,
             "format_mode": self.format_mode,
+            "allowed_formats": list(self.allowed_formats),
             "timer_seconds": self.timer_seconds,
             "use_default_bank": self.use_default_bank,
             "use_search_grounding": self.use_search_grounding,

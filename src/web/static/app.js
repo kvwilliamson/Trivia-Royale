@@ -623,6 +623,24 @@
     }
   }
 
+  const ALL_QUESTION_FORMATS = [
+    "standard",
+    "multiple_choice",
+    "three_clue",
+    "two_truths_lie",
+    "rapid_fire_blitz",
+    "closest_guess",
+  ];
+
+  const QUESTION_FORMAT_LABELS = {
+    standard: "Standard Q&A",
+    multiple_choice: "Multiple Choice",
+    three_clue: "3-Clue",
+    two_truths_lie: "Two Truths & a Lie",
+    rapid_fire_blitz: "Rapid-Fire Blitz",
+    closest_guess: "Closest Guess",
+  };
+
   // --- App State ---
   const audio = new AudioController();
   const state = {
@@ -641,6 +659,7 @@
       draftShuffled: false,
       introducedTeamsKey: "",
       formatMode: "mixed",
+      selectedFormats: new Set(ALL_QUESTION_FORMATS),
       timerSeconds: 30,
       useSearchGrounding: true,
       teamPicks: [[], []],
@@ -862,6 +881,41 @@
     return Array.from({ length: state.setup.numTeams }, (_, i) =>
       getSetupTeamDisplayName(i).toLowerCase()
     ).join("|");
+  }
+
+  function getSelectedFormats() {
+    const sel = state.setup.selectedFormats;
+    const ordered = ALL_QUESTION_FORMATS.filter((fmt) => sel && sel.has(fmt));
+    return ordered.length ? ordered : ["standard"];
+  }
+
+  function syncFormatDeckUi() {
+    const selected = getSelectedFormats();
+    const isAllMixed = selected.length === ALL_QUESTION_FORMATS.length;
+    const isClassicOnly = selected.length === 1 && selected[0] === "standard";
+    state.setup.formatMode = isClassicOnly ? "classic" : "mixed";
+
+    document.querySelectorAll("#format-tiles-grid .format-tile").forEach((tile) => {
+      const active = selected.includes(tile.dataset.qtype);
+      tile.classList.toggle("active", active);
+      tile.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    document.querySelectorAll("#format-preset-switch .format-preset-btn").forEach((btn) => {
+      const preset = btn.dataset.preset;
+      const isLit =
+        (preset === "mixed" && isAllMixed) || (preset === "classic" && isClassicOnly);
+      btn.classList.toggle("active", isLit);
+    });
+
+    const customBadge = $("format-custom-badge");
+    if (customBadge) {
+      const isCustom = !isAllMixed && !isClassicOnly;
+      customBadge.classList.toggle("hidden", !isCustom);
+      if (isCustom) {
+        customBadge.textContent = `${selected.length}/${ALL_QUESTION_FORMATS.length} Custom`;
+      }
+    }
   }
 
   function getMaxPicksPerTeam(numTeams = state.setup.numTeams) {
@@ -2900,7 +2954,12 @@
           : "0 Drafted Topics"
       }</strong>`,
       `⭐ <strong>${Array.from(s.difficulties).join(", ")}</strong>`,
-      `🎭 <strong>${s.formatMode === "mixed" ? "Mixed Formats" : "Classic Q&A"}</strong>`,
+      `🎭 <strong>${(() => {
+        const fmts = getSelectedFormats();
+        if (fmts.length === ALL_QUESTION_FORMATS.length) return "All 6 Formats";
+        if (fmts.length === 1) return QUESTION_FORMAT_LABELS[fmts[0]] || fmts[0];
+        return `${fmts.length} Custom Formats`;
+      })()}</strong>`,
       `⏱️ <strong>${s.timerSeconds === 0 ? "Timer Off" : `${s.timerSeconds}s`}</strong>`,
       `🤖 <strong>${activeModel}</strong>`,
     ];
@@ -3102,6 +3161,7 @@
             categories,
             difficulties,
             format_mode: state.setup.formatMode,
+            allowed_formats: getSelectedFormats(),
             timer_seconds: state.setup.timerSeconds,
             use_default_bank: effectiveOfflineBank,
             use_search_grounding: zeroToken ? false : state.setup.useSearchGrounding,
@@ -7001,12 +7061,36 @@
       await applyShuffledTeamsAndMascots(nextNames, existingMembers, { offlineAssignments });
     });
 
-    document.querySelectorAll("#format-mode-cards .mode-card").forEach((card) => {
-      card.addEventListener("click", () => {
+    document.querySelectorAll("#format-preset-switch .format-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
         audio.playSfx("button_click");
-        document.querySelectorAll("#format-mode-cards .mode-card").forEach((c) => c.classList.remove("active"));
-        card.classList.add("active");
-        state.setup.formatMode = card.dataset.format;
+        if (btn.dataset.preset === "classic") {
+          state.setup.selectedFormats = new Set(["standard"]);
+        } else {
+          state.setup.selectedFormats = new Set(ALL_QUESTION_FORMATS);
+        }
+        syncFormatDeckUi();
+        renderLaunchSummary();
+      });
+    });
+
+    document.querySelectorAll("#format-tiles-grid .format-tile").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        const qtype = tile.dataset.qtype;
+        if (!qtype) return;
+        const sel = state.setup.selectedFormats;
+        if (sel.has(qtype)) {
+          if (sel.size <= 1) {
+            showToast("Keep at least one question format enabled!");
+            return;
+          }
+          sel.delete(qtype);
+        } else {
+          sel.add(qtype);
+        }
+        audio.playSfx("button_click");
+        syncFormatDeckUi();
+        renderLaunchSummary();
       });
     });
 
@@ -7442,6 +7526,7 @@
         pill.classList.toggle("active", Number(pill.dataset.timer) === state.setup.timerSeconds);
       });
 
+      syncFormatDeckUi();
       renderTeamInputs();
       renderCategories();
       updateZeroTokenUi();

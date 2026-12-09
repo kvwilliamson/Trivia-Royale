@@ -10,7 +10,7 @@ from src.ai.fallback_bank import load_fallback_questions
 from src.ai.gemini_provider import generate_gemini_batch, generate_gemini_warmup_tidbit
 from src.ai.history import QuestionHistory, SessionQuestionGuard, fingerprint_text, signature_from_question
 from src.ai.mistral_provider import generate_mistral_batch
-from src.ai.prompts import FormatMode, build_generation_prompt
+from src.ai.prompts import FormatMode, build_generation_prompt, resolve_allowed_formats
 from src.ai.schemas import TriviaQuestion
 from src.config import ConfigManager
 
@@ -143,6 +143,7 @@ class QuestionGenerator:
         difficulties: Sequence[str],
         count: int,
         format_mode: FormatMode,
+        allowed_formats: Optional[Sequence[str]],
         session_seen_fps: set[str],
         session_avoid_items: Sequence[str],
         use_default_bank: bool,
@@ -155,6 +156,8 @@ class QuestionGenerator:
             if use_search_grounding is None
             else use_search_grounding
         )
+        enabled_formats = ("standard",) if is_final else resolve_allowed_formats(format_mode, allowed_formats)
+        enabled_set = set(enabled_formats)
 
         if use_default_bank or settings.zero_token_mode:
             qs = load_fallback_questions(
@@ -162,6 +165,7 @@ class QuestionGenerator:
                 count,
                 categories=categories,
                 format_mode=format_mode,
+                allowed_formats=enabled_formats,
                 history=self.history,
                 session_seen_fps=session_seen_fps,
                 is_final=is_final,
@@ -205,6 +209,7 @@ class QuestionGenerator:
                             difficulties=difficulties,
                             count=request_count,
                             format_mode=format_mode,
+                            allowed_formats=enabled_formats,
                             avoid_items=avoid_combined,
                             is_final=is_final,
                             use_search_grounding=grounding,
@@ -217,7 +222,8 @@ class QuestionGenerator:
                             use_search_grounding=grounding,
                             is_final=is_final,
                         )
-                        deduped = self._deduplicate(raw_qs, session_seen_fps, limit=count)
+                        filtered_qs = [q for q in raw_qs if q.question_type in enabled_set]
+                        deduped = self._deduplicate(filtered_qs, session_seen_fps, limit=count)
                         if deduped:
                             meta["errors"] = errors
                             self.last_meta = meta
@@ -246,6 +252,7 @@ class QuestionGenerator:
                             difficulties=difficulties,
                             count=request_count,
                             format_mode=format_mode,
+                            allowed_formats=enabled_formats,
                             avoid_items=avoid_combined,
                             is_final=is_final,
                             use_search_grounding=grounding,
@@ -257,7 +264,8 @@ class QuestionGenerator:
                             user_prompt=user_prompt,
                             is_final=is_final,
                         )
-                        deduped = self._deduplicate(raw_qs, session_seen_fps, limit=count)
+                        filtered_qs = [q for q in raw_qs if q.question_type in enabled_set]
+                        deduped = self._deduplicate(filtered_qs, session_seen_fps, limit=count)
                         if deduped:
                             meta["errors"] = errors
                             self.last_meta = meta
@@ -278,6 +286,7 @@ class QuestionGenerator:
             count,
             categories=categories,
             format_mode=format_mode,
+            allowed_formats=enabled_formats,
             history=self.history,
             session_seen_fps=session_seen_fps,
             is_final=is_final,
@@ -300,6 +309,7 @@ class QuestionGenerator:
         difficulties: Sequence[str],
         count: int,
         format_mode: FormatMode = "mixed",
+        allowed_formats: Optional[Sequence[str]] = None,
         session_seen_fps: Optional[set[str]] = None,
         session_avoid_items: Sequence[str] = (),
         use_default_bank: bool = False,
@@ -314,6 +324,7 @@ class QuestionGenerator:
             difficulties=difficulties,
             count=count,
             format_mode=format_mode,
+            allowed_formats=allowed_formats,
             session_seen_fps=seen,
             session_avoid_items=session_avoid_items,
             use_default_bank=use_default_bank,
