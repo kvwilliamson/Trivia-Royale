@@ -185,9 +185,14 @@
                     <h3>Question Formats</h3>
                     <span id="format-custom-badge" class="format-custom-badge hidden">Custom</span>
                   </div>
-                  <div id="format-preset-switch" class="format-preset-switch" role="group" aria-label="Format Preset">
-                    <button type="button" class="format-preset-btn active" data-preset="mixed">All Mixed</button>
-                    <button type="button" class="format-preset-btn" data-preset="classic">Classic</button>
+                  <div class="format-head-actions">
+                    <button type="button" id="btn-explain-formats" class="format-explain-btn" title="Have the announcer explain the checked special formats">
+                      🎙️ Explain Formats
+                    </button>
+                    <div id="format-preset-switch" class="format-preset-switch" role="group" aria-label="Format Preset">
+                      <button type="button" class="format-preset-btn active" data-preset="mixed">All Mixed</button>
+                      <button type="button" class="format-preset-btn" data-preset="classic">Classic</button>
+                    </div>
                   </div>
                 </div>
                 <div id="format-tiles-grid" class="format-tiles-grid">
@@ -240,6 +245,7 @@
                       <span class="format-tile-sub">3 hints, steeper pts</span>
                     </span>
                     <span class="format-tile-check" aria-hidden="true">✓</span>
+                    <span class="format-tile-speak" data-explain-qtype="three_clue" title="Explain 3-Clue aloud (or right-click tile)" aria-hidden="true"></span>
                   </button>
 
                   <button type="button" class="format-tile fmt-ttl active" data-qtype="two_truths_lie" aria-pressed="true" title="Two true statements and one fabricated lie">
@@ -258,6 +264,7 @@
                       <span class="format-tile-sub">Spot the fake fact</span>
                     </span>
                     <span class="format-tile-check" aria-hidden="true">✓</span>
+                    <span class="format-tile-speak" data-explain-qtype="two_truths_lie" title="Explain Two Truths &amp; a Lie aloud (or right-click tile)" aria-hidden="true"></span>
                   </button>
 
                   <button type="button" class="format-tile fmt-blitz active" data-qtype="rapid_fire_blitz" aria-pressed="true" title="6 rapid-fire prompts against the clock">
@@ -272,6 +279,7 @@
                       <span class="format-tile-sub">6 fast-fire prompts</span>
                     </span>
                     <span class="format-tile-check" aria-hidden="true">✓</span>
+                    <span class="format-tile-speak" data-explain-qtype="rapid_fire_blitz" title="Explain Rapid-Fire Blitz aloud (or right-click tile)" aria-hidden="true"></span>
                   </button>
 
                   <button type="button" class="format-tile fmt-closest active" data-qtype="closest_guess" aria-pressed="true" title="Head-to-head numerical estimation round">
@@ -288,6 +296,7 @@
                       <span class="format-tile-sub">Nearest number wins</span>
                     </span>
                     <span class="format-tile-check" aria-hidden="true">✓</span>
+                    <span class="format-tile-speak" data-explain-qtype="closest_guess" title="Explain Closest Guess aloud (or right-click tile)" aria-hidden="true"></span>
                   </button>
                 </div>
               </div>

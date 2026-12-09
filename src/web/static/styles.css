@@ -795,6 +795,44 @@ html, body {
   white-space: nowrap;
 }
 
+.format-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.format-explain-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.12);
+  color: #bae6fd;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease,
+    box-shadow 0.18s ease, transform 0.14s ease;
+}
+
+.format-explain-btn:hover {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--sapphire);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.format-explain-btn.speaking {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: var(--gold);
+  color: #fef08a;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.36);
+}
+
 .format-preset-switch {
   display: inline-flex;
   align-items: center;
@@ -980,6 +1018,67 @@ html, body {
   background: var(--fmt-accent);
   border-color: var(--fmt-accent);
   color: #061024;
+}
+
+.format-tile.is-explaining {
+  opacity: 1;
+  filter: none;
+  border-color: var(--fmt-accent);
+  box-shadow:
+    0 0 0 2px var(--fmt-accent),
+    0 0 28px -2px var(--fmt-accent);
+  transform: translateY(-2px);
+}
+
+.format-tile-speak {
+  position: absolute;
+  bottom: 9px;
+  right: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+
+.format-tile-speak::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fmt-accent);
+  opacity: 0.16;
+  transition: opacity 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.format-tile:hover .format-tile-speak::before {
+  opacity: 0.36;
+}
+
+.format-tile-speak:hover {
+  background: color-mix(in srgb, var(--fmt-accent) 20%, rgba(6, 10, 28, 0.85));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fmt-accent) 55%, transparent);
+}
+
+.format-tile-speak:hover::before {
+  opacity: 1;
+  transform: scale(1.35);
+  box-shadow: 0 0 8px var(--fmt-accent);
+}
+
+.format-tile.is-explaining .format-tile-speak {
+  background: color-mix(in srgb, var(--fmt-accent) 24%, rgba(6, 10, 28, 0.88));
+}
+
+.format-tile.is-explaining .format-tile-speak::before {
+  opacity: 1;
+  transform: scale(1.45);
+  box-shadow: 0 0 10px var(--fmt-accent);
+  animation: pulseDot 0.9s infinite;
 }
 
 .rule-timer-card,

@@ -598,7 +598,7 @@
         this.ttsUrl = url;
         const audio = new Audio(url);
         this.ttsAudio = audio;
-        if (onPlayStart) onPlayStart();
+        if (onPlayStart) onPlayStart(audio);
 
         await new Promise((resolve) => {
           const finish = () => {
@@ -639,6 +639,32 @@
     two_truths_lie: "Two Truths & a Lie",
     rapid_fire_blitz: "Rapid-Fire Blitz",
     closest_guess: "Closest Guess",
+  };
+
+  const SPECIAL_EXPLAIN_FORMATS = [
+    "three_clue",
+    "two_truths_lie",
+    "rapid_fire_blitz",
+    "closest_guess",
+  ];
+
+  const FORMAT_RULE_SCRIPTS = {
+    three_clue: {
+      base: "In Three-Clue, you get up to three clues. Answer on the first clue for maximum points. Each clue after that reduces the points scored.",
+      withAnd: "And in Three-Clue, you get up to three clues. Answer on the first clue for maximum points. Each clue after that reduces the points scored.",
+    },
+    two_truths_lie: {
+      base: "In Two Truths and a Lie, you'll see three statements — two are real facts, and one is completely made up. Spot the lie to take the points.",
+      withAnd: "And in Two Truths and a Lie, you'll see three statements — two are real facts, and one is completely made up. Spot the lie to take the points.",
+    },
+    rapid_fire_blitz: {
+      base: "In Rapid-Fire Blitz, your team faces six prompts, one at a time, against the clock — have a team captain call out each answer. Every hit adds points, and answering five or more beats a standard question — giving you a shot at more points than any other format.",
+      withAnd: "And in Rapid-Fire Blitz, your team faces six prompts, one at a time, against the clock — have a team captain call out each answer. Every hit adds points, and answering five or more beats a standard question — giving you a shot at more points than any other format.",
+    },
+    closest_guess: {
+      base: "Closest Guess is a head-to-head showdown where every team plays at once — give your best numerical estimate, and whichever team lands closest takes the points, stealing them right away from the team whose turn it is.",
+      withAnd: "And Closest Guess is a head-to-head showdown where every team plays at once — give your best numerical estimate, and whichever team lands closest takes the points, stealing them right away from the team whose turn it is.",
+    },
   };
 
   // --- App State ---
@@ -889,6 +915,9 @@
   }
 
   function showScreen(screenId) {
+    if (screenId !== "screen-setup") {
+      stopFormatExplainer({ stopAudio: true });
+    }
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
     $(screenId).classList.add("active");
     const isIntro = screenId === "screen-intro";
@@ -1054,6 +1083,163 @@
         customBadge.textContent = `${selected.length}/${ALL_QUESTION_FORMATS.length} Custom`;
       }
     }
+
+    const hasSpecialFormats = SPECIAL_EXPLAIN_FORMATS.some((fmt) => selected.includes(fmt));
+    const explainBtn = $("btn-explain-formats");
+    if (explainBtn) {
+      explainBtn.classList.toggle("hidden", !hasSpecialFormats);
+    }
+    if (state.formatExplainMode === "all") {
+      stopFormatExplainer({ stopAudio: true });
+    }
+  }
+
+  let formatExplainToken = 0;
+
+  function clearFormatTileSpotlights() {
+    document.querySelectorAll("#format-tiles-grid .format-tile.is-explaining").forEach((el) => {
+      el.classList.remove("is-explaining");
+    });
+  }
+
+  function highlightFormatTile(qtype) {
+    document.querySelectorAll("#format-tiles-grid .format-tile").forEach((el) => {
+      el.classList.toggle("is-explaining", Boolean(qtype) && el.dataset.qtype === qtype);
+    });
+  }
+
+  function updateExplainFormatsButtonUi() {
+    const btn = $("btn-explain-formats");
+    if (!btn) return;
+    const isPlayingAll = state.formatExplainMode === "all";
+    btn.classList.toggle("speaking", isPlayingAll);
+    btn.textContent = isPlayingAll ? "⏹ Stop Briefing" : "🎙️ Explain Formats";
+  }
+
+  function stopFormatExplainer({ stopAudio = false } = {}) {
+    const wasActive = Boolean(state.formatExplainMode);
+    formatExplainToken += 1;
+    state.formatExplainMode = null;
+    clearFormatTileSpotlights();
+    updateExplainFormatsButtonUi();
+    if (stopAudio && wasActive) {
+      audio.stopTts();
+    }
+  }
+
+  function buildFormatBriefingScript(selectedFormats) {
+    const activeSpecials = SPECIAL_EXPLAIN_FORMATS.filter((fmt) =>
+      selectedFormats.includes(fmt)
+    );
+    if (!activeSpecials.length) return null;
+
+    const hasStandard = selectedFormats.includes("standard");
+    const hasMc = selectedFormats.includes("multiple_choice");
+    const plural = activeSpecials.length > 1;
+    const curveballPhrase = plural ? "are the curveballs" : "is the curveball";
+
+    let intro = "";
+    if (hasStandard && hasMc) {
+      intro = `Listen up everybody — this is not your grandmother's trivia! Tonight we're mixing things up with special question formats. You already know Standard Q and A, and Multiple Choice is self-explanatory — so here ${curveballPhrase}.`;
+    } else if (hasStandard) {
+      intro = `Listen up everybody — this is not your grandmother's trivia! Tonight we're mixing things up with special question formats. You already know Standard Q and A — so here ${curveballPhrase}.`;
+    } else if (hasMc) {
+      intro = `Listen up everybody — this is not your grandmother's trivia! Tonight we're mixing things up with special question formats. Multiple Choice is self-explanatory — so here ${curveballPhrase}.`;
+    } else {
+      intro = plural
+        ? "Listen up everybody — this is not your grandmother's trivia! Tonight we're playing with special question formats."
+        : "Listen up everybody — this is not your grandmother's trivia! Tonight we're playing a special question format.";
+    }
+
+    const parts = [intro];
+    const segments = [];
+    let cursor = intro.length + 1;
+
+    activeSpecials.forEach((fmt, idx) => {
+      const useAnd = activeSpecials.length >= 2 && idx === activeSpecials.length - 1;
+      const line = useAnd ? FORMAT_RULE_SCRIPTS[fmt].withAnd : FORMAT_RULE_SCRIPTS[fmt].base;
+      const startChar = cursor;
+      const endChar = startChar + line.length;
+      segments.push({ qtype: fmt, startChar, endChar });
+      parts.push(line);
+      cursor = endChar + 1;
+    });
+
+    const outro = "That's the lineup — good luck, everybody!";
+    parts.push(outro);
+    const fullText = parts.join(" ");
+    return { text: fullText, totalChars: fullText.length, segments };
+  }
+
+  function playFormatBriefing() {
+    if (state.formatExplainMode === "all") {
+      stopFormatExplainer({ stopAudio: true });
+      return;
+    }
+    if (audio.voiceEngine === "off") {
+      showToast("Announcer voice is off — enable a voice in Settings to hear format rules.");
+      return;
+    }
+    const briefing = buildFormatBriefingScript(getSelectedFormats());
+    if (!briefing) return;
+
+    stopFormatExplainer({ stopAudio: true });
+    const myToken = ++formatExplainToken;
+    state.formatExplainMode = "all";
+    updateExplainFormatsButtonUi();
+
+    audio.speak(briefing.text, {
+      onPlayStart: (audioEl) => {
+        if (myToken !== formatExplainToken || !audioEl) return;
+        const syncSpotlight = () => {
+          if (myToken !== formatExplainToken) return;
+          const dur = audioEl.duration;
+          if (!Number.isFinite(dur) || dur <= 0) return;
+          const progress = audioEl.currentTime / dur;
+          const charPos = progress * briefing.totalChars;
+          const activeSeg = briefing.segments.find(
+            (seg) => charPos >= seg.startChar - 8 && charPos <= seg.endChar + 8
+          );
+          highlightFormatTile(activeSeg ? activeSeg.qtype : null);
+        };
+        audioEl.addEventListener("timeupdate", syncSpotlight);
+        audioEl.addEventListener("loadedmetadata", syncSpotlight, { once: true });
+      },
+      onDone: () => {
+        if (myToken !== formatExplainToken) return;
+        state.formatExplainMode = null;
+        clearFormatTileSpotlights();
+        updateExplainFormatsButtonUi();
+      },
+    });
+  }
+
+  function playSingleFormatExplanation(qtype) {
+    const script = FORMAT_RULE_SCRIPTS[qtype];
+    if (!script) return;
+    if (state.formatExplainMode === qtype) {
+      stopFormatExplainer({ stopAudio: true });
+      return;
+    }
+    if (audio.voiceEngine === "off") {
+      showToast("Announcer voice is off — enable a voice in Settings to hear format rules.");
+      return;
+    }
+
+    stopFormatExplainer({ stopAudio: true });
+    const myToken = ++formatExplainToken;
+    state.formatExplainMode = qtype;
+    updateExplainFormatsButtonUi();
+    highlightFormatTile(qtype);
+
+    audio.speak(script.base, {
+      onDone: () => {
+        if (myToken !== formatExplainToken) return;
+        state.formatExplainMode = null;
+        clearFormatTileSpotlights();
+        updateExplainFormatsButtonUi();
+      },
+    });
   }
 
   function getMaxPicksPerTeam(numTeams = state.setup.numTeams) {
@@ -1140,6 +1326,9 @@
 
   function setWizardStep(stepNum, { speakPrompt = true, fromStep1 = false } = {}) {
     const prevStep = state.setup.step;
+    if (prevStep === 2 && stepNum !== 2) {
+      stopFormatExplainer({ stopAudio: true });
+    }
     if (prevStep === 3 && stepNum !== 3) {
       flushUncommittedDraftInputs({ announce: false });
     }
@@ -7437,8 +7626,19 @@
       });
     });
 
+    $("btn-explain-formats")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      playFormatBriefing();
+    });
+
     document.querySelectorAll("#format-tiles-grid .format-tile").forEach((tile) => {
-      tile.addEventListener("click", () => {
+      tile.addEventListener("click", (e) => {
+        const speakTrigger = e.target.closest(".format-tile-speak");
+        if (speakTrigger) {
+          e.stopPropagation();
+          playSingleFormatExplanation(speakTrigger.dataset.explainQtype);
+          return;
+        }
         const qtype = tile.dataset.qtype;
         if (!qtype) return;
         const sel = state.setup.selectedFormats;
@@ -7456,6 +7656,14 @@
         renderStep1ShowPreview();
         renderLaunchSummary();
       });
+
+      const qtype = tile.dataset.qtype;
+      if (FORMAT_RULE_SCRIPTS[qtype]) {
+        tile.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          playSingleFormatExplanation(qtype);
+        });
+      }
     });
 
     document.querySelectorAll("#timer-pills .choice-pill").forEach((pill) => {
