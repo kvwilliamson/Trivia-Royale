@@ -4461,16 +4461,134 @@
     }
   }
 
+  const FORMAT_BADGE_META = {
+    standard: {
+      label: "Standard Q&A",
+      cls: "fmt-standard",
+      svg: `<svg viewBox="0 0 36 36" fill="none"><rect x="4" y="6" width="28" height="24" rx="6" stroke="currentColor" stroke-width="2.2" fill="currentColor" fill-opacity="0.14" /><path d="M14.2 14.3C14.6 12.4 16.1 11.4 18.2 11.4C20.5 11.4 22 12.6 22 14.5C22 16 21.1 16.9 19.6 17.7C18.5 18.3 18 18.9 18 20.1V20.6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /><circle cx="18" cy="24.2" r="1.6" fill="currentColor" /></svg>`,
+    },
+    multiple_choice: {
+      label: "Multiple Choice",
+      cls: "fmt-mc",
+      svg: `<svg viewBox="0 0 36 36" fill="none"><rect x="4" y="5" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.32" /><rect x="19.5" y="5" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1" /><rect x="4" y="19.5" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1" /><rect x="19.5" y="19.5" width="12.5" height="11.5" rx="3" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1" /><text x="10.2" y="13.5" text-anchor="middle" fill="currentColor" font-size="8.2" font-weight="900">A</text><text x="25.7" y="13.5" text-anchor="middle" fill="currentColor" font-size="8.2" font-weight="800" opacity="0.82">B</text><text x="10.2" y="28" text-anchor="middle" fill="currentColor" font-size="8.2" font-weight="800" opacity="0.82">C</text><text x="25.7" y="28" text-anchor="middle" fill="currentColor" font-size="8.2" font-weight="800" opacity="0.82">D</text></svg>`,
+    },
+    three_clue: {
+      label: "3-Clue Progressive",
+      cls: "fmt-clue",
+      svg: `<svg viewBox="0 0 36 36" fill="none"><rect x="4" y="7" width="28" height="5.5" rx="2.75" fill="currentColor" /><rect x="4" y="15.25" width="22" height="5.5" rx="2.75" fill="currentColor" fill-opacity="0.72" /><rect x="4" y="23.5" width="15" height="5.5" rx="2.75" fill="currentColor" fill-opacity="0.44" /><circle cx="29.5" cy="26.25" r="2.2" fill="currentColor" /></svg>`,
+    },
+    two_truths_lie: {
+      label: "Two Truths & a Lie",
+      cls: "fmt-ttl",
+      svg: `<svg viewBox="0 0 36 36" fill="none"><path d="M5.5 9.8L8.2 12.4L13 7.2" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="16" y="8.2" width="15" height="3.2" rx="1.6" fill="#34d399" fill-opacity="0.72" /><path d="M5.5 18.2L8.2 20.8L13 15.6" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /><rect x="16" y="16.6" width="15" height="3.2" rx="1.6" fill="#34d399" fill-opacity="0.72" /><path d="M6.2 24.4L12.2 30.4M12.2 24.4L6.2 30.4" stroke="#fb7185" stroke-width="2.4" stroke-linecap="round" /><rect x="16" y="25.8" width="15" height="3.2" rx="1.6" fill="#fb7185" fill-opacity="0.65" /></svg>`,
+    },
+    rapid_fire_blitz: {
+      label: "Rapid-Fire Blitz",
+      cls: "fmt-blitz",
+      svg: `<svg viewBox="0 0 36 36" fill="none"><path d="M5 13H11.5M3.5 18.5H9.5M6.5 24H11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" opacity="0.68" /><path d="M21.5 4.5L12.5 19H19L16 31.5L28 15.5H21L21.5 4.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>`,
+    },
+    closest_guess: {
+      label: "Closest Guess",
+      cls: "fmt-closest",
+      svg: `<svg viewBox="0 0 36 36" fill="none"><circle cx="17" cy="19" r="11" stroke="currentColor" stroke-width="2.1" opacity="0.48" /><circle cx="17" cy="19" r="6.5" stroke="currentColor" stroke-width="2.1" opacity="0.8" /><circle cx="17" cy="19" r="2.4" fill="currentColor" /><path d="M29.5 6.5L19.2 16.8M24.5 6.5H29.5V11.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" /></svg>`,
+    },
+  };
+
   function formatLabel(qType) {
-    return {
-      standard: "Standard Q&A",
-      multiple_choice: "Multiple Choice",
-      three_clue: "3-Clue Progressive",
-      two_truths_lie: "Two Truths & a Lie",
-      rapid_fire_blitz: "⚡ Rapid-Fire Blitz",
-      closest_guess: "Closest Guess",
-    }[qType] || "Standard Q&A";
+    return (FORMAT_BADGE_META[qType] || FORMAT_BADGE_META.standard).label;
   }
+
+  let badgeStaggerTimers = [];
+
+  function clearBadgeStagger() {
+    badgeStaggerTimers.forEach((id) => clearTimeout(id));
+    badgeStaggerTimers = [];
+    ["badge-format", "badge-category", "badge-difficulty", "badge-points"].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.classList.remove("badge-staged-hidden", "badge-reveal-flash");
+      }
+    });
+  }
+
+  function flashBadge(el) {
+    if (!el) return;
+    el.classList.remove("badge-staged-hidden", "badge-reveal-flash");
+    void el.offsetWidth;
+    el.classList.add("badge-reveal-flash");
+  }
+
+  function startStaggeredBadgeReveal(questionId) {
+    clearBadgeStagger();
+    const fmtEl = $("badge-format");
+    const catEl = $("badge-category");
+    const diffEl = $("badge-difficulty");
+    const ptsEl = $("badge-points");
+    const stagedEls = [catEl, diffEl, ptsEl].filter(Boolean);
+    stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
+    flashBadge(fmtEl);
+
+    const isCurrentTurn = () =>
+      state.game?.phase === "playing" &&
+      !state.game?.revealed &&
+      state.game?.question?.id === questionId;
+
+    badgeStaggerTimers.push(
+      setTimeout(() => {
+        if (isCurrentTurn()) flashBadge(catEl);
+      }, 600)
+    );
+    badgeStaggerTimers.push(
+      setTimeout(() => {
+        if (isCurrentTurn()) {
+          flashBadge(diffEl);
+          flashBadge(ptsEl);
+        }
+      }, 1200)
+    );
+  }
+<<<REPLACE>>>
+
+```
+
+```text
+<<<FILE: src/web/static/app.js>>>
+<<<SEARCH>>>
+    $("badge-category").textContent = q.category;
+    $("badge-difficulty").textContent = q.difficulty;
+    $("badge-format").textContent = formatLabel(q.question_type);
+    if (q.question_type === "rapid_fire_blitz" && q.blitz) {
+      $("badge-points").textContent = gs.revealed
+        ? `+${q.blitz.total_points} pts`
+        : `+${q.blitz.points_per_hit}/hit (max ${q.blitz.max_points})`;
+    } else {
+      $("badge-points").textContent = `${q.current_points} pts`;
+    }
+    if ($("badge-grounding")) {
+      $("badge-grounding").classList.toggle("hidden", !q.grounded);
+    }
+<<<REPLACE>>>
+    const fmtMeta = FORMAT_BADGE_META[q.question_type] || FORMAT_BADGE_META.standard;
+    const fmtBadge = $("badge-format");
+    if (fmtBadge) {
+      fmtBadge.className = `q-badge badge-fmt ${fmtMeta.cls}`;
+      fmtBadge.innerHTML = `<span class="q-badge-icon" aria-hidden="true">${fmtMeta.svg}</span><span>${escapeHtml(fmtMeta.label)}</span>`;
+    }
+    $("badge-category").textContent = q.category;
+    $("badge-difficulty").textContent = q.difficulty;
+    if (q.question_type === "rapid_fire_blitz" && q.blitz) {
+      $("badge-points").textContent = gs.revealed
+        ? `+${q.blitz.total_points} pts`
+        : `+${q.blitz.points_per_hit}/hit (max ${q.blitz.max_points})`;
+    } else {
+      $("badge-points").textContent = `${q.current_points} pts`;
+    }
+    if ($("badge-grounding")) {
+      $("badge-grounding").classList.toggle("hidden", !q.grounded);
+    }
+    if (gs.revealed) {
+      clearBadgeStagger();
+    }
 
   const DIFFICULTY_POINTS = { Easy: 10, Medium: 15, Hard: 20 };
 
@@ -4901,6 +5019,7 @@
         state.closestWinnerPicks = new Set();
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
+        startStaggeredBadgeReveal(q.id);
         audio.stopMusic();
         const isBlitz = q.question_type === "rapid_fire_blitz";
         const effectiveTimer = isBlitz

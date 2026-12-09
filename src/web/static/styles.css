@@ -3229,17 +3229,81 @@ html, body {
 }
 
 .q-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 22px;
   border-radius: 999px;
   font-size: 1.48rem;
   font-weight: 800;
   letter-spacing: 0.35px;
   line-height: 1.15;
+  transition: opacity 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.q-badge-icon {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.q-badge-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.q-badge.badge-staged-hidden {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.95);
+  pointer-events: none;
+}
+
+.q-badge.badge-reveal-flash {
+  animation: badgeStaggerFlash 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes badgeStaggerFlash {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.92);
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.72), 0 0 36px rgba(56, 189, 248, 0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-badge.badge-staged-hidden {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .q-badge.badge-reveal-flash {
+    animation: none;
+  }
 }
 
 .badge-cat { background: rgba(56, 189, 248, 0.18); border: 1.5px solid rgba(56, 189, 248, 0.5); color: #bae6fd; }
 .badge-diff { background: rgba(232, 121, 249, 0.18); border: 1.5px solid rgba(232, 121, 249, 0.5); color: #f5d0fe; }
 .badge-fmt { background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.28); }
+.badge-fmt.fmt-standard { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+.badge-fmt.fmt-mc { background: rgba(167, 139, 250, 0.2); border-color: rgba(167, 139, 250, 0.52); color: #ddd6fe; }
+.badge-fmt.fmt-clue { background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+.badge-fmt.fmt-ttl { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+.badge-fmt.fmt-blitz { background: rgba(251, 146, 60, 0.2); border-color: rgba(251, 146, 60, 0.55); color: #fed7aa; }
+.badge-fmt.fmt-closest { background: rgba(244, 114, 182, 0.2); border-color: rgba(244, 114, 182, 0.52); color: #fbcfe8; }
 .badge-pts { background: rgba(251, 191, 36, 0.2); border: 1.5px solid var(--border-gold); color: var(--gold); }
 .badge-gold { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #111827; }
 .badge-grounded { background: rgba(34, 197, 94, 0.18); border: 1.5px solid rgba(34, 197, 94, 0.45); color: #bbf7d0; }
