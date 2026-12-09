@@ -4509,45 +4509,144 @@
   }
 
   const FORMAT_REVEAL_TIMING = {
-    standard: { catMs: 1050, diffMs: 1900, doneMs: 2150, playStepTicks: true },
-    multiple_choice: { catMs: 1050, diffMs: 1900, doneMs: 2150, playStepTicks: true },
-    three_clue: { catMs: 1100, diffMs: 1950, doneMs: 2200, playStepTicks: true },
-    two_truths_lie: { catMs: 1200, diffMs: 2050, doneMs: 2300, playStepTicks: true },
-    rapid_fire_blitz: { catMs: 1200, diffMs: 2050, doneMs: 2300, playStepTicks: true },
-    closest_guess: { catMs: 1350, diffMs: 2250, doneMs: 2550, playStepTicks: false },
+    standard: { catStartMs: 1550, playStepTicks: true },
+    multiple_choice: { catStartMs: 1550, playStepTicks: true },
+    three_clue: { catStartMs: 1600, playStepTicks: true },
+    two_truths_lie: { catStartMs: 1700, playStepTicks: true },
+    rapid_fire_blitz: { catStartMs: 1700, playStepTicks: true },
+    closest_guess: { catStartMs: 1850, playStepTicks: true },
   };
+
+  const SLOT_FALLBACK_CATEGORIES = [
+    "Science & Nature",
+    "World History",
+    "Pop Culture",
+    "Geography",
+    "Movies & TV",
+    "Sports & Games",
+    "Music",
+    "Food & Drink",
+  ];
+  const SLOT_DIFFICULTY_LEVELS = ["Easy", "Medium", "Hard"];
+  const SLOT_CAT_OFFSETS_MS = [0, 115, 245, 395];
+  const SLOT_CAT_LOCK_OFFSET_MS = 575;
+  const SLOT_GAP_AFTER_CAT_MS = 380;
+  const SLOT_DIFF_OFFSETS_MS = [0, 110, 235, 380];
+  const SLOT_DIFF_LOCK_OFFSET_MS = 555;
+  const SLOT_DONE_SETTLE_MS = 280;
 
   let badgeStaggerTimers = [];
   let badgeStaggerResolvers = [];
+  let badgeRestoreActuals = null;
+
+  function buildSlotCategoryDecoys(actualCategory, count = 4) {
+    const actualNorm = String(actualCategory || "").trim().toLowerCase();
+    const seen = new Set(actualNorm ? [actualNorm] : []);
+    const collectUnique = (items) => {
+      const out = [];
+      for (const raw of items || []) {
+        const label = String(raw || "").trim();
+        const key = label.toLowerCase();
+        if (!label || seen.has(key)) continue;
+        seen.add(key);
+        out.push(label);
+      }
+      return out;
+    };
+    const shuffle = (arr) => {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    const drafted = collectUnique([
+      ...(state.setup?.teamPicks || []).flat(),
+      ...(state.setup?.customCategories || []),
+    ]);
+    const catalog = collectUnique(state.categoriesData?.all || []);
+    const fallback = collectUnique(SLOT_FALLBACK_CATEGORIES);
+
+    const pool = [...shuffle(drafted), ...shuffle(catalog), ...shuffle(fallback)];
+    return pool.slice(0, count);
+  }
+
+  function buildSlotDifficultyDecoys(actualDifficulty, count = 4) {
+    const actual = String(actualDifficulty || "Medium").trim();
+    const others = SLOT_DIFFICULTY_LEVELS.filter(
+      (d) => d.toLowerCase() !== actual.toLowerCase()
+    );
+    const out = [];
+    for (let i = 0; i < count; i += 1) {
+      const prev = out[i - 1];
+      const candidates = (i === count - 1 ? others : SLOT_DIFFICULTY_LEVELS).filter(
+        (d) => d !== prev
+      );
+      const pickList = candidates.length ? candidates : others;
+      out.push(pickList[Math.floor(Math.random() * pickList.length)]);
+    }
+    return out;
+  }
 
   function clearBadgeStagger() {
     badgeStaggerTimers.forEach((id) => clearTimeout(id));
     badgeStaggerTimers = [];
+    if (badgeRestoreActuals) {
+      const restore = badgeRestoreActuals;
+      badgeRestoreActuals = null;
+      restore();
+    }
     const pending = badgeStaggerResolvers;
     badgeStaggerResolvers = [];
     pending.forEach((resolve) => resolve());
     ["badge-format", "badge-category", "badge-difficulty", "badge-points"].forEach((id) => {
       const el = $(id);
       if (el) {
-        el.classList.remove("badge-staged-hidden", "badge-reveal-flash", "badge-format-spotlight");
+        el.classList.remove(
+          "badge-staged-hidden",
+          "badge-reveal-flash",
+          "badge-format-spotlight",
+          "badge-slot-rolling",
+          "badge-slot-locked"
+        );
       }
     });
   }
 
   function flashBadge(el, animClass = "badge-reveal-flash") {
     if (!el) return;
-    el.classList.remove("badge-staged-hidden", "badge-reveal-flash", "badge-format-spotlight");
+    el.classList.remove(
+      "badge-staged-hidden",
+      "badge-reveal-flash",
+      "badge-format-spotlight",
+      "badge-slot-rolling",
+      "badge-slot-locked"
+    );
     void el.offsetWidth;
     el.classList.add(animClass);
   }
 
-  function startStaggeredBadgeReveal(questionId, questionType = "standard") {
+  function startStaggeredBadgeReveal(
+    questionId,
+    questionType = "standard",
+    actualCategory = "",
+    actualDifficulty = ""
+  ) {
     clearBadgeStagger();
     const timing = FORMAT_REVEAL_TIMING[questionType] || FORMAT_REVEAL_TIMING.standard;
     const fmtEl = $("badge-format");
     const catEl = $("badge-category");
     const diffEl = $("badge-difficulty");
     const ptsEl = $("badge-points");
+    const finalCat = actualCategory || catEl?.textContent || "";
+    const finalDiff = actualDifficulty || diffEl?.textContent || "";
+    badgeRestoreActuals = () => {
+      if (catEl && finalCat) catEl.textContent = finalCat;
+      if (diffEl && finalDiff) diffEl.textContent = finalDiff;
+    };
+
     const stagedEls = [catEl, diffEl, ptsEl].filter(Boolean);
     stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
     flashBadge(fmtEl, "badge-format-spotlight");
@@ -4557,37 +4656,97 @@
       !state.game?.revealed &&
       state.game?.question?.id === questionId;
 
+    const prefersReducedMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    const catStartMs = timing.catStartMs;
+    const catLockMs = catStartMs + (prefersReducedMotion ? 0 : SLOT_CAT_LOCK_OFFSET_MS);
+    const diffStartMs = catLockMs + SLOT_GAP_AFTER_CAT_MS;
+    const diffLockMs = diffStartMs + (prefersReducedMotion ? 0 : SLOT_DIFF_LOCK_OFFSET_MS);
+    const doneMs = diffLockMs + SLOT_DONE_SETTLE_MS;
+
     return new Promise((resolve) => {
       let settled = false;
       const done = () => {
         if (settled) return;
         settled = true;
+        badgeRestoreActuals = null;
         resolve();
       };
       badgeStaggerResolvers.push(done);
 
+      // Stop format hold-flash once the category reel begins
       badgeStaggerTimers.push(
         setTimeout(() => {
           if (!isCurrentTurn()) return;
-          flashBadge(catEl, "badge-reveal-flash");
-          if (timing.playStepTicks) {
-            audio.playSfx("badge_category", { gain: 0.55 });
-          }
-        }, timing.catMs)
+          fmtEl?.classList.remove("badge-format-spotlight");
+        }, catStartMs)
       );
 
+      // Category slot-machine decoys
+      if (!prefersReducedMotion) {
+        const catDecoys = buildSlotCategoryDecoys(finalCat, SLOT_CAT_OFFSETS_MS.length);
+        SLOT_CAT_OFFSETS_MS.forEach((offsetMs, idx) => {
+          badgeStaggerTimers.push(
+            setTimeout(() => {
+              if (!isCurrentTurn() || !catEl) return;
+              catEl.textContent = catDecoys[idx] || finalCat;
+              flashBadge(catEl, "badge-slot-rolling");
+              if (timing.playStepTicks) {
+                audio.playSfx("slot_tick", { gain: 0.52 });
+              }
+            }, catStartMs + offsetMs)
+          );
+        });
+      }
+
+      // Category lock-in CLUNK
       badgeStaggerTimers.push(
         setTimeout(() => {
           if (!isCurrentTurn()) return;
-          flashBadge(diffEl, "badge-reveal-flash");
+          if (catEl) {
+            catEl.textContent = finalCat;
+            flashBadge(catEl, "badge-slot-locked");
+          }
+          if (timing.playStepTicks) {
+            audio.playSfx("slot_clunk_category", { gain: 0.72 });
+          }
+        }, catLockMs)
+      );
+
+      // Difficulty slot-machine decoys
+      if (!prefersReducedMotion) {
+        const diffDecoys = buildSlotDifficultyDecoys(finalDiff, SLOT_DIFF_OFFSETS_MS.length);
+        SLOT_DIFF_OFFSETS_MS.forEach((offsetMs, idx) => {
+          badgeStaggerTimers.push(
+            setTimeout(() => {
+              if (!isCurrentTurn() || !diffEl) return;
+              diffEl.textContent = diffDecoys[idx] || finalDiff;
+              flashBadge(diffEl, "badge-slot-rolling");
+              if (timing.playStepTicks) {
+                audio.playSfx("slot_tick", { gain: 0.56 });
+              }
+            }, diffStartMs + offsetMs)
+          );
+        });
+      }
+
+      // Difficulty lock-in CLUNK + Points reveal
+      badgeStaggerTimers.push(
+        setTimeout(() => {
+          if (!isCurrentTurn()) return;
+          if (diffEl) {
+            diffEl.textContent = finalDiff;
+            flashBadge(diffEl, "badge-slot-locked");
+          }
           flashBadge(ptsEl, "badge-reveal-flash");
           if (timing.playStepTicks) {
-            audio.playSfx("badge_difficulty", { gain: 0.62 });
+            audio.playSfx("slot_clunk_difficulty", { gain: 0.76 });
           }
-        }, timing.diffMs)
+        }, diffLockMs)
       );
 
-      badgeStaggerTimers.push(setTimeout(done, timing.doneMs));
+      badgeStaggerTimers.push(setTimeout(done, doneMs));
     });
   }
 
@@ -5168,7 +5327,12 @@
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
         state.blitzChallengeIndices = new Set();
-        const badgeRevealPromise = startStaggeredBadgeReveal(q.id, q.question_type);
+        const badgeRevealPromise = startStaggeredBadgeReveal(
+          q.id,
+          q.question_type,
+          q.category,
+          q.difficulty
+        );
         audio.stopMusic();
         const isBlitz = q.question_type === "rapid_fire_blitz";
         const effectiveTimer = isBlitz

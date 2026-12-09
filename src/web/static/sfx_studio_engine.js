@@ -1779,6 +1779,26 @@
     },
   ];
 
+  function playMechanicalClunk(ctx, bus, { thudStart = 175, thudEnd = 52, latchPitch = 920, gain = 0.55 } = {}) {
+    const now = ctx.currentTime;
+    // Heavy damped solenoid / drum stop thud
+    const thud = ctx.createOscillator();
+    const thudGain = ctx.createGain();
+    thud.type = "triangle";
+    thud.frequency.setValueAtTime(thudStart, now);
+    thud.frequency.exponentialRampToValueAtTime(thudEnd, now + 0.085);
+    thudGain.gain.setValueAtTime(gain * 0.85, now);
+    thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    thud.connect(thudGain);
+    thudGain.connect(bus);
+    thud.start(now);
+    thud.stop(now + 0.12);
+
+    // Metallic body punch + secondary detent seat click ("clunk-clack")
+    wheelTick(ctx, bus, 0.0, { pitch: latchPitch, bpFreq: 1900, decay: 0.028, gain: gain * 0.68 });
+    wheelTick(ctx, bus, 0.032, { pitch: latchPitch * 0.72, bpFreq: 1450, decay: 0.024, gain: gain * 0.42 });
+  }
+
   // Auxiliary studio accents (not user-configurable categories)
   const AUX_RECIPES = {
     badge_category: {
@@ -1795,6 +1815,41 @@
         const bus = createStudioBus(ctx, 0.14, volume);
         wheelTick(ctx, bus, 0.0, { pitch: 1280, bpFreq: 2800, decay: 0.02, gain: 0.22 });
         bellChime(ctx, bus, 987.77, 0.02, 0.24, 0.16, false);
+      },
+    },
+    slot_tick: {
+      durationMs: 65,
+      play(ctx, volume = 0.7) {
+        const bus = createStudioBus(ctx, 0.06, volume);
+        const now = ctx.currentTime;
+        // Crisp reel-tooth ratchet tick
+        wheelTick(ctx, bus, 0.0, { pitch: 1480, bpFreq: 3100, decay: 0.022, gain: 0.34 });
+        const body = ctx.createOscillator();
+        const bg = ctx.createGain();
+        body.type = "triangle";
+        body.frequency.setValueAtTime(520, now);
+        body.frequency.exponentialRampToValueAtTime(210, now + 0.024);
+        bg.gain.setValueAtTime(0.24, now);
+        bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+        body.connect(bg);
+        bg.connect(bus);
+        body.start(now);
+        body.stop(now + 0.03);
+      },
+    },
+    slot_clunk_category: {
+      durationMs: 180,
+      play(ctx, volume = 0.85) {
+        const bus = createStudioBus(ctx, 0.1, volume);
+        playMechanicalClunk(ctx, bus, { thudStart: 175, thudEnd: 52, latchPitch: 920, gain: 0.56 });
+      },
+    },
+    slot_clunk_difficulty: {
+      durationMs: 260,
+      play(ctx, volume = 0.88) {
+        const bus = createStudioBus(ctx, 0.14, volume);
+        playMechanicalClunk(ctx, bus, { thudStart: 190, thudEnd: 56, latchPitch: 1020, gain: 0.58 });
+        bellChime(ctx, bus, 1046.5, 0.028, 0.24, 0.16, false);
       },
     },
   };
