@@ -1276,25 +1276,6 @@ html, body {
   gap: 16px;
 }
 
-.team-inputs-list.teams-grid-2col {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-@media (max-width: 960px) {
-  .team-inputs-list.teams-grid-2col {
-    grid-template-columns: 1fr;
-  }
-}
-
-.team-inputs-list.compact-teams {
-  gap: 14px;
-}
-
-.team-inputs-list.dense-teams {
-  gap: 12px;
-}
-
 .team-inputs-list.compact-teams .team-input-row {
   padding: 11px 16px;
   gap: 14px;

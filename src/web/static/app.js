@@ -2380,11 +2380,8 @@
     syncTeamPicksArray();
     const container = $("team-names-list");
     container.innerHTML = "";
-    container.classList.remove("two-col");
-    container.classList.toggle("teams-grid-2col", state.setup.numTeams >= 3);
+    container.classList.remove("two-col", "teams-grid-2col", "compact-teams", "dense-teams");
     container.classList.toggle("zero-token-cards", isZeroTokenMode());
-    container.classList.toggle("compact-teams", state.setup.numTeams === 3 || state.setup.numTeams === 4);
-    container.classList.toggle("dense-teams", state.setup.numTeams >= 5);
     while (state.setup.teamNames.length < state.setup.numTeams) {
       state.setup.teamNames.push(`Team ${state.setup.teamNames.length + 1}`);
     }
