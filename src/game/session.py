@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import math
 import random
 from dataclasses import dataclass, field
 from typing import Any, Literal, Optional, Sequence
 
+from src.ai.fallback_bank import load_fallback_questions
 from src.ai.generator import QuestionGenerator
 from src.ai.history import QuestionHistory, SessionQuestionGuard, fingerprint_text
 from src.ai.prompts import ALL_QUESTION_FORMATS, FormatMode, resolve_allowed_formats
@@ -110,12 +112,26 @@ class GameSession:
         self._recorded_question_ids: set[str] = set()
         self._prefetch_task: Optional[asyncio.Task[None]] = None
         self._generation_lock = asyncio.Lock()
+        self._state_lock = asyncio.Lock()
+        self._session_epoch: int = 0
         self._regular_target_count: int = 0
         self._last_error: Optional[str] = None
+        self._last_meta: dict[str, Any] = self._empty_meta()
         self._last_score_snapshot: Optional[dict[str, Any]] = None
+
+    @staticmethod
+    def _empty_meta() -> dict[str, Any]:
+        return {
+            "provider": "none",
+            "model_used": "",
+            "grounded": False,
+            "grounding_queries": [],
+            "errors": [],
+        }
 
     def reset(self) -> None:
         """Cancel background prefetching and return session to idle."""
+        self._session_epoch += 1
         if self._prefetch_task and not self._prefetch_task.done():
             self._prefetch_task.cancel()
         self._prefetch_task = None
@@ -143,6 +159,7 @@ class GameSession:
         self._recorded_question_ids = set()
         self._regular_target_count = 0
         self._last_error = None
+        self._last_meta = self._empty_meta()
         self._last_score_snapshot = None
 
     @staticmethod
@@ -171,6 +188,8 @@ class GameSession:
 
     def _max_closest_guess_count(self) -> int:
         if self.format_mode != "mixed" or "closest_guess" not in self.allowed_formats:
+            return 0
+        if len(self.teams) < 2 and not self._has_custom_formats():
             return 0
         total_turns = max(1, self.num_rounds * max(1, len(self.teams)))
         if self._has_custom_formats():
@@ -220,6 +239,8 @@ class GameSession:
                 if current_blitz >= max_blitz and has_non_blitz_option:
                     continue
             if q.id in self._session_seen_fps.question_ids:
+                if q.question_type == "two_truths_lie" and len(q.choices) == 3:
+                    random.shuffle(q.choices)
                 accepted.append(q)
                 if not is_final and q.question_type == "closest_guess":
                     current_cg += 1
@@ -366,7 +387,7 @@ class GameSession:
             self._space_unplayed_type("rapid_fire_blitz", start_idx)
 
     def _record_displayed_question(self, q: Optional[TriviaQuestion]) -> None:
-        if not q or q.source == "default" or q.id in self._recorded_question_ids:
+        if not q or q.id in self._recorded_question_ids:
             return
         self._recorded_question_ids.add(q.id)
         self.history.record([q])
@@ -386,87 +407,105 @@ class GameSession:
         use_search_grounding: bool = True,
     ) -> dict[str, Any]:
         """Start a new match: generate Batch 1 immediately and prefetch the rest asynchronously."""
-        self.reset()
+        async with self._state_lock:
+            self.reset()
+            epoch = self._session_epoch
 
-        raw_members = list(team_members) if team_members else []
-        paired: list[tuple[str, list[str]]] = []
-        for idx, raw_name in enumerate(team_names):
-            clean_name = raw_name.strip()
-            if not clean_name:
-                continue
-            members_for_team = (
-                [m.strip() for m in raw_members[idx] if isinstance(m, str) and m.strip()]
-                if idx < len(raw_members) and raw_members[idx]
-                else []
+            raw_members = list(team_members) if team_members else []
+            paired: list[tuple[str, list[str]]] = []
+            for idx, raw_name in enumerate(team_names):
+                clean_name = raw_name.strip()
+                if not clean_name:
+                    continue
+                members_for_team = (
+                    [m.strip() for m in raw_members[idx] if isinstance(m, str) and m.strip()]
+                    if idx < len(raw_members) and raw_members[idx]
+                    else []
+                )
+                paired.append((clean_name, members_for_team))
+            if not paired:
+                paired = [("Team 1", [])]
+            self.teams = [TeamState(name=n, members=m) for n, m in paired]
+            self.num_rounds = max(1, min(25, int(num_rounds)))
+            self.use_default_bank = bool(use_default_bank)
+            self.categories = (
+                list(categories)
+                if categories
+                else ([] if self.use_default_bank else ["General Science", "History", "Movies"])
             )
-            paired.append((clean_name, members_for_team))
-        if not paired:
-            paired = [("Team 1", [])]
-        self.teams = [TeamState(name=n, members=m) for n, m in paired]
-        self.num_rounds = max(1, min(25, int(num_rounds)))
-        self.categories = list(categories) if categories else ["General Science", "History", "Movies"]
-        self.difficulties = list(difficulties) if difficulties else ["Medium"]
-        self.allowed_formats = list(resolve_allowed_formats(format_mode, allowed_formats))
-        self.format_mode = "classic" if self.allowed_formats == ["standard"] else "mixed"
-        self.timer_seconds = max(0, min(120, int(timer_seconds)))
-        self.use_default_bank = bool(use_default_bank)
-        self.use_search_grounding = bool(use_search_grounding)
+            self.difficulties = list(difficulties) if difficulties else ["Medium"]
+            self.allowed_formats = list(resolve_allowed_formats(format_mode, allowed_formats))
+            self.format_mode = "classic" if self.allowed_formats == ["standard"] else "mixed"
+            self.timer_seconds = max(0, min(120, int(timer_seconds)))
+            self.use_search_grounding = bool(use_search_grounding)
 
-        total_turns = self.num_rounds * len(self.teams)
-        self._regular_target_count = total_turns + 2  # +2 skip spares
+            total_turns = self.num_rounds * len(self.teams)
+            self._regular_target_count = total_turns + 2  # +2 skip spares
 
-        initial_batch_size = min(self._regular_target_count, max(len(self.teams), 4))
-        format_kwargs: dict[str, Any] = (
-            {"allowed_formats": self.allowed_formats} if self._has_custom_formats() else {}
-        )
-        async with self._generation_lock:
-            qs, _meta = await self.generator.generate_batch(
-                categories=self.categories,
-                difficulties=self.difficulties,
-                count=initial_batch_size,
-                format_mode=self.format_mode,
-                session_seen_fps=self._session_seen_fps,
-                session_avoid_items=[],
-                use_default_bank=self.use_default_bank,
-                use_search_grounding=self.use_search_grounding,
-                is_final=False,
-                **format_kwargs,
+            initial_batch_size = min(self._regular_target_count, max(len(self.teams), 4))
+            format_kwargs: dict[str, Any] = (
+                {"allowed_formats": self.allowed_formats} if self._has_custom_formats() else {}
             )
-            self.regular_questions.extend(self._accept_unique_questions(qs))
-            self._space_unplayed_closest_guess(0)
+            async with self._generation_lock:
+                qs, meta = await self.generator.generate_batch(
+                    categories=self.categories,
+                    difficulties=self.difficulties,
+                    count=initial_batch_size,
+                    format_mode=self.format_mode,
+                    session_seen_fps=self._session_seen_fps,
+                    session_avoid_items=[],
+                    use_default_bank=self.use_default_bank,
+                    use_search_grounding=self.use_search_grounding,
+                    is_final=False,
+                    **format_kwargs,
+                )
+                if self._session_epoch != epoch:
+                    raise RuntimeError("Game session was reset before startup completed.")
+                if isinstance(meta, dict):
+                    self._last_meta = dict(meta)
+                self.regular_questions.extend(self._accept_unique_questions(qs))
+                self._space_unplayed_closest_guess(0)
 
-        if not self.regular_questions:
-            raise RuntimeError("Could not load any questions to start the game.")
+            if not self.regular_questions:
+                self.reset()
+                raise RuntimeError("Could not load any questions to start the game.")
 
-        self.phase = "playing"
-        self.current_round = 1
-        self.current_team_idx = 0
-        self.question_cursor = 0
-        self.revealed = False
-        self.clues_revealed = 1
-        self._record_displayed_question(self.current_question)
+            self.phase = "playing"
+            self.current_round = 1
+            self.current_team_idx = 0
+            self.question_cursor = 0
+            self.revealed = False
+            self.clues_revealed = 1
+            self._record_displayed_question(self.current_question)
 
-        # Spawn background prefetch for remaining questions + dedicated final question
-        self._prefetch_task = asyncio.create_task(self._prefetch_remaining())
-        return self.to_client_state()
+            # Spawn background prefetch for remaining questions + dedicated final question
+            self._prefetch_task = asyncio.create_task(self._prefetch_remaining(epoch))
+            return self.to_client_state()
 
-    async def _prefetch_remaining(self) -> None:
+    async def _prefetch_remaining(self, epoch: int) -> None:
         """Background task that fetches remaining regular batches and the Final Question."""
         try:
             empty_retries = 0
-            while len(self.regular_questions) < self._regular_target_count:
+            while (
+                self._session_epoch == epoch
+                and self.phase == "playing"
+                and len(self.regular_questions) < self._regular_target_count
+            ):
                 remaining = self._regular_target_count - len(self.regular_questions)
                 batch_size = min(remaining, 8)
                 async with self._generation_lock:
-                    # Re-check inside lock
-                    if len(self.regular_questions) >= self._regular_target_count:
+                    if (
+                        self._session_epoch != epoch
+                        or self.phase != "playing"
+                        or len(self.regular_questions) >= self._regular_target_count
+                    ):
                         break
                     format_kwargs: dict[str, Any] = (
                         {"allowed_formats": self.allowed_formats}
                         if self._has_custom_formats()
                         else {}
                     )
-                    qs, _ = await self.generator.generate_batch(
+                    qs, meta = await self.generator.generate_batch(
                         categories=self.categories,
                         difficulties=self.difficulties,
                         count=batch_size,
@@ -478,6 +517,10 @@ class GameSession:
                         is_final=False,
                         **format_kwargs,
                     )
+                    if self._session_epoch != epoch or self.phase != "playing":
+                        break
+                    if isinstance(meta, dict):
+                        self._last_meta = dict(meta)
                     accepted = self._accept_unique_questions(qs)
                     if not accepted:
                         empty_retries += 1
@@ -489,41 +532,58 @@ class GameSession:
                         self._space_unplayed_closest_guess(self.question_cursor + 1)
                 await asyncio.sleep(0.05)
 
-            if self.final_question is None:
+            if (
+                self._session_epoch == epoch
+                and self.phase not in ("idle", "winner")
+                and self.final_question is None
+            ):
                 async with self._generation_lock:
-                    if self.final_question is None:
-                        final_qs, _ = await self.generator.generate_batch(
-                            categories=self.categories,
-                            difficulties=self.difficulties,
-                            count=1,
-                            format_mode="classic",
-                            session_seen_fps=self._session_seen_fps,
-                            session_avoid_items=self._session_avoid_items(),
-                            use_default_bank=self.use_default_bank,
-                            use_search_grounding=self.use_search_grounding,
-                            is_final=True,
-                        )
-                        accepted_final = self._accept_unique_questions(final_qs, is_final=True)
-                        if accepted_final:
-                            self.final_question = accepted_final[0]
+                    if (
+                        self._session_epoch != epoch
+                        or self.phase in ("idle", "winner")
+                        or self.final_question is not None
+                    ):
+                        return
+                    final_qs, meta = await self.generator.generate_batch(
+                        categories=self.categories,
+                        difficulties=self.difficulties,
+                        count=1,
+                        format_mode="classic",
+                        session_seen_fps=self._session_seen_fps,
+                        session_avoid_items=self._session_avoid_items(),
+                        use_default_bank=self.use_default_bank,
+                        use_search_grounding=self.use_search_grounding,
+                        is_final=True,
+                    )
+                    if self._session_epoch != epoch or self.phase in ("idle", "winner"):
+                        return
+                    if isinstance(meta, dict):
+                        self._last_meta = dict(meta)
+                    accepted_final = self._accept_unique_questions(final_qs, is_final=True)
+                    if accepted_final:
+                        self.final_question = accepted_final[0]
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            logger.warning("Background prefetch encountered an error: %s", exc)
-            self._last_error = str(exc)
+            if self._session_epoch == epoch:
+                logger.warning("Background prefetch encountered an error: %s", exc)
+                self._last_error = str(exc)
 
-    async def ensure_question_ready(self) -> None:
+    async def ensure_question_ready(self, epoch: Optional[int] = None) -> None:
         """Guarantee regular_questions[question_cursor] exists (generates on demand if needed)."""
+        expected_epoch = self._session_epoch if epoch is None else epoch
         if self.question_cursor < len(self.regular_questions):
             return
         async with self._generation_lock:
+            if self._session_epoch != expected_epoch:
+                return
             if self.question_cursor < len(self.regular_questions):
                 return
             needed = max(4, len(self.teams))
             format_kwargs: dict[str, Any] = (
                 {"allowed_formats": self.allowed_formats} if self._has_custom_formats() else {}
             )
-            qs, _ = await self.generator.generate_batch(
+            qs, meta = await self.generator.generate_batch(
                 categories=self.categories,
                 difficulties=self.difficulties,
                 count=needed,
@@ -535,17 +595,22 @@ class GameSession:
                 is_final=False,
                 **format_kwargs,
             )
+            if self._session_epoch != expected_epoch:
+                return
+            if isinstance(meta, dict):
+                self._last_meta = dict(meta)
             self.regular_questions.extend(self._accept_unique_questions(qs))
             self._space_unplayed_closest_guess(self.question_cursor)
 
-    async def ensure_final_question_ready(self) -> None:
+    async def ensure_final_question_ready(self, epoch: Optional[int] = None) -> None:
         """Guarantee a dedicated Final Question is available before entering final_question phase."""
+        expected_epoch = self._session_epoch if epoch is None else epoch
         if self.final_question is not None:
             return
         async with self._generation_lock:
-            if self.final_question is not None:
+            if self._session_epoch != expected_epoch or self.final_question is not None:
                 return
-            final_qs, _ = await self.generator.generate_batch(
+            final_qs, meta = await self.generator.generate_batch(
                 categories=self.categories,
                 difficulties=self.difficulties,
                 count=1,
@@ -556,11 +621,34 @@ class GameSession:
                 use_search_grounding=self.use_search_grounding,
                 is_final=True,
             )
+            if self._session_epoch != expected_epoch:
+                return
+            if isinstance(meta, dict):
+                self._last_meta = dict(meta)
             accepted_final = self._accept_unique_questions(final_qs, is_final=True)
             if accepted_final:
                 self.final_question = accepted_final[0]
-            elif len(self.regular_questions) > self.question_cursor:
-                self.final_question = self.regular_questions.pop()
+                return
+
+            # Only pop a standard-format spare (never a specialty question)
+            for idx in range(len(self.regular_questions) - 1, self.question_cursor - 1, -1):
+                if self.regular_questions[idx].question_type == "standard":
+                    self.final_question = self.regular_questions.pop(idx)
+                    return
+
+            # Last resort: load a standard question directly from the offline bank
+            fallback_final = load_fallback_questions(
+                self.difficulties or ["Medium"],
+                1,
+                categories=self.categories,
+                format_mode="classic",
+                allowed_formats=("standard",),
+                history=self.history,
+                session_seen_fps=self._session_seen_fps,
+                is_final=True,
+            )
+            if fallback_final:
+                self.final_question = fallback_final[0]
 
     @property
     def current_question(self) -> Optional[TriviaQuestion]:
@@ -601,7 +689,7 @@ class GameSession:
 
     def next_clue_points(self) -> Optional[int]:
         q = self.current_question
-        if not q or q.question_type != "three_clue":
+        if self.revealed or not q or q.question_type != "three_clue":
             return None
         if self.clues_revealed >= len(q.clues):
             return None
@@ -649,15 +737,21 @@ class GameSession:
         if not (0 <= self.blitz_index < len(q.clues)):
             raise ValueError("No active blitz prompt remaining.")
 
-        if chosen_answer is not None and not passed:
-            expected = (
-                q.choices[self.blitz_index].strip().lower()
-                if self.blitz_index < len(q.choices)
-                else ""
-            )
-            got_it = chosen_answer.strip().lower() == expected
+        if passed:
+            effective_hit = False
+            outcome = "pass"
+        else:
+            if chosen_answer is not None:
+                expected = (
+                    q.choices[self.blitz_index].strip().lower()
+                    if self.blitz_index < len(q.choices)
+                    else ""
+                )
+                effective_hit = bool(expected) and chosen_answer.strip().lower() == expected
+            else:
+                effective_hit = bool(got_it)
+            outcome = "hit" if effective_hit else "miss"
 
-        outcome = "hit" if got_it else ("pass" if passed else "miss")
         self.blitz_results.append(outcome)
         self.blitz_index += 1
         self.blitz_prompt_revealed = False
@@ -669,9 +763,9 @@ class GameSession:
         hits = self._blitz_hits()
         meta = {
             "outcome": outcome,
-            "got_it": bool(got_it),
+            "got_it": effective_hit,
             "completed": self.revealed,
-            "hit_points": per_hit if got_it else 0,
+            "hit_points": per_hit if effective_hit else 0,
             "hits": hits,
             "total_points": hits * per_hit,
             "total_prompts": len(q.clues),
@@ -684,6 +778,8 @@ class GameSession:
         """Reveal the answer to the current question and evaluate closest guesses if provided."""
         if self.phase != "playing":
             raise ValueError("Cannot reveal answer outside active gameplay.")
+        if self.revealed:
+            return self.to_client_state()
         q = self.current_question
         if not q:
             raise RuntimeError("No active question to reveal.")
@@ -702,26 +798,30 @@ class GameSession:
             for k, v in guesses.items():
                 idx = int(k)
                 if 0 <= idx < len(self.teams):
-                    parsed[idx] = float(v)
+                    val = float(v)
+                    if not math.isfinite(val):
+                        raise ValueError("Closest guess values must be finite numbers.")
+                    parsed[idx] = val
             self.closest_guesses = parsed
 
             if parsed:
-                entries = []
+                raw_entries = []
                 for idx, guess_val in parsed.items():
                     dist = abs(guess_val - q.numeric_answer)
-                    entries.append(
-                        {
-                            "team_idx": idx,
-                            "team_name": self.teams[idx].name,
-                            "guess": guess_val,
-                            "distance": round(dist, 4),
-                        }
-                    )
-                entries.sort(key=lambda e: e["distance"])
-                min_dist = entries[0]["distance"]
-                winners = [e["team_idx"] for e in entries if abs(e["distance"] - min_dist) < 1e-6]
-                for e in entries:
-                    e["is_winner"] = e["team_idx"] in winners
+                    raw_entries.append((dist, idx, guess_val))
+                raw_entries.sort(key=lambda item: item[0])
+                min_dist = raw_entries[0][0]
+                winners = [idx for dist, idx, _ in raw_entries if abs(dist - min_dist) < 1e-6]
+                entries = [
+                    {
+                        "team_idx": idx,
+                        "team_name": self.teams[idx].name,
+                        "guess": guess_val,
+                        "distance": round(dist, 4),
+                        "is_winner": idx in winners,
+                    }
+                    for dist, idx, guess_val in raw_entries
+                ]
                 self.closest_evaluation = {
                     "target": q.numeric_answer,
                     "unit": q.unit,
@@ -742,167 +842,202 @@ class GameSession:
         blitz_challenge_hits: int = 0,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Apply scoring for the revealed question and advance to the next turn."""
-        if self.phase != "playing":
-            raise ValueError("Cannot score outside playing phase.")
-        q = self.current_question
-        if not q:
-            raise RuntimeError("No active question to score.")
+        async with self._state_lock:
+            if self.phase != "playing":
+                raise ValueError("Cannot score outside playing phase.")
+            if not self.revealed:
+                raise ValueError("Cannot score before the answer is revealed.")
+            q = self.current_question
+            if not q:
+                raise RuntimeError("No active question to score.")
+            epoch = self._session_epoch
 
-        prev_team_idx = self.current_team_idx
-        snapshot: dict[str, Any] = {
-            "teams": copy.deepcopy(self.teams),
-            "phase": self.phase,
-            "current_round": self.current_round,
-            "current_team_idx": prev_team_idx,
-            "question_cursor": self.question_cursor,
-            "clues_revealed": self.clues_revealed,
-            "blitz_index": self.blitz_index,
-            "blitz_prompt_revealed": self.blitz_prompt_revealed,
-            "blitz_results": list(self.blitz_results),
-            "closest_guesses": dict(self.closest_guesses),
-            "closest_evaluation": copy.deepcopy(self.closest_evaluation),
-            "question_id": q.id,
-        }
+            prev_team_idx = self.current_team_idx
+            snapshot: dict[str, Any] = {
+                "teams": copy.deepcopy(self.teams),
+                "phase": self.phase,
+                "current_round": self.current_round,
+                "current_team_idx": prev_team_idx,
+                "question_cursor": self.question_cursor,
+                "clues_revealed": self.clues_revealed,
+                "blitz_index": self.blitz_index,
+                "blitz_prompt_revealed": self.blitz_prompt_revealed,
+                "blitz_results": list(self.blitz_results),
+                "closest_guesses": dict(self.closest_guesses),
+                "closest_evaluation": copy.deepcopy(self.closest_evaluation),
+                "question_id": q.id,
+            }
 
-        points_awarded = 0
-        streak_milestone = False
-        is_correct_feedback = correct
+            points_awarded = 0
+            streak_milestone = False
+            is_correct_feedback = correct
+            challenge_applied = False
 
-        resolved_winners_out: list[int] = []
-        if q.question_type == "closest_guess":
-            raw_winners: list[int] = []
-            if winner_indices is not None:
-                raw_winners = [
-                    int(i) for i in winner_indices if 0 <= int(i) < len(self.teams)
-                ]
-            elif correct and self.closest_evaluation:
-                raw_winners = list(self.closest_evaluation.get("winner_indices", []))
-            elif correct:
-                raw_winners = [self.current_team_idx]
-
-            resolved_winners = list(dict.fromkeys(raw_winners))
-            resolved_winners_out = resolved_winners
-            is_correct_feedback = len(resolved_winners) > 0
-            all_team_indices = range(len(self.teams))
-            if resolved_winners:
-                base_points = self.current_question_points()
-                points_awarded = int(base_points * 1.5 + 0.5) if challenge_won else base_points
-                for idx in all_team_indices:
-                    team = self.teams[idx]
-                    team.attempted_count += 1
-                    if idx in resolved_winners:
-                        team.score += points_awarded
-                        team.correct_count += 1
-                        team.streak += 1
-                        team.best_streak = max(team.best_streak, team.streak)
-                        if team.streak >= 3:
-                            streak_milestone = True
+            resolved_winners_out: list[int] = []
+            if q.question_type == "closest_guess":
+                raw_winners: list[int] = []
+                if correct:
+                    if winner_indices is not None:
+                        raw_winners = [
+                            int(i) for i in winner_indices if 0 <= int(i) < len(self.teams)
+                        ]
+                    elif self.closest_evaluation:
+                        raw_winners = list(self.closest_evaluation.get("winner_indices", []))
                     else:
-                        team.streak = 0
-            else:
-                # No team won closest guess
-                for idx in all_team_indices:
-                    self.teams[idx].attempted_count += 1
-                    self.teams[idx].streak = 0
-        elif q.question_type == "rapid_fire_blitz":
-            team = self.teams[self.current_team_idx]
-            team.attempted_count += 1
-            total_prompts = len(q.clues)
-            if blitz_hits is not None:
-                hits = max(0, min(total_prompts, int(blitz_hits)))
-            else:
-                hits = self._blitz_hits()
-            per_hit = self._blitz_points_per_hit(q.difficulty)
-            clamped_challenges = max(0, min(hits, int(blitz_challenge_hits or 0)))
-            bonus_per_challenge = int(per_hit * 0.5 + 0.5)
-            points_awarded = (hits * per_hit) + (clamped_challenges * bonus_per_challenge)
-            is_correct_feedback = hits > 0
-            if hits > 0:
-                team.score += points_awarded
-                team.correct_count += 1
-                team.streak += 1
-                team.best_streak = max(team.best_streak, team.streak)
-                streak_milestone = team.streak >= 3
-            else:
-                team.streak = 0
-        else:
-            team = self.teams[self.current_team_idx]
-            team.attempted_count += 1
-            if correct:
-                base_points = self.current_question_points()
-                points_awarded = int(base_points * 1.5 + 0.5) if challenge_won else base_points
-                team.score += points_awarded
-                team.correct_count += 1
-                team.streak += 1
-                team.best_streak = max(team.best_streak, team.streak)
-                streak_milestone = team.streak >= 3
-            else:
-                team.streak = 0
+                        raw_winners = [self.current_team_idx]
 
-        if q.question_type == "closest_guess":
-            if resolved_winners_out:
-                team_label = ", ".join(self.teams[i].name for i in resolved_winners_out)
+                resolved_winners = list(dict.fromkeys(raw_winners))
+                resolved_winners_out = resolved_winners
+                is_correct_feedback = len(resolved_winners) > 0
+                all_team_indices = range(len(self.teams))
+                if resolved_winners:
+                    base_points = self.current_question_points()
+                    challenge_applied = bool(challenge_won)
+                    points_awarded = (
+                        int(base_points * 1.5 + 0.5) if challenge_applied else base_points
+                    )
+                    for idx in all_team_indices:
+                        team = self.teams[idx]
+                        team.attempted_count += 1
+                        if idx in resolved_winners:
+                            team.score += points_awarded
+                            team.correct_count += 1
+                            team.streak += 1
+                            team.best_streak = max(team.best_streak, team.streak)
+                            if team.streak >= 3:
+                                streak_milestone = True
+                        else:
+                            team.streak = 0
+                else:
+                    # No team won closest guess
+                    for idx in all_team_indices:
+                        self.teams[idx].attempted_count += 1
+                        self.teams[idx].streak = 0
+            elif q.question_type == "rapid_fire_blitz":
+                team = self.teams[self.current_team_idx]
+                team.attempted_count += 1
+                total_prompts = len(q.clues)
+                if not correct and blitz_hits is None:
+                    hits = 0
+                elif blitz_hits is not None:
+                    hits = max(0, min(total_prompts, int(blitz_hits)))
+                else:
+                    hits = self._blitz_hits()
+                per_hit = self._blitz_points_per_hit(q.difficulty)
+                clamped_challenges = max(0, min(hits, int(blitz_challenge_hits or 0)))
+                challenge_applied = clamped_challenges > 0
+                bonus_per_challenge = int(per_hit * 0.5 + 0.5)
+                points_awarded = (hits * per_hit) + (clamped_challenges * bonus_per_challenge)
+                is_correct_feedback = hits > 0
+                if hits > 0:
+                    team.score += points_awarded
+                    team.correct_count += 1
+                    team.streak += 1
+                    team.best_streak = max(team.best_streak, team.streak)
+                    streak_milestone = team.streak >= 3
+                else:
+                    team.streak = 0
             else:
-                team_label = "Head-to-Head"
-        else:
-            team_label = self.teams[prev_team_idx].name if 0 <= prev_team_idx < len(self.teams) else "Team"
+                team = self.teams[self.current_team_idx]
+                team.attempted_count += 1
+                if correct:
+                    base_points = self.current_question_points()
+                    challenge_applied = bool(challenge_won)
+                    points_awarded = (
+                        int(base_points * 1.5 + 0.5) if challenge_applied else base_points
+                    )
+                    team.score += points_awarded
+                    team.correct_count += 1
+                    team.streak += 1
+                    team.best_streak = max(team.best_streak, team.streak)
+                    streak_milestone = team.streak >= 3
+                else:
+                    team.streak = 0
 
-        snapshot["summary"] = {
-            "team_label": team_label,
-            "points_delta": points_awarded,
-            "was_correct": is_correct_feedback,
-            "question_id": q.id,
-        }
-        self._last_score_snapshot = snapshot
+            if q.question_type == "closest_guess":
+                if resolved_winners_out:
+                    team_label = ", ".join(self.teams[i].name for i in resolved_winners_out)
+                else:
+                    team_label = "Head-to-Head"
+            else:
+                team_label = (
+                    self.teams[prev_team_idx].name
+                    if 0 <= prev_team_idx < len(self.teams)
+                    else "Team"
+                )
 
-        prev_round = self.current_round
-        self._advance_turn_counters()
+            snapshot["summary"] = {
+                "team_label": team_label,
+                "points_delta": points_awarded,
+                "was_correct": is_correct_feedback,
+                "question_id": q.id,
+            }
+            self._last_score_snapshot = snapshot
 
-        if self.current_round > self.num_rounds:
-            await self.ensure_final_question_ready()
-            self.phase = "final_wagers"
-            round_changed = True
-        else:
-            await self.ensure_question_ready()
-            self._record_displayed_question(self.current_question)
-            round_changed = self.current_round != prev_round
+            prev_round = self.current_round
+            self._advance_turn_counters()
 
-        feedback = {
-            "is_correct": is_correct_feedback,
-            "points_delta": points_awarded,
-            "challenge_won": bool(
-                challenge_won
-                or (q.question_type == "rapid_fire_blitz" and int(blitz_challenge_hits or 0) > 0)
-            ),
-            "streak_milestone": streak_milestone,
-            "winner_indices": resolved_winners_out,
-            "round_changed": round_changed,
-            "next_round": self.current_round,
-            "entering_final": self.phase == "final_wagers",
-        }
-        return self.to_client_state(), feedback
+            if self.current_round > self.num_rounds:
+                await self.ensure_final_question_ready(epoch)
+                if self._session_epoch != epoch:
+                    raise ValueError("Session was reset during scoring.")
+                self.phase = "final_wagers"
+                round_changed = True
+            else:
+                await self.ensure_question_ready(epoch)
+                if self._session_epoch != epoch:
+                    raise ValueError("Session was reset during scoring.")
+                self._record_displayed_question(self.current_question)
+                round_changed = self.current_round != prev_round
+
+            feedback = {
+                "is_correct": is_correct_feedback,
+                "points_delta": points_awarded,
+                "challenge_won": challenge_applied,
+                "streak_milestone": streak_milestone,
+                "winner_indices": resolved_winners_out,
+                "round_changed": round_changed,
+                "next_round": self.current_round,
+                "entering_final": self.phase == "final_wagers",
+            }
+            return self.to_client_state(), feedback
 
     async def skip_question(self) -> dict[str, Any]:
         """Skip the current question without altering scores and advance to the next turn."""
-        if self.phase != "playing":
-            raise ValueError("Cannot skip outside playing phase.")
-        self._last_score_snapshot = None
-        self._advance_turn_counters()
-        if self.current_round > self.num_rounds:
-            await self.ensure_final_question_ready()
-            self.phase = "final_wagers"
-        else:
-            await self.ensure_question_ready()
-            self._record_displayed_question(self.current_question)
-        return self.to_client_state()
+        async with self._state_lock:
+            if self.phase != "playing" or self.revealed:
+                raise ValueError("Cannot skip in current state.")
+            epoch = self._session_epoch
+            self._last_score_snapshot = None
+            self._advance_turn_counters()
+            if self.current_round > self.num_rounds:
+                await self.ensure_final_question_ready(epoch)
+                if self._session_epoch != epoch:
+                    raise ValueError("Session was reset during skip.")
+                self.phase = "final_wagers"
+            else:
+                await self.ensure_question_ready(epoch)
+                if self._session_epoch != epoch:
+                    raise ValueError("Session was reset during skip.")
+                self._record_displayed_question(self.current_question)
+            return self.to_client_state()
 
     def undo_last_score(self) -> dict[str, Any]:
         """Revert the previous scoring ruling and return directly to its revealed answer state."""
-        if not self._last_score_snapshot or self.phase not in ("playing", "final_wagers"):
+        if not self._last_score_snapshot or self.phase not in (
+            "playing",
+            "final_wagers",
+            "winner",
+        ):
             raise ValueError("No recent scoring ruling available to undo.")
         snap = self._last_score_snapshot
         self.teams = copy.deepcopy(snap["teams"])
         self.phase = snap["phase"]
+        if snap["phase"] == "final_answer":
+            self.final_revealed = True
+            self.final_results = {}
+            self._last_score_snapshot = None
+            return self.to_client_state()
         self.current_round = snap["current_round"]
         self.current_team_idx = snap["current_team_idx"]
         self.question_cursor = snap["question_cursor"]
@@ -930,27 +1065,41 @@ class GameSession:
         self.closest_evaluation = None
 
     def adjust_score(self, team_idx: int, delta: int) -> dict[str, Any]:
+        if self.phase == "idle":
+            raise ValueError("Cannot adjust score when no match is active.")
         if not (0 <= team_idx < len(self.teams)):
             raise ValueError("Invalid team index.")
-        self.teams[team_idx].score += int(delta)
+        int_delta = int(delta)
+        self.teams[team_idx].score += int_delta
+        if self.phase in ("final_question", "final_answer"):
+            max_wager = max(0, self.teams[team_idx].score)
+            self.teams[team_idx].wager = max(0, min(max_wager, self.teams[team_idx].wager))
+        if self._last_score_snapshot and 0 <= team_idx < len(self._last_score_snapshot["teams"]):
+            self._last_score_snapshot["teams"][team_idx].score += int_delta
         return self.to_client_state()
 
     async def submit_final_wagers(self, wagers: dict[int, int]) -> dict[str, Any]:
         """Validate and store per-team wagers, then display the Final Question."""
-        if self.phase != "final_wagers":
-            raise ValueError("Session is not awaiting final wagers.")
-        for idx, team in enumerate(self.teams):
-            max_wager = max(0, team.score)
-            raw_wager = int(wagers.get(idx, 0))
-            team.wager = max(0, min(max_wager, raw_wager))
+        async with self._state_lock:
+            if self.phase != "final_wagers":
+                raise ValueError("Session is not awaiting final wagers.")
+            epoch = self._session_epoch
+            for idx, team in enumerate(self.teams):
+                max_wager = max(0, team.score)
+                raw_wager = int(wagers.get(idx, 0))
+                team.wager = max(0, min(max_wager, raw_wager))
 
-        await self.ensure_final_question_ready()
-        self._last_score_snapshot = None
-        self.final_revealed = False
-        self.final_results = {}
-        self.phase = "final_question"
-        self._record_displayed_question(self.final_question)
-        return self.to_client_state()
+            await self.ensure_final_question_ready(epoch)
+            if self._session_epoch != epoch:
+                raise ValueError("Session was reset while loading final question.")
+            if self.final_question is None:
+                raise RuntimeError("Final question is unavailable.")
+            self._last_score_snapshot = None
+            self.final_revealed = False
+            self.final_results = {}
+            self.phase = "final_question"
+            self._record_displayed_question(self.final_question)
+            return self.to_client_state()
 
     def reveal_final_answer(self) -> dict[str, Any]:
         if self.phase != "final_question":
@@ -963,17 +1112,34 @@ class GameSession:
         """Apply +wager / -wager per team and move to the Champion Finale."""
         if self.phase not in ("final_question", "final_answer"):
             raise ValueError("Session is not ready for final scoring.")
+        missing = [idx for idx in range(len(self.teams)) if idx not in results]
+        if missing:
+            raise ValueError(f"Missing final round results for team indices: {missing}")
+
+        self._last_score_snapshot = {
+            "teams": copy.deepcopy(self.teams),
+            "phase": "final_answer",
+            "summary": {
+                "team_label": "Final Question",
+                "points_delta": 0,
+                "was_correct": any(bool(results.get(i)) for i in range(len(self.teams))),
+                "question_id": self.final_question.id if self.final_question else "",
+            },
+        }
         self.final_revealed = True
         self.final_results = {}
         for idx, team in enumerate(self.teams):
-            got_it = bool(results.get(idx, False))
+            got_it = bool(results[idx])
             self.final_results[idx] = got_it
             team.attempted_count += 1
             if got_it:
                 team.score += team.wager
                 team.correct_count += 1
+                team.streak += 1
+                team.best_streak = max(team.best_streak, team.streak)
             else:
                 team.score -= team.wager
+                team.streak = 0
         self.phase = "winner"
         return self.to_client_state()
 
@@ -1092,8 +1258,10 @@ class GameSession:
             is_tie = len(winners) > 1
 
         prefetch_active = bool(self._prefetch_task and not self._prefetch_task.done())
-        last_meta = self.generator.last_meta
-        can_undo = bool(self._last_score_snapshot and self.phase in ("playing", "final_wagers"))
+        last_meta = self._last_meta
+        can_undo = bool(
+            self._last_score_snapshot and self.phase in ("playing", "final_wagers", "winner")
+        )
 
         return {
             "phase": self.phase,
@@ -1119,6 +1287,7 @@ class GameSession:
                 else None
             ),
             "final_revealed": self.final_revealed,
+            "final_results": dict(self.final_results),
             "winners": winners,
             "is_tie": is_tie,
             "prefetch": {

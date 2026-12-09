@@ -103,10 +103,14 @@ class PronunciationTestRequest(BaseModel):
 
 class StartGameRequest(BaseModel):
     num_rounds: int = Field(default=5, ge=1, le=25)
-    team_names: list[str] = Field(default_factory=lambda: ["Team 1", "Team 2"])
+    team_names: list[str] = Field(
+        default_factory=lambda: ["Team 1", "Team 2"], min_length=1, max_length=6
+    )
     team_members: Optional[list[list[str]]] = None
     categories: list[str] = Field(default_factory=list)
-    difficulties: list[str] = Field(default_factory=lambda: ["Medium"])
+    difficulties: list[Literal["Easy", "Medium", "Hard"]] = Field(
+        default_factory=lambda: ["Medium"]
+    )
     format_mode: FormatMode = "mixed"
     allowed_formats: Optional[list[str]] = None
     timer_seconds: int = Field(default=30, ge=0, le=120)
@@ -160,10 +164,18 @@ def create_app(
     tts = tts_service or TTSService(config_manager=cfg)
     icons = icon_service or TeamIconService(cfg)
     session = GameSession(gen, hist)
+    prewarm_task: Optional[asyncio.Task[None]] = None
+
+    def _cancel_prewarm_task() -> None:
+        nonlocal prewarm_task
+        if prewarm_task and not prewarm_task.done():
+            prewarm_task.cancel()
+        prewarm_task = None
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         yield
+        _cancel_prewarm_task()
         session.reset()
 
     app = FastAPI(title="Trivia Royale 2.0", version="2.0.0", lifespan=lifespan)
@@ -214,6 +226,12 @@ def create_app(
     async def test_config_connections(
         req: Optional[ConfigTestRequest] = None,
     ) -> dict[str, Any]:
+        if cfg.settings.zero_token_mode:
+            msg = "Disabled in Zero-Token Mode (0 API tokens)."
+            return {
+                "gemini": {"ok": False, "message": msg},
+                "mistral": {"ok": False, "message": msg},
+            }
         gemini_key = (
             req.GEMINI_API_KEY.strip()
             if req and req.GEMINI_API_KEY and req.GEMINI_API_KEY.strip()
@@ -253,7 +271,9 @@ def create_app(
         live_error: Optional[str] = None
 
         if refresh:
-            if not cfg.gemini_api_key:
+            if cfg.settings.zero_token_mode:
+                live_error = "Live model refresh is disabled in Zero-Token Mode."
+            elif not cfg.gemini_api_key:
                 live_error = "Gemini API key is not configured."
             else:
                 try:
@@ -508,16 +528,21 @@ def create_app(
         if not speech:
             return
 
+        nonlocal prewarm_task
+        _cancel_prewarm_task()
+
         async def _warm() -> None:
             try:
                 if hasattr(tts, "synthesize_with_meta"):
                     await tts.synthesize_with_meta(speech, engine)
                 else:
                     await tts.synthesize(speech, engine)
+            except asyncio.CancelledError:
+                raise
             except Exception:
                 pass
 
-        asyncio.create_task(_warm())
+        prewarm_task = asyncio.create_task(_warm())
 
     @app.post("/api/game/start")
     async def start_game(req: StartGameRequest) -> dict[str, Any]:
@@ -553,28 +578,31 @@ def create_app(
     @app.post("/api/game/clue")
     async def reveal_clue() -> dict[str, Any]:
         try:
-            state, new_clue = session.reveal_next_clue()
-            return {"state": state, "new_clue": new_clue}
+            async with session._state_lock:
+                state, new_clue = session.reveal_next_clue()
+                return {"state": state, "new_clue": new_clue}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/game/blitz/reveal")
     async def reveal_blitz_prompt() -> dict[str, Any]:
         try:
-            state, prompt_answer = session.reveal_blitz_prompt()
-            return {"state": state, "prompt_answer": prompt_answer}
+            async with session._state_lock:
+                state, prompt_answer = session.reveal_blitz_prompt()
+                return {"state": state, "prompt_answer": prompt_answer}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/game/blitz/grade")
     async def grade_blitz_prompt(req: BlitzGradeRequest) -> dict[str, Any]:
         try:
-            state, meta = session.grade_blitz_prompt(
-                got_it=req.got_it,
-                passed=req.passed,
-                chosen_answer=req.chosen_answer,
-            )
-            return {"state": state, **meta}
+            async with session._state_lock:
+                state, meta = session.grade_blitz_prompt(
+                    got_it=req.got_it,
+                    passed=req.passed,
+                    chosen_answer=req.chosen_answer,
+                )
+                return {"state": state, **meta}
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -582,7 +610,8 @@ def create_app(
     async def reveal_answer(req: Optional[RevealRequest] = None) -> dict[str, Any]:
         try:
             guesses = req.guesses if req else None
-            return session.reveal_answer(guesses=guesses)
+            async with session._state_lock:
+                return session.reveal_answer(guesses=guesses)
         except (ValueError, RuntimeError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -613,14 +642,16 @@ def create_app(
     @app.post("/api/game/undo-score")
     async def undo_last_score() -> dict[str, Any]:
         try:
-            return session.undo_last_score()
+            async with session._state_lock:
+                return session.undo_last_score()
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/game/adjust-score")
     async def adjust_score(req: AdjustScoreRequest) -> dict[str, Any]:
         try:
-            return session.adjust_score(req.team_idx, req.delta)
+            async with session._state_lock:
+                return session.adjust_score(req.team_idx, req.delta)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -628,25 +659,28 @@ def create_app(
     async def submit_final_wagers(req: FinalWagersRequest) -> dict[str, Any]:
         try:
             return await session.submit_final_wagers(req.wagers)
-        except ValueError as exc:
+        except (ValueError, RuntimeError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/game/final/reveal")
     async def reveal_final() -> dict[str, Any]:
         try:
-            return session.reveal_final_answer()
+            async with session._state_lock:
+                return session.reveal_final_answer()
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/game/final/score")
     async def score_final(req: FinalScoreRequest) -> dict[str, Any]:
         try:
-            return session.score_final_round(req.results)
+            async with session._state_lock:
+                return session.score_final_round(req.results)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/game/reset")
     async def reset_game() -> dict[str, Any]:
+        _cancel_prewarm_task()
         session.reset()
         return session.to_client_state()
 

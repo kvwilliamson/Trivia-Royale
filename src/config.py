@@ -6,6 +6,8 @@ import json
 import logging
 import os
 import sys
+import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Literal, Optional
 
@@ -90,6 +92,7 @@ HOST_PERSONALITIES: list[dict[str, str]] = [
     {"id": "upbeat", "label": "😄 Upbeat & Hype Host"},
     {"id": "stern", "label": "😤 Stern Quizmaster"},
 ]
+VALID_HOST_PERSONALITY_IDS: set[str] = {p["id"] for p in HOST_PERSONALITIES}
 
 MASCOT_THEMES: list[dict[str, str]] = [
     {"id": "vintage_pub", "label": "🎨 Vintage Pub / Retro Poster"},
@@ -101,6 +104,7 @@ MASCOT_THEMES: list[dict[str, str]] = [
     {"id": "cinematic_photo", "label": "📸 Cinematic Studio Photo"},
     {"id": "neon_scifi", "label": "🤖 Neon Sci-Fi / Arcade"},
 ]
+VALID_MASCOT_THEME_IDS: set[str] = {t["id"] for t in MASCOT_THEMES}
 
 TTS_MODEL_PRESETS: list[tuple[str, str]] = [
     ("gemini-3.8-flash-tts", "Gemini 3.8 Flash TTS (Recommended — Studio Multilingual)"),
@@ -198,6 +202,7 @@ class ConfigManager:
     ) -> None:
         self.env_path = env_path or (BASE_DIR / ".env")
         self.config_file = config_file or USER_CONFIG_FILE
+        self._write_lock = threading.Lock()
         self._load_env()
         self._raw_config: dict[str, Any] = self._read_config_file()
         self.settings: AppSettings = self._build_settings()
@@ -219,11 +224,19 @@ class ConfigManager:
 
     def _build_settings(self) -> AppSettings:
         # Resolve initial Gemini model from config.json -> env -> default
-        explicit_gemini = self._raw_config.get("gemini_model")
+        explicit_gemini = str(self._raw_config.get("gemini_model") or "").strip()
         env_gemini = (os.getenv("AI_MODEL") or "").strip()
 
         if explicit_gemini:
-            gemini_model = str(explicit_gemini).strip()
+            if explicit_gemini in DEPRECATED_GEMINI_MODELS:
+                logger.info(
+                    "Upgrading deprecated gemini_model '%s' from config.json to '%s'.",
+                    explicit_gemini,
+                    DEFAULT_GEMINI_MODEL,
+                )
+                gemini_model = DEFAULT_GEMINI_MODEL
+            else:
+                gemini_model = explicit_gemini
         elif env_gemini:
             if env_gemini in DEPRECATED_GEMINI_MODELS:
                 logger.info(
@@ -237,12 +250,17 @@ class ConfigManager:
         else:
             gemini_model = DEFAULT_GEMINI_MODEL
 
-        explicit_mistral = self._raw_config.get("mistral_model")
+        explicit_mistral = str(self._raw_config.get("mistral_model") or "").strip()
         env_mistral = (os.getenv("AI_MODEL_BACKUP") or "").strip()
-        mistral_model = (
-            str(explicit_mistral).strip()
-            if explicit_mistral
-            else (env_mistral or DEFAULT_MISTRAL_MODEL)
+        mistral_model = explicit_mistral or env_mistral or DEFAULT_MISTRAL_MODEL
+
+        raw_theme = str(self._raw_config.get("mascot_theme") or "").strip()
+        mascot_theme = raw_theme if raw_theme in VALID_MASCOT_THEME_IDS else DEFAULT_MASCOT_THEME
+        raw_personality = str(self._raw_config.get("host_personality") or "").strip()
+        host_personality = (
+            raw_personality
+            if raw_personality in VALID_HOST_PERSONALITY_IDS
+            else DEFAULT_HOST_PERSONALITY
         )
 
         payload: dict[str, Any] = {
@@ -251,12 +269,13 @@ class ConfigManager:
             "mistral_model": mistral_model,
             "use_search_grounding": self._raw_config.get("use_search_grounding", True),
             "tts_engine": self._raw_config.get("tts_engine", "gemini-kore"),
-            "tts_model": self._raw_config.get("tts_model", DEFAULT_TTS_MODEL),
+            "tts_model": str(self._raw_config.get("tts_model") or "").strip() or DEFAULT_TTS_MODEL,
             "read_fun_facts": self._raw_config.get("read_fun_facts", True),
             "default_timer_seconds": self._raw_config.get("default_timer_seconds", 30),
-            "image_model": self._raw_config.get("image_model", DEFAULT_IMAGE_MODEL),
-            "mascot_theme": self._raw_config.get("mascot_theme", DEFAULT_MASCOT_THEME),
-            "host_personality": self._raw_config.get("host_personality", DEFAULT_HOST_PERSONALITY),
+            "image_model": str(self._raw_config.get("image_model") or "").strip()
+            or DEFAULT_IMAGE_MODEL,
+            "mascot_theme": mascot_theme,
+            "host_personality": host_personality,
             "enable_team_icons": self._raw_config.get("enable_team_icons", True),
             "zero_token_mode": self._raw_config.get("zero_token_mode", False),
             "sfx_picks": _normalize_sfx_picks(self._raw_config.get("sfx_picks")),
@@ -267,8 +286,21 @@ class ConfigManager:
         try:
             return AppSettings(**payload)
         except Exception as exc:
-            logger.warning("Invalid config values detected, falling back to defaults: %s", exc)
-            return AppSettings()
+            logger.warning(
+                "Invalid config field detected (%s); validating per-field to preserve valid preferences.",
+                exc,
+            )
+            defaults = AppSettings().model_dump()
+            sanitized = dict(defaults)
+            for key, value in payload.items():
+                trial = dict(defaults)
+                trial[key] = value
+                try:
+                    AppSettings(**trial)
+                    sanitized[key] = value
+                except Exception:
+                    logger.warning("Resetting invalid config field '%s' to default.", key)
+            return AppSettings(**sanitized)
 
     @property
     def gemini_api_key(self) -> Optional[str]:
@@ -290,61 +322,99 @@ class ConfigManager:
 
     def update(self, updates: dict[str, Any]) -> AppSettings:
         """Persist preference and optional API key updates into ~/.trivia_royale/config.json."""
-        self.config_file.parent.mkdir(parents=True, exist_ok=True)
-        merged = dict(self._raw_config)
+        with self._write_lock:
+            self.config_file.parent.mkdir(parents=True, exist_ok=True)
+            merged: dict[str, Any] = self.settings.model_dump()
+            for secret_key in ("GEMINI_API_KEY", "MISTRAL_API_KEY"):
+                existing_secret = str(self._raw_config.get(secret_key) or "").strip()
+                if existing_secret:
+                    merged[secret_key] = existing_secret
 
-        allowed_pref_keys = {
-            "primary_provider",
-            "gemini_model",
-            "mistral_model",
-            "use_search_grounding",
-            "tts_engine",
-            "tts_model",
-            "read_fun_facts",
-            "default_timer_seconds",
-            "image_model",
-            "mascot_theme",
-            "host_personality",
-            "enable_team_icons",
-            "zero_token_mode",
-            "sfx_picks",
-            "sfx_hidden_ids",
-        }
-        for key in allowed_pref_keys:
-            if key in updates and updates[key] is not None:
-                if key == "sfx_picks":
-                    merged[key] = _normalize_sfx_picks(
-                        updates[key], base=self.settings.sfx_picks
-                    )
-                elif key == "sfx_hidden_ids":
-                    merged[key] = _normalize_sfx_hidden_ids(updates[key])
-                else:
-                    merged[key] = updates[key]
-
-        for secret_key in ("GEMINI_API_KEY", "MISTRAL_API_KEY"):
-            if secret_key in updates and updates[secret_key] is not None:
-                cleaned = str(updates[secret_key]).strip()
-                if cleaned:
-                    merged[secret_key] = cleaned
-                else:
-                    merged.pop(secret_key, None)
-
-        # Validate settings before writing
-        candidate_settings = AppSettings(
-            **{
-                k: merged.get(k, getattr(self.settings, k))
-                for k in AppSettings.model_fields
+            allowed_pref_keys = {
+                "primary_provider",
+                "gemini_model",
+                "mistral_model",
+                "use_search_grounding",
+                "tts_engine",
+                "tts_model",
+                "read_fun_facts",
+                "default_timer_seconds",
+                "image_model",
+                "mascot_theme",
+                "host_personality",
+                "enable_team_icons",
+                "zero_token_mode",
+                "sfx_picks",
+                "sfx_hidden_ids",
             }
-        )
+            for key in allowed_pref_keys:
+                if key in updates and updates[key] is not None:
+                    val = updates[key]
+                    if key == "sfx_picks":
+                        merged[key] = _normalize_sfx_picks(
+                            val, base=self.settings.sfx_picks
+                        )
+                    elif key == "sfx_hidden_ids":
+                        merged[key] = _normalize_sfx_hidden_ids(val)
+                    elif key in ("gemini_model", "mistral_model", "tts_model", "image_model"):
+                        cleaned_model = str(val).strip()
+                        if not cleaned_model:
+                            raise ValueError(f"{key} cannot be blank.")
+                        if key == "gemini_model" and cleaned_model in DEPRECATED_GEMINI_MODELS:
+                            raise ValueError(
+                                f"Gemini model '{cleaned_model}' is deprecated and cannot be selected."
+                            )
+                        merged[key] = cleaned_model
+                    elif key == "mascot_theme":
+                        cleaned_theme = str(val).strip()
+                        if cleaned_theme not in VALID_MASCOT_THEME_IDS:
+                            raise ValueError(f"Unknown mascot_theme: '{cleaned_theme}'.")
+                        merged[key] = cleaned_theme
+                    elif key == "host_personality":
+                        cleaned_host = str(val).strip()
+                        if cleaned_host not in VALID_HOST_PERSONALITY_IDS:
+                            raise ValueError(f"Unknown host_personality: '{cleaned_host}'.")
+                        merged[key] = cleaned_host
+                    else:
+                        merged[key] = val
 
-        tmp_path = self.config_file.with_suffix(".tmp")
-        with tmp_path.open("w", encoding="utf-8") as f:
-            json.dump(merged, f, indent=2)
-        tmp_path.replace(self.config_file)
+            for secret_key in ("GEMINI_API_KEY", "MISTRAL_API_KEY"):
+                if secret_key in updates and updates[secret_key] is not None:
+                    cleaned = str(updates[secret_key]).strip()
+                    if cleaned:
+                        merged[secret_key] = cleaned
+                    else:
+                        merged.pop(secret_key, None)
 
-        self._raw_config = merged
-        self.settings = candidate_settings
-        return self.settings
+            # Validate settings before writing
+            candidate_settings = AppSettings(
+                **{k: merged[k] for k in AppSettings.model_fields}
+            )
+
+            tmp_name: Optional[str] = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    encoding="utf-8",
+                    dir=str(self.config_file.parent),
+                    prefix=".config_",
+                    suffix=".tmp",
+                    delete=False,
+                ) as f:
+                    tmp_name = f.name
+                    json.dump(merged, f, indent=2)
+                Path(tmp_name).replace(self.config_file)
+            except Exception:
+                if tmp_name:
+                    try:
+                        Path(tmp_name).unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                raise
+
+            self._raw_config = merged
+            self.settings = candidate_settings
+            return self.settings
 
     def to_public_dict(self, history_count: int = 0) -> dict[str, Any]:
         """Return safe configuration state (never exposes raw API keys)."""
