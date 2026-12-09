@@ -4971,11 +4971,20 @@
             : Math.max(3, (q.current_points || 10) - 5);
         nextClueBtn.innerHTML = `💡 Next Clue (${nextPts} pts) <span class="kbd">C</span>`;
       }
+      const isTtlTurn = q.question_type === "two_truths_lie";
+      $("btn-replay-tts")?.classList.toggle("hidden", isTtlTurn);
+      $("btn-skip-question")?.classList.toggle("hidden", isTtlTurn);
       const revealBtn = $("btn-reveal-answer");
       if (revealBtn) {
-        revealBtn.innerHTML = `✨ Reveal Answer <span class="kbd">Enter</span>`;
-        revealBtn.classList.add("btn-primary", "btn-xl");
-        revealBtn.classList.remove("btn-ghost");
+        if (isTtlTurn) {
+          revealBtn.innerHTML = `🤷 No Idea <span class="kbd">Enter</span>`;
+          revealBtn.classList.remove("btn-primary", "btn-xl");
+          revealBtn.classList.add("btn-ghost");
+        } else {
+          revealBtn.innerHTML = `✨ Reveal Answer <span class="kbd">Enter</span>`;
+          revealBtn.classList.add("btn-primary", "btn-xl");
+          revealBtn.classList.remove("btn-ghost");
+        }
       }
 
       if (speakQuestion && state.lastQuestionIdSpoken !== q.id) {
@@ -5564,6 +5573,8 @@
         const pickedChoice = q.choices?.[autoMcIdx] || "";
         const isRight = pickedChoice.trim().toLowerCase() === (q.answer || "").trim().toLowerCase();
         autoScorePayload = { correct: isRight, winner_indices: null };
+      } else if (q && q.question_type === "two_truths_lie" && autoMcIdx === null && !timedOut) {
+        autoScorePayload = { correct: false, winner_indices: null };
       } else if (q && q.question_type === "closest_guess" && updated.closest_evaluation?.entries?.length) {
         const winners = updated.closest_evaluation.winner_indices || [];
         autoScorePayload = { correct: winners.length > 0, winner_indices: winners };
@@ -8186,9 +8197,9 @@
             handleMcPick(ttlIdx);
           } else if (key === "c" && !$("btn-next-clue").classList.contains("hidden")) {
             handleNextClue();
-          } else if (key === "x") {
+          } else if (key === "x" && !$("btn-skip-question").classList.contains("hidden")) {
             handleSkipQuestion();
-          } else if (key === "r") {
+          } else if (key === "r" && !$("btn-replay-tts").classList.contains("hidden")) {
             $("btn-replay-tts").click();
           } else if (key === "p") {
             toggleTimerPause();
