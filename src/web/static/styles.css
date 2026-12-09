@@ -1258,6 +1258,16 @@ html, body {
   color: rgba(148, 163, 184, 0.75);
 }
 
+.team-inputs-list.zero-token-cards .team-mascot-prompt-input {
+  display: none;
+}
+
+#mascot-custom-prompt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(15, 23, 42, 0.45);
+}
+
 .team-row-actions {
   display: flex;
   flex-direction: column;

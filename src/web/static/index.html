@@ -96,8 +96,8 @@
                 <h2>Teams</h2>
                 <div class="toolbar-actions">
                   <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost" title="Paste or type a guest list to randomly split into teams" aria-expanded="false">👥 Draft Players</button>
-                  <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
                   <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
+                  <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
                 </div>
               </div>
               <div class="field-group">
@@ -651,15 +651,18 @@
           <button type="button" id="btn-mascot-zoom-accept" class="btn btn-gold btn-lg">✓ Use This Mascot</button>
           <button type="button" id="btn-mascot-zoom-reject" class="btn btn-ghost btn-lg">✕ Try Another</button>
         </div>
+        <div id="mascot-zoom-setup-actions" class="mascot-zoom-actions hidden">
+          <button type="button" id="btn-mascot-zoom-studio" class="btn btn-secondary btn-lg">🖼️ Open Mascot Studio</button>
+        </div>
         <div id="mascot-zoom-hint" class="muted">Click anywhere or press ESC to close</div>
       </div>
     </div>
 
-    <!-- Mascot Studio & Picker Modal (20 Default Mascots + Saved + Custom Description) -->
+    <!-- Mascot Studio Modal (15 Studio Mascots + Saved + Custom Description) -->
     <div id="modal-mascot-picker" class="modal-backdrop hidden">
       <div class="modal-card modal-card-wide">
         <div class="modal-header">
-          <h2 id="mascot-picker-title">Choose Team Mascot</h2>
+          <h2 id="mascot-picker-title">Mascot Studio</h2>
           <button type="button" id="btn-close-mascot-picker" class="btn btn-ghost btn-sm">✕</button>
         </div>
         <div class="modal-body mascot-picker-body">

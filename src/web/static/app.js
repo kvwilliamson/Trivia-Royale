@@ -1678,6 +1678,8 @@
 
   function openMascotZoom(teamName, imgSrc = "", pickerContext = null) {
     if (pickerContext && Array.isArray(pickerContext.list) && pickerContext.list.length) {
+      state.mascotZoomSetupTeamIdx = null;
+      $("mascot-zoom-setup-actions")?.classList.add("hidden");
       state.mascotZoomCandidate = {
         list: pickerContext.list,
         idx: Math.max(0, Math.min(pickerContext.idx || 0, pickerContext.list.length - 1)),
@@ -1689,6 +1691,8 @@
     }
 
     state.mascotZoomCandidate = null;
+    const hasSetupTeam = Number.isInteger(pickerContext?.setupTeamIdx);
+    state.mascotZoomSetupTeamIdx = hasSetupTeam ? pickerContext.setupTeamIdx : null;
     const clean = (teamName || "Team").trim() || "Team";
     const safeSrc = imgSrc && !imgSrc.includes("refresh=true") ? imgSrc : getTeamIconUrl(clean, false);
     $("mascot-zoom-img").src = safeSrc;
@@ -1700,6 +1704,7 @@
     $("btn-mascot-zoom-prev")?.classList.add("hidden");
     $("btn-mascot-zoom-next")?.classList.add("hidden");
     $("mascot-zoom-picker-actions")?.classList.add("hidden");
+    $("mascot-zoom-setup-actions")?.classList.toggle("hidden", !hasSetupTeam);
     const hintEl = $("mascot-zoom-hint");
     if (hintEl) hintEl.textContent = "Click anywhere or press ESC to close";
     $("modal-mascot-zoom").classList.remove("hidden");
@@ -1741,15 +1746,40 @@
     }
   }
 
+  function syncMascotStudioModalMode() {
+    const zeroToken = isZeroTokenMode();
+    const promptInput = $("mascot-custom-prompt");
+    const genBtn = $("btn-mascot-custom-gen");
+    const statusEl = $("mascot-picker-status");
+    if (promptInput) {
+      promptInput.disabled = zeroToken;
+      promptInput.placeholder = zeroToken
+        ? "Custom AI descriptions require Live AI Mode — browse Mascot Studio below"
+        : "e.g., friendly bearded man in sunglasses, tuxedo cat...";
+    }
+    if (genBtn) {
+      genBtn.textContent = zeroToken ? "🔀 Shuffle" : "✨ Generate";
+      genBtn.title = zeroToken
+        ? "Shuffle next studio mascot (Zero-Token Mode)"
+        : "Generate custom AI mascot from description";
+    }
+    if (statusEl && !statusEl.dataset.busy) {
+      statusEl.textContent = zeroToken
+        ? "Browse Mascot Studio below — click any mascot to preview large & select."
+        : "Click any mascot below to inspect it large before selecting, or describe your own.";
+    }
+  }
+
   async function openMascotPickerModal(teamIdx) {
     state.mascotPickerTeamIdx = teamIdx;
     const teamName = getSetupTeamDisplayName(teamIdx);
     const modal = $("modal-mascot-picker");
     if (!modal) return;
-    $("mascot-picker-title").textContent = `Choose Mascot — ${teamName}`;
+    $("mascot-picker-title").textContent = `Mascot Studio — ${teamName}`;
     $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
     $("mascot-custom-prompt").value = state.setup.mascotPrompts[teamIdx] || "";
-    $("mascot-picker-status").textContent = "Click any mascot below to inspect it large before selecting, or describe your own.";
+    if ($("mascot-picker-status")) delete $("mascot-picker-status").dataset.busy;
+    syncMascotStudioModalMode();
     modal.classList.remove("hidden");
 
     const builtinGrid = $("mascot-builtin-grid");
@@ -1995,6 +2025,18 @@
         : "";
     }
 
+    const teamList = $("team-names-list");
+    if (teamList) {
+      teamList.classList.toggle("zero-token-cards", active);
+      teamList.querySelectorAll(".avatar-reroll-badge").forEach((btn) => {
+        btn.textContent = active ? "🔀" : "🎨";
+        const label = active ? "Shuffle next studio mascot" : "Generate new AI mascot";
+        btn.title = label;
+        btn.setAttribute("aria-label", label);
+      });
+    }
+    updateTeamActionLabels();
+    syncMascotStudioModalMode();
     updateCategoryDraftOfflineLock();
     renderStep1ShowPreview();
     renderLaunchSummary();
@@ -2092,6 +2134,7 @@
     const container = $("team-names-list");
     container.innerHTML = "";
     container.classList.remove("two-col");
+    container.classList.toggle("zero-token-cards", isZeroTokenMode());
     container.classList.toggle("compact-teams", state.setup.numTeams === 3 || state.setup.numTeams === 4);
     container.classList.toggle("dense-teams", state.setup.numTeams >= 5);
     while (state.setup.teamNames.length < state.setup.numTeams) {
@@ -2155,8 +2198,12 @@
         setAvatarGenerating(true);
         fetchAndStoreMascot(currentName, false, currentDesc).then(() => setAvatarGenerating(false));
       }
-      avatar.title = "Click to pick or customize mascot";
-      avatar.onclick = () => openMascotPickerModal(i);
+      avatar.title = "Click to zoom mascot large for the room";
+      avatar.onclick = () => {
+        audio.playSfx("button_click");
+        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        openMascotZoom(targetName, avatar.src, { setupTeamIdx: i });
+      };
       avatar.onload = () => setAvatarGenerating(false);
       avatar.onerror = () => setAvatarGenerating(false);
 
@@ -2170,14 +2217,18 @@
         e.stopPropagation();
         audio.playSfx("button_click");
         const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
-        openMascotZoom(targetName, avatar.src);
+        openMascotZoom(targetName, avatar.src, { setupTeamIdx: i });
       });
 
       const rerollMascotBtn = document.createElement("button");
       rerollMascotBtn.type = "button";
       rerollMascotBtn.className = "avatar-reroll-badge";
-      rerollMascotBtn.textContent = "🎨";
-      rerollMascotBtn.title = "Regenerate this team's mascot";
+      const rerollLabel = isZeroTokenMode()
+        ? "Shuffle next studio mascot"
+        : "Generate new AI mascot";
+      rerollMascotBtn.textContent = isZeroTokenMode() ? "🔀" : "🎨";
+      rerollMascotBtn.title = rerollLabel;
+      rerollMascotBtn.setAttribute("aria-label", rerollLabel);
       rerollMascotBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         audio.playSfx("button_click");
@@ -2383,9 +2434,9 @@
       pickMascotBtn.type = "button";
       pickMascotBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
       pickMascotBtn.textContent = "🖼️";
-      pickMascotBtn.title = "Choose mascot from studio or saved gallery";
-      pickMascotBtn.dataset.tooltip = "Choose mascot";
-      pickMascotBtn.setAttribute("aria-label", "Choose mascot from studio or saved gallery");
+      pickMascotBtn.title = "Open Mascot Studio";
+      pickMascotBtn.dataset.tooltip = "Mascot Studio";
+      pickMascotBtn.setAttribute("aria-label", "Open Mascot Studio");
       pickMascotBtn.addEventListener("click", () => {
         audio.playSfx("button_click");
         openMascotPickerModal(i);
@@ -2809,9 +2860,15 @@
   function updateTeamActionLabels() {
     const mascotBtn = $("btn-generate-icons");
     if (mascotBtn) {
-      mascotBtn.textContent = state.mascotsGenerated
-        ? "🔄 Regenerate Mascots"
-        : "🎨 Generate Mascots";
+      if (isZeroTokenMode()) {
+        mascotBtn.textContent = "🎭 Shuffle Mascots";
+        mascotBtn.title = "Shuffle studio mascots for all teams (Zero-Token Mode)";
+      } else {
+        mascotBtn.textContent = state.mascotsGenerated
+          ? "🔄 Regenerate Mascots"
+          : "🎨 Generate Mascots";
+        mascotBtn.title = "Generate or regenerate AI team mascot icons";
+      }
     }
     const namesBtn = $("btn-fun-names");
     if (namesBtn) {
@@ -6893,6 +6950,15 @@
       audio.playSfx("button_click");
       closeMascotZoom();
     });
+    $("btn-mascot-zoom-studio")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.playSfx("button_click");
+      const targetIdx = state.mascotZoomSetupTeamIdx;
+      closeMascotZoom();
+      if (Number.isInteger(targetIdx)) {
+        openMascotPickerModal(targetIdx);
+      }
+    });
     const openPickerZoom = () => {
       const idx = state.mascotPickerTeamIdx || 0;
       const teamName = getSetupTeamDisplayName(idx);
@@ -6908,20 +6974,33 @@
       $("btn-mascot-custom-gen").addEventListener("click", async () => {
         const idx = state.mascotPickerTeamIdx || 0;
         const teamName = getSetupTeamDisplayName(idx);
-        const customPrompt = ($("mascot-custom-prompt")?.value || "").trim();
-        state.setup.mascotPrompts[idx] = customPrompt;
+        const zeroToken = isZeroTokenMode();
+        const customPrompt = zeroToken ? "" : ($("mascot-custom-prompt")?.value || "").trim();
+        if (!zeroToken) {
+          state.setup.mascotPrompts[idx] = customPrompt;
+          const rowInp = document.querySelector(`.team-mascot-prompt-input[data-team-idx="${idx}"]`);
+          if (rowInp) rowInp.value = customPrompt;
+        }
         if (state.setup.pendingMascotPrompts) {
           state.setup.pendingMascotPrompts[idx] = false;
         }
-        const rowInp = document.querySelector(`.team-mascot-prompt-input[data-team-idx="${idx}"]`);
-        if (rowInp) rowInp.value = customPrompt;
         const statusEl = $("mascot-picker-status");
-        if (statusEl) statusEl.textContent = "Generating custom mascot...";
+        if (statusEl) {
+          statusEl.dataset.busy = "1";
+          statusEl.textContent = zeroToken
+            ? "Shuffling studio mascot..."
+            : "Generating custom mascot...";
+        }
         $("mascot-picker-preview").classList.add("loading");
         await triggerTeamIconPrefetch([{ teamIdx: idx, name: teamName, prompt: customPrompt }], true);
         $("mascot-picker-preview").classList.remove("loading");
         $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
-        if (statusEl) statusEl.textContent = "✓ Mascot updated & saved to this team!";
+        if (statusEl) {
+          delete statusEl.dataset.busy;
+          statusEl.textContent = zeroToken
+            ? "✓ Shuffled to a new Studio Mascot!"
+            : "✓ Mascot updated & saved to this team!";
+        }
       });
     }
     if ($("mascot-custom-prompt")) {
