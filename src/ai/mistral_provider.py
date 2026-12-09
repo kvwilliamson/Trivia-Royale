@@ -44,9 +44,22 @@ def parse_llm_json_batch(raw_text: str) -> list[LLMQuestionItem]:
 
     data: Any = json.loads(extract_json_text(raw_text))
 
+    def _salvage_items(raw_list: list[Any]) -> list[LLMQuestionItem]:
+        valid: list[LLMQuestionItem] = []
+        for entry in raw_list:
+            if not isinstance(entry, dict):
+                continue
+            try:
+                valid.append(LLMQuestionItem.model_validate(entry))
+            except ValidationError:
+                continue
+        return valid
+
     if isinstance(data, list):
-        batch = LLMQuestionBatch(questions=[LLMQuestionItem(**item) for item in data])
-        return batch.questions
+        salvaged = _salvage_items(data)
+        if salvaged:
+            return salvaged
+        raise ValueError("LLM list contained no valid trivia items.")
 
     if isinstance(data, dict):
         if "questions" in data and isinstance(data["questions"], list):
@@ -54,10 +67,14 @@ def parse_llm_json_batch(raw_text: str) -> list[LLMQuestionItem]:
                 batch = LLMQuestionBatch.model_validate(data)
                 return batch.questions
             except ValidationError:
-                pass
+                salvaged = _salvage_items(data["questions"])
+                if salvaged:
+                    return salvaged
         for key in ("trivia", "data", "results", "items"):
             if key in data and isinstance(data[key], list):
-                return [LLMQuestionItem(**item) for item in data[key]]
+                salvaged = _salvage_items(data[key])
+                if salvaged:
+                    return salvaged
         # Single question object fallback
         if "question" in data and "answer" in data:
             return [LLMQuestionItem(**data)]

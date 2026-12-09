@@ -11,6 +11,7 @@ import io
 import json
 import logging
 import re
+import tempfile
 from pathlib import Path
 from threading import Lock
 from typing import Any, Optional
@@ -19,7 +20,7 @@ from google import genai
 from google.genai import types
 from PIL import Image
 
-from src.ai.gemini_provider import _is_auth_error, _is_model_not_found_error
+from src.ai.gemini_provider import _is_auth_error, _is_billing_error, _is_model_not_found_error
 from src.config import ASSETS_DIR, DEFAULT_MASCOT_THEME, TEAM_ICONS_DIR, ConfigManager
 
 logger = logging.getLogger("trivia_royale.team_icons")
@@ -249,6 +250,7 @@ class TeamIconService:
         self._lock = Lock()
         self._key_locks: dict[str, Lock] = {}
         self._mem_cache: dict[str, tuple[bytes, str, str]] = {}
+        self._mem_cache_keys: dict[str, str] = {}
         self._variants: dict[str, int] = {}
         self._last_icon_ref: dict[tuple[str, str, str], tuple[str, str]] = {}
 
@@ -295,12 +297,32 @@ class TeamIconService:
             logger.debug("Could not read mascot assignments: %s", exc)
         return {}
 
+    def _atomic_write_text(self, target: Path, text: str) -> None:
+        self.icons_dir.mkdir(parents=True, exist_ok=True)
+        tmp_name: Optional[str] = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=str(self.icons_dir),
+                prefix=f".{target.stem}_",
+                suffix=".tmp",
+                delete=False,
+            ) as f:
+                tmp_name = f.name
+                f.write(text)
+            Path(tmp_name).replace(target)
+        except Exception:
+            if tmp_name:
+                try:
+                    Path(tmp_name).unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
+
     def _write_assignments(self, data: dict[str, dict[str, str]]) -> None:
         try:
-            self.icons_dir.mkdir(parents=True, exist_ok=True)
-            tmp = self._assignments_path().with_suffix(".tmp")
-            tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-            tmp.replace(self._assignments_path())
+            self._atomic_write_text(self._assignments_path(), json.dumps(data, indent=2))
         except Exception as exc:
             logger.debug("Could not update mascot assignments: %s", exc)
 
@@ -314,6 +336,7 @@ class TeamIconService:
             ]
             for k in keys_to_drop:
                 self._mem_cache.pop(k, None)
+                self._mem_cache_keys.pop(k, None)
 
     def assign_team_mascot(
         self,
@@ -326,11 +349,12 @@ class TeamIconService:
     ) -> Optional[dict[str, str]]:
         clean_name = (team_name or "Team").strip() or "Team"
         a_key = _assignment_key(clean_name)
-        assignments = self._read_assignments()
 
         if clear:
-            removed = assignments.pop(a_key, None)
-            self._write_assignments(assignments)
+            with self._lock:
+                assignments = self._read_assignments()
+                removed = assignments.pop(a_key, None)
+                self._write_assignments(assignments)
             self._invalidate_mem_for_team(clean_name)
             return removed
 
@@ -353,8 +377,10 @@ class TeamIconService:
         if record is None:
             return None
 
-        assignments[a_key] = record
-        self._write_assignments(assignments)
+        with self._lock:
+            assignments = self._read_assignments()
+            assignments[a_key] = record
+            self._write_assignments(assignments)
         self._invalidate_mem_for_team(clean_name)
         return record
 
@@ -375,22 +401,20 @@ class TeamIconService:
         team_name: str = "",
     ) -> None:
         try:
-            self.icons_dir.mkdir(parents=True, exist_ok=True)
-            entries = self._read_index()
-            norm = _normalize_fuzzy_name(subject_name)
-            entries = [e for e in entries if e.get("cache_key") != cache_key]
-            entries.append(
-                {
-                    "name": team_name or subject_name,
-                    "prompt": prompt or subject_name,
-                    "norm": norm,
-                    "theme": theme,
-                    "cache_key": cache_key,
-                }
-            )
-            tmp = self._index_path().with_suffix(".tmp")
-            tmp.write_text(json.dumps(entries, indent=2), encoding="utf-8")
-            tmp.replace(self._index_path())
+            with self._lock:
+                entries = self._read_index()
+                norm = _normalize_fuzzy_name(subject_name)
+                entries = [e for e in entries if e.get("cache_key") != cache_key]
+                entries.append(
+                    {
+                        "name": team_name or subject_name,
+                        "prompt": prompt or subject_name,
+                        "norm": norm,
+                        "theme": theme,
+                        "cache_key": cache_key,
+                    }
+                )
+                self._atomic_write_text(self._index_path(), json.dumps(entries, indent=2))
         except Exception as exc:
             logger.debug("Could not update mascot index: %s", exc)
 
@@ -444,13 +468,26 @@ class TeamIconService:
         return None
 
     def _write_disk_cache(self, slug: str, png_bytes: bytes) -> None:
+        tmp_name: Optional[str] = None
         try:
             self.icons_dir.mkdir(parents=True, exist_ok=True)
             path = self._disk_path(slug)
-            tmp = path.with_suffix(".tmp")
-            tmp.write_bytes(png_bytes)
-            tmp.replace(path)
+            with tempfile.NamedTemporaryFile(
+                mode="wb",
+                dir=str(self.icons_dir),
+                prefix=f".{slug}_",
+                suffix=".tmp",
+                delete=False,
+            ) as f:
+                tmp_name = f.name
+                f.write(png_bytes)
+            Path(tmp_name).replace(path)
         except OSError as exc:
+            if tmp_name:
+                try:
+                    Path(tmp_name).unlink(missing_ok=True)
+                except OSError:
+                    pass
             logger.debug("Could not persist icon cache for %s: %s", slug, exc)
 
     def get_builtin_icon(self, mascot_id: str) -> Optional[tuple[bytes, str]]:
@@ -570,7 +607,7 @@ class TeamIconService:
                         if raw:
                             return _normalize_png(raw)
             except Exception as exc:
-                if _is_auth_error(exc) or _is_model_not_found_error(exc):
+                if _is_auth_error(exc) or _is_billing_error(exc) or _is_model_not_found_error(exc):
                     raise
                 if not hasattr(getattr(client, "interactions", None), "create"):
                     raise
@@ -618,7 +655,7 @@ class TeamIconService:
                 try:
                     return self._call_single_image_model(client, fallback_model, prompt)
                 except Exception as fb_exc:
-                    if _is_auth_error(fb_exc):
+                    if _is_auth_error(fb_exc) or _is_billing_error(fb_exc):
                         raise
                     continue
             raise
@@ -680,11 +717,16 @@ class TeamIconService:
                 if force_regenerate:
                     self._variants[cache_key] = self._variants.get(cache_key, 0) + 1
                     self._mem_cache.pop(cache_key, None)
+                    self._mem_cache_keys.pop(cache_key, None)
                 elif cache_key in self._mem_cache:
                     entry = self._mem_cache[cache_key]
                     if not (self.config_manager.settings.zero_token_mode and entry[2] == "fallback"):
                         ref_kind = "fallback" if entry[2] == "fallback" else "cache"
-                        self._last_icon_ref[(clean_name.lower(), clean_theme, custom_prompt)] = (ref_kind, cache_key if ref_kind == "cache" else "")
+                        resolved_mem_key = self._mem_cache_keys.get(cache_key, cache_key)
+                        self._last_icon_ref[(clean_name.lower(), clean_theme, custom_prompt)] = (
+                            ref_kind,
+                            resolved_mem_key if ref_kind == "cache" else "",
+                        )
                         return entry
                 variant = self._variants.get(cache_key, 0)
 
@@ -703,6 +745,7 @@ class TeamIconService:
                     entry = (cached_disk, "image/png", "ai")
                     with self._lock:
                         self._mem_cache[cache_key] = entry
+                        self._mem_cache_keys[cache_key] = resolved_key
                     self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "cache", resolved_key)
                     return entry
 
@@ -738,6 +781,7 @@ class TeamIconService:
                     entry = (png_bytes, "image/png", "ai")
                     with self._lock:
                         self._mem_cache[cache_key] = entry
+                        self._mem_cache_keys[cache_key] = cache_key
                     self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "cache", cache_key)
                     return entry
                 except Exception as exc:
@@ -749,8 +793,11 @@ class TeamIconService:
 
             svg_bytes = build_fallback_svg(subject, variant=variant)
             entry = (svg_bytes, "image/svg+xml", "fallback")
-            with self._lock:
-                self._mem_cache[cache_key] = entry
+            # Avoid caching transient SVG fallbacks when live AI icon generation is enabled
+            if not (settings.enable_team_icons and self.config_manager.gemini_api_key and not settings.zero_token_mode):
+                with self._lock:
+                    self._mem_cache[cache_key] = entry
+                    self._mem_cache_keys.pop(cache_key, None)
             self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "fallback", "")
             return entry
 

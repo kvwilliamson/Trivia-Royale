@@ -163,6 +163,7 @@ class TTSService:
         self._cache: OrderedDict[tuple[Any, ...], tuple[bytes, str, str]] = OrderedDict()
         self._inflight: dict[tuple[Any, ...], asyncio.Task[tuple[bytes, str, str]]] = {}
         self._unsupported_speech_meta_models: set[str] = set()
+        self._gemini_cooldown_until: float = 0.0
 
     def clear_cache(self) -> None:
         """Clear cached synthesized audio (e.g., after updating pronunciation rules)."""
@@ -215,6 +216,26 @@ class TTSService:
             )
         )
 
+    @staticmethod
+    def _is_rate_limit_or_timeout_error(exc: Exception) -> bool:
+        if isinstance(exc, TimeoutError):
+            return True
+        upper = str(exc).upper()
+        return bool(
+            re.search(r"\b429\b", upper)
+            or any(
+                tok in upper
+                for tok in (
+                    "RESOURCE_EXHAUSTED",
+                    "TOO MANY REQUESTS",
+                    "RATE LIMIT",
+                    "RATE_LIMIT",
+                    "TIMED OUT",
+                    "TIMEOUT",
+                )
+            )
+        )
+
     def _call_single_gemini_tts_model(
         self,
         *,
@@ -236,6 +257,7 @@ class TTSService:
         )
 
         # Attempt 1: Native Gemini 3.8 SpeechMetadata delivery style + verbatim text
+        speech_meta_rejected = False
         if model_id not in self._unsupported_speech_meta_models:
             try:
                 styled_part = types.Part(
@@ -252,13 +274,18 @@ class TTSService:
                     return _ensure_playable_audio(extracted[0], extracted[1])
                 raise RuntimeError(f"Gemini TTS model '{model_id}' returned no audio data.")
             except Exception as exc:
-                if _is_auth_error(exc) or _is_billing_error(exc) or _is_model_not_found_error(exc):
+                if (
+                    _is_auth_error(exc)
+                    or _is_billing_error(exc)
+                    or _is_model_not_found_error(exc)
+                    or self._is_rate_limit_or_timeout_error(exc)
+                ):
                     raise
                 if not self._is_speech_metadata_unsupported(exc):
                     raise
-                self._unsupported_speech_meta_models.add(model_id)
+                speech_meta_rejected = True
                 logger.info(
-                    "Model %s does not support speech_metadata (%s); using clean verbatim text.",
+                    "Model %s rejected speech_metadata (%s); trying clean verbatim text.",
                     model_id,
                     exc,
                 )
@@ -273,6 +300,8 @@ class TTSService:
         extracted = _extract_gemini_audio(response)
         if not extracted:
             raise RuntimeError(f"Gemini TTS model '{model_id}' returned no audio data.")
+        if speech_meta_rejected:
+            self._unsupported_speech_meta_models.add(model_id)
         return _ensure_playable_audio(extracted[0], extracted[1])
 
     def _synthesize_gemini_with_retries(
@@ -298,7 +327,12 @@ class TTSService:
                 )
             except Exception as exc:
                 last_exc = exc
-                if _is_auth_error(exc) or _is_billing_error(exc) or _is_model_not_found_error(exc):
+                if (
+                    _is_auth_error(exc)
+                    or _is_billing_error(exc)
+                    or _is_model_not_found_error(exc)
+                    or self._is_rate_limit_or_timeout_error(exc)
+                ):
                     raise
                 if attempt + 1 >= max_attempts:
                     raise
@@ -318,6 +352,8 @@ class TTSService:
         api_key = self.config_manager.gemini_api_key if self.config_manager else None
         if not api_key:
             raise ValueError("Gemini API key is not configured for Gemini TTS.")
+        if time.monotonic() < self._gemini_cooldown_until:
+            raise RuntimeError("Gemini TTS temporarily cooling down after rate limit/timeout.")
 
         tts_model = (
             self.config_manager.settings.tts_model
@@ -334,7 +370,7 @@ class TTSService:
 
         client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(api_version="v1beta"),
+            http_options=types.HttpOptions(api_version="v1beta", timeout=8000),
         )
         models_to_try = [tts_model] + [m for m in FALLBACK_TTS_MODELS if m != tts_model]
         last_exc: Optional[Exception] = None
@@ -342,7 +378,7 @@ class TTSService:
         for idx, candidate_model in enumerate(models_to_try):
             attempts = 3 if idx == 0 else 2
             try:
-                return self._synthesize_gemini_with_retries(
+                result = self._synthesize_gemini_with_retries(
                     client=client,
                     model_id=candidate_model,
                     text=text,
@@ -350,9 +386,18 @@ class TTSService:
                     style=style,
                     max_attempts=attempts,
                 )
+                self._gemini_cooldown_until = 0.0
+                return result
             except Exception as exc:
                 last_exc = exc
                 if _is_auth_error(exc) or _is_billing_error(exc):
+                    raise
+                if self._is_rate_limit_or_timeout_error(exc):
+                    self._gemini_cooldown_until = time.monotonic() + 20.0
+                    logger.warning(
+                        "Gemini TTS rate-limited/timed out (%s); cooling down 20s to Kokoro.",
+                        exc,
+                    )
                     raise
                 logger.warning(
                     "Gemini TTS model '%s' exhausted retries (%s).",
@@ -464,6 +509,8 @@ class TTSService:
         cleaned = (text or "").strip()
         if not cleaned:
             raise ValueError("Text to synthesize cannot be empty.")
+        if engine == "off":
+            raise ValueError("TTS engine is muted ('off').")
         spoken_text = self.pronunciations.apply_universal(cleaned)
 
         valid_engines = {
@@ -536,8 +583,11 @@ class TTSService:
                     self._synthesize_kokoro_sync, spoken_text, fallback_voice
                 )
                 entry = (data, mime, "fallback")
-                # Avoid caching fallback under an active Gemini key so transient network hiccups recover cleanly
-                if not (normalized_engine in GEMINI_VOICE_PROFILES and has_gemini_key):
+                # Avoid caching fallback under an active cloud engine so transient network hiccups recover cleanly
+                if not (
+                    normalized_engine == "edge-tts"
+                    or (normalized_engine in GEMINI_VOICE_PROFILES and has_gemini_key)
+                ):
                     self._set_cached(cache_key, entry)
                 return entry
             except Exception as kokoro_exc:
@@ -551,11 +601,12 @@ class TTSService:
 
         task = asyncio.create_task(_produce())
         self._inflight[cache_key] = task
-        try:
-            return await asyncio.shield(task)
-        finally:
-            if self._inflight.get(cache_key) is task:
-                self._inflight.pop(cache_key, None)
+        task.add_done_callback(
+            lambda t, key=cache_key: self._inflight.pop(key, None)
+            if self._inflight.get(key) is t
+            else None
+        )
+        return await asyncio.shield(task)
 
     async def synthesize_offline_preview(
         self,

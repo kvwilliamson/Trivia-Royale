@@ -310,36 +310,48 @@ def load_fallback_questions(
     def _pull_from(tier: list[TriviaQuestion], *, allow_session_repeat: bool = False) -> None:
         if len(selected) >= count or not tier:
             return
-        eligible: list[TriviaQuestion] = []
-        for q in tier:
-            if q.id in selected_ids:
-                continue
-            if not allow_session_repeat:
-                fp = signature_from_question(q).q_fp
-                in_session = (
-                    session_guard.check(q)[0] if session_guard is not None else (fp in seen_fps)
-                )
-                if in_session or selected_guard.check(q)[0]:
+        rejected_ids: set[str] = set()
+        while len(selected) < count:
+            eligible: list[TriviaQuestion] = []
+            for q in tier:
+                if q.id in selected_ids or q.id in rejected_ids:
                     continue
-            eligible.append(q)
-        picks = _select_balanced(
-            eligible,
-            count - len(selected),
-            format_mode=format_mode,
-            allowed_formats=enabled_formats,
-            is_final=is_final,
-            preferred_cats=requested_cats,
-        )
-        for q in picks:
-            if len(selected) >= count:
+                if not allow_session_repeat:
+                    fp = signature_from_question(q).q_fp
+                    in_session = (
+                        session_guard.check(q)[0] if session_guard is not None else (fp in seen_fps)
+                    )
+                    if in_session or selected_guard.check(q)[0]:
+                        rejected_ids.add(q.id)
+                        continue
+                eligible.append(q)
+            if not eligible:
                 break
-            if q.id in selected_ids:
-                continue
-            if not allow_session_repeat and selected_guard.check(q)[0]:
-                continue
-            selected.append(q)
-            selected_ids.add(q.id)
-            selected_guard.register(q)
+            picks = _select_balanced(
+                eligible,
+                count - len(selected),
+                format_mode=format_mode,
+                allowed_formats=enabled_formats,
+                is_final=is_final,
+                preferred_cats=requested_cats,
+            )
+            if not picks:
+                break
+            added_any = False
+            for q in picks:
+                if len(selected) >= count:
+                    break
+                if q.id in selected_ids or q.id in rejected_ids:
+                    continue
+                if not allow_session_repeat and selected_guard.check(q)[0]:
+                    rejected_ids.add(q.id)
+                    continue
+                selected.append(q)
+                selected_ids.add(q.id)
+                selected_guard.register(q)
+                added_any = True
+            if not added_any:
+                break
 
     # Priority: 1) Unseen in drafted categories, 2) Seen-in-history (not this session) in drafted categories,
     # 3) Unseen in remaining categories (partitioned lazily), 4) Remaining fallbacks

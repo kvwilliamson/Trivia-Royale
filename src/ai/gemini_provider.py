@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any, Optional
 
 from google import genai
@@ -11,13 +12,13 @@ from google.genai import types
 
 from src.ai.mistral_provider import extract_json_text, parse_llm_json_batch
 from src.ai.schemas import LLMQuestionBatch, LLMQuestionItem, TriviaQuestion, normalize_question
+from src.config import DEPRECATED_GEMINI_MODELS
 
 logger = logging.getLogger("trivia_royale.gemini")
 
 KNOWN_FALLBACK_MODELS: tuple[str, ...] = (
     "gemini-3.6-flash",
-    "gemini-3.5-flash",
-    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
 )
 
 # Remember models whose API rejects combining Search tools + response_schema so we don't waste Attempt 1 tokens
@@ -27,6 +28,8 @@ _COMBINED_GROUNDING_SCHEMA_UNSUPPORTED: set[str] = set()
 def _is_auth_error(exc: Exception) -> bool:
     msg = str(exc)
     upper = msg.upper()
+    if re.search(r"\b(401|403)\b", upper):
+        return True
     return any(
         tok in upper
         for tok in (
@@ -34,8 +37,6 @@ def _is_auth_error(exc: Exception) -> bool:
             "API KEY NOT VALID",
             "UNAUTHENTICATED",
             "PERMISSION_DENIED",
-            " 401 ",
-            " 403 ",
         )
     )
 
@@ -309,16 +310,25 @@ def generate_gemini_batch(
         if not candidates:
             raise
 
-        fallback_model = candidates[0]
-        logger.info("Retrying Gemini generation with fallback model '%s'.", fallback_model)
-        return _generate_with_single_model(
-            client=client,
-            model_name=fallback_model,
-            system_instruction=system_instruction,
-            user_prompt=user_prompt,
-            use_search_grounding=use_search_grounding,
-            is_final=is_final,
-        )
+        last_exc: Exception = exc
+        for fallback_model in candidates[:3]:
+            logger.info("Retrying Gemini generation with fallback model '%s'.", fallback_model)
+            try:
+                return _generate_with_single_model(
+                    client=client,
+                    model_name=fallback_model,
+                    system_instruction=system_instruction,
+                    user_prompt=user_prompt,
+                    use_search_grounding=use_search_grounding,
+                    is_final=is_final,
+                )
+            except Exception as fb_exc:
+                last_exc = fb_exc
+                if _is_auth_error(fb_exc) or _is_billing_error(fb_exc):
+                    raise
+                if not _is_model_not_found_error(fb_exc):
+                    raise
+        raise last_exc
 
 
 def generate_gemini_warmup_tidbit(
@@ -415,6 +425,8 @@ def list_available_models(api_key: Optional[str]) -> list[dict[str, str]]:
         low = model_id.lower()
         if "gemini" not in low:
             continue
+        if model_id in DEPRECATED_GEMINI_MODELS or low in DEPRECATED_GEMINI_MODELS:
+            continue
         if any(bad in low for bad in excluded_substrings):
             continue
 
@@ -426,6 +438,13 @@ def list_available_models(api_key: Optional[str]) -> list[dict[str, str]]:
         display_name = (getattr(m, "display_name", None) or model_id).strip()
         models.append({"id": model_id, "label": f"{display_name} ({model_id})"})
 
-    # Sort newest generation first (gemini-4, gemini-3.x, etc.)
-    models.sort(key=lambda item: item["id"], reverse=True)
+    def _model_sort_key(item: dict[str, str]) -> tuple[int, int, str]:
+        mid = item["id"].lower()
+        ver = re.search(r"gemini-(\d+)(?:\.(\d+))?", mid)
+        major = int(ver.group(1)) if ver else 0
+        minor = int(ver.group(2)) if (ver and ver.group(2)) else 0
+        return (major, minor, mid)
+
+    # Sort newest numeric generation first (gemini-4, gemini-3.x, etc.)
+    models.sort(key=_model_sort_key, reverse=True)
     return models
