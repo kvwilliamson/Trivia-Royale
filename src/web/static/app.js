@@ -4696,11 +4696,11 @@
     "Food & Drink",
   ];
   const SLOT_DIFFICULTY_LEVELS = ["Easy", "Medium", "Hard"];
-  const SLOT_CAT_OFFSETS_MS = [0, 115, 245, 395];
-  const SLOT_CAT_LOCK_OFFSET_MS = 575;
+  const SLOT_CAT_OFFSETS_MS = [0, 95, 200, 315, 445, 590, 755, 940];
+  const SLOT_CAT_LOCK_OFFSET_MS = 1150;
   const SLOT_GAP_AFTER_CAT_MS = 380;
-  const SLOT_DIFF_OFFSETS_MS = [0, 110, 235, 380];
-  const SLOT_DIFF_LOCK_OFFSET_MS = 555;
+  const SLOT_DIFF_OFFSETS_MS = [0, 90, 190, 300, 425, 565, 725, 905];
+  const SLOT_DIFF_LOCK_OFFSET_MS = 1110;
   const SLOT_DONE_SETTLE_MS = 280;
 
   let badgeStaggerTimers = [];
