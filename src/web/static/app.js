@@ -4972,16 +4972,17 @@
         nextClueBtn.innerHTML = `💡 Next Clue (${nextPts} pts) <span class="kbd">C</span>`;
       }
       const isTtlTurn = q.question_type === "two_truths_lie";
+      const isMcTurn = q.question_type === "multiple_choice";
       const isThreeClueTurn = q.question_type === "three_clue";
       const isStandardTurn = q.question_type === "standard";
       $("btn-replay-tts")?.classList.toggle("hidden", isTtlTurn);
       $("btn-skip-question")?.classList.toggle(
         "hidden",
-        isTtlTurn || isThreeClueTurn || isStandardTurn
+        isTtlTurn || isMcTurn || isThreeClueTurn || isStandardTurn
       );
       const revealBtn = $("btn-reveal-answer");
       if (revealBtn) {
-        if (isTtlTurn) {
+        if (isTtlTurn || isMcTurn) {
           revealBtn.innerHTML = `🤷 No Idea <span class="kbd">Enter</span>`;
           revealBtn.classList.remove("btn-primary", "btn-xl");
           revealBtn.classList.add("btn-ghost");
@@ -5579,7 +5580,12 @@
         const pickedChoice = q.choices?.[autoMcIdx] || "";
         const isRight = pickedChoice.trim().toLowerCase() === (q.answer || "").trim().toLowerCase();
         autoScorePayload = { correct: isRight, winner_indices: null };
-      } else if (q && q.question_type === "two_truths_lie" && autoMcIdx === null && !timedOut) {
+      } else if (
+        q &&
+        (q.question_type === "two_truths_lie" || q.question_type === "multiple_choice") &&
+        autoMcIdx === null &&
+        !timedOut
+      ) {
         autoScorePayload = { correct: false, winner_indices: null };
       } else if (q && q.question_type === "closest_guess" && updated.closest_evaluation?.entries?.length) {
         const winners = updated.closest_evaluation.winner_indices || [];
