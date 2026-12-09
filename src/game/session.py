@@ -738,6 +738,8 @@ class GameSession:
         correct: bool,
         winner_indices: Optional[list[int]] = None,
         blitz_hits: Optional[int] = None,
+        challenge_won: bool = False,
+        blitz_challenge_hits: int = 0,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Apply scoring for the revealed question and advance to the next turn."""
         if self.phase != "playing":
@@ -783,7 +785,8 @@ class GameSession:
             is_correct_feedback = len(resolved_winners) > 0
             all_team_indices = range(len(self.teams))
             if resolved_winners:
-                points_awarded = self.current_question_points()
+                base_points = self.current_question_points()
+                points_awarded = int(base_points * 1.5 + 0.5) if challenge_won else base_points
                 for idx in all_team_indices:
                     team = self.teams[idx]
                     team.attempted_count += 1
@@ -810,7 +813,9 @@ class GameSession:
             else:
                 hits = self._blitz_hits()
             per_hit = self._blitz_points_per_hit(q.difficulty)
-            points_awarded = hits * per_hit
+            clamped_challenges = max(0, min(hits, int(blitz_challenge_hits or 0)))
+            bonus_per_challenge = int(per_hit * 0.5 + 0.5)
+            points_awarded = (hits * per_hit) + (clamped_challenges * bonus_per_challenge)
             is_correct_feedback = hits > 0
             if hits > 0:
                 team.score += points_awarded
@@ -824,7 +829,8 @@ class GameSession:
             team = self.teams[self.current_team_idx]
             team.attempted_count += 1
             if correct:
-                points_awarded = self.current_question_points()
+                base_points = self.current_question_points()
+                points_awarded = int(base_points * 1.5 + 0.5) if challenge_won else base_points
                 team.score += points_awarded
                 team.correct_count += 1
                 team.streak += 1
@@ -864,6 +870,10 @@ class GameSession:
         feedback = {
             "is_correct": is_correct_feedback,
             "points_delta": points_awarded,
+            "challenge_won": bool(
+                challenge_won
+                or (q.question_type == "rapid_fire_blitz" and int(blitz_challenge_hits or 0) > 0)
+            ),
             "streak_milestone": streak_milestone,
             "winner_indices": resolved_winners_out,
             "round_changed": round_changed,

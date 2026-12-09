@@ -469,6 +469,8 @@
               </div>
             </div>
 
+            <div id="google-item-picker" class="google-item-picker hidden"></div>
+
             <!-- Scoring Controls -->
             <div id="standard-scoring-actions" class="scoring-actions">
               <button id="btn-mark-correct" class="btn btn-success btn-xl">✓ Correct <span id="correct-pts-hint">(+10)</span> <span class="kbd">Y</span></button>
@@ -498,7 +500,11 @@
 
             <div id="blitz-scoring-actions" class="scoring-actions hidden">
               <button id="btn-blitz-confirm" class="btn btn-success btn-xl">⚡ Award Blitz Score (+0 pts) <span class="kbd">Enter</span></button>
-              <button id="btn-google-check-blitz" class="btn btn-ghost btn-lg" title="Copy theme &amp; open Google Search (G)">🔍 Google It <span class="kbd">G</span></button>
+              <button id="btn-google-check-blitz" class="btn btn-ghost btn-lg" title="Pick a Blitz question to Google (G)">🔍 Google It <span class="kbd">G</span></button>
+            </div>
+
+            <div id="google-recheck-bar" class="google-recheck-bar hidden">
+              <button type="button" id="btn-google-again" class="btn btn-sm btn-ghost">🔍 Search Google Again</button>
             </div>
           </div>
         </div>

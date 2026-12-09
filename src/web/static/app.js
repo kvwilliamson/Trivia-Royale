@@ -701,6 +701,14 @@
     closestWinnerPicks: new Set(),
     blitzRecapQid: null,
     blitzRecapFlags: [],
+    blitzChallengeIndices: new Set(),
+    autoAdvancePaused: false,
+    challengeOverturnClosest: false,
+    googleChallenge: {
+      questionId: null,
+      armed: false,
+      itemIdx: null,
+    },
     finalResults: {},
     wagersMasked: false,
     timer: {
@@ -4959,6 +4967,11 @@
     if (!gs.revealed) {
       state.scoringInProgress = false;
       setScoringActionsLocked(false);
+      state.autoAdvancePaused = false;
+      state.challengeOverturnClosest = false;
+      state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
+      $("google-item-picker")?.classList.add("hidden");
+      $("google-recheck-bar")?.classList.add("hidden");
       const isBlitzTurn = q.question_type === "rapid_fire_blitz";
       preActions.classList.toggle("hidden", isBlitzTurn);
       revealPanel.classList.add("hidden");
@@ -4995,6 +5008,7 @@
         state.closestWinnerPicks = new Set();
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
+        state.blitzChallengeIndices = new Set();
         startStaggeredBadgeReveal(q.id);
         audio.stopMusic();
         const isBlitz = q.question_type === "rapid_fire_blitz";
@@ -5213,24 +5227,31 @@
             { length: b.total_prompts },
             (_, i) => b.results?.[i] === "hit"
           );
+          state.blitzChallengeIndices = new Set();
         }
 
         const renderBlitzRecap = () => {
+          const perHit = b.points_per_hit || 4;
+          const challengeBonus = Math.round(perHit * 0.5);
           const hits = state.blitzRecapFlags.filter(Boolean).length;
-          const totalPts = hits * (b.points_per_hit || 4);
+          const challengeCount = Array.from(state.blitzChallengeIndices).filter((idx) =>
+            Boolean(state.blitzRecapFlags[idx])
+          ).length;
+          const totalPts = hits * perHit + challengeCount * challengeBonus;
           $("answer-text").textContent = `${hits} of ${b.total_prompts} Correct • +${totalPts} pts`;
           if ($("badge-points")) $("badge-points").textContent = `+${totalPts} pts`;
           if ($("btn-blitz-confirm")) {
             $("btn-blitz-confirm").innerHTML = `⚡ Award Blitz Score (+${totalPts} pts) <span class="kbd">Enter</span>`;
           }
-          blitzRecapEl.innerHTML = "";
+          blitzRecapEl.innerHTML = `<div class="blitz-recap-hint">Click any row to toggle Hit / Miss before awarding points.</div>`;
           (b.prompts || []).forEach((promptTxt, i) => {
             const ansTxt = b.answers?.[i] || "";
             const isHit = Boolean(state.blitzRecapFlags[i]);
+            const isChallenged = isHit && state.blitzChallengeIndices.has(i);
             const rawOutcome = b.results?.[i] || "timeout";
             const row = document.createElement("button");
             row.type = "button";
-            row.className = `blitz-recap-row ${isHit ? "is-hit" : "is-miss"}`;
+            row.className = `blitz-recap-row ${isChallenged ? "is-challenge" : isHit ? "is-hit" : "is-miss"}`;
             row.title = "Click to toggle Hit / Miss before locking in score";
             row.innerHTML = `
               <span class="blitz-recap-idx">${i + 1}</span>
@@ -5238,9 +5259,11 @@
                 <span class="blitz-recap-q">${escapeHtml(promptTxt)}</span>
                 <span class="blitz-recap-a">${escapeHtml(ansTxt)}</span>
               </span>
-              <span class="blitz-recap-pill ${isHit ? "is-hit" : "is-miss"}">${
-                isHit
-                  ? `✓ +${b.points_per_hit}`
+              <span class="blitz-recap-pill ${isChallenged ? "is-challenge" : isHit ? "is-hit" : "is-miss"}">${
+                isChallenged
+                  ? `⚖️ +${perHit + challengeBonus}`
+                  : isHit
+                  ? `✓ +${perHit}`
                   : rawOutcome === "timeout"
                   ? "⏱️ 0"
                   : "✗ 0"
@@ -5249,6 +5272,9 @@
             row.addEventListener("click", () => {
               audio.playSfx("button_click");
               state.blitzRecapFlags[i] = !state.blitzRecapFlags[i];
+              if (!state.blitzRecapFlags[i]) {
+                state.blitzChallengeIndices.delete(i);
+              }
               renderBlitzRecap();
             });
             blitzRecapEl.appendChild(row);
@@ -5313,7 +5339,14 @@
         }
 
         if ($("btn-closest-confirm")) {
-          $("btn-closest-confirm").textContent = `✓ Award Selected (+${q.current_points})`;
+          const cgPts = state.challengeOverturnClosest
+            ? Math.round((q.current_points || 10) * 1.5)
+            : q.current_points;
+          $("btn-closest-confirm").textContent = state.challengeOverturnClosest
+            ? `⚖️ Award Challenge (+${cgPts})`
+            : `✓ Award Selected (+${cgPts})`;
+          $("btn-closest-confirm").classList.toggle("btn-gold", Boolean(state.challengeOverturnClosest));
+          $("btn-closest-confirm").classList.toggle("btn-success", !state.challengeOverturnClosest);
         }
         const picksContainer = $("closest-winner-buttons");
         picksContainer.innerHTML = "";
@@ -5349,6 +5382,11 @@
           $("correct-pts-hint").textContent = `(+${q.current_points})`;
         }
       }
+      if (state.googleChallenge.questionId !== q.id) {
+        state.googleChallenge = { questionId: q.id, armed: false, itemIdx: null };
+        $("google-item-picker")?.classList.add("hidden");
+      }
+      syncGoogleChallengeUi(q);
     }
   }
 
@@ -5706,10 +5744,12 @@
           if (!state.autoScored) return;
           audio.speak(speech, {
             onDone: () => {
-              if (!state.autoScored) return;
+              if (!state.autoScored || state.autoAdvancePaused) return;
               audio.speak(reaction, {
                 onDone: () => {
-                  setTimeout(() => advanceAfterAutoScore(), 200);
+                  setTimeout(() => {
+                    if (!state.autoAdvancePaused) advanceAfterAutoScore();
+                  }, 200);
                 },
               });
             },
@@ -5726,7 +5766,13 @@
     }
   }
 
-  async function handleScore(correct, winnerIndices = null, originEl = null, blitzHits = null) {
+  async function handleScore(
+    correct,
+    winnerIndices = null,
+    originEl = null,
+    blitzHits = null,
+    opts = {}
+  ) {
     if (
       !state.game ||
       state.game.phase !== "playing" ||
@@ -5735,9 +5781,16 @@
     ) {
       return;
     }
+    const challengeWon = Boolean(opts?.challengeWon);
+    const blitzChallengeHits =
+      typeof opts?.blitzChallengeHits === "number" ? opts.blitzChallengeHits : 0;
     state.scoringInProgress = true;
     setScoringActionsLocked(true);
     state.timedOutReveal = false;
+    state.challengeOverturnClosest = false;
+    state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
+    $("google-item-picker")?.classList.add("hidden");
+    $("google-recheck-bar")?.classList.add("hidden");
     state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
     const myEpoch = state.scoreTransitionEpoch;
     audio.stopTts();
@@ -5762,13 +5815,18 @@
     // and strictly before the host speaks the scoring reaction.
     const immediateStreak =
       correct && ((state.game.teams?.[scoringTeamIdx]?.streak || 0) + 1 >= 3);
-    const sfxName = correct ? (immediateStreak ? "achievement" : "correct") : "wrong";
-    const sfxPromise = isHeadToHead
-      ? Promise.resolve()
-      : audio.playSfxAndWait(sfxName, {
-          gain: sfxName === "achievement" ? 1.85 : 1.05,
-          gapMs: 110,
-        });
+    const sfxName = correct
+      ? challengeWon || immediateStreak
+        ? "achievement"
+        : "correct"
+      : "wrong";
+    const sfxPromise =
+      isHeadToHead && !challengeWon
+        ? Promise.resolve()
+        : audio.playSfxAndWait(sfxName, {
+            gain: sfxName === "achievement" ? 1.85 : 1.05,
+            gapMs: 110,
+          });
 
     const winNames =
       Array.isArray(winnerIndices) && winnerIndices.length
@@ -5785,7 +5843,12 @@
         : state.game.teams?.[scoringTeamIdx]?.name || "";
 
     try {
-      const scoreBody = { correct, winner_indices: winnerIndices };
+      const scoreBody = {
+        correct,
+        winner_indices: winnerIndices,
+        challenge_won: challengeWon,
+        blitz_challenge_hits: blitzChallengeHits,
+      };
       if (typeof blitzHits === "number") {
         scoreBody.blitz_hits = blitzHits;
       }
@@ -5832,6 +5895,10 @@
           ? () => showVisualFeedback(true, fb.points_delta, true, mascotTeamName)
           : null,
       });
+
+      if (challengeWon && fb.is_correct) {
+        showToast(`⚖️ Challenge upheld! +${fb.points_delta} pts (+50% bonus!)`, 3400);
+      }
 
       // Visual X overlay on wrong answers (SFX already triggered immediately on click above)
       if (!fb.is_correct) {
@@ -5915,6 +5982,12 @@
         setScoringActionsLocked(false);
         state.autoScored = null;
         state.timedOutReveal = false;
+        state.autoAdvancePaused = false;
+        state.challengeOverturnClosest = false;
+        state.blitzChallengeIndices = new Set();
+        state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
+        $("google-item-picker")?.classList.add("hidden");
+        $("google-recheck-bar")?.classList.add("hidden");
         stopTimer();
         audio.stopMusic();
         audio.stopTts();
@@ -6018,7 +6091,221 @@
       navigator.clipboard.writeText(questionText).catch(() => {});
     }
     window.open(`https://www.google.com/search?q=${encodeURIComponent(questionText)}`, "_blank", "noopener");
-    showToast("Question copied & opened in Google Search");
+    showToast("Query copied & opened in Google Search");
+  }
+
+  function buildGoogleSearchQuery(q, itemIdx = null) {
+    if (!q) return "";
+    if (q.question_type === "two_truths_lie") {
+      return q.choices?.[itemIdx] || q.answer || q.question || "";
+    }
+    if (q.question_type === "rapid_fire_blitz") {
+      const promptTxt = (q.blitz?.prompts?.[itemIdx] || "").trim();
+      const ansTxt = (q.blitz?.answers?.[itemIdx] || "").trim();
+      if (!promptTxt) return q.question || "";
+      if (/^(true|false)$/i.test(ansTxt)) return promptTxt;
+      return ansTxt ? `${promptTxt} ${ansTxt}` : promptTxt;
+    }
+    if (q.question_type === "three_clue" && Array.isArray(q.clues) && q.clues.length) {
+      const shownCount = Math.max(1, q.clues_revealed || q.clues.length);
+      const clueSummary = q.clues.slice(0, shownCount).join(" ");
+      return [q.answer, clueSummary].filter(Boolean).join(" ");
+    }
+    return q.question || "";
+  }
+
+  function getChallengeAwardPoints(q) {
+    if (!q) return 15;
+    if (q.question_type === "rapid_fire_blitz") {
+      const perHit = q.blitz?.points_per_hit || 4;
+      return perHit + Math.round(perHit * 0.5);
+    }
+    return Math.round((q.current_points || 10) * 1.5);
+  }
+
+  function canArmGoogleChallenge(q, itemIdx = null) {
+    if (!q || !state.game?.revealed) return false;
+    if (q.question_type === "rapid_fire_blitz") {
+      return typeof itemIdx === "number" && !state.blitzChallengeIndices.has(itemIdx);
+    }
+    if (state.autoScored) {
+      if (q.question_type === "closest_guess") return true;
+      return !state.autoScored.isCorrect;
+    }
+    return true;
+  }
+
+  function syncGoogleChallengeUi(q) {
+    const btnIds = [
+      "btn-google-check",
+      "btn-google-check-timeout",
+      "btn-google-check-auto",
+      "btn-google-check-closest",
+      "btn-google-check-blitz",
+    ];
+    const isArmed = Boolean(
+      q &&
+        state.googleChallenge.armed &&
+        state.googleChallenge.questionId === q.id &&
+        canArmGoogleChallenge(q, state.googleChallenge.itemIdx)
+    );
+    const pts = getChallengeAwardPoints(q);
+    let armedHtml = `⚖️ Were They Correct? (+${pts} pts)`;
+    if (q?.question_type === "rapid_fire_blitz" && typeof state.googleChallenge.itemIdx === "number") {
+      armedHtml = `⚖️ #${state.googleChallenge.itemIdx + 1} Correct? (+${pts} pts)`;
+    } else if (q?.question_type === "closest_guess" && state.autoScored) {
+      armedHtml = `⚖️ Overturn Answer? (+${pts} pts)`;
+    }
+    btnIds.forEach((id) => {
+      const btn = $(id);
+      if (!btn) return;
+      if (isArmed) {
+        btn.innerHTML = armedHtml;
+        btn.classList.remove("btn-ghost");
+        btn.classList.add("btn-gold");
+      } else {
+        btn.innerHTML = `🔍 Google It <span class="kbd">G</span>`;
+        btn.classList.remove("btn-gold");
+        btn.classList.add("btn-ghost");
+      }
+    });
+    const recheckBar = $("google-recheck-bar");
+    if (recheckBar) {
+      recheckBar.classList.toggle("hidden", !isArmed);
+    }
+  }
+
+  function openGoogleItemPicker(q) {
+    const picker = $("google-item-picker");
+    if (!picker || !q) return;
+    const isTtl = q.question_type === "two_truths_lie";
+    const items = isTtl ? q.choices || [] : q.blitz?.prompts || [];
+    if (!items.length) {
+      openGoogleFactCheck(q.question);
+      return;
+    }
+    audio.playSfx("button_click");
+    picker.innerHTML = "";
+    const lbl = document.createElement("span");
+    lbl.className = "google-picker-label";
+    lbl.textContent = isTtl ? "🔍 Google which statement?" : "🔍 Google which question?";
+    picker.appendChild(lbl);
+
+    items.forEach((_, idx) => {
+      const numBtn = document.createElement("button");
+      numBtn.type = "button";
+      numBtn.className = "google-picker-num";
+      numBtn.textContent = String(idx + 1);
+      numBtn.addEventListener("click", () => {
+        picker.classList.add("hidden");
+        const query = buildGoogleSearchQuery(q, idx);
+        openGoogleFactCheck(query);
+        if (canArmGoogleChallenge(q, idx)) {
+          state.googleChallenge = { questionId: q.id, armed: true, itemIdx: idx };
+          syncGoogleChallengeUi(q);
+        }
+      });
+      picker.appendChild(numBtn);
+    });
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "google-picker-close";
+    closeBtn.title = "Cancel";
+    closeBtn.textContent = "✕";
+    closeBtn.addEventListener("click", () => picker.classList.add("hidden"));
+    picker.appendChild(closeBtn);
+    picker.classList.remove("hidden");
+  }
+
+  async function handleChallengeWon(originEl = null) {
+    const q = state.game?.question;
+    if (!q || !state.game?.revealed) return;
+    const itemIdx = state.googleChallenge.itemIdx;
+
+    if (q.question_type === "rapid_fire_blitz") {
+      if (typeof itemIdx === "number" && itemIdx >= 0 && itemIdx < state.blitzRecapFlags.length) {
+        state.blitzRecapFlags[itemIdx] = true;
+        state.blitzChallengeIndices.add(itemIdx);
+        state.googleChallenge = { questionId: q.id, armed: false, itemIdx: null };
+        audio.playSfx("achievement", { gain: 1.5 });
+        renderPlayingScreen(false);
+        showToast(
+          `⚖️ Challenge upheld on #${itemIdx + 1}! +50% bonus (+${getChallengeAwardPoints(q)} pts).`,
+          3400
+        );
+      }
+      return;
+    }
+
+    if (state.autoScored) {
+      return runSingleFlight("challengeOverturn", async () => {
+        try {
+          const reverted = await apiJson("/api/game/undo-score", { method: "POST" });
+          state.autoScored = null;
+          state.autoAdvancePaused = false;
+          state.googleChallenge = { questionId: q.id, armed: false, itemIdx: null };
+          state.game = reverted;
+          if (q.question_type === "closest_guess") {
+            state.challengeOverturnClosest = true;
+            state.closestWinnerPicks = new Set();
+            audio.playSfx("button_click");
+            renderPlayingScreen(false);
+            showToast(
+              "⚖️ Challenge upheld! Select the winning team(s) below for +50% points.",
+              3800
+            );
+            return;
+          }
+          await handleScore(true, null, originEl, null, { challengeWon: true });
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    }
+
+    if (q.question_type === "closest_guess") {
+      const picks = Array.from(state.closestWinnerPicks);
+      if (picks.length === 0) {
+        showToast("Select the winning team above first!");
+        return;
+      }
+      await handleScore(true, picks, originEl, null, { challengeWon: true });
+      return;
+    }
+
+    await handleScore(true, null, originEl, null, { challengeWon: true });
+  }
+
+  function handleGoogleCheckClick(originEl = null, forceSearch = false) {
+    const q = state.game?.question;
+    if (!q || !state.game?.revealed) return;
+    state.autoAdvancePaused = true;
+    audio.stopTts();
+
+    if (
+      !forceSearch &&
+      state.googleChallenge.armed &&
+      state.googleChallenge.questionId === q.id &&
+      canArmGoogleChallenge(q, state.googleChallenge.itemIdx)
+    ) {
+      handleChallengeWon(originEl);
+      return;
+    }
+
+    if (
+      (q.question_type === "two_truths_lie" && q.choices?.length) ||
+      (q.question_type === "rapid_fire_blitz" && q.blitz?.prompts?.length)
+    ) {
+      openGoogleItemPicker(q);
+      return;
+    }
+
+    openGoogleFactCheck(buildGoogleSearchQuery(q));
+    if (canArmGoogleChallenge(q, null)) {
+      state.googleChallenge = { questionId: q.id, armed: true, itemIdx: null };
+      syncGoogleChallengeUi(q);
+    }
   }
 
   // --- Final Question Round ---
@@ -8006,16 +8293,17 @@
 
     $("btn-mark-correct").addEventListener("click", (e) => handleScore(true, null, e.currentTarget));
     $("btn-mark-wrong").addEventListener("click", (e) => handleScore(false, null, e.currentTarget));
-    $("btn-google-check").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+    $("btn-google-check").addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget));
     $("btn-give-it-to-them").addEventListener("click", (e) => handleScore(true, null, e.currentTarget));
     $("btn-confirm-timeout-zero").addEventListener("click", (e) => handleScore(false, null, e.currentTarget));
-    $("btn-google-check-timeout").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+    $("btn-google-check-timeout").addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget));
     $("btn-skip-fact-next").addEventListener("click", () => {
       audio.playSfx("button_click");
       advanceAfterAutoScore();
     });
-    $("btn-google-check-auto").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
-    $("btn-google-check-closest").addEventListener("click", () => openGoogleFactCheck(state.game?.question?.question));
+    $("btn-google-check-auto").addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget));
+    $("btn-google-check-closest").addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget));
+    $("btn-google-again")?.addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget, true));
 
     $("btn-closest-confirm").addEventListener("click", (e) => {
       const picks = Array.from(state.closestWinnerPicks);
@@ -8023,15 +8311,22 @@
         showToast("Select the winning team above first (or click No Winner)!");
         return;
       }
-      handleScore(true, picks, e.currentTarget);
+      handleScore(true, picks, e.currentTarget, null, {
+        challengeWon: Boolean(state.challengeOverturnClosest),
+      });
     });
     $("btn-closest-none").addEventListener("click", (e) => handleScore(false, [], e.currentTarget));
     $("btn-blitz-confirm")?.addEventListener("click", (e) => {
       const hits = state.blitzRecapFlags.filter(Boolean).length;
-      handleScore(hits > 0, null, e.currentTarget, hits);
+      const challengeHits = Array.from(state.blitzChallengeIndices).filter((idx) =>
+        Boolean(state.blitzRecapFlags[idx])
+      ).length;
+      handleScore(hits > 0, null, e.currentTarget, hits, {
+        blitzChallengeHits: challengeHits,
+      });
     });
-    $("btn-google-check-blitz")?.addEventListener("click", () =>
-      openGoogleFactCheck(state.game?.question?.question)
+    $("btn-google-check-blitz")?.addEventListener("click", (e) =>
+      handleGoogleCheckClick(e.currentTarget)
     );
 
     // Final Round
@@ -8233,7 +8528,7 @@
               handleScore(false);
             }
           } else if (key === "g") {
-            openGoogleFactCheck(state.game.question?.question);
+            handleGoogleCheckClick(null, true);
           } else if (key === "r") {
             $("btn-replay-tts").click();
           }

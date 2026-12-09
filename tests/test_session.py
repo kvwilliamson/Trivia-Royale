@@ -487,10 +487,18 @@ def test_two_truths_lie_spoiler_protection_and_difficulty_scoring(tmp_path: Path
         revealed = session.reveal_answer()
         assert revealed["question"]["answer"] == "Porcupines can launch their quills ten feet."
 
-        state, fb = await session.score_question(correct=True)
+        state, fb = await session.score_question(correct=False)
+        assert fb["is_correct"] is False
+        assert state["teams"][0]["score"] == 0
+
+        # Simulate Google It challenge overturn: undo 0-pt ruling and award +50% bonus (20 -> 30)
+        reverted = session.undo_last_score()
+        assert reverted["revealed"] is True
+        state, fb = await session.score_question(correct=True, challenge_won=True)
         assert fb["is_correct"] is True
-        assert fb["points_delta"] == 20
-        assert state["teams"][0]["score"] == 20
+        assert fb["challenge_won"] is True
+        assert fb["points_delta"] == 30
+        assert state["teams"][0]["score"] == 30
 
     asyncio.run(scenario())
 
