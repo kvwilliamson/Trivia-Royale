@@ -4029,8 +4029,8 @@ html, body {
 }
 
 .closest-inputs-grid.cg-teams-3-4 .closest-team-input {
-  font-size: 1.5rem !important;
-  padding: 10px 14px !important;
+  font-size: 1.25rem !important;
+  padding: 9px 12px !important;
 }
 
 .closest-inputs-grid.cg-teams-5-6 {
@@ -4044,8 +4044,8 @@ html, body {
 }
 
 .closest-inputs-grid.cg-teams-5-6 .closest-team-input {
-  font-size: 1.35rem !important;
-  padding: 9px 12px !important;
+  font-size: 1.15rem !important;
+  padding: 8px 10px !important;
 }
 
 @media (max-width: 760px) {
@@ -4070,6 +4070,11 @@ html, body {
   color: rgba(148, 163, 184, 0.72) !important;
   background: rgba(255, 255, 255, 0.03) !important;
   border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.closest-team-input::placeholder {
+  color: rgba(148, 163, 184, 0.42) !important;
+  font-weight: 500;
 }
 
 .stage-actions, .scoring-actions {
