@@ -45,6 +45,7 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert 'value="gemini-kore"' in home_res.text
         assert 'id="btn-draft-players"' in home_res.text
         assert 'id="player-draft-drawer"' in home_res.text
+        assert 'id="player-bench-tray"' in home_res.text
         assert 'id="draft-players-chips"' not in home_res.text
         assert 'id="overlay-team-intro"' in home_res.text
         assert 'id="winner-champion-hero"' in home_res.text
@@ -61,6 +62,7 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert "select-voice" not in app_js_res.text
         assert "FUN_TEAM_MASCOT_GROUPS" in app_js_res.text
         assert "introducedTeamsKey" in app_js_res.text
+        assert "getRecommendedTeamCount" in app_js_res.text
         assert "buildChampionTrophyHtml" in app_js_res.text
         assert "resolveChampionMembers" in app_js_res.text
         assert "runPlaqueCeremony" in app_js_res.text

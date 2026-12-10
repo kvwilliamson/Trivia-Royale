@@ -99,41 +99,73 @@
             <div class="panel-header-row">
               <h2>Teams</h2>
               <div class="toolbar-actions">
-                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost" title="Paste or type a guest list to randomly split into teams" aria-expanded="false">👥 Draft Players</button>
+                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost active" title="Show or hide the guest roster builder" aria-expanded="true">👥 Guest Roster</button>
+              </div>
+            </div>
+
+            <!-- 1. Guest Roster & Unassigned Bench -->
+            <div id="player-draft-drawer" class="draft-players-drawer">
+              <div class="draft-players-head">
+                <label for="draft-players-input"><span class="setup-step-badge">1</span> Guest Roster</label>
+                <div class="draft-head-right">
+                  <span id="draft-split-summary" class="draft-split-pill">Optional — paste or type guest names</span>
+                  <button type="button" id="btn-clear-draft-players" class="btn btn-sm btn-ghost hidden" title="Remove all guests and clear team rosters">Clear Guests</button>
+                </div>
+              </div>
+              <div class="draft-input-row">
+                <input
+                  type="text"
+                  id="draft-players-input"
+                  class="text-input draft-smart-input"
+                  placeholder="Type a name + Enter, or paste a comma-separated list (e.g. Bill, John, Mary Ann, Janet)"
+                  autocomplete="off"
+                />
+                <button type="button" id="btn-add-draft-players" class="btn btn-sm btn-secondary">＋ Add</button>
+              </div>
+              <div id="player-bench-tray" class="player-bench-tray hidden" aria-label="Unassigned Players Bench"></div>
+            </div>
+
+            <!-- 2. Team Count & Auto/Manual Deal Bar -->
+            <div class="field-group team-count-bar team-deal-bar">
+              <div class="team-count-left">
+                <label><span class="setup-step-badge">2</span> How Many Teams?</label>
+                <div class="pill-row" id="team-count-pills">
+                  <button type="button" class="choice-pill" data-teams="1">1</button>
+                  <button type="button" class="choice-pill active" data-teams="2">2</button>
+                  <button type="button" class="choice-pill" data-teams="3">3</button>
+                  <button type="button" class="choice-pill" data-teams="4">4</button>
+                  <button type="button" class="choice-pill" data-teams="5">5</button>
+                  <button type="button" class="choice-pill" data-teams="6">6</button>
+                </div>
+              </div>
+              <div class="draft-deal-actions">
+                <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold hidden">🎲 Randomize Teams</button>
+                <button type="button" id="btn-reshuffle-all-teams" class="btn btn-sm btn-ghost hidden" title="Shuffle every guest across all teams">🔄 Reshuffle All</button>
+              </div>
+            </div>
+
+            <!-- 3. Teams, Names & Mascots -->
+            <div class="teams-customize-bar">
+              <div class="teams-customize-left">
+                <span class="teams-customize-title"><span class="setup-step-badge">3</span> Teams, Names &amp; Mascots</span>
+                <span id="player-assign-hint" class="player-assign-hint hidden"></span>
+              </div>
+              <div class="toolbar-actions">
                 <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
                 <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
+                <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Introduce Teams</button>
               </div>
             </div>
-            <div class="field-group team-count-bar">
-              <label>How Many Teams?</label>
-              <div class="pill-row" id="team-count-pills">
-                <button type="button" class="choice-pill" data-teams="1">1</button>
-                <button type="button" class="choice-pill active" data-teams="2">2</button>
-                <button type="button" class="choice-pill" data-teams="3">3</button>
-                <button type="button" class="choice-pill" data-teams="4">4</button>
-                <button type="button" class="choice-pill" data-teams="5">5</button>
-                <button type="button" class="choice-pill" data-teams="6">6</button>
-              </div>
-            </div>
-            <div id="player-draft-drawer" class="draft-players-drawer hidden">
-              <div class="draft-players-head">
-                <label for="draft-players-input">Paste or Type Guest Names</label>
-                <span id="draft-split-summary" class="draft-split-pill">Enter names to draft</span>
-              </div>
-              <textarea
-                id="draft-players-input"
-                class="text-input draft-players-textarea"
-                rows="2"
-                placeholder="Paste comma, semicolon, newline, or space-separated names (e.g. Maya, Jordan, Sam, Riley, Chris, Taylor)"
-                autocomplete="off"
-              ></textarea>
-              <div class="draft-players-actions">
-                <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold" disabled>🎲 Randomize Teams</button>
-                <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Accept &amp; Introduce Teams</button>
-                <button type="button" id="btn-clear-draft-players" class="btn btn-sm btn-ghost">Clear</button>
-              </div>
-            </div>
+
             <div id="team-names-list" class="team-inputs-list"></div>
+
+            <div id="step1-unassigned-banner" class="unassigned-warning-banner hidden" role="alert">
+              <span id="step1-unassigned-text" class="unassigned-warning-text"></span>
+              <div class="unassigned-warning-actions">
+                <button type="button" id="btn-deal-and-continue" class="btn btn-sm btn-gold">🎲 Deal Randomly &amp; Continue</button>
+                <button type="button" id="btn-continue-unassigned" class="btn btn-sm btn-ghost">Continue Anyway</button>
+              </div>
+            </div>
           </div>
 
           <div class="wizard-nav wizard-nav-end">
