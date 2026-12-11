@@ -1047,32 +1047,40 @@
     }
   }
 
-  // Clip backstage cameos behind the left/right trusses and both foreground podiums
+  // Clip backstage gorilla cameo behind the left/right truss towers and both foreground podiums
   function applyIntroCameoOccluderClip(ctx, toX, toY) {
     ctx.beginPath();
-    // Outer visible backstage corridor between left and right truss towers
-    ctx.rect(toX(0.208), toY(0.0), toX(0.792) - toX(0.208), toY(0.86) - toY(0.0));
+    // Outer visible backstage corridor between the left and right truss towers
+    ctx.rect(toX(0.155), toY(0.0), toX(0.795) - toX(0.155), toY(0.86) - toY(0.0));
 
-    // Left podium cutout (cap + column body)
-    ctx.moveTo(toX(0.284), toY(0.608));
-    ctx.lineTo(toX(0.363), toY(0.608));
-    ctx.lineTo(toX(0.363), toY(0.640));
-    ctx.lineTo(toX(0.352), toY(0.644));
-    ctx.lineTo(toX(0.354), toY(0.825));
-    ctx.lineTo(toX(0.294), toY(0.825));
-    ctx.lineTo(toX(0.296), toY(0.644));
-    ctx.lineTo(toX(0.284), toY(0.640));
+    // Left podium cutout (full cap overhang + column body + flared base)
+    ctx.moveTo(toX(0.260), toY(0.594));
+    ctx.lineTo(toX(0.378), toY(0.594));
+    ctx.lineTo(toX(0.378), toY(0.640));
+    ctx.lineTo(toX(0.366), toY(0.646));
+    ctx.lineTo(toX(0.366), toY(0.806));
+    ctx.lineTo(toX(0.376), toY(0.812));
+    ctx.lineTo(toX(0.376), toY(0.845));
+    ctx.lineTo(toX(0.262), toY(0.845));
+    ctx.lineTo(toX(0.262), toY(0.812));
+    ctx.lineTo(toX(0.272), toY(0.806));
+    ctx.lineTo(toX(0.272), toY(0.646));
+    ctx.lineTo(toX(0.260), toY(0.640));
     ctx.closePath();
 
-    // Right podium cutout (cap + column body)
-    ctx.moveTo(toX(0.637), toY(0.608));
-    ctx.lineTo(toX(0.716), toY(0.608));
-    ctx.lineTo(toX(0.716), toY(0.640));
-    ctx.lineTo(toX(0.704), toY(0.644));
-    ctx.lineTo(toX(0.706), toY(0.825));
-    ctx.lineTo(toX(0.646), toY(0.825));
-    ctx.lineTo(toX(0.648), toY(0.644));
-    ctx.lineTo(toX(0.637), toY(0.640));
+    // Right podium cutout (mirror symmetric: cap + column body + flared base)
+    ctx.moveTo(toX(0.622), toY(0.594));
+    ctx.lineTo(toX(0.740), toY(0.594));
+    ctx.lineTo(toX(0.740), toY(0.640));
+    ctx.lineTo(toX(0.728), toY(0.646));
+    ctx.lineTo(toX(0.728), toY(0.806));
+    ctx.lineTo(toX(0.738), toY(0.812));
+    ctx.lineTo(toX(0.738), toY(0.845));
+    ctx.lineTo(toX(0.624), toY(0.845));
+    ctx.lineTo(toX(0.624), toY(0.812));
+    ctx.lineTo(toX(0.634), toY(0.806));
+    ctx.lineTo(toX(0.634), toY(0.646));
+    ctx.lineTo(toX(0.622), toY(0.640));
     ctx.closePath();
 
     ctx.clip("evenodd");
@@ -1094,6 +1102,22 @@
     ctx.fill();
   }
 
+  function drawFurTuftRow(ctx, pts, scale, color) {
+    ctx.fillStyle = color;
+    for (const [x, y, ang, len, wid] of pts) {
+      ctx.save();
+      ctx.translate(x * scale, y * scale);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-wid * scale, 0);
+      ctx.quadraticCurveTo(0, -len * scale * 0.65, len * scale, 0);
+      ctx.quadraticCurveTo(0, wid * scale * 0.85, -wid * scale, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   function drawCameoShadow(ctx, x, y, rx, ry, alpha = 0.52) {
     const grad = ctx.createRadialGradient(x, y, rx * 0.1, x, y, rx);
     grad.addColorStop(0, `rgba(2, 4, 12, ${alpha})`);
@@ -1109,504 +1133,493 @@
     ctx.restore();
   }
 
-  function drawGorillaCigarCameo(ctx, cameo, toX, toY, drawH) {
-    const h = drawH * 0.248; // ~1.5x podium height with backstage perspective
-    const feetY = toY(0.768);
-    const dir = cameo.dir; // 1 = left->right, -1 = right->left
-    const uStart = dir === 1 ? 0.182 : 0.818;
-    const uPause = dir === 1 ? 0.495 : 0.505;
-    const uEnd = dir === 1 ? 0.818 : 0.182;
+  function getGorillaScratchCanvas(w, h) {
+    if (!introStageFx._gorillaBuf) {
+      introStageFx._gorillaBuf = document.createElement("canvas");
+    }
+    const buf = introStageFx._gorillaBuf;
+    if (buf.width !== w || buf.height !== h) {
+      buf.width = w;
+      buf.height = h;
+    }
+    return buf;
+  }
 
-    const walk1Dur = 4.2;
-    const pauseDur = 2.6;
-    const walk2Dur = 4.2;
+  function drawGorillaCigarCameo(ctx, cameo, toX, toY, drawH, dpr) {
+    const h = drawH * 0.256; // Person-in-gorilla-suit height proportional to stage podiums
+    const feetY = toY(0.772);
+    const dir = cameo.dir; // 1 = left->right, -1 = right->left
+    const uStart = dir === 1 ? 0.132 : 0.818;
+    const uPause = dir === 1 ? 0.494 : 0.506;
+    const uEnd = dir === 1 ? 0.818 : 0.132;
+
+    const walk1Dur = 4.5;
+    const pauseDur = 3.8;
+    const walk2Dur = 4.5;
     const t = cameo.t;
 
     let u;
     let isWalking = false;
     let stridePhase = 0;
     let puffFactor = 0; // 0 = arm relaxed, 1 = cigar at mouth
-    let emberGlow = 0.45;
+    let emberGlow = 0.42;
     let headTilt = 0;
+    let flickAmt = 0;
 
     if (t < walk1Dur) {
       const p = t / walk1Dur;
-      u = uStart + (uPause - uStart) * p;
+      // Smooth ease-out into center-stage stop
+      const eased = p > 0.85 ? 0.85 + 0.15 * Math.sin(((p - 0.85) / 0.15) * (Math.PI / 2)) : p;
+      u = uStart + (uPause - uStart) * eased;
       isWalking = true;
-      stridePhase = t * 5.2;
+      stridePhase = t * 4.8;
     } else if (t < walk1Dur + pauseDur) {
       u = uPause;
       const pt = (t - walk1Dur) / pauseDur;
-      if (pt < 0.24) {
-        puffFactor = Math.sin((pt / 0.24) * (Math.PI / 2));
-      } else if (pt < 0.58) {
+      if (pt < 0.14) {
+        // Brief beat looking around
+        headTilt = 0.05 * Math.sin((pt / 0.14) * Math.PI);
+      } else if (pt < 0.32) {
+        // Raise stogie to muzzle
+        puffFactor = Math.sin(((pt - 0.14) / 0.18) * (Math.PI / 2));
+      } else if (pt < 0.56) {
+        // Deep dramatic drag — bright ember flare
         puffFactor = 1;
-        emberGlow = 0.45 + 0.55 * Math.sin(((pt - 0.24) / 0.34) * Math.PI);
-        headTilt = -0.08 * Math.sin(((pt - 0.24) / 0.34) * Math.PI);
-      } else if (pt < 0.82) {
-        puffFactor = Math.cos(((pt - 0.58) / 0.24) * (Math.PI / 2));
-        emberGlow = 0.55;
-      } else {
-        puffFactor = 0;
-        headTilt = 0.06 * Math.sin(((pt - 0.82) / 0.18) * Math.PI);
+        const drag = Math.sin(((pt - 0.32) / 0.24) * Math.PI);
+        emberGlow = 0.45 + 0.55 * drag;
+        headTilt = -0.07 * drag;
+      } else if (pt < 0.74) {
+        // Lower cigar & tilt head back to exhale smoke rings
+        puffFactor = Math.cos(((pt - 0.56) / 0.18) * (Math.PI / 2));
+        emberGlow = 0.62 - 0.15 * ((pt - 0.56) / 0.18);
+        headTilt = -0.11 * Math.sin(((pt - 0.56) / 0.18) * Math.PI);
+      } else if (pt < 0.90) {
+        // Casual wrist flick to ash the cigar
+        puffFactor = 0.12 * Math.sin(((pt - 0.74) / 0.16) * Math.PI);
+        flickAmt = Math.sin(((pt - 0.74) / 0.16) * Math.PI * 2);
       }
     } else {
       const p = Math.min(1, (t - walk1Dur - pauseDur) / walk2Dur);
-      u = uPause + (uEnd - uPause) * p;
+      const eased = p < 0.12 ? 0.12 * (1 - Math.cos((p / 0.12) * (Math.PI / 2))) : p;
+      u = uPause + (uEnd - uPause) * eased;
       isWalking = true;
-      stridePhase = (walk1Dur + (t - walk1Dur - pauseDur)) * 5.2;
+      stridePhase = (walk1Dur + (t - walk1Dur - pauseDur)) * 4.8;
     }
 
     const cx = toX(u);
-    const bob = isWalking ? Math.abs(Math.sin(stridePhase)) * h * 0.022 : Math.sin(t * 2.1) * h * 0.004;
-    const sway = isWalking ? Math.sin(stridePhase) : 0;
+    const walkSin = isWalking ? Math.sin(stridePhase) : 0;
+    const walkCos = isWalking ? Math.cos(stridePhase) : 0;
+    const bob = isWalking ? Math.abs(walkSin) * h * 0.024 : Math.sin(t * 2.0) * h * 0.005;
+    const torsoLean = isWalking ? 0.045 + walkCos * 0.015 : 0.02 + puffFactor * 0.025;
 
-    drawCameoShadow(ctx, cx, feetY + h * 0.008, h * 0.24, h * 0.042, 0.55);
+    // Grounded soft floor shadow under his ape feet
+    drawCameoShadow(ctx, cx, feetY + h * 0.006, h * 0.26, h * 0.044, 0.58);
 
-    ctx.save();
-    ctx.translate(cx, feetY - bob);
-    ctx.scale(dir, 1);
+    // Render full articulated figure on an offscreen scratch canvas to avoid limb-overlap alpha seams
+    const padX = Math.ceil(h * 0.65);
+    const padTop = Math.ceil(h * 1.25);
+    const padBot = Math.ceil(h * 0.18);
+    const bufW = Math.max(4, Math.ceil((padX * 2) * dpr));
+    const bufH = Math.max(4, Math.ceil((padTop + padBot) * dpr));
+    const buf = getGorillaScratchCanvas(bufW, bufH);
+    const g = buf.getContext("2d");
+    if (!g) return;
 
-    // Subtle cool blue backlight rim around the bulky suit
-    ctx.shadowColor = "rgba(96, 198, 255, 0.38)";
-    ctx.shadowBlur = Math.max(4, h * 0.032);
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = -1;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, padX * 2, padTop + padBot);
+    g.save();
+    g.translate(padX, padTop);
 
-    const bodyFill = "rgba(8, 12, 24, 0.94)";
-    const farFill = "rgba(5, 8, 18, 0.90)";
+    const farColor = "#060a16";
+    const baseColor = "#0c1222";
+    const midFurColor = "#141d33";
+    const rubberSheen = "rgba(42, 58, 88, 0.42)";
+    const rimBlue = "rgba(116, 206, 255, 0.55)";
 
-    const hipX = -h * 0.02;
-    const hipY = -h * 0.42;
-    const shX = h * 0.04;
-    const shY = -h * 0.75;
+    const hipX = -h * 0.025;
+    const hipY = -h * 0.43;
+    const shX = h * 0.042 + torsoLean * h * 0.22;
+    const shY = -h * 0.755;
 
-    // Far leg (back stride)
-    const farKneeX = hipX - sway * h * 0.10 + h * 0.035;
-    const farKneeY = -h * 0.21;
-    const farFootX = hipX - sway * h * 0.16 + h * 0.01;
-    const farFootY = isWalking ? -Math.max(0, -sway) * h * 0.045 : 0;
-    ctx.fillStyle = farFill;
-    drawCameoLimb(ctx, hipX, hipY, farKneeX, farKneeY, h * 0.145, h * 0.115);
-    drawCameoLimb(ctx, farKneeX, farKneeY, farFootX, farFootY, h * 0.115, h * 0.088);
-    ctx.beginPath();
-    ctx.ellipse(farFootX + h * 0.032, farFootY - h * 0.012, h * 0.068, h * 0.028, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // --- 1. FAR LEG (baggy fur-suit trouser + rubber gorilla foot) ---
+    const farLift = isWalking ? Math.max(0, -walkSin) : 0;
+    const farKneeX = hipX - walkSin * h * 0.095 + h * 0.042;
+    const farKneeY = -h * 0.215 - farLift * h * 0.025;
+    const farAnkleX = hipX - walkSin * h * 0.165 + h * 0.005;
+    const farAnkleY = -h * 0.032 - farLift * h * 0.048;
 
-    // Far arm (long gorilla-suit swing)
-    const farElbX = shX - sway * h * 0.075 + h * 0.03;
-    const farElbY = -h * 0.53;
-    const farHandX = shX - sway * h * 0.125 + h * 0.06;
-    const farHandY = -h * 0.34;
-    drawCameoLimb(ctx, shX, shY, farElbX, farElbY, h * 0.12, h * 0.105);
-    drawCameoLimb(ctx, farElbX, farElbY, farHandX, farHandY, h * 0.105, h * 0.085);
+    g.fillStyle = farColor;
+    drawCameoLimb(g, hipX - h * 0.01, hipY, farKneeX, farKneeY, h * 0.155, h * 0.125);
+    drawCameoLimb(g, farKneeX, farKneeY, farAnkleX, farAnkleY, h * 0.125, h * 0.095);
+    // Chunky ape foot with big-toe silhouette
+    g.beginPath();
+    g.moveTo(farAnkleX - h * 0.048, farAnkleY + h * 0.015);
+    g.quadraticCurveTo(farAnkleX + h * 0.025, farAnkleY - h * 0.026, farAnkleX + h * 0.098, farAnkleY + h * 0.008);
+    g.quadraticCurveTo(farAnkleX + h * 0.108, farAnkleY + h * 0.028, farAnkleX + h * 0.085, farAnkleY + h * 0.032);
+    g.lineTo(farAnkleX - h * 0.045, farAnkleY + h * 0.032);
+    g.closePath();
+    g.fill();
 
-    // Bulky hunched gorilla-suit torso + shaggy fur contour
-    ctx.fillStyle = bodyFill;
-    ctx.beginPath();
-    ctx.moveTo(hipX - h * 0.105, hipY + h * 0.02);
-    ctx.bezierCurveTo(
-      hipX - h * 0.165,
-      -h * 0.59,
-      shX - h * 0.165,
-      -h * 0.80,
-      shX - h * 0.03,
-      -h * 0.845
+    // --- 2. FAR ARM (long padded gorilla arm swinging behind) ---
+    const farElbX = shX - walkSin * h * 0.085 + h * 0.045;
+    const farElbY = -h * 0.535;
+    const farHandX = shX - walkSin * h * 0.145 + h * 0.075;
+    const farHandY = -h * 0.325 + Math.abs(walkSin) * h * 0.012;
+    drawCameoLimb(g, shX + h * 0.015, shY + h * 0.015, farElbX, farElbY, h * 0.128, h * 0.112);
+    drawCameoLimb(g, farElbX, farElbY, farHandX, farHandY, h * 0.112, h * 0.086);
+    g.beginPath();
+    g.ellipse(farHandX + h * 0.006, farHandY + h * 0.018, h * 0.044, h * 0.036, 0.25, 0, Math.PI * 2);
+    g.fill();
+
+    // --- 3. BULKY GORILLA-SUIT TORSO (barrel chest, hunched back, slight costume belly) ---
+    g.fillStyle = baseColor;
+    g.beginPath();
+    g.moveTo(hipX - h * 0.112, hipY + h * 0.035);
+    // Hunched muscular back curve
+    g.bezierCurveTo(
+      hipX - h * 0.168,
+      -h * 0.54,
+      shX - h * 0.195,
+      -h * 0.72,
+      shX - h * 0.105,
+      -h * 0.825
     );
-    ctx.bezierCurveTo(
-      shX + h * 0.115,
-      -h * 0.84,
-      shX + h * 0.145,
-      -h * 0.67,
-      hipX + h * 0.125,
-      -h * 0.47
+    // Thick trapezius / suit collar hump
+    g.bezierCurveTo(
+      shX - h * 0.045,
+      -h * 0.875,
+      shX + h * 0.048,
+      -h * 0.865,
+      shX + h * 0.088,
+      -h * 0.825
     );
-    ctx.bezierCurveTo(
-      hipX + h * 0.11,
-      -h * 0.39,
-      hipX - h * 0.04,
-      -h * 0.36,
-      hipX - h * 0.105,
-      hipY + h * 0.02
+    // Padded gorilla chest & slight costume belly
+    g.bezierCurveTo(
+      shX + h * 0.155,
+      -h * 0.75,
+      shX + h * 0.158,
+      -h * 0.58,
+      hipX + h * 0.132,
+      -h * 0.455
     );
-    ctx.closePath();
-    ctx.fill();
+    // Baggy suit seat / groin tuck
+    g.bezierCurveTo(
+      hipX + h * 0.095,
+      -h * 0.375,
+      hipX - h * 0.045,
+      -h * 0.365,
+      hipX - h * 0.112,
+      hipY + h * 0.035
+    );
+    g.closePath();
+    g.fill();
 
-    // Subtle shaggy tufts on back & shoulders so it reads "gorilla suit"
-    const tufts = [
-      [-0.135, -0.66, 0.036],
-      [-0.115, -0.74, 0.042],
-      [-0.072, -0.805, 0.040],
-      [0.095, -0.63, 0.034],
-    ];
-    for (const [tx, ty, tr] of tufts) {
-      ctx.beginPath();
-      ctx.arc(tx * h, ty * h, tr * h, 0, Math.PI * 2);
-      ctx.fill();
+    // Directional shaggy fur tufts along back, shoulders & lower torso (crisp costume silhouette)
+    drawFurTuftRow(
+      g,
+      [
+        [hipX / h - 0.135, -0.50, 2.75, 0.046, 0.017],
+        [hipX / h - 0.155, -0.58, 2.65, 0.052, 0.018],
+        [shX / h - 0.168, -0.66, 2.55, 0.054, 0.019],
+        [shX / h - 0.152, -0.74, 2.35, 0.052, 0.018],
+        [shX / h - 0.108, -0.805, 2.1, 0.046, 0.016],
+        [shX / h - 0.042, -0.848, 1.82, 0.040, 0.015],
+        [shX / h + 0.115, -0.62, 0.35, 0.038, 0.014],
+        [hipX / h + 0.118, -0.49, 0.52, 0.036, 0.014],
+      ],
+      h,
+      baseColor
+    );
+
+    // Subtle 3D volume highlights on molded rubber gorilla chest & upper back
+    const chestGrad = g.createRadialGradient(
+      shX + h * 0.078,
+      -h * 0.675,
+      h * 0.01,
+      shX + h * 0.068,
+      -h * 0.665,
+      h * 0.12
+    );
+    chestGrad.addColorStop(0, rubberSheen);
+    chestGrad.addColorStop(1, "rgba(20, 30, 52, 0)");
+    g.fillStyle = chestGrad;
+    g.beginPath();
+    g.ellipse(shX + h * 0.072, -h * 0.668, h * 0.075, h * 0.095, -0.15, 0, Math.PI * 2);
+    g.fill();
+
+    // Subtle silverback-style studio backlight sheen along hunched upper back
+    g.strokeStyle = rimBlue;
+    g.lineWidth = Math.max(1.4, h * 0.012);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(shX - h * 0.148, -h * 0.68);
+    g.quadraticCurveTo(shX - h * 0.125, -h * 0.815, shX - h * 0.025, -h * 0.855);
+    g.stroke();
+
+    // --- 4. SCULPTED GORILLA MASK HEAD (continuous Bezier profile: crest, brow, nose, jaw) ---
+    g.save();
+    g.translate(shX + h * 0.046, -h * 0.862);
+    g.rotate(headTilt);
+
+    g.fillStyle = baseColor;
+    g.beginPath();
+    // Start at back of neck/collar
+    g.moveTo(-h * 0.075, h * 0.055);
+    // Back of skull up to prominent gorilla sagittal crest
+    g.bezierCurveTo(-h * 0.105, -h * 0.01, -h * 0.088, -h * 0.105, -h * 0.018, -h * 0.125);
+    // Crown sloping forward to heavy overhanging brow ridge
+    g.bezierCurveTo(h * 0.038, -h * 0.132, h * 0.076, -h * 0.095, h * 0.096, -h * 0.064);
+    // Sharp tuck under brow into recessed eye socket
+    g.quadraticCurveTo(h * 0.104, -h * 0.048, h * 0.078, -h * 0.038);
+    // Broad flat ape nose bridge & flared nostril
+    g.quadraticCurveTo(h * 0.112, -h * 0.022, h * 0.106, -h * 0.002);
+    // Protruding upper lip / muzzle
+    g.bezierCurveTo(h * 0.126, h * 0.008, h * 0.122, h * 0.032, h * 0.102, h * 0.036);
+    // Slight mouth notch (where cigar rests) + heavy lower jaw
+    g.lineTo(h * 0.088, h * 0.039);
+    g.quadraticCurveTo(h * 0.112, h * 0.048, h * 0.092, h * 0.068);
+    // Underside of jaw back to shaggy neck collar
+    g.bezierCurveTo(h * 0.055, h * 0.082, -h * 0.025, h * 0.078, -h * 0.075, h * 0.055);
+    g.closePath();
+    g.fill();
+
+    // Small shaggy neck-collar fur tufts where mask meets costume
+    drawFurTuftRow(
+      g,
+      [
+        [-0.082, 0.025, 2.7, 0.034, 0.012],
+        [-0.088, -0.025, 2.5, 0.032, 0.012],
+        [-0.048, -0.102, 2.0, 0.030, 0.011],
+      ],
+      h,
+      baseColor
+    );
+
+    // Subtle rubber-mask sculpted brow & cheekbone sheen
+    g.fillStyle = "rgba(48, 68, 102, 0.36)";
+    g.beginPath();
+    g.ellipse(h * 0.055, -h * 0.062, h * 0.032, h * 0.014, 0.2, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.ellipse(h * 0.082, h * 0.016, h * 0.024, h * 0.016, 0.1, 0, Math.PI * 2);
+    g.fill();
+
+    // Tiny subtle glint inside the recessed mask eye socket
+    g.fillStyle = "rgba(175, 222, 255, 0.42)";
+    g.beginPath();
+    g.ellipse(h * 0.072, -h * 0.042, h * 0.008, h * 0.006, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Cool studio rim light on top of gorilla skull & brow
+    g.strokeStyle = rimBlue;
+    g.lineWidth = Math.max(1.2, h * 0.010);
+    g.beginPath();
+    g.moveTo(-h * 0.065, -h * 0.082);
+    g.quadraticCurveTo(-h * 0.005, -h * 0.132, h * 0.078, -h * 0.074);
+    g.stroke();
+
+    // Warm orange firelight cast onto the gorilla's muzzle & brow when taking a drag!
+    if (puffFactor > 0.35) {
+      const glowA = Math.min(0.65, (puffFactor - 0.35) * 0.72 * emberGlow);
+      const faceGlow = g.createRadialGradient(h * 0.125, h * 0.025, 0, h * 0.095, h * 0.01, h * 0.115);
+      faceGlow.addColorStop(0, `rgba(255, 138, 48, ${glowA.toFixed(3)})`);
+      faceGlow.addColorStop(0.55, `rgba(255, 92, 24, ${(glowA * 0.42).toFixed(3)})`);
+      faceGlow.addColorStop(1, "rgba(255, 70, 10, 0)");
+      g.fillStyle = faceGlow;
+      g.beginPath();
+      g.arc(h * 0.095, h * 0.01, h * 0.115, 0, Math.PI * 2);
+      g.fill();
     }
+    g.restore();
 
-    // Gorilla mask head (domed crown + prominent brow + protruding muzzle)
-    ctx.save();
-    ctx.translate(shX + h * 0.045, -h * 0.865);
-    ctx.rotate(headTilt);
-    ctx.beginPath();
-    ctx.ellipse(-h * 0.01, -h * 0.03, h * 0.082, h * 0.088, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-    // Brow ridge & protruding snout/jaw
-    ctx.beginPath();
-    ctx.ellipse(h * 0.056, -h * 0.044, h * 0.042, h * 0.026, 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(h * 0.068, 0.008 * h, h * 0.054, h * 0.044, 0.08, 0, Math.PI * 2);
-    ctx.fill();
-    // Small rounded gorilla ear
-    ctx.beginPath();
-    ctx.arc(-h * 0.072, -h * 0.025, h * 0.022, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    // --- 5. NEAR LEG (baggy fur trouser + subtle knee/shin highlight + rubber foot) ---
+    const nearLift = isWalking ? Math.max(0, walkSin) : 0;
+    const nearKneeX = hipX + walkSin * h * 0.095 + h * 0.042;
+    const nearKneeY = -h * 0.215 - nearLift * h * 0.025;
+    const nearAnkleX = hipX + walkSin * h * 0.165 + h * 0.005;
+    const nearAnkleY = -h * 0.032 - nearLift * h * 0.048;
 
-    // Near leg
-    const nearKneeX = hipX + sway * h * 0.10 + h * 0.035;
-    const nearKneeY = -h * 0.21;
-    const nearFootX = hipX + sway * h * 0.16 + h * 0.01;
-    const nearFootY = isWalking ? -Math.max(0, sway) * h * 0.045 : 0;
-    drawCameoLimb(ctx, hipX, hipY, nearKneeX, nearKneeY, h * 0.15, h * 0.12);
-    drawCameoLimb(ctx, nearKneeX, nearKneeY, nearFootX, nearFootY, h * 0.12, h * 0.09);
-    ctx.beginPath();
-    ctx.ellipse(nearFootX + h * 0.034, nearFootY - h * 0.012, h * 0.072, h * 0.030, 0, 0, Math.PI * 2);
-    ctx.fill();
+    g.fillStyle = baseColor;
+    drawCameoLimb(g, hipX + h * 0.008, hipY, nearKneeX, nearKneeY, h * 0.162, h * 0.132);
+    drawCameoLimb(g, nearKneeX, nearKneeY, nearAnkleX, nearAnkleY, h * 0.132, h * 0.098);
+    // Subtle fur-suit pant cuff bunching at ankle
+    g.beginPath();
+    g.ellipse(nearAnkleX, nearAnkleY - h * 0.008, h * 0.056, h * 0.026, 0.08, 0, Math.PI * 2);
+    g.fill();
+    // Chunky ape foot
+    g.beginPath();
+    g.moveTo(nearAnkleX - h * 0.052, nearAnkleY + h * 0.015);
+    g.quadraticCurveTo(nearAnkleX + h * 0.028, nearAnkleY - h * 0.028, nearAnkleX + h * 0.104, nearAnkleY + h * 0.008);
+    g.quadraticCurveTo(nearAnkleX + h * 0.115, nearAnkleY + h * 0.029, nearAnkleX + h * 0.088, nearAnkleY + h * 0.033);
+    g.lineTo(nearAnkleX - h * 0.048, nearAnkleY + h * 0.033);
+    g.closePath();
+    g.fill();
 
-    // Near arm — swings normally while walking, raises cigar to muzzle during puff
-    const relaxElbX = shX + sway * h * 0.08 + h * 0.015;
-    const relaxElbY = -h * 0.53;
-    const relaxHandX = shX + sway * h * 0.13 + h * 0.055;
-    const relaxHandY = -h * 0.34;
+    // Thigh/calf subtle fur volume shading
+    g.fillStyle = midFurColor;
+    drawCameoLimb(g, hipX + h * 0.02, hipY + h * 0.02, nearKneeX + h * 0.012, nearKneeY, h * 0.075, h * 0.058);
 
-    const puffElbX = shX + h * 0.125;
-    const puffElbY = -h * 0.64;
-    const puffHandX = shX + h * 0.168;
-    const puffHandY = -h * 0.835;
+    // --- 6. NEAR ARM (swings with heavy gorilla swagger, raises stogie to mouth, flicks ash) ---
+    const relaxElbX = shX + walkSin * h * 0.085 + h * 0.012;
+    const relaxElbY = -h * 0.535;
+    const relaxHandX = shX + walkSin * h * 0.145 + h * 0.052 + flickAmt * h * 0.018;
+    const relaxHandY = -h * 0.325 + Math.abs(walkSin) * h * 0.012 - flickAmt * h * 0.014;
+
+    const puffElbX = shX + h * 0.135;
+    const puffElbY = -h * 0.635;
+    const puffHandX = shX + h * 0.188;
+    const puffHandY = -h * 0.822;
 
     const nearElbX = relaxElbX + (puffElbX - relaxElbX) * puffFactor;
     const nearElbY = relaxElbY + (puffElbY - relaxElbY) * puffFactor;
     const nearHandX = relaxHandX + (puffHandX - relaxHandX) * puffFactor;
     const nearHandY = relaxHandY + (puffHandY - relaxHandY) * puffFactor;
 
-    drawCameoLimb(ctx, shX - h * 0.01, shY + h * 0.01, nearElbX, nearElbY, h * 0.125, h * 0.11);
-    drawCameoLimb(ctx, nearElbX, nearElbY, nearHandX, nearHandY, h * 0.11, h * 0.088);
-    // Chunky gorilla mitt
-    ctx.beginPath();
-    ctx.ellipse(nearHandX + h * 0.01, nearHandY + h * 0.006, h * 0.044, h * 0.036, 0.2, 0, Math.PI * 2);
-    ctx.fill();
+    g.fillStyle = baseColor;
+    drawCameoLimb(g, shX - h * 0.015, shY + h * 0.015, nearElbX, nearElbY, h * 0.138, h * 0.118);
+    drawCameoLimb(g, nearElbX, nearElbY, nearHandX, nearHandY, h * 0.118, h * 0.092);
+    // Subtle shoulder & forearm fur highlight
+    g.fillStyle = midFurColor;
+    g.beginPath();
+    g.ellipse(shX - h * 0.015, shY + h * 0.035, h * 0.056, h * 0.068, -0.2, 0, Math.PI * 2);
+    g.fill();
+    drawCameoLimb(g, nearElbX + h * 0.008, nearElbY, nearHandX + h * 0.006, nearHandY - h * 0.01, h * 0.055, h * 0.042);
 
-    // Cigar & glowing ember
-    ctx.shadowBlur = 0;
-    const cigarAngle = puffFactor > 0.5 ? -0.18 : 0.28;
-    const cigarLen = h * 0.088;
-    const cStartX = nearHandX + h * 0.025;
-    const cStartY = nearHandY - h * 0.008;
+    // Chunky gorilla mitt holding the cigar between fingers
+    g.fillStyle = baseColor;
+    g.beginPath();
+    g.ellipse(nearHandX + h * 0.012, nearHandY + h * 0.008, h * 0.046, h * 0.036, 0.22, 0, Math.PI * 2);
+    g.fill();
+
+    // --- 7. STOGIE CIGAR (rich brown barrel, gold band, ash tip, glowing ember) ---
+    const cigarAngle = puffFactor > 0.45 ? -0.14 : 0.24 - flickAmt * 0.28;
+    const cigarLen = h * 0.098;
+    const cStartX = nearHandX + h * 0.022;
+    const cStartY = nearHandY - h * 0.006;
     const cTipX = cStartX + Math.cos(cigarAngle) * cigarLen;
     const cTipY = cStartY + Math.sin(cigarAngle) * cigarLen;
 
-    ctx.strokeStyle = "rgba(42, 24, 14, 0.96)";
-    ctx.lineWidth = Math.max(2.2, h * 0.016);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(cStartX, cStartY);
-    ctx.lineTo(cTipX, cTipY);
-    ctx.stroke();
+    // Brown stogie body
+    g.strokeStyle = "#3d2212";
+    g.lineWidth = Math.max(2.6, h * 0.020);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(cStartX, cStartY);
+    g.lineTo(cTipX, cTipY);
+    g.stroke();
 
-    // Glowing orange-red ember tip
-    const emberR = Math.max(2.5, h * (0.016 + 0.012 * emberGlow));
-    const emberGrad = ctx.createRadialGradient(cTipX, cTipY, 0, cTipX, cTipY, emberR * 3.2);
-    emberGrad.addColorStop(0, `rgba(255, 245, 190, ${(0.85 + 0.15 * emberGlow).toFixed(3)})`);
-    emberGrad.addColorStop(0.28, `rgba(255, 108, 28, ${(0.78 * emberGlow + 0.2).toFixed(3)})`);
-    emberGrad.addColorStop(1, "rgba(255, 70, 10, 0)");
-    ctx.fillStyle = emberGrad;
-    ctx.beginPath();
-    ctx.arc(cTipX, cTipY, emberR * 3.2, 0, Math.PI * 2);
-    ctx.fill();
+    // Tiny gold cigar band near fingers
+    const bandX1 = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.28);
+    const bandY1 = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.28);
+    const bandX2 = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.40);
+    const bandY2 = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.40);
+    g.strokeStyle = "rgba(245, 198, 72, 0.85)";
+    g.lineWidth = Math.max(2.8, h * 0.021);
+    g.lineCap = "butt";
+    g.beginPath();
+    g.moveTo(bandX1, bandY1);
+    g.lineTo(bandX2, bandY2);
+    g.stroke();
 
-    // Ambient tiny smoke curl from cigar tip + big exhale puffs after drag
+    // Gray ash cap right behind ember
+    const ashX = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.86);
+    const ashY = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.86);
+    g.strokeStyle = "rgba(160, 165, 175, 0.85)";
+    g.lineWidth = Math.max(2.4, h * 0.019);
+    g.beginPath();
+    g.moveTo(ashX, ashY);
+    g.lineTo(cTipX, cTipY);
+    g.stroke();
+
+    // Glowing orange-red ember bloom
+    const emberR = Math.max(2.6, h * (0.018 + 0.015 * emberGlow));
+    const emberGrad = g.createRadialGradient(cTipX, cTipY, 0, cTipX, cTipY, emberR * 3.8);
+    emberGrad.addColorStop(0, `rgba(255, 248, 205, ${(0.88 + 0.12 * emberGlow).toFixed(3)})`);
+    emberGrad.addColorStop(0.24, `rgba(255, 118, 28, ${(0.82 * emberGlow + 0.18).toFixed(3)})`);
+    emberGrad.addColorStop(0.55, `rgba(255, 68, 12, ${(0.38 * emberGlow).toFixed(3)})`);
+    emberGrad.addColorStop(1, "rgba(255, 50, 0, 0)");
+    g.fillStyle = emberGrad;
+    g.beginPath();
+    g.arc(cTipX, cTipY, emberR * 3.8, 0, Math.PI * 2);
+    g.fill();
+
+    // Falling glowing ash spark during the flick beat
+    const flickStartT = walk1Dur + pauseDur * 0.78;
+    if (t > flickStartT && t < flickStartT + 0.85) {
+      const fa = (t - flickStartT) / 0.85;
+      const fx = cTipX + fa * h * 0.025;
+      const fy = cTipY + fa * fa * h * 0.30;
+      g.fillStyle = `rgba(255, 145, 55, ${((1 - fa) * 0.85).toFixed(3)})`;
+      g.beginPath();
+      g.arc(fx, fy, Math.max(1.2, h * 0.008 * (1 - fa * 0.5)), 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // Exhale smoke plume + drifting smoke rings after the drag
     const smokeStartT = walk1Dur + pauseDur * 0.54;
-    if (t > smokeStartT && t < smokeStartT + 3.2) {
+    if (t > smokeStartT && t < smokeStartT + 3.8) {
       const exhaleElapsed = t - smokeStartT;
-      for (let i = 0; i < 5; i++) {
-        const age = exhaleElapsed - i * 0.14;
-        if (age <= 0 || age > 2.3) continue;
-        const life = age / 2.3;
-        const sx = shX + h * 0.13 + age * h * 0.06 + Math.sin(age * 3.2 + i) * h * 0.025;
-        const sy = -h * 0.86 - age * h * 0.13;
-        const sr = h * (0.022 + life * 0.075);
-        const sa = (1 - life) * 0.34;
-        const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
-        sg.addColorStop(0, `rgba(205, 224, 245, ${sa.toFixed(3)})`);
+      // Two lazy smoke rings
+      for (let r = 0; r < 2; r++) {
+        const age = exhaleElapsed - r * 0.36;
+        if (age <= 0 || age > 2.4) continue;
+        const life = age / 2.4;
+        const rx = shX + h * 0.16 + age * h * 0.085 + Math.sin(age * 2.5 + r) * h * 0.018;
+        const ry = -h * 0.855 - age * h * 0.135;
+        const ringRad = h * (0.018 + life * 0.048);
+        const alpha = (1 - life) * 0.38;
+        g.save();
+        g.translate(rx, ry);
+        g.rotate(-0.22 + life * 0.3);
+        g.scale(1, 0.55);
+        g.strokeStyle = `rgba(210, 228, 248, ${alpha.toFixed(3)})`;
+        g.lineWidth = Math.max(1.2, h * (0.014 - life * 0.007));
+        g.beginPath();
+        g.arc(0, 0, ringRad, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+      }
+      // Soft volumetric smoke wisps trailing behind the rings
+      for (let i = 0; i < 6; i++) {
+        const age = exhaleElapsed - i * 0.15;
+        if (age <= 0 || age > 2.6) continue;
+        const life = age / 2.6;
+        const sx = shX + h * 0.14 + age * h * 0.068 + Math.sin(age * 3.1 + i) * h * 0.028;
+        const sy = -h * 0.85 - age * h * 0.145;
+        const sr = h * (0.022 + life * 0.082);
+        const sa = (1 - life) * 0.32;
+        const sg = g.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        sg.addColorStop(0, `rgba(210, 228, 248, ${sa.toFixed(3)})`);
         sg.addColorStop(1, "rgba(180, 205, 235, 0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
+        g.fillStyle = sg;
+        g.beginPath();
+        g.arc(sx, sy, sr, 0, Math.PI * 2);
+        g.fill();
       }
     } else {
-      // Subtle continuous wisp rising off the lit cigar while walking
-      for (let i = 0; i < 2; i++) {
-        const ph = ((t * 0.9 + i * 0.5) % 1);
-        const sx = cTipX - ph * h * 0.02 + Math.sin(ph * 5 + i) * h * 0.01;
-        const sy = cTipY - ph * h * 0.085;
-        const sr = h * (0.010 + ph * 0.028);
-        const sa = (1 - ph) * 0.22;
-        ctx.fillStyle = `rgba(200, 220, 242, ${sa.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
+      // Subtle continuous curl of smoke rising off the lit stogie while walking
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 0.85 + i * 0.33) % 1;
+        const sx = cTipX - ph * h * 0.024 + Math.sin(ph * 5.2 + i) * h * 0.012;
+        const sy = cTipY - ph * h * 0.095;
+        const sr = h * (0.010 + ph * 0.032);
+        const sa = (1 - ph) * 0.24;
+        g.fillStyle = `rgba(205, 224, 245, ${sa.toFixed(3)})`;
+        g.beginPath();
+        g.arc(sx, sy, sr, 0, Math.PI * 2);
+        g.fill();
       }
     }
 
-    ctx.restore();
-  }
+    g.restore();
 
-  function drawStagehandBroomCameo(ctx, cameo, toX, toY, drawH) {
-    const h = drawH * 0.238;
-    const feetY = toY(0.768);
-    const dir = cameo.dir;
-    const uStart = dir === 1 ? 0.184 : 0.816;
-    const uMid = dir === 1 ? 0.48 : 0.52;
-    const uEnd = dir === 1 ? 0.816 : 0.184;
-
-    const walk1Dur = 4.4;
-    const scrubDur = 1.8;
-    const walk2Dur = 4.4;
-    const t = cameo.t;
-
-    let u;
-    let isWalking = false;
-    let stridePhase = 0;
-    let broomPush = 0;
-
-    if (t < walk1Dur) {
-      u = uStart + (uMid - uStart) * (t / walk1Dur);
-      isWalking = true;
-      stridePhase = t * 5.8;
-    } else if (t < walk1Dur + scrubDur) {
-      u = uMid;
-      const st = (t - walk1Dur) / scrubDur;
-      broomPush = Math.sin(st * Math.PI * 4) * h * 0.065;
-    } else {
-      const p = Math.min(1, (t - walk1Dur - scrubDur) / walk2Dur);
-      u = uMid + (uEnd - uMid) * p;
-      isWalking = true;
-      stridePhase = (walk1Dur + (t - walk1Dur - scrubDur)) * 5.8;
-    }
-
-    const cx = toX(u);
-    const bob = isWalking ? Math.abs(Math.sin(stridePhase)) * h * 0.016 : 0;
-    const sway = isWalking ? Math.sin(stridePhase) : 0;
-
-    drawCameoShadow(ctx, cx + dir * h * 0.08, feetY + h * 0.008, h * 0.26, h * 0.036, 0.48);
-
+    // Composite the unified gorilla figure onto the stage canvas with crisp stage opacity
     ctx.save();
     ctx.translate(cx, feetY - bob);
     ctx.scale(dir, 1);
-
-    ctx.shadowColor = "rgba(96, 198, 255, 0.34)";
-    ctx.shadowBlur = Math.max(4, h * 0.028);
-    ctx.shadowOffsetY = -1;
-
-    const bodyFill = "rgba(9, 13, 26, 0.93)";
-    const farFill = "rgba(6, 9, 20, 0.88)";
-
-    const hipX = -h * 0.03;
-    const hipY = -h * 0.45;
-    const shX = h * 0.045;
-    const shY = -h * 0.78;
-
-    // Far leg
-    ctx.fillStyle = farFill;
-    drawCameoLimb(ctx, hipX, hipY, hipX - sway * h * 0.09 + h * 0.02, -h * 0.22, h * 0.105, h * 0.082);
-    drawCameoLimb(ctx, hipX - sway * h * 0.09 + h * 0.02, -h * 0.22, hipX - sway * h * 0.15, 0, h * 0.082, h * 0.065);
-
-    // Torso (slight forward lean pushing broom)
-    ctx.fillStyle = bodyFill;
-    drawCameoLimb(ctx, hipX, hipY, shX, shY, h * 0.135, h * 0.155);
-
-    // Head + backwards baseball cap
-    ctx.beginPath();
-    ctx.arc(shX + h * 0.025, -h * 0.895, h * 0.064, 0, Math.PI * 2);
-    ctx.fill();
-    // Backwards cap brim
-    ctx.beginPath();
-    ctx.ellipse(shX - h * 0.048, -h * 0.915, h * 0.045, h * 0.014, -0.18, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Near leg
-    drawCameoLimb(ctx, hipX, hipY, hipX + sway * h * 0.09 + h * 0.02, -h * 0.22, h * 0.11, h * 0.085);
-    drawCameoLimb(ctx, hipX + sway * h * 0.09 + h * 0.02, -h * 0.22, hipX + sway * h * 0.15, 0, h * 0.085, h * 0.068);
-
-    // Arms holding push-broom pole
-    const gripTopX = shX + h * 0.12 + broomPush * 0.65;
-    const gripTopY = -h * 0.56;
-    const gripLowX = shX + h * 0.20 + broomPush * 0.85;
-    const gripLowY = -h * 0.43;
-
-    ctx.fillStyle = farFill;
-    drawCameoLimb(ctx, shX, shY + h * 0.01, gripLowX, gripLowY, h * 0.075, h * 0.058);
-    ctx.fillStyle = bodyFill;
-    drawCameoLimb(ctx, shX - h * 0.01, shY + h * 0.02, gripTopX, gripTopY, h * 0.078, h * 0.060);
-
-    // Long push-broom handle + wide brush head sliding along floor
-    const broomHeadX = shX + h * 0.34 + broomPush;
-    const broomHeadY = -h * 0.015;
-    const poleTopX = gripTopX - (broomHeadX - gripTopX) * 0.32;
-    const poleTopY = gripTopY - (broomHeadY - gripTopY) * 0.32;
-
-    ctx.strokeStyle = "rgba(18, 26, 46, 0.96)";
-    ctx.lineWidth = Math.max(2.2, h * 0.017);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(poleTopX, poleTopY);
-    ctx.lineTo(broomHeadX, broomHeadY);
-    ctx.stroke();
-
-    // Wide push-broom head
-    ctx.fillStyle = bodyFill;
-    ctx.beginPath();
-    ctx.roundRect(broomHeadX - h * 0.09, broomHeadY - h * 0.032, h * 0.18, h * 0.045, h * 0.012);
-    ctx.fill();
-
-    // Subtle floor dust puffs kicked up ahead of broom
-    ctx.shadowBlur = 0;
-    for (let i = 0; i < 3; i++) {
-      const ph = ((t * 1.4 + i * 0.33) % 1);
-      const dx = broomHeadX + h * 0.08 + ph * h * 0.06;
-      const dy = -h * 0.01 - ph * h * 0.045;
-      const dr = h * (0.012 + ph * 0.024);
-      ctx.fillStyle = `rgba(186, 224, 255, ${((1 - ph) * 0.18).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+    ctx.globalAlpha = 0.96;
+    ctx.drawImage(buf, -padX, -padTop, padX * 2, padTop + padBot);
     ctx.restore();
-  }
-
-  function drawMicCheckCameo(ctx, cameo, toX, toY, drawH) {
-    const h = drawH * 0.244;
-    const feetY = toY(0.768);
-    // Steps out from behind left truss, stands right behind left podium (u ≈ 0.328), then leaves
-    const uHide = 0.184;
-    const uPodium = 0.328;
-
-    const enterDur = 1.9;
-    const actDur = 3.2;
-    const exitDur = 1.9;
-    const t = cameo.t;
-
-    let u;
-    let dir = 1;
-    let isWalking = false;
-    let stridePhase = 0;
-    let tapWave = 0;
-    let watchCheck = 0;
-
-    if (t < enterDur) {
-      const p = t / enterDur;
-      u = uHide + (uPodium - uHide) * p;
-      isWalking = true;
-      stridePhase = t * 5.8;
-    } else if (t < enterDur + actDur) {
-      u = uPodium;
-      const at = (t - enterDur) / actDur;
-      if (at < 0.45) {
-        // Two quick mic taps
-        tapWave = Math.sin((at / 0.45) * Math.PI * 2);
-      } else if (at < 0.90) {
-        watchCheck = Math.sin(((at - 0.45) / 0.45) * Math.PI);
-      }
-    } else {
-      const p = Math.min(1, (t - enterDur - actDur) / exitDur);
-      u = uPodium + (uHide - uPodium) * p;
-      dir = -1;
-      isWalking = true;
-      stridePhase = t * 5.8;
-    }
-
-    const cx = toX(u);
-    const bob = isWalking ? Math.abs(Math.sin(stridePhase)) * h * 0.015 : 0;
-    const sway = isWalking ? Math.sin(stridePhase) : 0;
-
-    drawCameoShadow(ctx, cx, feetY + h * 0.008, h * 0.18, h * 0.032, 0.45);
-
-    ctx.save();
-    ctx.translate(cx, feetY - bob);
-    ctx.scale(dir, 1);
-
-    ctx.shadowColor = "rgba(96, 198, 255, 0.36)";
-    ctx.shadowBlur = Math.max(4, h * 0.03);
-    ctx.shadowOffsetY = -1;
-
-    const bodyFill = "rgba(9, 13, 26, 0.94)";
-    const farFill = "rgba(6, 9, 20, 0.88)";
-
-    const hipX = 0;
-    const hipY = -h * 0.46;
-    const shX = h * 0.01;
-    const shY = -h * 0.79;
-
-    // Legs (mostly occluded behind podium during act phase)
-    ctx.fillStyle = farFill;
-    drawCameoLimb(ctx, hipX, hipY, hipX - sway * h * 0.08, -h * 0.22, h * 0.10, h * 0.078);
-    drawCameoLimb(ctx, hipX - sway * h * 0.08, -h * 0.22, hipX - sway * h * 0.13, 0, h * 0.078, h * 0.062);
-
-    ctx.fillStyle = bodyFill;
-    drawCameoLimb(ctx, hipX, hipY, hipX + sway * h * 0.08, -h * 0.22, h * 0.102, h * 0.080);
-    drawCameoLimb(ctx, hipX + sway * h * 0.08, -h * 0.22, hipX + sway * h * 0.13, 0, h * 0.080, h * 0.064);
-
-    // Tailored suit jacket torso (broad crisp shoulders)
-    ctx.beginPath();
-    ctx.moveTo(-h * 0.095, -h * 0.44);
-    ctx.lineTo(-h * 0.125, -h * 0.79);
-    ctx.quadraticCurveTo(0, -h * 0.835, h * 0.125, -h * 0.79);
-    ctx.lineTo(h * 0.095, -h * 0.44);
-    ctx.closePath();
-    ctx.fill();
-
-    // Head (tilts slightly down when checking watch)
-    ctx.save();
-    ctx.translate(shX, -h * 0.90);
-    ctx.rotate(watchCheck * 0.22);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, h * 0.060, h * 0.070, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Arms: either walking swing, tapping the podium mic, or raising wrist to check watch
-    if (isWalking) {
-      drawCameoLimb(ctx, shX, shY + h * 0.02, shX + sway * h * 0.11, -h * 0.48, h * 0.075, h * 0.056);
-    } else if (tapWave !== 0) {
-      const reachY = -h * 0.72 + Math.max(0, tapWave) * h * 0.032;
-      drawCameoLimb(ctx, shX + h * 0.07, shY + h * 0.02, shX + h * 0.11, -h * 0.65, h * 0.072, h * 0.058);
-      drawCameoLimb(ctx, shX + h * 0.11, -h * 0.65, shX + h * 0.04, reachY, h * 0.058, h * 0.044);
-    } else if (watchCheck > 0.02) {
-      const wristY = -h * 0.64 - watchCheck * h * 0.12;
-      drawCameoLimb(ctx, shX + h * 0.07, shY + h * 0.02, shX + h * 0.14, -h * 0.63, h * 0.072, h * 0.058);
-      drawCameoLimb(ctx, shX + h * 0.14, -h * 0.63, shX + h * 0.04, wristY, h * 0.058, h * 0.046);
-    }
-
-    ctx.restore();
-
-    // Subtle acoustic tap rings right over the left podium's gooseneck mic
-    if (!isWalking && tapWave > 0.25) {
-      const micX = toX(0.328);
-      const micY = toY(0.582);
-      const ringR = h * (0.04 + (1 - tapWave) * 0.11);
-      ctx.save();
-      ctx.strokeStyle = `rgba(147, 210, 255, ${(tapWave * 0.45).toFixed(3)})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(micX, micY, ringR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
   }
 
   function drawIntroSparkle(ctx, x, y, radius, alpha) {
@@ -1637,18 +1650,13 @@
     initIntroStageAssets();
     introStageFx.startTs = 0;
 
-    // Backstage silhouette cameo reel (testing cadence: ~1s gap; dial to 30-45s for live show)
+    // Backstage gorilla-suit cameo (testing cadence: ~1.5s gap; dial to 30-45s for live show)
     const CAMEO_TIMING = {
       initialDelaySec: 1.2,
-      gapMinSec: 1.0,
-      gapMaxSec: 1.5,
+      gapMinSec: 1.2,
+      gapMaxSec: 1.8,
+      durationSec: 12.8,
     };
-    const cameoReelOrder = [
-      { type: "gorilla_cigar", duration: 11.0 },
-      { type: "stagehand_broom", duration: 10.6 },
-      { type: "mic_check", duration: 7.0 },
-    ];
-    let cameoIdx = 0;
     let cameoWalkDir = 1;
     let activeCameo = null;
     let nextCameoIn = CAMEO_TIMING.initialDelaySec;
@@ -1737,17 +1745,12 @@
           if (!activeCameo) {
             nextCameoIn -= dt;
             if (nextCameoIn <= 0) {
-              const spec = cameoReelOrder[cameoIdx % cameoReelOrder.length];
-              cameoIdx += 1;
               activeCameo = {
-                type: spec.type,
-                duration: spec.duration,
+                duration: CAMEO_TIMING.durationSec,
                 t: 0,
                 dir: cameoWalkDir,
               };
-              if (spec.type !== "mic_check") {
-                cameoWalkDir *= -1;
-              }
+              cameoWalkDir *= -1;
             }
           }
 
@@ -1761,13 +1764,7 @@
             } else {
               cctx.save();
               applyIntroCameoOccluderClip(cctx, toX, toY);
-              if (activeCameo.type === "gorilla_cigar") {
-                drawGorillaCigarCameo(cctx, activeCameo, toX, toY, drawH);
-              } else if (activeCameo.type === "stagehand_broom") {
-                drawStagehandBroomCameo(cctx, activeCameo, toX, toY, drawH);
-              } else if (activeCameo.type === "mic_check") {
-                drawMicCheckCameo(cctx, activeCameo, toX, toY, drawH);
-              }
+              drawGorillaCigarCameo(cctx, activeCameo, toX, toY, drawH, dpr);
               cctx.restore();
             }
           }
