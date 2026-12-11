@@ -1316,18 +1316,6 @@
     g.closePath();
     g.fill();
 
-    // Warm orange firelight cast onto the gorilla's muzzle & brow when taking a drag
-    if (puffFactor > 0.35) {
-      const glowA = Math.min(0.65, (puffFactor - 0.35) * 0.72 * emberGlow);
-      const faceGlow = g.createRadialGradient(h * 0.125, h * 0.025, 0, h * 0.095, h * 0.01, h * 0.115);
-      faceGlow.addColorStop(0, `rgba(255, 138, 48, ${glowA.toFixed(3)})`);
-      faceGlow.addColorStop(0.55, `rgba(255, 92, 24, ${(glowA * 0.42).toFixed(3)})`);
-      faceGlow.addColorStop(1, "rgba(255, 70, 10, 0)");
-      g.fillStyle = faceGlow;
-      g.beginPath();
-      g.arc(h * 0.095, h * 0.01, h * 0.115, 0, Math.PI * 2);
-      g.fill();
-    }
     g.restore();
 
     // --- 5. NEAR LEG (baggy fur trouser + rubber foot, unified solid fill) ---
@@ -1370,6 +1358,166 @@
     g.beginPath();
     g.ellipse(nearHandX + h * 0.010, nearHandY + h * 0.008, h * 0.044, h * 0.034, 0.22, 0, Math.PI * 2);
     g.fill();
+
+    // --- 6B. SEAMLESS INTERNAL DEPTH & STUDIO LIGHTING (clipped strictly inside silhouette) ---
+    g.save();
+    g.globalCompositeOperation = "source-atop";
+
+    // Soft barrel-chest / pectoral highlight
+    const chestGrad = g.createRadialGradient(
+      shX + h * 0.082,
+      -h * 0.675,
+      h * 0.008,
+      shX + h * 0.072,
+      -h * 0.665,
+      h * 0.13
+    );
+    chestGrad.addColorStop(0, "rgba(74, 114, 172, 0.32)");
+    chestGrad.addColorStop(0.55, "rgba(42, 68, 112, 0.14)");
+    chestGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = chestGrad;
+    g.beginPath();
+    g.arc(shX + h * 0.072, -h * 0.665, h * 0.13, 0, Math.PI * 2);
+    g.fill();
+
+    // Soft cool stage rim light hugging the hunched upper back & trapezius
+    g.save();
+    g.strokeStyle = "rgba(128, 206, 255, 0.34)";
+    g.shadowColor = "rgba(96, 188, 255, 0.48)";
+    g.shadowBlur = Math.max(3, h * 0.032);
+    g.lineWidth = Math.max(1.5, h * 0.015);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(shX - h * 0.156, -h * 0.62);
+    g.quadraticCurveTo(shX - h * 0.148, -h * 0.805, shX - h * 0.022, -h * 0.858);
+    g.stroke();
+    g.restore();
+
+    // Subtle directional shaggy fur-sheen streaks along upper back & shoulder
+    g.strokeStyle = "rgba(96, 148, 208, 0.16)";
+    g.lineWidth = Math.max(1.0, h * 0.008);
+    g.lineCap = "round";
+    const furSheens = [
+      [shX - h * 0.125, -h * 0.72, shX - h * 0.085, -h * 0.675],
+      [shX - h * 0.105, -h * 0.77, shX - h * 0.055, -h * 0.735],
+      [shX - h * 0.125, -h * 0.635, shX - h * 0.085, -h * 0.59],
+      [shX + h * 0.035, -h * 0.72, shX + h * 0.072, -h * 0.685],
+    ];
+    for (const [x1, y1, x2, y2] of furSheens) {
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.stroke();
+    }
+
+    // Deltoid / upper shoulder muscle rounding
+    const shGrad = g.createRadialGradient(
+      shX - h * 0.022,
+      shY + h * 0.015,
+      h * 0.006,
+      shX - h * 0.016,
+      shY + h * 0.028,
+      h * 0.092
+    );
+    shGrad.addColorStop(0, "rgba(86, 132, 192, 0.28)");
+    shGrad.addColorStop(0.6, "rgba(48, 76, 122, 0.12)");
+    shGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = shGrad;
+    g.beginPath();
+    g.arc(shX - h * 0.016, shY + h * 0.028, h * 0.092, 0, Math.PI * 2);
+    g.fill();
+
+    // Soft forearm ridge sheen tracking the near arm
+    const foreMidX = (nearElbX + nearHandX) * 0.5 + h * 0.006;
+    const foreMidY = (nearElbY + nearHandY) * 0.5 - h * 0.006;
+    const foreGrad = g.createRadialGradient(foreMidX, foreMidY, h * 0.005, foreMidX, foreMidY, h * 0.082);
+    foreGrad.addColorStop(0, "rgba(78, 122, 180, 0.22)");
+    foreGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = foreGrad;
+    g.beginPath();
+    g.arc(foreMidX, foreMidY, h * 0.082, 0, Math.PI * 2);
+    g.fill();
+
+    // Soft near-thigh volume highlight tracking his stride
+    const thighMidX = (hipX + nearKneeX) * 0.5 + h * 0.018;
+    const thighMidY = (hipY + nearKneeY) * 0.5;
+    const thighGrad = g.createRadialGradient(thighMidX, thighMidY, h * 0.006, thighMidX, thighMidY, h * 0.105);
+    thighGrad.addColorStop(0, "rgba(72, 112, 168, 0.24)");
+    thighGrad.addColorStop(0.6, "rgba(38, 62, 102, 0.10)");
+    thighGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = thighGrad;
+    g.beginPath();
+    g.arc(thighMidX, thighMidY, h * 0.105, 0, Math.PI * 2);
+    g.fill();
+
+    // Sculpted gorilla mask head highlights (cranium, brow ridge, cheekbone, eye glint, skull rim)
+    g.save();
+    g.translate(shX + h * 0.046, -h * 0.862);
+    g.rotate(headTilt);
+
+    // Cranium / sagittal crest highlight
+    const crownGrad = g.createRadialGradient(h * 0.004, -h * 0.094, h * 0.004, h * 0.004, -h * 0.084, h * 0.072);
+    crownGrad.addColorStop(0, "rgba(116, 184, 245, 0.30)");
+    crownGrad.addColorStop(0.55, "rgba(62, 100, 154, 0.14)");
+    crownGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = crownGrad;
+    g.beginPath();
+    g.arc(h * 0.004, -h * 0.084, h * 0.072, 0, Math.PI * 2);
+    g.fill();
+
+    // Heavy molded brow ridge reflection
+    const browGrad = g.createRadialGradient(h * 0.062, -h * 0.064, h * 0.002, h * 0.058, -h * 0.062, h * 0.044);
+    browGrad.addColorStop(0, "rgba(132, 198, 252, 0.34)");
+    browGrad.addColorStop(0.6, "rgba(68, 110, 166, 0.14)");
+    browGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = browGrad;
+    g.beginPath();
+    g.arc(h * 0.058, -h * 0.062, h * 0.044, 0, Math.PI * 2);
+    g.fill();
+
+    // Subtle rubber-mask cheekbone & muzzle contour sheen
+    const muzzleGrad = g.createRadialGradient(h * 0.082, h * 0.016, h * 0.002, h * 0.082, h * 0.016, h * 0.038);
+    muzzleGrad.addColorStop(0, "rgba(92, 138, 196, 0.28)");
+    muzzleGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+    g.fillStyle = muzzleGrad;
+    g.beginPath();
+    g.arc(h * 0.082, h * 0.016, h * 0.038, 0, Math.PI * 2);
+    g.fill();
+
+    // Subtle glint in recessed eye socket
+    g.fillStyle = "rgba(182, 226, 255, 0.38)";
+    g.beginPath();
+    g.ellipse(h * 0.070, -h * 0.043, h * 0.007, h * 0.005, 0, 0, Math.PI * 2);
+    g.fill();
+
+    // Feathered overhead rim highlight along top of gorilla skull & brow
+    g.save();
+    g.strokeStyle = "rgba(142, 214, 255, 0.42)";
+    g.shadowColor = "rgba(108, 196, 255, 0.55)";
+    g.shadowBlur = Math.max(2, h * 0.022);
+    g.lineWidth = Math.max(1.2, h * 0.011);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(-h * 0.068, -h * 0.078);
+    g.quadraticCurveTo(-h * 0.004, -h * 0.130, h * 0.082, -h * 0.070);
+    g.stroke();
+    g.restore();
+
+    // Warm orange firelight cast strictly onto his muzzle, brow & cigar hand during a drag
+    if (puffFactor > 0.35) {
+      const glowA = Math.min(0.68, (puffFactor - 0.35) * 0.78 * emberGlow);
+      const faceGlow = g.createRadialGradient(h * 0.125, h * 0.025, 0, h * 0.095, h * 0.01, h * 0.125);
+      faceGlow.addColorStop(0, `rgba(255, 142, 52, ${glowA.toFixed(3)})`);
+      faceGlow.addColorStop(0.55, `rgba(255, 92, 24, ${(glowA * 0.45).toFixed(3)})`);
+      faceGlow.addColorStop(1, "rgba(255, 70, 10, 0)");
+      g.fillStyle = faceGlow;
+      g.beginPath();
+      g.arc(h * 0.095, h * 0.01, h * 0.125, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    g.restore();
 
     // --- 7. STOGIE CIGAR (rich brown barrel, gold band, ash tip, glowing ember) ---
     const cigarAngle = puffFactor > 0.45 ? -0.14 : 0.24 - flickAmt * 0.28;
