@@ -7360,19 +7360,16 @@
   function buildGoogleSearchQuery(q, itemIdx = null) {
     if (!q) return "";
     if (q.question_type === "two_truths_lie") {
-      return q.choices?.[itemIdx] || q.answer || q.question || "";
+      return q.choices?.[itemIdx] || q.question || "";
     }
     if (q.question_type === "rapid_fire_blitz") {
       const promptTxt = (q.blitz?.prompts?.[itemIdx] || "").trim();
-      const ansTxt = (q.blitz?.answers?.[itemIdx] || "").trim();
-      if (!promptTxt) return q.question || "";
-      if (/^(true|false)$/i.test(ansTxt)) return promptTxt;
-      return ansTxt ? `${promptTxt} ${ansTxt}` : promptTxt;
+      return promptTxt || q.question || "";
     }
     if (q.question_type === "three_clue" && Array.isArray(q.clues) && q.clues.length) {
       const shownCount = Math.max(1, q.clues_revealed || q.clues.length);
-      const clueSummary = q.clues.slice(0, shownCount).join(" ");
-      return [q.answer, clueSummary].filter(Boolean).join(" ");
+      const clueSummary = q.clues.slice(0, shownCount).join(" ").trim();
+      return clueSummary || q.question || "";
     }
     return q.question || "";
   }
@@ -7635,7 +7632,6 @@
 
   function renderFinalWagersScreen() {
     const gs = state.game;
-    $("final-wager-category").textContent = gs.final_question?.category || "Grand Finale";
     state.wagersMasked = false;
     const maskBtn = $("btn-toggle-wager-mask");
     if (maskBtn) maskBtn.textContent = "🙈 Hide Wagers";
@@ -7731,7 +7727,6 @@
       grid.appendChild(card);
     });
 
-    const finalCategory = gs.final_question?.category || "Grand Finale";
     const sortedTeams = [...(gs.teams || [])].sort((a, b) => b.score - a.score);
     let standings = "";
     if (sortedTeams.length > 0) {
@@ -7756,7 +7751,7 @@
         }
       }
     }
-    audio.speak(hostLine("finalWagerIntros", { category: finalCategory, standings }));
+    audio.speak(hostLine("finalWagerIntros", { standings }));
   }
 
   async function handleLockWagers() {
