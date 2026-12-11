@@ -50,6 +50,7 @@ DEFAULT_SFX_PICKS: dict[str, str] = {
     "format_three_clue": "3C-4",
     "format_two_truths_lie": "TTL-2",
     "format_rapid_fire_blitz": "BLITZ-3",
+    "trophy_engrave": "ENGRAVE-2",
 }
 
 

@@ -372,7 +372,394 @@
     format_three_clue: "3C-4",
     format_two_truths_lie: "TTL-2",
     format_rapid_fire_blitz: "BLITZ-3",
+    trophy_engrave: "ENGRAVE-2",
   });
+
+  const GRIND_CURVE_CACHE = new Map();
+  function getGrindDistortionCurve(drive = 28) {
+    if (GRIND_CURVE_CACHE.has(drive)) return GRIND_CURVE_CACHE.get(drive);
+    const samples = 1024;
+    const curve = new Float32Array(samples);
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = Math.tanh(x * drive);
+    }
+    GRIND_CURVE_CACHE.set(drive, curve);
+    return curve;
+  }
+
+  function createGritBuffer(ctx, dur, edgeFade = 10, decayPow = 0.85, crackle = 0) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const p = i / len;
+      const env = Math.min(1, p * edgeFade) * Math.pow(Math.max(0.0001, 1 - p), decayPow);
+      let s = Math.random() * 2 - 1;
+      if (crackle > 0 && Math.random() < crackle) {
+        s = (Math.random() > 0.5 ? 1 : -1) * 1.65;
+      }
+      data[i] = s * env;
+    }
+    return buf;
+  }
+
+  function playEngravePreviewBurst(ctx, vol, strokeFn) {
+    const offsets = [0.0, 0.135, 0.275, 0.425, 0.56];
+    offsets.forEach((off, idx) => {
+      strokeFn(ctx, vol, {
+        startOffset: off,
+        duration: idx === 4 ? 0.145 : 0.105,
+        isLine: idx === 4,
+      });
+    });
+  }
+
+  function playEngraveClassicBurin(ctx, vol = 0.52, { startOffset = 0, duration = 0.086, isLine = false, isDot = false } = {}) {
+    const bus = createStudioBus(ctx, 0.16, vol);
+    const now = ctx.currentTime + startOffset;
+    if (isDot) {
+      wheelTick(ctx, bus, startOffset, { pitch: 1950, bpFreq: 4200, decay: 0.018, gain: 0.28 });
+      const ping = ctx.createOscillator();
+      const pg = ctx.createGain();
+      ping.type = "sine";
+      ping.frequency.setValueAtTime(4180, now);
+      pg.gain.setValueAtTime(0.05, now);
+      pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      ping.connect(pg);
+      pg.connect(bus);
+      ping.start(now);
+      ping.stop(now + 0.05);
+      return;
+    }
+    const jitter = 0.92 + Math.random() * 0.18;
+    const dur = isLine ? Math.max(duration, 0.21) : duration;
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = createGritBuffer(ctx, dur, isLine ? 8 : 10, isLine ? 0.9 : 1.35);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime((isLine ? 3400 : 3900) * jitter, now);
+    bp.frequency.exponentialRampToValueAtTime((isLine ? 5400 : 5600) * jitter, now + dur);
+    bp.Q.value = isLine ? 5.0 : 4.2;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(isLine ? 0.36 : 0.46, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(bus);
+    noise.start(now);
+
+    const bite = ctx.createOscillator();
+    const biteFilter = ctx.createBiquadFilter();
+    const biteGain = ctx.createGain();
+    bite.type = isLine ? "triangle" : "sawtooth";
+    bite.frequency.setValueAtTime((isLine ? 2480 : 2150) * jitter, now);
+    bite.frequency.exponentialRampToValueAtTime((isLine ? 3120 : 2750) * jitter, now + dur * 0.85);
+    biteFilter.type = "bandpass";
+    biteFilter.frequency.value = 3250 * jitter;
+    biteFilter.Q.value = 5.0;
+    biteGain.gain.setValueAtTime(0.0001, now);
+    biteGain.gain.linearRampToValueAtTime(isLine ? 0.06 : 0.14, now + 0.008);
+    biteGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
+    bite.connect(biteFilter);
+    biteFilter.connect(biteGain);
+    biteGain.connect(bus);
+    bite.start(now);
+    bite.stop(now + dur + 0.01);
+  }
+
+  function playEngraveDremelBurr(ctx, vol = 0.65, { startOffset = 0, duration = 0.105, isLine = false, isDot = false } = {}) {
+    const bus = createStudioBus(ctx, 0.14, vol);
+    const now = ctx.currentTime + startOffset;
+    const jitter = 0.94 + Math.random() * 0.12;
+    const dur = isDot ? 0.048 : isLine ? Math.max(duration, 0.22) : duration;
+
+    // 1. High-RPM rotary spindle with pitch sag as the diamond burr bites into brass
+    const motor = ctx.createOscillator();
+    const motor2 = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = getGrindDistortionCurve(24);
+    const motorBp = ctx.createBiquadFilter();
+    motorBp.type = "bandpass";
+    motorBp.frequency.setValueAtTime(1450 * jitter, now);
+    motorBp.Q.value = 1.8;
+    const mg = ctx.createGain();
+    motor.type = "sawtooth";
+    motor2.type = "sawtooth";
+    motor.frequency.setValueAtTime(340 * jitter, now);
+    motor.frequency.exponentialRampToValueAtTime(285 * jitter, now + dur * 0.65);
+    motor.frequency.exponentialRampToValueAtTime(325 * jitter, now + dur);
+    motor2.frequency.setValueAtTime(685 * jitter, now);
+    motor2.frequency.exponentialRampToValueAtTime(575 * jitter, now + dur * 0.65);
+    mg.gain.setValueAtTime(0.0001, now);
+    mg.gain.linearRampToValueAtTime(isDot ? 0.22 : 0.26, now + 0.008);
+    mg.gain.setValueAtTime(isDot ? 0.18 : 0.23, now + dur * 0.72);
+    mg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    motor.connect(shaper);
+    motor2.connect(shaper);
+    shaper.connect(motorBp);
+    motorBp.connect(mg);
+    mg.connect(bus);
+    motor.start(now);
+    motor2.start(now);
+    motor.stop(now + dur + 0.015);
+    motor2.stop(now + dur + 0.015);
+
+    // 2. Flute-modulated abrasive grit biting metal
+    const grit = ctx.createBufferSource();
+    grit.buffer = createGritBuffer(ctx, dur, 12, 0.55, 0.025);
+    const gritBp = ctx.createBiquadFilter();
+    gritBp.type = "bandpass";
+    gritBp.frequency.setValueAtTime(2950 * jitter, now);
+    gritBp.frequency.linearRampToValueAtTime(3650 * jitter, now + dur);
+    gritBp.Q.value = 2.1;
+    const gritShaper = ctx.createWaveShaper();
+    gritShaper.curve = getGrindDistortionCurve(14);
+    const gritAmp = ctx.createGain();
+    gritAmp.gain.setValueAtTime(isDot ? 0.24 : 0.34, now);
+    gritAmp.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    const lfo = ctx.createOscillator();
+    const lfoDepth = ctx.createGain();
+    lfo.type = "square";
+    lfo.frequency.value = 92 * jitter;
+    lfoDepth.gain.value = 0.14;
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(gritAmp.gain);
+    grit.connect(gritBp);
+    gritBp.connect(gritShaper);
+    gritShaper.connect(gritAmp);
+    gritAmp.connect(bus);
+    grit.start(now);
+    lfo.start(now);
+    lfo.stop(now + dur + 0.015);
+  }
+
+  function playEngraveVibratingPen(ctx, vol = 0.68, { startOffset = 0, duration = 0.105, isLine = false, isDot = false } = {}) {
+    const bus = createStudioBus(ctx, 0.12, vol);
+    const now = ctx.currentTime + startOffset;
+    const jitter = 0.96 + Math.random() * 0.08;
+    const dur = isDot ? 0.045 : isLine ? Math.max(duration, 0.22) : duration;
+
+    // 1. Classic 120 Hz AC solenoid hammer buzz through waveshaper
+    const coil = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = getGrindDistortionCurve(34);
+    const hp = ctx.createBiquadFilter();
+    hp.type = "bandpass";
+    hp.frequency.value = 980 * jitter;
+    hp.Q.value = 1.4;
+    const cg = ctx.createGain();
+    coil.type = "square";
+    sub.type = "sawtooth";
+    coil.frequency.setValueAtTime(120 * jitter, now);
+    sub.frequency.setValueAtTime(242 * jitter, now);
+    cg.gain.setValueAtTime(0.0001, now);
+    cg.gain.linearRampToValueAtTime(0.32, now + 0.006);
+    cg.gain.setValueAtTime(0.28, now + dur * 0.78);
+    cg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    coil.connect(shaper);
+    sub.connect(shaper);
+    shaper.connect(hp);
+    hp.connect(cg);
+    cg.connect(bus);
+    coil.start(now);
+    sub.start(now);
+    coil.stop(now + dur + 0.015);
+    sub.stop(now + dur + 0.015);
+
+    // 2. Rapid carbide-tip chatter against brass plaque
+    const chatter = ctx.createBufferSource();
+    chatter.buffer = createGritBuffer(ctx, dur, 14, 0.6, 0.04);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(2400 * jitter, now);
+    bp.Q.value = 3.0;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.36, now);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    const gate = ctx.createOscillator();
+    const gateGain = ctx.createGain();
+    gate.type = "square";
+    gate.frequency.value = 60;
+    gateGain.gain.value = 0.22;
+    gate.connect(gateGain);
+    gateGain.connect(ng.gain);
+    chatter.connect(bp);
+    bp.connect(ng);
+    ng.connect(bus);
+    chatter.start(now);
+    gate.start(now);
+    gate.stop(now + dur + 0.015);
+  }
+
+  function playEngraveBenchGrinder(ctx, vol = 0.7, { startOffset = 0, duration = 0.115, isLine = false, isDot = false } = {}) {
+    const bus = createStudioBus(ctx, 0.16, vol);
+    const now = ctx.currentTime + startOffset;
+    const jitter = 0.93 + Math.random() * 0.14;
+    const dur = isDot ? 0.055 : isLine ? Math.max(duration, 0.24) : duration;
+
+    // 1. Heavy abrasive wheel growl under metal load
+    const wheel = ctx.createOscillator();
+    const growl = ctx.createOscillator();
+    const dist = ctx.createWaveShaper();
+    dist.curve = getGrindDistortionCurve(30);
+    const lp = ctx.createBiquadFilter();
+    lp.type = "bandpass";
+    lp.frequency.setValueAtTime(820 * jitter, now);
+    lp.Q.value = 1.2;
+    const wg = ctx.createGain();
+    wheel.type = "sawtooth";
+    growl.type = "triangle";
+    wheel.frequency.setValueAtTime(172 * jitter, now);
+    wheel.frequency.exponentialRampToValueAtTime(148 * jitter, now + dur * 0.7);
+    growl.frequency.setValueAtTime(261 * jitter, now);
+    wg.gain.setValueAtTime(0.0001, now);
+    wg.gain.linearRampToValueAtTime(0.3, now + 0.01);
+    wg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    wheel.connect(dist);
+    growl.connect(dist);
+    dist.connect(lp);
+    lp.connect(wg);
+    wg.connect(bus);
+    wheel.start(now);
+    growl.start(now);
+    wheel.stop(now + dur + 0.015);
+    growl.stop(now + dur + 0.015);
+
+    // 2. Coarse grinding stone roar + metallic spark crackle
+    const stone = ctx.createBufferSource();
+    stone.buffer = createGritBuffer(ctx, dur, 10, 0.45, 0.065);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1850 * jitter, now);
+    bp.frequency.linearRampToValueAtTime(2550 * jitter, now + dur);
+    bp.Q.value = 1.5;
+    const stoneDist = ctx.createWaveShaper();
+    stoneDist.curve = getGrindDistortionCurve(18);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.42, now);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    stone.connect(bp);
+    bp.connect(stoneDist);
+    stoneDist.connect(sg);
+    sg.connect(bus);
+    stone.start(now);
+  }
+
+  function playEngraveCncMill(ctx, vol = 0.62, { startOffset = 0, duration = 0.105, isLine = false, isDot = false } = {}) {
+    const bus = createStudioBus(ctx, 0.14, vol);
+    const now = ctx.currentTime + startOffset;
+    const jitter = 0.96 + Math.random() * 0.08;
+    const dur = isDot ? 0.046 : isLine ? Math.max(duration, 0.21) : duration;
+
+    // 1. Precision high-RPM CNC spindle whine with cut-entry load dip
+    const spindle = ctx.createOscillator();
+    const harmonic = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = getGrindDistortionCurve(16);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(2150 * jitter, now);
+    bp.Q.value = 2.6;
+    const sg = ctx.createGain();
+    spindle.type = "sawtooth";
+    harmonic.type = "square";
+    spindle.frequency.setValueAtTime(590 * jitter, now);
+    spindle.frequency.exponentialRampToValueAtTime(535 * jitter, now + dur * 0.55);
+    spindle.frequency.exponentialRampToValueAtTime(585 * jitter, now + dur);
+    harmonic.frequency.setValueAtTime(1180 * jitter, now);
+    harmonic.frequency.exponentialRampToValueAtTime(1070 * jitter, now + dur * 0.55);
+    sg.gain.setValueAtTime(0.0001, now);
+    sg.gain.linearRampToValueAtTime(0.24, now + 0.006);
+    sg.gain.setValueAtTime(0.21, now + dur * 0.78);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    spindle.connect(shaper);
+    harmonic.connect(shaper);
+    shaper.connect(bp);
+    bp.connect(sg);
+    sg.connect(bus);
+    spindle.start(now);
+    harmonic.start(now);
+    spindle.stop(now + dur + 0.015);
+    harmonic.stop(now + dur + 0.015);
+
+    // 2. Tight 4-flute serrated brass-milling hiss
+    const mill = ctx.createBufferSource();
+    mill.buffer = createGritBuffer(ctx, dur, 14, 0.55, 0.018);
+    const mbp = ctx.createBiquadFilter();
+    mbp.type = "bandpass";
+    mbp.frequency.setValueAtTime(3400 * jitter, now);
+    mbp.Q.value = 3.2;
+    const mg = ctx.createGain();
+    mg.gain.setValueAtTime(0.3, now);
+    mg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    const flute = ctx.createOscillator();
+    const fluteDepth = ctx.createGain();
+    flute.type = "triangle";
+    flute.frequency.value = 148 * jitter;
+    fluteDepth.gain.value = 0.13;
+    flute.connect(fluteDepth);
+    fluteDepth.connect(mg.gain);
+    mill.connect(mbp);
+    mbp.connect(mg);
+    mg.connect(bus);
+    mill.start(now);
+    flute.start(now);
+    flute.stop(now + dur + 0.015);
+  }
+
+  function playEngravePneumaticDie(ctx, vol = 0.68, { startOffset = 0, duration = 0.11, isLine = false, isDot = false } = {}) {
+    const bus = createStudioBus(ctx, 0.15, vol);
+    const now = ctx.currentTime + startOffset;
+    const jitter = 0.93 + Math.random() * 0.14;
+    const dur = isDot ? 0.05 : isLine ? Math.max(duration, 0.23) : duration;
+
+    // 1. Dual detuned sawtooth air-turbine burr grind with heavy rasp
+    const a = ctx.createOscillator();
+    const b = ctx.createOscillator();
+    const dist = ctx.createWaveShaper();
+    dist.curve = getGrindDistortionCurve(36);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(1650 * jitter, now);
+    bp.frequency.linearRampToValueAtTime(1250 * jitter, now + dur);
+    bp.Q.value = 1.7;
+    const ag = ctx.createGain();
+    a.type = "sawtooth";
+    b.type = "sawtooth";
+    a.frequency.setValueAtTime(248 * jitter, now);
+    a.frequency.exponentialRampToValueAtTime(205 * jitter, now + dur * 0.75);
+    b.frequency.setValueAtTime(482 * jitter, now);
+    b.frequency.exponentialRampToValueAtTime(410 * jitter, now + dur * 0.75);
+    ag.gain.setValueAtTime(0.0001, now);
+    ag.gain.linearRampToValueAtTime(0.28, now + 0.007);
+    ag.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    a.connect(dist);
+    b.connect(dist);
+    dist.connect(bp);
+    bp.connect(ag);
+    ag.connect(bus);
+    a.start(now);
+    b.start(now);
+    a.stop(now + dur + 0.015);
+    b.stop(now + dur + 0.015);
+
+    // 2. Pressurized compressed-air exhaust + aggressive metal shaving rasp
+    const air = ctx.createBufferSource();
+    air.buffer = createGritBuffer(ctx, dur, 10, 0.5, 0.035);
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 2600 * jitter;
+    const airGain = ctx.createGain();
+    airGain.gain.setValueAtTime(0.32, now);
+    airGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    air.connect(hp);
+    hp.connect(airGain);
+    airGain.connect(bus);
+    air.start(now);
+  }
 
   const CATEGORIES = [
     {
@@ -1776,6 +2163,75 @@
         },
       ],
     },
+    {
+      key: "trophy_engrave",
+      title: "🏆 Trophy Engraving",
+      short: "Trophy Engraving",
+      sub: "Grinding engraver sound played letter-by-letter as champions are etched onto the trophy plaque",
+      defaultDurationMs: 850,
+      variants: [
+        {
+          id: "ENGRAVE-1",
+          name: "Original: Steel Burin Scrape",
+          desc: "Previous light high-frequency hand-burin scrape on brass (kept for comparison)",
+          durationMs: 820,
+          playStroke: playEngraveClassicBurin,
+          play(ctx, vol = 0.95) {
+            playEngravePreviewBurst(ctx, vol * 0.72, playEngraveClassicBurin);
+          },
+        },
+        {
+          id: "ENGRAVE-2",
+          name: "Dremel Rotary Diamond Burr",
+          desc: "High-speed handheld rotary spindle with load pitch-dip and flute-modulated brass grit",
+          durationMs: 850,
+          playStroke: playEngraveDremelBurr,
+          play(ctx, vol = 0.95) {
+            playEngravePreviewBurst(ctx, vol * 0.78, playEngraveDremelBurr);
+          },
+        },
+        {
+          id: "ENGRAVE-3",
+          name: "Electric Vibrating Engraver Pen",
+          desc: "Classic 120 Hz workshop solenoid buzz with rapid carbide-tip chatter against brass",
+          durationMs: 850,
+          playStroke: playEngraveVibratingPen,
+          play(ctx, vol = 0.95) {
+            playEngravePreviewBurst(ctx, vol * 0.78, playEngraveVibratingPen);
+          },
+        },
+        {
+          id: "ENGRAVE-4",
+          name: "Heavy Bench Grinder Spark Bite",
+          desc: "Aggressive coarse grinding-wheel roar with low motor growl and metallic spark crackle",
+          durationMs: 880,
+          playStroke: playEngraveBenchGrinder,
+          play(ctx, vol = 0.95) {
+            playEngravePreviewBurst(ctx, vol * 0.8, playEngraveBenchGrinder);
+          },
+        },
+        {
+          id: "ENGRAVE-5",
+          name: "CNC Carbide Micro-Mill Cutter",
+          desc: "Precision trophy-shop high-RPM spindle whine with serrated 4-flute brass milling buzz",
+          durationMs: 850,
+          playStroke: playEngraveCncMill,
+          play(ctx, vol = 0.95) {
+            playEngravePreviewBurst(ctx, vol * 0.76, playEngraveCncMill);
+          },
+        },
+        {
+          id: "ENGRAVE-6",
+          name: "Pneumatic Air Die-Grinder",
+          desc: "Raw workshop air-turbine hiss with dual-sawtooth distorted burr grind and metal rasp",
+          durationMs: 870,
+          playStroke: playEngravePneumaticDie,
+          play(ctx, vol = 0.95) {
+            playEngravePreviewBurst(ctx, vol * 0.78, playEngravePneumaticDie);
+          },
+        },
+      ],
+    },
   ];
 
   function playMechanicalClunk(ctx, bus, { thudStart = 175, thudEnd = 52, latchPitch = 920, gain = 0.55 } = {}) {
@@ -1852,128 +2308,27 @@
       },
     },
     engrave_stroke: {
-      durationMs: 95,
+      durationMs: 110,
       play(ctx, volume = 0.52) {
-        const bus = createStudioBus(ctx, 0.16, volume);
-        const now = ctx.currentTime;
-        const jitter = 0.92 + Math.random() * 0.18;
-        const dur = 0.086;
-
-        // 1. High-frequency steel burin scrape on brass
-        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) {
-          const p = i / data.length;
-          const env = Math.min(1, p * 10) * Math.pow(1 - p, 1.35);
-          data[i] = (Math.random() * 2 - 1) * env;
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buf;
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.setValueAtTime(3900 * jitter, now);
-        bp.frequency.exponentialRampToValueAtTime(5600 * jitter, now + dur);
-        bp.Q.value = 4.2;
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.46, now);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        noise.connect(bp);
-        bp.connect(ng);
-        ng.connect(bus);
-        noise.start(now);
-
-        // 2. Stylus bite / rotary engraver micro-chatter
-        const bite = ctx.createOscillator();
-        const biteFilter = ctx.createBiquadFilter();
-        const biteGain = ctx.createGain();
-        bite.type = "sawtooth";
-        bite.frequency.setValueAtTime(2150 * jitter, now);
-        bite.frequency.exponentialRampToValueAtTime(2750 * jitter, now + dur * 0.85);
-        biteFilter.type = "bandpass";
-        biteFilter.frequency.value = 3250 * jitter;
-        biteFilter.Q.value = 5.0;
-        biteGain.gain.setValueAtTime(0.0001, now);
-        biteGain.gain.linearRampToValueAtTime(0.14, now + 0.008);
-        biteGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
-        bite.connect(biteFilter);
-        biteFilter.connect(biteGain);
-        biteGain.connect(bus);
-        bite.start(now);
-        bite.stop(now + dur);
-
-        // 3. Subtle thin brass plate resonance
-        [3420 * jitter, 5180 * jitter].forEach((freq, idx) => {
-          const ping = ctx.createOscillator();
-          const pg = ctx.createGain();
-          ping.type = "sine";
-          ping.frequency.setValueAtTime(freq, now);
-          pg.gain.setValueAtTime(idx === 0 ? 0.055 : 0.032, now);
-          pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.058);
-          ping.connect(pg);
-          pg.connect(bus);
-          ping.start(now);
-          ping.stop(now + 0.064);
-        });
+        const resolved = resolveVariant("trophy_engrave", activePicks.trophy_engrave);
+        const fn = resolved?.variant?.playStroke || playEngraveDremelBurr;
+        fn(ctx, volume, { duration: 0.105 });
       },
     },
     engrave_dot: {
       durationMs: 55,
       play(ctx, volume = 0.45) {
-        const bus = createStudioBus(ctx, 0.14, volume);
-        const now = ctx.currentTime;
-        wheelTick(ctx, bus, 0.0, { pitch: 1950, bpFreq: 4200, decay: 0.018, gain: 0.28 });
-        const ping = ctx.createOscillator();
-        const pg = ctx.createGain();
-        ping.type = "sine";
-        ping.frequency.setValueAtTime(4180, now);
-        pg.gain.setValueAtTime(0.05, now);
-        pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-        ping.connect(pg);
-        pg.connect(bus);
-        ping.start(now);
-        ping.stop(now + 0.05);
+        const resolved = resolveVariant("trophy_engrave", activePicks.trophy_engrave);
+        const fn = resolved?.variant?.playStroke || playEngraveDremelBurr;
+        fn(ctx, volume, { isDot: true });
       },
     },
     engrave_line: {
       durationMs: 230,
       play(ctx, volume = 0.5) {
-        const bus = createStudioBus(ctx, 0.18, volume);
-        const now = ctx.currentTime;
-        const dur = 0.21;
-        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) {
-          const p = i / data.length;
-          const env = Math.min(1, p * 8) * Math.pow(1 - p, 0.9);
-          data[i] = (Math.random() * 2 - 1) * env;
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buf;
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.setValueAtTime(3400, now);
-        bp.frequency.exponentialRampToValueAtTime(5400, now + dur * 0.65);
-        bp.frequency.exponentialRampToValueAtTime(4200, now + dur);
-        bp.Q.value = 5.0;
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.36, now);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        noise.connect(bp);
-        bp.connect(ng);
-        ng.connect(bus);
-        noise.start(now);
-
-        const stylus = ctx.createOscillator();
-        const sg = ctx.createGain();
-        stylus.type = "triangle";
-        stylus.frequency.setValueAtTime(2480, now);
-        stylus.frequency.exponentialRampToValueAtTime(3120, now + dur);
-        sg.gain.setValueAtTime(0.055, now);
-        sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        stylus.connect(sg);
-        sg.connect(bus);
-        stylus.start(now);
-        stylus.stop(now + dur + 0.01);
+        const resolved = resolveVariant("trophy_engrave", activePicks.trophy_engrave);
+        const fn = resolved?.variant?.playStroke || playEngraveDremelBurr;
+        fn(ctx, volume, { duration: 0.22, isLine: true });
       },
     },
     engrave_finish: {
