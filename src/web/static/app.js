@@ -1092,9 +1092,9 @@
 
     // Overhead truss fixtures & sweeping volumetric spotlights
     const spotlights = [
-      { u: 0.341, v: 0.112, baseDeg: 78, swingDeg: 22, period: 11.4, phase: 0.2, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
-      { u: 0.654, v: 0.112, baseDeg: 102, swingDeg: 22, period: 13.2, phase: 2.3, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
-      { u: 0.262, v: 0.075, baseDeg: 66, swingDeg: 18, period: 15.6, phase: 1.1, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
+      { u: 0.341, v: 0.156, baseDeg: 78, swingDeg: 22, period: 11.4, phase: 0.2, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
+      { u: 0.654, v: 0.156, baseDeg: 102, swingDeg: 22, period: 13.2, phase: 2.3, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
+      { u: 0.278, v: 0.075, baseDeg: 66, swingDeg: 18, period: 15.6, phase: 1.1, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
       { u: 0.742, v: 0.075, baseDeg: 114, swingDeg: 18, period: 17.4, phase: 4.0, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
     ];
     const rigGlints = [
