@@ -1103,27 +1103,11 @@
     ctx.beginPath();
     ctx.moveTo(x1 + nx * w1 * 0.5, y1 + ny * w1 * 0.5);
     ctx.lineTo(x2 + nx * w2 * 0.5, y2 + ny * w2 * 0.5);
-    ctx.arc(x2, y2, w2 * 0.5, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.arc(x2, y2, w2 * 0.5, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
     ctx.lineTo(x1 - nx * w1 * 0.5, y1 - ny * w1 * 0.5);
-    ctx.arc(x1, y1, w1 * 0.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.arc(x1, y1, w1 * 0.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx), true);
     ctx.closePath();
     ctx.fill();
-  }
-
-  function drawFurTuftRow(ctx, pts, scale, color) {
-    ctx.fillStyle = color;
-    for (const [x, y, ang, len, wid] of pts) {
-      ctx.save();
-      ctx.translate(x * scale, y * scale);
-      ctx.rotate(ang);
-      ctx.beginPath();
-      ctx.moveTo(-wid * scale, 0);
-      ctx.quadraticCurveTo(0, -len * scale * 0.65, len * scale, 0);
-      ctx.quadraticCurveTo(0, wid * scale * 0.85, -wid * scale, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
   }
 
   function drawCameoShadow(ctx, x, y, rx, ry, alpha = 0.52) {
@@ -1223,7 +1207,7 @@
     // Grounded soft floor shadow under his ape feet
     drawCameoShadow(ctx, cx, feetY + h * 0.006, h * 0.26, h * 0.044, 0.58);
 
-    // Render full articulated figure on an offscreen scratch canvas to avoid limb-overlap alpha seams
+    // Render full articulated figure as one unified opaque silhouette on an offscreen canvas
     const padX = Math.ceil(h * 0.65);
     const padTop = Math.ceil(h * 1.25);
     const padBot = Math.ceil(h * 0.18);
@@ -1238,11 +1222,9 @@
     g.save();
     g.translate(padX, padTop);
 
-    const farColor = "#060a16";
-    const baseColor = "#0c1222";
-    const midFurColor = "#141d33";
-    const rubberSheen = "rgba(42, 58, 88, 0.42)";
-    const rimBlue = "rgba(116, 206, 255, 0.55)";
+    // Uniform solid silhouette fill across all overlapping body parts (zero internal seams)
+    const suitColor = "#0b1120";
+    g.fillStyle = suitColor;
 
     const hipX = -h * 0.025;
     const hipY = -h * 0.43;
@@ -1256,10 +1238,8 @@
     const farAnkleX = hipX - walkSin * h * 0.165 + h * 0.005;
     const farAnkleY = -h * 0.032 - farLift * h * 0.048;
 
-    g.fillStyle = farColor;
     drawCameoLimb(g, hipX - h * 0.01, hipY, farKneeX, farKneeY, h * 0.155, h * 0.125);
     drawCameoLimb(g, farKneeX, farKneeY, farAnkleX, farAnkleY, h * 0.125, h * 0.095);
-    // Chunky ape foot with big-toe silhouette
     g.beginPath();
     g.moveTo(farAnkleX - h * 0.048, farAnkleY + h * 0.015);
     g.quadraticCurveTo(farAnkleX + h * 0.025, farAnkleY - h * 0.026, farAnkleX + h * 0.098, farAnkleY + h * 0.008);
@@ -1276,14 +1256,12 @@
     drawCameoLimb(g, shX + h * 0.015, shY + h * 0.015, farElbX, farElbY, h * 0.128, h * 0.112);
     drawCameoLimb(g, farElbX, farElbY, farHandX, farHandY, h * 0.112, h * 0.086);
     g.beginPath();
-    g.ellipse(farHandX + h * 0.006, farHandY + h * 0.018, h * 0.044, h * 0.036, 0.25, 0, Math.PI * 2);
+    g.ellipse(farHandX + h * 0.006, farHandY + h * 0.014, h * 0.042, h * 0.034, 0.25, 0, Math.PI * 2);
     g.fill();
 
     // --- 3. BULKY GORILLA-SUIT TORSO (barrel chest, hunched back, slight costume belly) ---
-    g.fillStyle = baseColor;
     g.beginPath();
     g.moveTo(hipX - h * 0.112, hipY + h * 0.035);
-    // Hunched muscular back curve
     g.bezierCurveTo(
       hipX - h * 0.168,
       -h * 0.54,
@@ -1292,7 +1270,6 @@
       shX - h * 0.105,
       -h * 0.825
     );
-    // Thick trapezius / suit collar hump
     g.bezierCurveTo(
       shX - h * 0.045,
       -h * 0.875,
@@ -1301,7 +1278,6 @@
       shX + h * 0.088,
       -h * 0.825
     );
-    // Padded gorilla chest & slight costume belly
     g.bezierCurveTo(
       shX + h * 0.155,
       -h * 0.75,
@@ -1310,7 +1286,6 @@
       hipX + h * 0.132,
       -h * 0.455
     );
-    // Baggy suit seat / groin tuck
     g.bezierCurveTo(
       hipX + h * 0.095,
       -h * 0.375,
@@ -1322,111 +1297,26 @@
     g.closePath();
     g.fill();
 
-    // Directional shaggy fur tufts along back, shoulders & lower torso (crisp costume silhouette)
-    drawFurTuftRow(
-      g,
-      [
-        [hipX / h - 0.135, -0.50, 2.75, 0.046, 0.017],
-        [hipX / h - 0.155, -0.58, 2.65, 0.052, 0.018],
-        [shX / h - 0.168, -0.66, 2.55, 0.054, 0.019],
-        [shX / h - 0.152, -0.74, 2.35, 0.052, 0.018],
-        [shX / h - 0.108, -0.805, 2.1, 0.046, 0.016],
-        [shX / h - 0.042, -0.848, 1.82, 0.040, 0.015],
-        [shX / h + 0.115, -0.62, 0.35, 0.038, 0.014],
-        [hipX / h + 0.118, -0.49, 0.52, 0.036, 0.014],
-      ],
-      h,
-      baseColor
-    );
-
-    // Subtle 3D volume highlights on molded rubber gorilla chest & upper back
-    const chestGrad = g.createRadialGradient(
-      shX + h * 0.078,
-      -h * 0.675,
-      h * 0.01,
-      shX + h * 0.068,
-      -h * 0.665,
-      h * 0.12
-    );
-    chestGrad.addColorStop(0, rubberSheen);
-    chestGrad.addColorStop(1, "rgba(20, 30, 52, 0)");
-    g.fillStyle = chestGrad;
-    g.beginPath();
-    g.ellipse(shX + h * 0.072, -h * 0.668, h * 0.075, h * 0.095, -0.15, 0, Math.PI * 2);
-    g.fill();
-
-    // Subtle silverback-style studio backlight sheen along hunched upper back
-    g.strokeStyle = rimBlue;
-    g.lineWidth = Math.max(1.4, h * 0.012);
-    g.lineCap = "round";
-    g.beginPath();
-    g.moveTo(shX - h * 0.148, -h * 0.68);
-    g.quadraticCurveTo(shX - h * 0.125, -h * 0.815, shX - h * 0.025, -h * 0.855);
-    g.stroke();
-
     // --- 4. SCULPTED GORILLA MASK HEAD (continuous Bezier profile: crest, brow, nose, jaw) ---
     g.save();
     g.translate(shX + h * 0.046, -h * 0.862);
     g.rotate(headTilt);
 
-    g.fillStyle = baseColor;
+    g.fillStyle = suitColor;
     g.beginPath();
-    // Start at back of neck/collar
     g.moveTo(-h * 0.075, h * 0.055);
-    // Back of skull up to prominent gorilla sagittal crest
     g.bezierCurveTo(-h * 0.105, -h * 0.01, -h * 0.088, -h * 0.105, -h * 0.018, -h * 0.125);
-    // Crown sloping forward to heavy overhanging brow ridge
     g.bezierCurveTo(h * 0.038, -h * 0.132, h * 0.076, -h * 0.095, h * 0.096, -h * 0.064);
-    // Sharp tuck under brow into recessed eye socket
     g.quadraticCurveTo(h * 0.104, -h * 0.048, h * 0.078, -h * 0.038);
-    // Broad flat ape nose bridge & flared nostril
     g.quadraticCurveTo(h * 0.112, -h * 0.022, h * 0.106, -h * 0.002);
-    // Protruding upper lip / muzzle
     g.bezierCurveTo(h * 0.126, h * 0.008, h * 0.122, h * 0.032, h * 0.102, h * 0.036);
-    // Slight mouth notch (where cigar rests) + heavy lower jaw
     g.lineTo(h * 0.088, h * 0.039);
     g.quadraticCurveTo(h * 0.112, h * 0.048, h * 0.092, h * 0.068);
-    // Underside of jaw back to shaggy neck collar
     g.bezierCurveTo(h * 0.055, h * 0.082, -h * 0.025, h * 0.078, -h * 0.075, h * 0.055);
     g.closePath();
     g.fill();
 
-    // Small shaggy neck-collar fur tufts where mask meets costume
-    drawFurTuftRow(
-      g,
-      [
-        [-0.082, 0.025, 2.7, 0.034, 0.012],
-        [-0.088, -0.025, 2.5, 0.032, 0.012],
-        [-0.048, -0.102, 2.0, 0.030, 0.011],
-      ],
-      h,
-      baseColor
-    );
-
-    // Subtle rubber-mask sculpted brow & cheekbone sheen
-    g.fillStyle = "rgba(48, 68, 102, 0.36)";
-    g.beginPath();
-    g.ellipse(h * 0.055, -h * 0.062, h * 0.032, h * 0.014, 0.2, 0, Math.PI * 2);
-    g.fill();
-    g.beginPath();
-    g.ellipse(h * 0.082, h * 0.016, h * 0.024, h * 0.016, 0.1, 0, Math.PI * 2);
-    g.fill();
-
-    // Tiny subtle glint inside the recessed mask eye socket
-    g.fillStyle = "rgba(175, 222, 255, 0.42)";
-    g.beginPath();
-    g.ellipse(h * 0.072, -h * 0.042, h * 0.008, h * 0.006, 0, 0, Math.PI * 2);
-    g.fill();
-
-    // Cool studio rim light on top of gorilla skull & brow
-    g.strokeStyle = rimBlue;
-    g.lineWidth = Math.max(1.2, h * 0.010);
-    g.beginPath();
-    g.moveTo(-h * 0.065, -h * 0.082);
-    g.quadraticCurveTo(-h * 0.005, -h * 0.132, h * 0.078, -h * 0.074);
-    g.stroke();
-
-    // Warm orange firelight cast onto the gorilla's muzzle & brow when taking a drag!
+    // Warm orange firelight cast onto the gorilla's muzzle & brow when taking a drag
     if (puffFactor > 0.35) {
       const glowA = Math.min(0.65, (puffFactor - 0.35) * 0.72 * emberGlow);
       const faceGlow = g.createRadialGradient(h * 0.125, h * 0.025, 0, h * 0.095, h * 0.01, h * 0.115);
@@ -1440,21 +1330,16 @@
     }
     g.restore();
 
-    // --- 5. NEAR LEG (baggy fur trouser + subtle knee/shin highlight + rubber foot) ---
+    // --- 5. NEAR LEG (baggy fur trouser + rubber foot, unified solid fill) ---
     const nearLift = isWalking ? Math.max(0, walkSin) : 0;
     const nearKneeX = hipX + walkSin * h * 0.095 + h * 0.042;
     const nearKneeY = -h * 0.215 - nearLift * h * 0.025;
     const nearAnkleX = hipX + walkSin * h * 0.165 + h * 0.005;
     const nearAnkleY = -h * 0.032 - nearLift * h * 0.048;
 
-    g.fillStyle = baseColor;
+    g.fillStyle = suitColor;
     drawCameoLimb(g, hipX + h * 0.008, hipY, nearKneeX, nearKneeY, h * 0.162, h * 0.132);
     drawCameoLimb(g, nearKneeX, nearKneeY, nearAnkleX, nearAnkleY, h * 0.132, h * 0.098);
-    // Subtle fur-suit pant cuff bunching at ankle
-    g.beginPath();
-    g.ellipse(nearAnkleX, nearAnkleY - h * 0.008, h * 0.056, h * 0.026, 0.08, 0, Math.PI * 2);
-    g.fill();
-    // Chunky ape foot
     g.beginPath();
     g.moveTo(nearAnkleX - h * 0.052, nearAnkleY + h * 0.015);
     g.quadraticCurveTo(nearAnkleX + h * 0.028, nearAnkleY - h * 0.028, nearAnkleX + h * 0.104, nearAnkleY + h * 0.008);
@@ -1462,10 +1347,6 @@
     g.lineTo(nearAnkleX - h * 0.048, nearAnkleY + h * 0.033);
     g.closePath();
     g.fill();
-
-    // Thigh/calf subtle fur volume shading
-    g.fillStyle = midFurColor;
-    drawCameoLimb(g, hipX + h * 0.02, hipY + h * 0.02, nearKneeX + h * 0.012, nearKneeY, h * 0.075, h * 0.058);
 
     // --- 6. NEAR ARM (swings with heavy gorilla swagger, raises stogie to mouth, flicks ash) ---
     const relaxElbX = shX + walkSin * h * 0.085 + h * 0.012;
@@ -1483,20 +1364,11 @@
     const nearHandX = relaxHandX + (puffHandX - relaxHandX) * puffFactor;
     const nearHandY = relaxHandY + (puffHandY - relaxHandY) * puffFactor;
 
-    g.fillStyle = baseColor;
+    g.fillStyle = suitColor;
     drawCameoLimb(g, shX - h * 0.015, shY + h * 0.015, nearElbX, nearElbY, h * 0.138, h * 0.118);
     drawCameoLimb(g, nearElbX, nearElbY, nearHandX, nearHandY, h * 0.118, h * 0.092);
-    // Subtle shoulder & forearm fur highlight
-    g.fillStyle = midFurColor;
     g.beginPath();
-    g.ellipse(shX - h * 0.015, shY + h * 0.035, h * 0.056, h * 0.068, -0.2, 0, Math.PI * 2);
-    g.fill();
-    drawCameoLimb(g, nearElbX + h * 0.008, nearElbY, nearHandX + h * 0.006, nearHandY - h * 0.01, h * 0.055, h * 0.042);
-
-    // Chunky gorilla mitt holding the cigar between fingers
-    g.fillStyle = baseColor;
-    g.beginPath();
-    g.ellipse(nearHandX + h * 0.012, nearHandY + h * 0.008, h * 0.046, h * 0.036, 0.22, 0, Math.PI * 2);
+    g.ellipse(nearHandX + h * 0.010, nearHandY + h * 0.008, h * 0.044, h * 0.034, 0.22, 0, Math.PI * 2);
     g.fill();
 
     // --- 7. STOGIE CIGAR (rich brown barrel, gold band, ash tip, glowing ember) ---
@@ -1507,7 +1379,6 @@
     const cTipX = cStartX + Math.cos(cigarAngle) * cigarLen;
     const cTipY = cStartY + Math.sin(cigarAngle) * cigarLen;
 
-    // Brown stogie body
     g.strokeStyle = "#3d2212";
     g.lineWidth = Math.max(2.6, h * 0.020);
     g.lineCap = "round";
@@ -1516,7 +1387,6 @@
     g.lineTo(cTipX, cTipY);
     g.stroke();
 
-    // Tiny gold cigar band near fingers
     const bandX1 = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.28);
     const bandY1 = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.28);
     const bandX2 = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.40);
@@ -1529,7 +1399,6 @@
     g.lineTo(bandX2, bandY2);
     g.stroke();
 
-    // Gray ash cap right behind ember
     const ashX = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.86);
     const ashY = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.86);
     g.strokeStyle = "rgba(160, 165, 175, 0.85)";
@@ -1539,7 +1408,6 @@
     g.lineTo(cTipX, cTipY);
     g.stroke();
 
-    // Glowing orange-red ember bloom
     const emberR = Math.max(2.6, h * (0.018 + 0.015 * emberGlow));
     const emberGrad = g.createRadialGradient(cTipX, cTipY, 0, cTipX, cTipY, emberR * 3.8);
     emberGrad.addColorStop(0, `rgba(255, 248, 205, ${(0.88 + 0.12 * emberGlow).toFixed(3)})`);
@@ -1563,71 +1431,81 @@
       g.fill();
     }
 
-    // Exhale smoke plume + drifting smoke rings after the drag
-    const smokeStartT = walk1Dur + pauseDur * 0.54;
-    if (t > smokeStartT && t < smokeStartT + 3.8) {
-      const exhaleElapsed = t - smokeStartT;
-      // Two lazy smoke rings
-      for (let r = 0; r < 2; r++) {
-        const age = exhaleElapsed - r * 0.36;
-        if (age <= 0 || age > 2.4) continue;
-        const life = age / 2.4;
-        const rx = shX + h * 0.16 + age * h * 0.085 + Math.sin(age * 2.5 + r) * h * 0.018;
-        const ry = -h * 0.855 - age * h * 0.135;
-        const ringRad = h * (0.018 + life * 0.048);
-        const alpha = (1 - life) * 0.38;
-        g.save();
-        g.translate(rx, ry);
-        g.rotate(-0.22 + life * 0.3);
-        g.scale(1, 0.55);
-        g.strokeStyle = `rgba(210, 228, 248, ${alpha.toFixed(3)})`;
-        g.lineWidth = Math.max(1.2, h * (0.014 - life * 0.007));
-        g.beginPath();
-        g.arc(0, 0, ringRad, 0, Math.PI * 2);
-        g.stroke();
-        g.restore();
-      }
-      // Soft volumetric smoke wisps trailing behind the rings
-      for (let i = 0; i < 6; i++) {
-        const age = exhaleElapsed - i * 0.15;
-        if (age <= 0 || age > 2.6) continue;
-        const life = age / 2.6;
-        const sx = shX + h * 0.14 + age * h * 0.068 + Math.sin(age * 3.1 + i) * h * 0.028;
-        const sy = -h * 0.85 - age * h * 0.145;
-        const sr = h * (0.022 + life * 0.082);
-        const sa = (1 - life) * 0.32;
-        const sg = g.createRadialGradient(sx, sy, 0, sx, sy, sr);
-        sg.addColorStop(0, `rgba(210, 228, 248, ${sa.toFixed(3)})`);
-        sg.addColorStop(1, "rgba(180, 205, 235, 0)");
-        g.fillStyle = sg;
-        g.beginPath();
-        g.arc(sx, sy, sr, 0, Math.PI * 2);
-        g.fill();
-      }
-    } else {
-      // Subtle continuous curl of smoke rising off the lit stogie while walking
-      for (let i = 0; i < 3; i++) {
-        const ph = (t * 0.85 + i * 0.33) % 1;
-        const sx = cTipX - ph * h * 0.024 + Math.sin(ph * 5.2 + i) * h * 0.012;
-        const sy = cTipY - ph * h * 0.095;
-        const sr = h * (0.010 + ph * 0.032);
-        const sa = (1 - ph) * 0.24;
-        g.fillStyle = `rgba(205, 224, 245, ${sa.toFixed(3)})`;
-        g.beginPath();
-        g.arc(sx, sy, sr, 0, Math.PI * 2);
-        g.fill();
-      }
+    // Soft feathered wisp rising straight from the lit cigar tip
+    for (let i = 0; i < 2; i++) {
+      const ph = (t * 0.85 + i * 0.5) % 1;
+      const sx = cTipX + Math.sin(ph * 4.5 + i) * h * 0.008;
+      const sy = cTipY - ph * h * 0.085;
+      const sr = h * (0.012 + ph * 0.026);
+      const sa = (1 - ph) * 0.22;
+      const wg = g.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      wg.addColorStop(0, `rgba(205, 224, 245, ${sa.toFixed(3)})`);
+      wg.addColorStop(1, "rgba(180, 205, 235, 0)");
+      g.fillStyle = wg;
+      g.beginPath();
+      g.arc(sx, sy, sr, 0, Math.PI * 2);
+      g.fill();
     }
 
     g.restore();
 
-    // Composite the unified gorilla figure onto the stage canvas with crisp stage opacity
+    // Composite the unified solid gorilla silhouette with a subtle cool stage-backlight halo
     ctx.save();
     ctx.translate(cx, feetY - bob);
     ctx.scale(dir, 1);
-    ctx.globalAlpha = 0.96;
+    ctx.shadowColor = "rgba(96, 198, 255, 0.32)";
+    ctx.shadowBlur = Math.max(3, h * 0.022);
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = -1;
     ctx.drawImage(buf, -padX, -padTop, padX * 2, padTop + padBot);
     ctx.restore();
+
+    // World-anchored exhale smoke plume + lazy rings so smoke lingers in place as he walks away
+    const smokeStartT = walk1Dur + pauseDur * 0.54;
+    if (t > smokeStartT && t < smokeStartT + 3.8) {
+      const exhaleElapsed = t - smokeStartT;
+      const pauseBaseX = toX(uPause);
+      const mouthOriginX = pauseBaseX + dir * (h * 0.185);
+      const mouthOriginY = feetY - h * 0.855;
+
+      ctx.save();
+      for (let r = 0; r < 2; r++) {
+        const age = exhaleElapsed - r * 0.36;
+        if (age <= 0 || age > 2.4) continue;
+        const life = age / 2.4;
+        const rx = mouthOriginX + dir * (age * h * 0.085 + Math.sin(age * 2.5 + r) * h * 0.018);
+        const ry = mouthOriginY - age * h * 0.135;
+        const ringRad = h * (0.018 + life * 0.048);
+        const alpha = (1 - life) * 0.38;
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(dir * (-0.22 + life * 0.3));
+        ctx.scale(1, 0.55);
+        ctx.strokeStyle = `rgba(210, 228, 248, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.2, h * (0.014 - life * 0.007));
+        ctx.beginPath();
+        ctx.arc(0, 0, ringRad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (let i = 0; i < 6; i++) {
+        const age = exhaleElapsed - i * 0.15;
+        if (age <= 0 || age > 2.6) continue;
+        const life = age / 2.6;
+        const sx = mouthOriginX + dir * (age * h * 0.068 + Math.sin(age * 3.1 + i) * h * 0.028);
+        const sy = mouthOriginY - age * h * 0.145;
+        const sr = h * (0.022 + life * 0.082);
+        const sa = (1 - life) * 0.32;
+        const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        sg.addColorStop(0, `rgba(210, 228, 248, ${sa.toFixed(3)})`);
+        sg.addColorStop(1, "rgba(180, 205, 235, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   function drawIntroSparkle(ctx, x, y, radius, alpha) {
