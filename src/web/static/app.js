@@ -1053,34 +1053,34 @@
     // Outer visible backstage corridor between the left and right truss towers
     ctx.rect(toX(0.155), toY(0.0), toX(0.795) - toX(0.155), toY(0.86) - toY(0.0));
 
-    // Left podium cutout (full cap overhang + column body + flared base)
-    ctx.moveTo(toX(0.260), toY(0.594));
-    ctx.lineTo(toX(0.378), toY(0.594));
-    ctx.lineTo(toX(0.378), toY(0.640));
-    ctx.lineTo(toX(0.366), toY(0.646));
-    ctx.lineTo(toX(0.366), toY(0.806));
-    ctx.lineTo(toX(0.376), toY(0.812));
-    ctx.lineTo(toX(0.376), toY(0.845));
-    ctx.lineTo(toX(0.262), toY(0.845));
-    ctx.lineTo(toX(0.262), toY(0.812));
-    ctx.lineTo(toX(0.272), toY(0.806));
-    ctx.lineTo(toX(0.272), toY(0.646));
-    ctx.lineTo(toX(0.260), toY(0.640));
+    // Left podium cutout (top gold cap + tapered molding + column body + flared base)
+    ctx.moveTo(toX(0.290), toY(0.575));
+    ctx.lineTo(toX(0.397), toY(0.575));
+    ctx.lineTo(toX(0.391), toY(0.638));
+    ctx.lineTo(toX(0.383), toY(0.644));
+    ctx.lineTo(toX(0.383), toY(0.806));
+    ctx.lineTo(toX(0.392), toY(0.812));
+    ctx.lineTo(toX(0.392), toY(0.855));
+    ctx.lineTo(toX(0.295), toY(0.855));
+    ctx.lineTo(toX(0.295), toY(0.812));
+    ctx.lineTo(toX(0.305), toY(0.806));
+    ctx.lineTo(toX(0.305), toY(0.644));
+    ctx.lineTo(toX(0.296), toY(0.638));
     ctx.closePath();
 
-    // Right podium cutout (mirror symmetric: cap + column body + flared base)
-    ctx.moveTo(toX(0.622), toY(0.594));
-    ctx.lineTo(toX(0.740), toY(0.594));
-    ctx.lineTo(toX(0.740), toY(0.640));
-    ctx.lineTo(toX(0.728), toY(0.646));
-    ctx.lineTo(toX(0.728), toY(0.806));
-    ctx.lineTo(toX(0.738), toY(0.812));
-    ctx.lineTo(toX(0.738), toY(0.845));
-    ctx.lineTo(toX(0.624), toY(0.845));
-    ctx.lineTo(toX(0.624), toY(0.812));
-    ctx.lineTo(toX(0.634), toY(0.806));
-    ctx.lineTo(toX(0.634), toY(0.646));
-    ctx.lineTo(toX(0.622), toY(0.640));
+    // Right podium cutout (mirror symmetric around u = 0.500)
+    ctx.moveTo(toX(0.603), toY(0.575));
+    ctx.lineTo(toX(0.710), toY(0.575));
+    ctx.lineTo(toX(0.704), toY(0.638));
+    ctx.lineTo(toX(0.695), toY(0.644));
+    ctx.lineTo(toX(0.695), toY(0.806));
+    ctx.lineTo(toX(0.705), toY(0.812));
+    ctx.lineTo(toX(0.705), toY(0.855));
+    ctx.lineTo(toX(0.608), toY(0.855));
+    ctx.lineTo(toX(0.608), toY(0.812));
+    ctx.lineTo(toX(0.617), toY(0.806));
+    ctx.lineTo(toX(0.617), toY(0.644));
+    ctx.lineTo(toX(0.609), toY(0.638));
     ctx.closePath();
 
     ctx.clip("evenodd");
