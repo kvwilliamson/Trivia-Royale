@@ -6332,9 +6332,10 @@
 
     const catStartMs = FINAL_SLOT_CAT_START_MS;
     const catLockMs = catStartMs + FINAL_SLOT_CAT_LOCK_OFFSET_MS;
-    const diffStartMs = catLockMs + SLOT_GAP_AFTER_CAT_MS;
-    const diffLockMs = diffStartMs + FINAL_SLOT_DIFF_LOCK_OFFSET_MS;
-    const doneMs = diffLockMs + SLOT_DONE_SETTLE_MS;
+    const catAnnounceLine = finalCat ? `The final category is: ${finalCat}!` : "";
+    const diffAnnounceLine = finalDiff ? `Difficulty level: ${finalDiff}!` : "";
+    if (catAnnounceLine) audio.prefetchTts(catAnnounceLine);
+    if (diffAnnounceLine) audio.prefetchTts(diffAnnounceLine);
 
     return new Promise((resolve) => {
       let settled = false;
@@ -6346,10 +6347,55 @@
       };
       badgeStaggerResolvers.push(done);
 
+      const startDifficultyReel = () => {
+        if (settled || !isCurrentFinal()) return;
+        const diffDecoys = buildSlotDifficultyDecoys(finalDiff, FINAL_SLOT_DIFF_OFFSETS_MS.length);
+        FINAL_SLOT_DIFF_OFFSETS_MS.forEach((offsetMs, idx) => {
+          badgeStaggerTimers.push(
+            setTimeout(() => {
+              if (settled || !isCurrentFinal() || !diffEl) return;
+              diffEl.textContent = diffDecoys[idx] || finalDiff;
+              flashBadge(diffEl, "badge-slot-rolling");
+              audio.playSfx("slot_tick", { gain: 0.56 });
+            }, offsetMs)
+          );
+        });
+
+        // Difficulty lock-in CLUNK -> announce difficulty -> resolve
+        badgeStaggerTimers.push(
+          setTimeout(() => {
+            if (settled || !isCurrentFinal()) return;
+            if (diffEl) {
+              diffEl.textContent = finalDiff;
+              flashBadge(diffEl, "badge-slot-locked");
+            }
+            if (isGrounded && groundedEl) {
+              flashBadge(groundedEl, "badge-reveal-flash");
+            }
+            audio.playSfx("slot_clunk_difficulty", { gain: 0.76 });
+
+            badgeStaggerTimers.push(
+              setTimeout(() => {
+                if (settled || !isCurrentFinal()) return;
+                const finishAfterDiff = () => {
+                  if (settled || !isCurrentFinal()) return;
+                  badgeStaggerTimers.push(setTimeout(done, 220));
+                };
+                if (diffAnnounceLine) {
+                  audio.speak(diffAnnounceLine, { onDone: finishAfterDiff });
+                } else {
+                  finishAfterDiff();
+                }
+              }, 220)
+            );
+          }, FINAL_SLOT_DIFF_LOCK_OFFSET_MS)
+        );
+      };
+
       // Stop gold badge spotlight once the category reel begins
       badgeStaggerTimers.push(
         setTimeout(() => {
-          if (!isCurrentFinal()) return;
+          if (settled || !isCurrentFinal()) return;
           goldEl?.classList.remove("badge-format-spotlight");
         }, catStartMs)
       );
@@ -6359,7 +6405,7 @@
       FINAL_SLOT_CAT_OFFSETS_MS.forEach((offsetMs, idx) => {
         badgeStaggerTimers.push(
           setTimeout(() => {
-            if (!isCurrentFinal() || !catEl) return;
+            if (settled || !isCurrentFinal() || !catEl) return;
             catEl.textContent =
               (catDecoys.length ? catDecoys[idx % catDecoys.length] : "") || finalCat;
             flashBadge(catEl, "badge-slot-rolling");
@@ -6368,47 +6414,32 @@
         );
       });
 
-      // Category lock-in CLUNK
+      // Category lock-in CLUNK -> announce category -> start difficulty reel
       badgeStaggerTimers.push(
         setTimeout(() => {
-          if (!isCurrentFinal()) return;
+          if (settled || !isCurrentFinal()) return;
           if (catEl) {
             catEl.textContent = finalCat;
             flashBadge(catEl, "badge-slot-locked");
           }
           audio.playSfx("slot_clunk_category", { gain: 0.72 });
+
+          badgeStaggerTimers.push(
+            setTimeout(() => {
+              if (settled || !isCurrentFinal()) return;
+              const proceedToDiff = () => {
+                if (settled || !isCurrentFinal()) return;
+                badgeStaggerTimers.push(setTimeout(startDifficultyReel, 180));
+              };
+              if (catAnnounceLine) {
+                audio.speak(catAnnounceLine, { onDone: proceedToDiff });
+              } else {
+                proceedToDiff();
+              }
+            }, 220)
+          );
         }, catLockMs)
       );
-
-      // Difficulty slot-machine reel (2 full seconds)
-      const diffDecoys = buildSlotDifficultyDecoys(finalDiff, FINAL_SLOT_DIFF_OFFSETS_MS.length);
-      FINAL_SLOT_DIFF_OFFSETS_MS.forEach((offsetMs, idx) => {
-        badgeStaggerTimers.push(
-          setTimeout(() => {
-            if (!isCurrentFinal() || !diffEl) return;
-            diffEl.textContent = diffDecoys[idx] || finalDiff;
-            flashBadge(diffEl, "badge-slot-rolling");
-            audio.playSfx("slot_tick", { gain: 0.56 });
-          }, diffStartMs + offsetMs)
-        );
-      });
-
-      // Difficulty lock-in CLUNK
-      badgeStaggerTimers.push(
-        setTimeout(() => {
-          if (!isCurrentFinal()) return;
-          if (diffEl) {
-            diffEl.textContent = finalDiff;
-            flashBadge(diffEl, "badge-slot-locked");
-          }
-          if (isGrounded && groundedEl) {
-            flashBadge(groundedEl, "badge-reveal-flash");
-          }
-          audio.playSfx("slot_clunk_difficulty", { gain: 0.76 });
-        }, diffLockMs)
-      );
-
-      badgeStaggerTimers.push(setTimeout(done, doneMs));
     });
   }
 
@@ -8504,8 +8535,9 @@
 
     const quickBtns = card?.querySelectorAll(".wager-quick") || [];
     quickBtns.forEach((btn) => {
+      const isZeroBtn = btn.classList.contains("wager-zero-btn");
       const targetVal = Number(btn.dataset.val);
-      const isMatch = !state.wagersMasked && maxWager > 0 && val === targetVal;
+      const isMatch = !isZeroBtn && !state.wagersMasked && maxWager > 0 && val === targetVal;
       // Avoid lighting up both 25% and 0 or 50% and All In on tiny scores (e.g. 1 pt)
       btn.classList.toggle("active", isMatch);
     });
@@ -8572,7 +8604,7 @@
             <button type="button" class="wager-quick wager-zero-btn" data-val="0">0</button>
             <label class="wager-input-row" title="Click to type wager (0–${maxWager} pts)">
               <span class="wager-input-eyebrow">WAGER</span>
-              <input type="number" inputmode="numeric" min="0" max="${maxWager}" value="${initialVal}" class="text-input final-wager-input" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
+              <input type="number" inputmode="numeric" min="0" max="${maxWager}" value="" class="text-input final-wager-input" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
             </label>
             <button type="button" class="wager-quick wager-allin" data-val="${maxWager}">All In</button>
           </div>
@@ -8619,6 +8651,11 @@
           syncWagerCardVisuals(card, team.score, input.value);
         });
         const normalizeInput = () => {
+          if (input.value.trim() === "") {
+            input.value = "";
+            syncWagerCardVisuals(card, team.score, 0);
+            return;
+          }
           const clamped = Math.max(0, Math.min(maxWager, parseInt(input.value || "0", 10) || 0));
           input.value = String(clamped);
           syncWagerCardVisuals(card, team.score, clamped);
@@ -9518,7 +9555,7 @@
     // 4. Engrave each player name slowly & dramatically, letter-by-letter with heavy sparks
     const totalMemberChars = memberGroups.reduce((sum, g) => sum + g.chars.length, 0);
     const memberCharDelayMs =
-      totalMemberChars > 34 ? Math.max(135, Math.round(7400 / totalMemberChars)) : 225;
+      totalMemberChars > 34 ? Math.max(270, Math.round(14800 / totalMemberChars)) : 450;
     for (let gIdx = 0; gIdx < memberGroups.length; gIdx++) {
       if (aborted()) return;
       const group = memberGroups[gIdx];

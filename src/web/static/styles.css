@@ -4930,6 +4930,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 16px;
   flex: 1;
   min-width: 0;
@@ -4941,8 +4942,11 @@ html, body {
   font-size: 2.3rem;
   font-weight: 900;
   line-height: 1.12;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 .wager-score-pill {
@@ -4950,6 +4954,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  margin-left: auto;
   min-width: 112px;
   padding: 13px 22px;
   border-radius: 18px;
@@ -5099,6 +5104,13 @@ html, body {
   border-color: transparent;
   background: color-mix(in srgb, var(--team-accent, var(--gold)) 88%, #ffffff);
   box-shadow: 0 2px 14px color-mix(in srgb, var(--team-accent, var(--gold)) 45%, transparent);
+}
+
+.wager-quick.wager-zero-btn.active {
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(6, 10, 28, 0.72);
+  box-shadow: none;
 }
 
 .wager-quick.wager-allin:hover {
