@@ -1068,19 +1068,19 @@
     ctx.lineTo(toX(0.296), toY(0.638));
     ctx.closePath();
 
-    // Right podium cutout (mirror symmetric around u = 0.500)
-    ctx.moveTo(toX(0.603), toY(0.575));
-    ctx.lineTo(toX(0.710), toY(0.575));
-    ctx.lineTo(toX(0.704), toY(0.638));
-    ctx.lineTo(toX(0.695), toY(0.644));
-    ctx.lineTo(toX(0.695), toY(0.806));
-    ctx.lineTo(toX(0.705), toY(0.812));
-    ctx.lineTo(toX(0.705), toY(0.855));
-    ctx.lineTo(toX(0.608), toY(0.855));
-    ctx.lineTo(toX(0.608), toY(0.812));
-    ctx.lineTo(toX(0.617), toY(0.806));
-    ctx.lineTo(toX(0.617), toY(0.644));
-    ctx.lineTo(toX(0.609), toY(0.638));
+    // Right podium cutout (aligned to true right podium trim)
+    ctx.moveTo(toX(0.633), toY(0.575));
+    ctx.lineTo(toX(0.740), toY(0.575));
+    ctx.lineTo(toX(0.734), toY(0.638));
+    ctx.lineTo(toX(0.725), toY(0.644));
+    ctx.lineTo(toX(0.725), toY(0.806));
+    ctx.lineTo(toX(0.735), toY(0.812));
+    ctx.lineTo(toX(0.735), toY(0.855));
+    ctx.lineTo(toX(0.638), toY(0.855));
+    ctx.lineTo(toX(0.638), toY(0.812));
+    ctx.lineTo(toX(0.647), toY(0.806));
+    ctx.lineTo(toX(0.647), toY(0.644));
+    ctx.lineTo(toX(0.639), toY(0.638));
     ctx.closePath();
 
     ctx.clip("evenodd");
