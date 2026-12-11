@@ -1851,6 +1851,139 @@
         bellChime(ctx, bus, 1046.5, 0.028, 0.24, 0.16, false);
       },
     },
+    engrave_stroke: {
+      durationMs: 95,
+      play(ctx, volume = 0.52) {
+        const bus = createStudioBus(ctx, 0.16, volume);
+        const now = ctx.currentTime;
+        const jitter = 0.92 + Math.random() * 0.18;
+        const dur = 0.086;
+
+        // 1. High-frequency steel burin scrape on brass
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const p = i / data.length;
+          const env = Math.min(1, p * 10) * Math.pow(1 - p, 1.35);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(3900 * jitter, now);
+        bp.frequency.exponentialRampToValueAtTime(5600 * jitter, now + dur);
+        bp.Q.value = 4.2;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.46, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        noise.connect(bp);
+        bp.connect(ng);
+        ng.connect(bus);
+        noise.start(now);
+
+        // 2. Stylus bite / rotary engraver micro-chatter
+        const bite = ctx.createOscillator();
+        const biteFilter = ctx.createBiquadFilter();
+        const biteGain = ctx.createGain();
+        bite.type = "sawtooth";
+        bite.frequency.setValueAtTime(2150 * jitter, now);
+        bite.frequency.exponentialRampToValueAtTime(2750 * jitter, now + dur * 0.85);
+        biteFilter.type = "bandpass";
+        biteFilter.frequency.value = 3250 * jitter;
+        biteFilter.Q.value = 5.0;
+        biteGain.gain.setValueAtTime(0.0001, now);
+        biteGain.gain.linearRampToValueAtTime(0.14, now + 0.008);
+        biteGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.9);
+        bite.connect(biteFilter);
+        biteFilter.connect(biteGain);
+        biteGain.connect(bus);
+        bite.start(now);
+        bite.stop(now + dur);
+
+        // 3. Subtle thin brass plate resonance
+        [3420 * jitter, 5180 * jitter].forEach((freq, idx) => {
+          const ping = ctx.createOscillator();
+          const pg = ctx.createGain();
+          ping.type = "sine";
+          ping.frequency.setValueAtTime(freq, now);
+          pg.gain.setValueAtTime(idx === 0 ? 0.055 : 0.032, now);
+          pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.058);
+          ping.connect(pg);
+          pg.connect(bus);
+          ping.start(now);
+          ping.stop(now + 0.064);
+        });
+      },
+    },
+    engrave_dot: {
+      durationMs: 55,
+      play(ctx, volume = 0.45) {
+        const bus = createStudioBus(ctx, 0.14, volume);
+        const now = ctx.currentTime;
+        wheelTick(ctx, bus, 0.0, { pitch: 1950, bpFreq: 4200, decay: 0.018, gain: 0.28 });
+        const ping = ctx.createOscillator();
+        const pg = ctx.createGain();
+        ping.type = "sine";
+        ping.frequency.setValueAtTime(4180, now);
+        pg.gain.setValueAtTime(0.05, now);
+        pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        ping.connect(pg);
+        pg.connect(bus);
+        ping.start(now);
+        ping.stop(now + 0.05);
+      },
+    },
+    engrave_line: {
+      durationMs: 230,
+      play(ctx, volume = 0.5) {
+        const bus = createStudioBus(ctx, 0.18, volume);
+        const now = ctx.currentTime;
+        const dur = 0.21;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const p = i / data.length;
+          const env = Math.min(1, p * 8) * Math.pow(1 - p, 0.9);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(3400, now);
+        bp.frequency.exponentialRampToValueAtTime(5400, now + dur * 0.65);
+        bp.frequency.exponentialRampToValueAtTime(4200, now + dur);
+        bp.Q.value = 5.0;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.36, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        noise.connect(bp);
+        bp.connect(ng);
+        ng.connect(bus);
+        noise.start(now);
+
+        const stylus = ctx.createOscillator();
+        const sg = ctx.createGain();
+        stylus.type = "triangle";
+        stylus.frequency.setValueAtTime(2480, now);
+        stylus.frequency.exponentialRampToValueAtTime(3120, now + dur);
+        sg.gain.setValueAtTime(0.055, now);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        stylus.connect(sg);
+        sg.connect(bus);
+        stylus.start(now);
+        stylus.stop(now + dur + 0.01);
+      },
+    },
+    engrave_finish: {
+      durationMs: 620,
+      play(ctx, volume = 0.45) {
+        const bus = createStudioBus(ctx, 0.32, volume);
+        bellChime(ctx, bus, 2093.0, 0.0, 0.52, 0.11, true);
+        bellChime(ctx, bus, 3135.96, 0.07, 0.48, 0.07, true);
+      },
+    },
   };
 
   const CATEGORY_MAP = new Map();

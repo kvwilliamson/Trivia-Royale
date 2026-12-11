@@ -5207,6 +5207,15 @@
   const SLOT_DIFF_OFFSETS_MS = [0, 90, 190, 300, 425, 565, 725, 905];
   const SLOT_DIFF_LOCK_OFFSET_MS = 1110;
   const SLOT_DONE_SETTLE_MS = 280;
+  const FINAL_SLOT_CAT_START_MS = 260;
+  const FINAL_SLOT_CAT_OFFSETS_MS = [
+    0, 85, 175, 275, 385, 505, 640, 790, 955, 1135, 1330, 1540, 1765,
+  ];
+  const FINAL_SLOT_CAT_LOCK_OFFSET_MS = 2000;
+  const FINAL_SLOT_DIFF_OFFSETS_MS = [
+    0, 85, 175, 275, 385, 505, 640, 790, 955, 1135, 1330, 1540, 1765,
+  ];
+  const FINAL_SLOT_DIFF_LOCK_OFFSET_MS = 2000;
 
   let badgeStaggerTimers = [];
   let badgeStaggerResolvers = [];
@@ -5264,6 +5273,7 @@
   }
 
   function clearBadgeStagger() {
+    state.finalBadgeRevealEpoch = (state.finalBadgeRevealEpoch || 0) + 1;
     badgeStaggerTimers.forEach((id) => clearTimeout(id));
     badgeStaggerTimers = [];
     if (badgeRestoreActuals) {
@@ -5274,17 +5284,26 @@
     const pending = badgeStaggerResolvers;
     badgeStaggerResolvers = [];
     pending.forEach((resolve) => resolve());
-    ["badge-format", "badge-category", "badge-difficulty", "badge-points"].forEach((id) => {
-      const el = $(id);
-      if (el) {
-        el.classList.remove(
-          "badge-staged-hidden",
-          "badge-reveal-flash",
-          "badge-format-spotlight",
-          "badge-slot-rolling",
-          "badge-slot-locked"
-        );
-      }
+    const badgeIds = [
+      "badge-format",
+      "badge-category",
+      "badge-difficulty",
+      "badge-points",
+      "final-badge-cat",
+      "final-badge-diff",
+      "final-badge-grounded",
+    ];
+    const badgeEls = badgeIds.map((id) => $(id)).filter(Boolean);
+    const finalGoldBadge = document.querySelector("#screen-final-stage .badge-gold");
+    if (finalGoldBadge) badgeEls.push(finalGoldBadge);
+    badgeEls.forEach((el) => {
+      el.classList.remove(
+        "badge-staged-hidden",
+        "badge-reveal-flash",
+        "badge-format-spotlight",
+        "badge-slot-rolling",
+        "badge-slot-locked"
+      );
     });
   }
 
@@ -5430,6 +5449,118 @@
           if (timing.playStepTicks) {
             audio.playSfx("slot_clunk_difficulty", { gain: 0.76 });
           }
+        }, diffLockMs)
+      );
+
+      badgeStaggerTimers.push(setTimeout(done, doneMs));
+    });
+  }
+
+  function startFinalBadgeReveal(actualCategory = "", actualDifficulty = "", isGrounded = false) {
+    clearBadgeStagger();
+    const goldEl = document.querySelector("#screen-final-stage .badge-gold");
+    const catEl = $("final-badge-cat");
+    const diffEl = $("final-badge-diff");
+    const groundedEl = $("final-badge-grounded");
+    const finalCat = actualCategory || catEl?.textContent || "";
+    const finalDiff = actualDifficulty || diffEl?.textContent || "";
+
+    const prefersReducedMotion = Boolean(
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    if (prefersReducedMotion) {
+      if (catEl && finalCat) catEl.textContent = finalCat;
+      if (diffEl && finalDiff) diffEl.textContent = finalDiff;
+      return Promise.resolve();
+    }
+
+    badgeRestoreActuals = () => {
+      if (catEl && finalCat) catEl.textContent = finalCat;
+      if (diffEl && finalDiff) diffEl.textContent = finalDiff;
+    };
+
+    const stagedEls = [catEl, diffEl, isGrounded ? groundedEl : null].filter(Boolean);
+    stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
+    flashBadge(goldEl, "badge-format-spotlight");
+
+    const isCurrentFinal = () =>
+      state.game?.phase === "final_question" && !state.game?.final_revealed;
+
+    const catStartMs = FINAL_SLOT_CAT_START_MS;
+    const catLockMs = catStartMs + FINAL_SLOT_CAT_LOCK_OFFSET_MS;
+    const diffStartMs = catLockMs + SLOT_GAP_AFTER_CAT_MS;
+    const diffLockMs = diffStartMs + FINAL_SLOT_DIFF_LOCK_OFFSET_MS;
+    const doneMs = diffLockMs + SLOT_DONE_SETTLE_MS;
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        badgeRestoreActuals = null;
+        resolve();
+      };
+      badgeStaggerResolvers.push(done);
+
+      // Stop gold badge spotlight once the category reel begins
+      badgeStaggerTimers.push(
+        setTimeout(() => {
+          if (!isCurrentFinal()) return;
+          goldEl?.classList.remove("badge-format-spotlight");
+        }, catStartMs)
+      );
+
+      // Category slot-machine reel (2 full seconds)
+      const catDecoys = buildSlotCategoryDecoys(finalCat, FINAL_SLOT_CAT_OFFSETS_MS.length);
+      FINAL_SLOT_CAT_OFFSETS_MS.forEach((offsetMs, idx) => {
+        badgeStaggerTimers.push(
+          setTimeout(() => {
+            if (!isCurrentFinal() || !catEl) return;
+            catEl.textContent =
+              (catDecoys.length ? catDecoys[idx % catDecoys.length] : "") || finalCat;
+            flashBadge(catEl, "badge-slot-rolling");
+            audio.playSfx("slot_tick", { gain: 0.52 });
+          }, catStartMs + offsetMs)
+        );
+      });
+
+      // Category lock-in CLUNK
+      badgeStaggerTimers.push(
+        setTimeout(() => {
+          if (!isCurrentFinal()) return;
+          if (catEl) {
+            catEl.textContent = finalCat;
+            flashBadge(catEl, "badge-slot-locked");
+          }
+          audio.playSfx("slot_clunk_category", { gain: 0.72 });
+        }, catLockMs)
+      );
+
+      // Difficulty slot-machine reel (2 full seconds)
+      const diffDecoys = buildSlotDifficultyDecoys(finalDiff, FINAL_SLOT_DIFF_OFFSETS_MS.length);
+      FINAL_SLOT_DIFF_OFFSETS_MS.forEach((offsetMs, idx) => {
+        badgeStaggerTimers.push(
+          setTimeout(() => {
+            if (!isCurrentFinal() || !diffEl) return;
+            diffEl.textContent = diffDecoys[idx] || finalDiff;
+            flashBadge(diffEl, "badge-slot-rolling");
+            audio.playSfx("slot_tick", { gain: 0.56 });
+          }, diffStartMs + offsetMs)
+        );
+      });
+
+      // Difficulty lock-in CLUNK
+      badgeStaggerTimers.push(
+        setTimeout(() => {
+          if (!isCurrentFinal()) return;
+          if (diffEl) {
+            diffEl.textContent = finalDiff;
+            flashBadge(diffEl, "badge-slot-locked");
+          }
+          if (isGrounded && groundedEl) {
+            flashBadge(groundedEl, "badge-reveal-flash");
+          }
+          audio.playSfx("slot_clunk_difficulty", { gain: 0.76 });
         }, diffLockMs)
       );
 
@@ -7661,6 +7792,7 @@
     const fq = gs.final_question;
     if (!fq) return;
 
+    clearBadgeStagger();
     renderScoreboard("final-scoreboard-bar");
     $("final-badge-cat").textContent = fq.category;
     $("final-badge-diff").textContent = fq.difficulty;
@@ -7675,9 +7807,26 @@
         $("final-pre-reveal").classList.add("hidden");
         $("final-question-text").textContent =
           "🎙️ Head-to-head Final Showdown! Consult quietly with your teammates...";
+        const ruleIntroLine = hostLine("finalRuleIntros");
+        audio.prefetchTts(ruleIntroLine);
         audio.prefetchTts(fq.question);
-        audio.speak(hostLine("finalRuleIntros"), {
-          onDone: () => {
+
+        const badgeRevealPromise = startFinalBadgeReveal(
+          fq.category,
+          fq.difficulty,
+          Boolean(fq.grounded)
+        );
+        const revealEpoch = state.finalBadgeRevealEpoch;
+        badgeRevealPromise.then(() => {
+          if (
+            state.finalBadgeRevealEpoch !== revealEpoch ||
+            state.game?.phase !== "final_question" ||
+            state.game.final_revealed
+          ) {
+            return;
+          }
+          audio.speak(ruleIntroLine, {
+            onDone: () => {
               if (state.game?.phase !== "final_question" || state.game.final_revealed) return;
               $("final-question-text").textContent = fq.question || "";
               $("final-pre-reveal").classList.remove("hidden");
@@ -7689,8 +7838,8 @@
                 },
               });
             },
-          }
-        );
+          });
+        });
       } else {
         $("final-pre-reveal").classList.remove("hidden");
       }
@@ -8138,43 +8287,55 @@
     await wait(440);
     if (aborted()) return;
 
-    // 3. Etch header + drop in Team Name letter-by-letter
+    // 3. Etch header + engrave Team Name letter-by-letter
     if (yearEl) yearEl.classList.add("etched");
-    await wait(130);
+    audio.playSfx("engrave_line", { gain: 0.42 });
+    await wait(240);
     if (aborted()) return;
 
+    const teamCharDelayMs =
+      teamChars.length > 22 ? Math.max(75, Math.round(2400 / teamChars.length)) : 110;
     for (const chEl of teamChars) {
       if (aborted()) return;
       chEl.classList.add("drop-in");
-      await wait(28);
+      audio.playSfx("engrave_stroke", { gain: 0.48 });
+      await wait(teamCharDelayMs);
     }
 
-    await wait(190);
+    await wait(260);
     if (aborted()) return;
-    if (dividerEl) dividerEl.classList.add("etched");
-    await wait(220);
+    if (dividerEl) {
+      dividerEl.classList.add("etched");
+      audio.playSfx("engrave_line", { gain: 0.48 });
+    }
+    await wait(320);
     if (aborted()) return;
 
-    // 4. Engrave each player name one at a time, letter-by-letter
+    // 4. Engrave each player name slowly one at a time, letter-by-letter
+    const totalMemberChars = memberGroups.reduce((sum, g) => sum + g.chars.length, 0);
+    const memberCharDelayMs =
+      totalMemberChars > 32 ? Math.max(95, Math.round(5000 / totalMemberChars)) : 155;
     for (let gIdx = 0; gIdx < memberGroups.length; gIdx++) {
       if (aborted()) return;
       const group = memberGroups[gIdx];
       if (group.sepEl) {
         group.sepEl.classList.add("etched");
-        await wait(85);
+        audio.playSfx("engrave_dot", { gain: 0.44 });
+        await wait(240);
         if (aborted()) return;
       }
       for (const chEl of group.chars) {
         if (aborted()) return;
         chEl.classList.add("drop-in");
-        await wait(36);
+        audio.playSfx("engrave_stroke", { gain: 0.52 });
+        await wait(memberCharDelayMs);
       }
       if (gIdx < memberGroups.length - 1) {
-        await wait(190);
+        await wait(340);
       }
     }
 
-    await wait(260);
+    await wait(320);
     if (aborted()) return;
 
     // 5. Diagonal golden polish sheen + readable victory hold
@@ -8182,6 +8343,7 @@
       sheenEl.classList.remove("sweep");
       void sheenEl.offsetWidth;
       sheenEl.classList.add("sweep");
+      audio.playSfx("engrave_finish", { gain: 0.45 });
     }
     await wait(1850);
     if (aborted()) return;
