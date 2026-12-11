@@ -4711,12 +4711,13 @@ html, body {
 
 .wagers-grid.wagers-teams-3 .wager-score-pill,
 .wagers-grid.wagers-teams-4 .wager-score-pill {
-  padding: 7px 14px;
+  padding: 9px 17px;
+  min-width: 88px;
 }
 
 .wagers-grid.wagers-teams-3 .wager-score-num,
 .wagers-grid.wagers-teams-4 .wager-score-num {
-  font-size: 2.05rem;
+  font-size: 2.45rem;
 }
 
 .wagers-grid.wagers-teams-3 .wager-console,
@@ -4772,12 +4773,12 @@ html, body {
 }
 
 .wagers-grid.wagers-teams-5-6 .wager-score-pill {
-  padding: 5px 11px;
-  border-radius: 12px;
+  padding: 7px 13px;
+  border-radius: 14px;
 }
 
 .wagers-grid.wagers-teams-5-6 .wager-score-num {
-  font-size: 1.65rem;
+  font-size: 1.95rem;
 }
 
 .wagers-grid.wagers-teams-5-6 .wager-console {
@@ -4940,28 +4941,29 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
-  border-radius: 16px;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1.5px solid rgba(251, 191, 36, 0.55);
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+  min-width: 112px;
+  padding: 13px 22px;
+  border-radius: 18px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.24);
   flex-shrink: 0;
 }
 
 .wager-score-num {
-  font-size: 2.75rem;
+  font-size: 3.35rem;
   font-weight: 900;
   line-height: 1;
   color: var(--gold);
-  text-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+  text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
 }
 
 .wager-score-unit {
-  font-size: 0.8rem;
+  font-size: 0.96rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   color: #fde68a;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 
 .wager-console {
@@ -4984,8 +4986,8 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 128px;
-  padding: 6px 16px 8px;
+  min-width: 142px;
+  padding: 8px 18px 9px;
   border-radius: 16px;
   background: rgba(6, 10, 28, 0.92);
   border: 2px solid color-mix(in srgb, var(--team-accent, var(--gold)) 72%, rgba(255, 255, 255, 0.25));
@@ -5027,12 +5029,12 @@ html, body {
 }
 
 .wager-input-eyebrow {
-  font-size: 0.68rem;
+  font-size: 0.96rem;
   font-weight: 900;
-  letter-spacing: 0.16em;
-  color: color-mix(in srgb, var(--team-accent, var(--gold)) 85%, #ffffff);
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--team-accent, var(--gold)) 88%, #ffffff);
   line-height: 1;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
   pointer-events: none;
 }
 
@@ -5573,6 +5575,15 @@ html, body {
   pointer-events: none;
 }
 
+.plaque-sparks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 6;
+  pointer-events: none;
+}
+
 .plaque-ceremony-shell {
   display: flex;
   flex-direction: column;
@@ -5620,6 +5631,17 @@ html, body {
 
 .plaque-macro-card.plaque-enter {
   animation: plaqueMacroRise 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.plaque-macro-card.engraving-jolt {
+  animation: plaqueEngraveJolt 0.13s ease-out;
+}
+
+@keyframes plaqueEngraveJolt {
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-1.4px, 0.9px, 0); }
+  55% { transform: translate3d(1.2px, -0.7px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes plaqueMacroRise {
@@ -5772,9 +5794,12 @@ html, body {
 .plaque-ch {
   display: inline-block;
   opacity: 0;
-  transform: translateY(-22px) scale(1.42);
-  color: #fff8d6;
-  text-shadow: 0 0 18px rgba(255, 244, 180, 0.95), 0 0 6px #fbbf24;
+  transform: scale(1.18);
+  color: #ffffff;
+  text-shadow:
+    0 0 24px rgba(255, 255, 255, 1),
+    0 0 14px rgba(254, 240, 138, 1),
+    0 0 6px #f97316;
   will-change: transform, opacity;
 }
 
@@ -5785,7 +5810,7 @@ html, body {
 }
 
 .plaque-ch.drop-in {
-  animation: plaqueLetterDrop 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  animation: plaqueLetterDrop 0.42s cubic-bezier(0.16, 0.88, 0.28, 1) forwards;
 }
 
 .plaque-ch.etched-instant {
@@ -5799,20 +5824,33 @@ html, body {
 
 @keyframes plaqueLetterDrop {
   0% {
-    opacity: 0;
-    transform: translateY(-24px) scale(1.45);
-    color: #fffbe6;
-    text-shadow: 0 0 22px rgba(255, 247, 194, 1), 0 0 10px #f59e0b;
+    opacity: 0.25;
+    transform: scale(1.24);
+    color: #ffffff;
+    text-shadow:
+      0 0 28px rgba(255, 255, 255, 1),
+      0 0 16px rgba(254, 240, 138, 1),
+      0 0 8px #fb923c;
   }
-  58% {
+  26% {
     opacity: 1;
-    transform: translateY(1.5px) scale(0.96);
-    color: #fff3b0;
-    text-shadow: 0 0 14px rgba(254, 240, 138, 0.95);
+    transform: scale(0.95);
+    color: #fff7cc;
+    text-shadow:
+      0 0 22px rgba(254, 240, 138, 0.98),
+      0 0 10px rgba(249, 115, 22, 0.9);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.02);
+    color: #8a3f06;
+    text-shadow:
+      0 0 10px rgba(251, 146, 60, 0.65),
+      0 1.2px 0 rgba(255, 247, 214, 0.72);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
     color: #261202;
     text-shadow:
       0 1.2px 0 rgba(255, 247, 214, 0.68),

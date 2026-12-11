@@ -8236,9 +8236,7 @@
 
     gs.teams.forEach((team, idx) => {
       const maxWager = Math.max(0, team.score);
-      const quarterVal = Math.floor(maxWager * 0.25);
-      const halfVal = Math.floor(maxWager / 2);
-      const initialVal = maxWager > 0 ? halfVal : 0;
+      const initialVal = 0;
       const card = document.createElement("div");
       card.className = maxWager > 0 ? "wager-card" : "wager-card wager-card-zero";
       card.dataset.teamScore = String(team.score);
@@ -8296,11 +8294,13 @@
           }
           syncWagerCardVisuals(card, team.score, input.value);
         });
-        input.addEventListener("change", () => {
+        const normalizeInput = () => {
           const clamped = Math.max(0, Math.min(maxWager, parseInt(input.value || "0", 10) || 0));
           input.value = String(clamped);
           syncWagerCardVisuals(card, team.score, clamped);
-        });
+        };
+        input.addEventListener("change", normalizeInput);
+        input.addEventListener("blur", normalizeInput);
         if (slider) {
           slider.addEventListener("input", () => {
             input.value = slider.value;
@@ -8782,9 +8782,289 @@
     }
   }
 
+  const plaqueSparkState = {
+    canvas: null,
+    ctx: null,
+    rafId: null,
+    lastTs: 0,
+    sparks: [],
+    chips: [],
+    flashes: [],
+    smokes: [],
+  };
+
+  function ensurePlaqueSparkCanvas() {
+    const overlay = $("overlay-plaque-ceremony");
+    if (!overlay) return null;
+    let canvas = $("plaque-sparks-canvas");
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.id = "plaque-sparks-canvas";
+      canvas.className = "plaque-sparks-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      overlay.appendChild(canvas);
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    plaqueSparkState.canvas = canvas;
+    plaqueSparkState.ctx = ctx;
+    return ctx;
+  }
+
+  function stopPlaqueSparks() {
+    if (plaqueSparkState.rafId) {
+      cancelAnimationFrame(plaqueSparkState.rafId);
+      plaqueSparkState.rafId = null;
+    }
+    plaqueSparkState.lastTs = 0;
+    plaqueSparkState.sparks.length = 0;
+    plaqueSparkState.chips.length = 0;
+    plaqueSparkState.flashes.length = 0;
+    plaqueSparkState.smokes.length = 0;
+    if (plaqueSparkState.ctx && plaqueSparkState.canvas) {
+      plaqueSparkState.ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function runPlaqueSparkLoop(ts) {
+    const ctx = plaqueSparkState.ctx;
+    if (!ctx) {
+      plaqueSparkState.rafId = null;
+      return;
+    }
+    const dt = plaqueSparkState.lastTs
+      ? Math.min(0.05, (ts - plaqueSparkState.lastTs) / 1000)
+      : 0.016;
+    plaqueSparkState.lastTs = ts;
+
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    // Subtle rising heat wisps
+    ctx.save();
+    for (let i = plaqueSparkState.smokes.length - 1; i >= 0; i--) {
+      const s = plaqueSparkState.smokes[i];
+      s.age += dt;
+      if (s.age >= s.life) {
+        plaqueSparkState.smokes.splice(i, 1);
+        continue;
+      }
+      const p = s.age / s.life;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.r += 18 * dt;
+      const alpha = (1 - p) * 0.16;
+      const grad = ctx.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r);
+      grad.addColorStop(0, `rgba(255, 236, 179, ${alpha.toFixed(3)})`);
+      grad.addColorStop(1, "rgba(255, 236, 179, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Flying metallic brass chips/shavings
+    ctx.save();
+    for (let i = plaqueSparkState.chips.length - 1; i >= 0; i--) {
+      const c = plaqueSparkState.chips[i];
+      c.age += dt;
+      if (c.age >= c.life) {
+        plaqueSparkState.chips.splice(i, 1);
+        continue;
+      }
+      c.vy += 680 * dt;
+      c.vx *= 1 - 0.55 * dt;
+      c.x += c.vx * dt;
+      c.y += c.vy * dt;
+      c.rot += c.vrot * dt;
+      const alpha = Math.max(0, 1 - Math.pow(c.age / c.life, 1.8));
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.fillStyle = "rgba(255, 252, 224, 0.85)";
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, Math.max(1, c.h * 0.35));
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Additive incandescent sparks & hot cutting-point flashes
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    for (let i = plaqueSparkState.flashes.length - 1; i >= 0; i--) {
+      const f = plaqueSparkState.flashes[i];
+      f.age += dt;
+      if (f.age >= f.life) {
+        plaqueSparkState.flashes.splice(i, 1);
+        continue;
+      }
+      const p = f.age / f.life;
+      const radius = f.maxR * (0.45 + 0.55 * (1 - p));
+      const alpha = (1 - p) * f.alpha;
+      const grad = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, radius);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.28, `rgba(254, 240, 138, ${(alpha * 0.92).toFixed(3)})`);
+      grad.addColorStop(0.62, `rgba(251, 146, 60, ${(alpha * 0.48).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(234, 88, 12, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.lineCap = "round";
+    for (let i = plaqueSparkState.sparks.length - 1; i >= 0; i--) {
+      const sp = plaqueSparkState.sparks[i];
+      sp.age += dt;
+      if (sp.age >= sp.life) {
+        plaqueSparkState.sparks.splice(i, 1);
+        continue;
+      }
+      const prevX = sp.x;
+      const prevY = sp.y;
+      sp.vy += sp.gravity * dt;
+      sp.vx *= 1 - sp.drag * dt;
+      sp.vy *= 1 - sp.drag * 0.45 * dt;
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+
+      const p = sp.age / sp.life;
+      const alpha = Math.max(0, 1 - p * p);
+      // Tail stretches slightly behind current velocity for streaking spark look
+      const tailX = prevX - sp.vx * 0.018;
+      const tailY = prevY - sp.vy * 0.018;
+
+      ctx.strokeStyle =
+        p < 0.25
+          ? `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+          : p < 0.6
+          ? `rgba(254, 240, 138, ${alpha.toFixed(3)})`
+          : `rgba(251, 146, 60, ${(alpha * 0.9).toFixed(3)})`;
+      ctx.lineWidth = Math.max(0.8, sp.width * (1 - p * 0.45));
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (
+      plaqueSparkState.sparks.length > 0 ||
+      plaqueSparkState.chips.length > 0 ||
+      plaqueSparkState.flashes.length > 0 ||
+      plaqueSparkState.smokes.length > 0
+    ) {
+      plaqueSparkState.rafId = requestAnimationFrame(runPlaqueSparkLoop);
+    } else {
+      plaqueSparkState.rafId = null;
+      plaqueSparkState.lastTs = 0;
+    }
+  }
+
+  function emitPlaqueSparksAt(x, y, { intensity = 1, jitterX = 6, jitterY = 6 } = {}) {
+    const ctx = ensurePlaqueSparkCanvas();
+    if (!ctx) return;
+
+    const sparkCount = Math.max(6, Math.round(16 * intensity));
+    const chipCount = Math.max(2, Math.round(5 * intensity));
+
+    plaqueSparkState.flashes.push({
+      x: x + (Math.random() - 0.5) * 4,
+      y: y + (Math.random() - 0.5) * 4,
+      age: 0,
+      life: 0.14 + Math.random() * 0.07,
+      maxR: 26 + 18 * intensity,
+      alpha: Math.min(1, 0.85 + 0.15 * intensity),
+    });
+
+    plaqueSparkState.smokes.push({
+      x: x + (Math.random() - 0.5) * jitterX,
+      y: y + (Math.random() - 0.5) * jitterY,
+      vx: (Math.random() - 0.5) * 24,
+      vy: -28 - Math.random() * 26,
+      r: 8 + Math.random() * 6,
+      age: 0,
+      life: 0.42 + Math.random() * 0.24,
+    });
+
+    for (let i = 0; i < sparkCount; i++) {
+      // Bias slightly upward and outward like a rotary burr throwing sparks
+      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.65;
+      const speed = (150 + Math.random() * 340) * (0.75 + 0.35 * intensity);
+      plaqueSparkState.sparks.push({
+        x: x + (Math.random() - 0.5) * jitterX,
+        y: y + (Math.random() - 0.5) * jitterY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 40,
+        gravity: 560 + Math.random() * 280,
+        drag: 1.4 + Math.random() * 1.2,
+        width: 1.4 + Math.random() * 1.9,
+        age: 0,
+        life: 0.28 + Math.random() * 0.38,
+      });
+    }
+
+    const chipColors = ["#fde68a", "#f59e0b", "#d97706", "#b45309"];
+    for (let i = 0; i < chipCount; i++) {
+      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.4;
+      const speed = (90 + Math.random() * 210) * (0.8 + 0.25 * intensity);
+      plaqueSparkState.chips.push({
+        x: x + (Math.random() - 0.5) * jitterX,
+        y: y + (Math.random() - 0.5) * jitterY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 35,
+        w: 2.8 + Math.random() * 3.4,
+        h: 1.5 + Math.random() * 2.2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 18,
+        color: chipColors[i % chipColors.length],
+        age: 0,
+        life: 0.42 + Math.random() * 0.35,
+      });
+    }
+
+    if (!plaqueSparkState.rafId) {
+      plaqueSparkState.lastTs = 0;
+      plaqueSparkState.rafId = requestAnimationFrame(runPlaqueSparkLoop);
+    }
+  }
+
+  function emitPlaqueSparksForElement(el, opts = {}) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return;
+    const cx = rect.left + rect.width * (0.45 + Math.random() * 0.2);
+    const cy = rect.top + rect.height * (0.42 + Math.random() * 0.22);
+    emitPlaqueSparksAt(cx, cy, {
+      ...opts,
+      jitterX: Math.max(4, rect.width * 0.35),
+      jitterY: Math.max(4, rect.height * 0.3),
+    });
+  }
+
+  function triggerPlaqueEngraveJolt(card) {
+    if (!card) return;
+    card.classList.remove("engraving-jolt");
+    void card.offsetWidth;
+    card.classList.add("engraving-jolt");
+  }
+
   function stopPlaqueCeremony({ mountResting = true } = {}) {
     state.plaqueCeremonyRunId += 1;
     state.plaqueCeremonyActive = false;
+    stopPlaqueSparks();
     const overlay = $("overlay-plaque-ceremony");
     const card = $("plaque-macro-card");
     const sheenEl = $("plaque-macro-sheen");
@@ -8794,7 +9074,7 @@
       overlay.classList.remove("ceremony-landing");
     }
     if (card) {
-      card.classList.remove("plaque-enter");
+      card.classList.remove("plaque-enter", "engraving-jolt");
       card.style.transition = "";
       card.style.transform = "";
       card.style.opacity = "";
@@ -8873,55 +9153,72 @@
     await wait(440);
     if (aborted()) return;
 
-    // 3. Etch header + engrave Team Name letter-by-letter
-    if (yearEl) yearEl.classList.add("etched");
-    audio.playSfx("engrave_line", { gain: 0.42 });
-    await wait(240);
+    // 3. Etch header + engrave Team Name briskly with flying sparks
+    if (yearEl) {
+      yearEl.classList.add("etched");
+      emitPlaqueSparksForElement(yearEl, { intensity: 0.75 });
+    }
+    audio.playSfx("engrave_line", { gain: 0.72 });
+    await wait(220);
     if (aborted()) return;
 
     const teamCharDelayMs =
-      teamChars.length > 22 ? Math.max(75, Math.round(2400 / teamChars.length)) : 110;
+      teamChars.length > 18 ? Math.max(42, Math.round(1150 / teamChars.length)) : 65;
     for (const chEl of teamChars) {
       if (aborted()) return;
       chEl.classList.add("drop-in");
-      audio.playSfx("engrave_stroke", { gain: 0.48 });
+      emitPlaqueSparksForElement(chEl, { intensity: 0.9 });
+      audio.playSfx("engrave_stroke", { gain: 0.80 });
       await wait(teamCharDelayMs);
     }
 
-    await wait(260);
+    await wait(220);
     if (aborted()) return;
     if (dividerEl) {
       dividerEl.classList.add("etched");
-      audio.playSfx("engrave_line", { gain: 0.48 });
+      audio.playSfx("engrave_line", { gain: 0.78 });
+      const dRect = dividerEl.getBoundingClientRect();
+      if (dRect.width > 0) {
+        for (let step = 0; step < 4; step++) {
+          if (aborted()) return;
+          const sx = dRect.left + dRect.width * (0.15 + step * 0.23);
+          const sy = dRect.top + dRect.height * 0.5;
+          emitPlaqueSparksAt(sx, sy, { intensity: 0.85, jitterX: 10, jitterY: 4 });
+          await wait(55);
+        }
+      }
     }
-    await wait(320);
+    await wait(260);
     if (aborted()) return;
 
-    // 4. Engrave each player name slowly one at a time, letter-by-letter
+    // 4. Engrave each player name slowly & dramatically, letter-by-letter with heavy sparks
     const totalMemberChars = memberGroups.reduce((sum, g) => sum + g.chars.length, 0);
     const memberCharDelayMs =
-      totalMemberChars > 32 ? Math.max(95, Math.round(5000 / totalMemberChars)) : 155;
+      totalMemberChars > 34 ? Math.max(135, Math.round(7400 / totalMemberChars)) : 225;
     for (let gIdx = 0; gIdx < memberGroups.length; gIdx++) {
       if (aborted()) return;
       const group = memberGroups[gIdx];
       if (group.sepEl) {
         group.sepEl.classList.add("etched");
-        audio.playSfx("engrave_dot", { gain: 0.44 });
-        await wait(240);
+        emitPlaqueSparksForElement(group.sepEl, { intensity: 1.0 });
+        audio.playSfx("engrave_dot", { gain: 0.76 });
+        await wait(280);
         if (aborted()) return;
       }
       for (const chEl of group.chars) {
         if (aborted()) return;
         chEl.classList.add("drop-in");
-        audio.playSfx("engrave_stroke", { gain: 0.52 });
+        emitPlaqueSparksForElement(chEl, { intensity: 1.35 });
+        triggerPlaqueEngraveJolt(card);
+        audio.playSfx("engrave_stroke", { gain: 0.92 });
         await wait(memberCharDelayMs);
       }
       if (gIdx < memberGroups.length - 1) {
-        await wait(340);
+        await wait(420);
       }
     }
 
-    await wait(320);
+    await wait(340);
     if (aborted()) return;
 
     // 5. Diagonal golden polish sheen + readable victory hold
@@ -8929,7 +9226,7 @@
       sheenEl.classList.remove("sweep");
       void sheenEl.offsetWidth;
       sheenEl.classList.add("sweep");
-      audio.playSfx("engrave_finish", { gain: 0.45 });
+      audio.playSfx("engrave_finish", { gain: 0.76 });
     }
     await wait(1850);
     if (aborted()) return;
