@@ -3367,6 +3367,23 @@
     renderRosterModal();
   }
 
+  function clearTonightRoster() {
+    if (getAllRosterPlayers().length === 0) return;
+    audio.playSfx("button_click");
+    state.setup.unassignedPlayers = [];
+    for (let t = 0; t < state.setup.teamMembers.length; t++) {
+      state.setup.teamMembers[t] = [];
+    }
+    state.setup.selectedPlayer = null;
+    state.setup.teamCountManualOverride = false;
+    state.setup.draftShuffled = false;
+    state.setup.draftInputExpanded = true;
+    hideUnassignedBanner();
+    syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
+    renderTeamInputs();
+    renderRosterModal();
+  }
+
   function loadPlayerGroupToBench(group) {
     if (!group || !Array.isArray(group.players) || !group.players.length) {
       showToast("That group has no players yet.");
@@ -3673,12 +3690,53 @@
       }
     }
 
+    const stagedCountEl = $("roster-staged-count");
+    if (stagedCountEl) stagedCountEl.textContent = String(tonightPlayers.length);
+
+    const clearStagedBtn = $("btn-roster-clear-staged");
+    if (clearStagedBtn) {
+      clearStagedBtn.classList.toggle("hidden", tonightPlayers.length === 0);
+    }
+
+    const stagedPillsEl = $("roster-staged-pills");
+    if (stagedPillsEl) {
+      stagedPillsEl.innerHTML = "";
+      if (!tonightPlayers.length) {
+        const empty = document.createElement("div");
+        empty.className = "roster-empty-note";
+        empty.textContent = "Click a Saved Group or tap names in the Player Bank above to stage players for tonight.";
+        stagedPillsEl.appendChild(empty);
+      } else {
+        for (const name of tonightPlayers) {
+          const pill = document.createElement("span");
+          pill.className = "roster-staged-pill";
+
+          const label = document.createElement("span");
+          label.textContent = name;
+          pill.appendChild(label);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "roster-staged-pill-remove";
+          removeBtn.textContent = "×";
+          removeBtn.title = `Remove ${name} from tonight's roster`;
+          removeBtn.setAttribute("aria-label", `Remove ${name} from tonight's roster`);
+          removeBtn.addEventListener("click", () => {
+            togglePlayerInTonightRoster(name);
+          });
+          pill.appendChild(removeBtn);
+
+          stagedPillsEl.appendChild(pill);
+        }
+      }
+    }
+
     const statusEl = $("roster-modal-status");
     if (statusEl) {
       statusEl.textContent =
         tonightPlayers.length === 0
-          ? "No players staged for tonight yet · Changes auto-save."
-          : `${tonightPlayers.length} player${tonightPlayers.length === 1 ? "" : "s"} staged for tonight · Changes auto-save.`;
+          ? "Changes auto-save."
+          : `${tonightPlayers.length} player${tonightPlayers.length === 1 ? "" : "s"} ready for tonight · Changes auto-save.`;
     }
   }
 
@@ -9931,6 +9989,10 @@
     $("btn-roster-done")?.addEventListener("click", () => {
       audio.playSfx("button_click");
       closeRosterModal();
+    });
+
+    $("btn-roster-clear-staged")?.addEventListener("click", () => {
+      clearTonightRoster();
     });
 
     $("modal-player-roster")?.addEventListener("click", (e) => {

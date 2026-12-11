@@ -589,6 +589,7 @@ def test_player_bank_and_groups_config_api_round_trip(tmp_path: Path):
         assert "modal-player-roster" in home.text
         assert "roster-groups-list" in home.text
         assert "roster-bank-pills" in home.text
+        assert "roster-staged-pills" in home.text
 
 
 def test_start_game_validation_and_stage_dom_anchors(tmp_path: Path):
