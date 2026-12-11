@@ -1082,10 +1082,10 @@
     ctx.lineTo(toX(0.725), toY(0.778));
     ctx.lineTo(toX(0.735), toY(0.790));
     ctx.lineTo(toX(0.735), toY(0.845));
-    ctx.lineTo(toX(0.645), toY(0.845));
-    ctx.lineTo(toX(0.645), toY(0.790));
-    ctx.lineTo(toX(0.655), toY(0.778));
-    ctx.lineTo(toX(0.655), toY(0.625));
+    ctx.lineTo(toX(0.643), toY(0.845));
+    ctx.lineTo(toX(0.643), toY(0.790));
+    ctx.lineTo(toX(0.649), toY(0.778));
+    ctx.lineTo(toX(0.649), toY(0.625));
     ctx.lineTo(toX(0.645), toY(0.614));
     ctx.lineTo(toX(0.643), toY(0.604));
     ctx.lineTo(toX(0.639), toY(0.589));
@@ -1658,11 +1658,11 @@
     initIntroStageAssets();
     introStageFx.startTs = 0;
 
-    // Backstage gorilla-suit cameo (testing cadence: ~1.5s gap; dial to 30-45s for live show)
+    // Backstage gorilla-suit cameo (rare live-show cadence: ~30s quiet gap between appearances)
     const CAMEO_TIMING = {
-      initialDelaySec: 1.2,
-      gapMinSec: 1.2,
-      gapMaxSec: 1.8,
+      initialDelaySec: 15.0,
+      gapMinSec: 28.0,
+      gapMaxSec: 36.0,
       durationSec: 12.8,
     };
     let cameoWalkDir = 1;
