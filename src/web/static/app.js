@@ -719,13 +719,15 @@
     setup: {
       step: 1,
       numRounds: 5,
-      numTeams: 2,
-      teamNames: ["Team 1", "Team 2"],
-      teamMembers: [[], []],
+      playMode: "players",
+      numTeams: 0,
+      teamNames: [],
+      teamMembers: [],
+      assignedMascots: [],
       unassignedPlayers: [],
       selectedPlayer: null,
       teamCountManualOverride: false,
-      mascotPrompts: ["", ""],
+      mascotPrompts: [],
       pendingMascotPrompts: {},
       draftDrawerOpen: true,
       draftInputExpanded: true,
@@ -2097,8 +2099,20 @@
     return isCorrect ? `Correct, ${teamName}!` : `Incorrect, ${teamName}.`;
   }
 
+  function isTeamMode() {
+    return state.setup.playMode === "teams";
+  }
+
+  function getDefaultContestantLabel(idx) {
+    return isTeamMode() ? `Team ${idx + 1}` : `Player ${idx + 1}`;
+  }
+
   function getSetupTeamDisplayName(idx) {
-    return (state.setup.teamNames[idx] || "").trim() || `Team ${idx + 1}`;
+    return (state.setup.teamNames[idx] || "").trim() || getDefaultContestantLabel(idx);
+  }
+
+  function hasAssignedMascot(idx) {
+    return Boolean(state.setup.assignedMascots?.[idx]);
   }
 
   function getSetupTeamsIntroKey() {
@@ -2349,7 +2363,8 @@
       syncTeamPicksArray();
       const maxPicks = getMaxPicksPerTeam();
       const maxPicksWord = getMaxPicksPerTeamWord();
-      const allNames = Array.from({ length: state.setup.numTeams }, (_, i) =>
+      const effectiveCount = Math.max(1, state.setup.numTeams);
+      const allNames = Array.from({ length: effectiveCount }, (_, i) =>
         getSetupTeamDisplayName(i)
       );
       const hasOpenSlots = state.setup.teamPicks
@@ -2446,8 +2461,9 @@
   }
 
   function syncTeamPicksArray() {
-    const maxPicks = getMaxPicksPerTeam();
-    while (state.setup.teamPicks.length < state.setup.numTeams) {
+    const count = Math.max(1, state.setup.numTeams || 0);
+    const maxPicks = getMaxPicksPerTeam(count);
+    while (state.setup.teamPicks.length < count) {
       state.setup.teamPicks.push([]);
     }
     for (let t = 0; t < state.setup.teamPicks.length; t++) {
@@ -2455,7 +2471,7 @@
         state.setup.teamPicks[t] = state.setup.teamPicks[t].slice(0, maxPicks);
       }
     }
-    if (state.setup.activeDraftTeam >= state.setup.numTeams) {
+    if (state.setup.activeDraftTeam >= count) {
       state.setup.activeDraftTeam = 0;
     }
   }
@@ -2726,20 +2742,22 @@
 
       const identity = document.createElement("div");
       identity.className = "draft-team-identity";
-      const avatar = document.createElement("img");
-      avatar.className = "draft-avatar";
-      avatar.alt = `${teamName} mascot`;
-      avatar.title = "Click to zoom mascot";
-      avatar.dataset.teamAvatar = teamName;
-      avatar.src = getTeamIconUrl(teamName, false);
-      avatar.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openMascotZoom(teamName);
-      });
+      if (hasAssignedMascot(t)) {
+        const avatar = document.createElement("img");
+        avatar.className = "draft-avatar";
+        avatar.alt = `${teamName} mascot`;
+        avatar.title = "Click to zoom mascot";
+        avatar.dataset.teamAvatar = teamName;
+        avatar.src = getTeamIconUrl(teamName, false);
+        avatar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openMascotZoom(teamName);
+        });
+        identity.appendChild(avatar);
+      }
       const nameEl = document.createElement("span");
       nameEl.className = "draft-team-name";
       nameEl.textContent = teamName;
-      identity.appendChild(avatar);
       identity.appendChild(nameEl);
 
       const actions = document.createElement("div");
@@ -3138,12 +3156,14 @@
       if (state.setup.pendingMascotPrompts) {
         state.setup.pendingMascotPrompts[teamIdx] = false;
       }
+      state.setup.assignedMascots[teamIdx] = true;
       state.mascotsGenerated = true;
       updateTeamActionLabels();
       const newUrl = await fetchAndStoreMascot(teamName, false);
       if (newUrl && $("mascot-picker-preview")) {
         $("mascot-picker-preview").src = newUrl;
       }
+      renderTeamInputs();
       renderTeamDraftBoard();
       showToast(
         label
@@ -3186,7 +3206,14 @@
     const modal = $("modal-mascot-picker");
     if (!modal) return;
     $("mascot-picker-title").textContent = `Mascot Studio — ${teamName}`;
-    $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
+    const previewEl = $("mascot-picker-preview");
+    if (previewEl) {
+      if (hasAssignedMascot(teamIdx)) {
+        previewEl.src = getTeamIconUrl(teamName, false);
+      } else {
+        previewEl.removeAttribute("src");
+      }
+    }
     $("mascot-custom-prompt").value = state.setup.mascotPrompts[teamIdx] || "";
     if ($("mascot-picker-status")) delete $("mascot-picker-status").dataset.busy;
     syncMascotStudioModalMode();
@@ -3481,7 +3508,8 @@
     const preview = $("step1-show-preview");
     if (!preview) return;
     const s = state.setup;
-    const regularQuestions = s.numRounds * s.numTeams;
+    const activeCount = Math.max(1, s.numTeams || 0);
+    const regularQuestions = s.numRounds * activeCount;
     const totalQuestions = regularQuestions + 1;
     const secPerTurn = s.timerSeconds > 0 ? s.timerSeconds + 20 : 45;
     const estMinutes = Math.max(3, Math.round((totalQuestions * secPerTurn) / 60));
@@ -3556,21 +3584,27 @@
       .join("");
     const clockSub = s.timerSeconds > 0 ? `${s.timerSeconds}s Shot-Clock` : "Untimed Play";
 
-    const teams = Array.from({ length: s.numTeams }, (_, i) => {
+    const teams = Array.from({ length: activeCount }, (_, i) => {
       const name = getSetupTeamDisplayName(i);
       return {
         name,
         accent: getTeamAccent(i),
-        src: getTeamIconUrl(name, false),
+        hasMascot: hasAssignedMascot(i),
+        src: hasAssignedMascot(i) ? getTeamIconUrl(name, false) : "",
       };
     });
+
+    const renderPreviewAvatar = (t) =>
+      t.hasMascot
+        ? `<img class="matchup-avatar" src="${escapeHtml(t.src)}" data-team-avatar="${escapeHtml(t.name)}" alt="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" style="--team-accent:${t.accent}" />`
+        : `<span class="matchup-avatar matchup-avatar-blank" title="${escapeHtml(t.name)}" style="--team-accent:${t.accent}">${escapeHtml((t.name[0] || "?").toUpperCase())}</span>`;
 
     let matchupHtml = "";
     if (teams.length === 1) {
       const t = teams[0];
       matchupHtml = `
         <div class="matchup-solo">
-          <img class="matchup-avatar" src="${escapeHtml(t.src)}" data-team-avatar="${escapeHtml(t.name)}" alt="${escapeHtml(t.name)}" style="--team-accent:${t.accent}" />
+          ${renderPreviewAvatar(t)}
           <div class="matchup-solo-meta">
             <div class="matchup-name">${escapeHtml(t.name)}</div>
             <div class="matchup-sub">Solo Run • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"}</div>
@@ -3581,26 +3615,22 @@
       const [t0, t1] = teams;
       matchupHtml = `
         <div class="matchup-side">
-          <img class="matchup-avatar" src="${escapeHtml(t0.src)}" data-team-avatar="${escapeHtml(t0.name)}" alt="${escapeHtml(t0.name)}" style="--team-accent:${t0.accent}" />
+          ${renderPreviewAvatar(t0)}
           <div class="matchup-name" title="${escapeHtml(t0.name)}">${escapeHtml(t0.name)}</div>
         </div>
         <span class="matchup-vs">VS</span>
         <div class="matchup-side right">
-          <img class="matchup-avatar" src="${escapeHtml(t1.src)}" data-team-avatar="${escapeHtml(t1.name)}" alt="${escapeHtml(t1.name)}" style="--team-accent:${t1.accent}" />
+          ${renderPreviewAvatar(t1)}
           <div class="matchup-name" title="${escapeHtml(t1.name)}">${escapeHtml(t1.name)}</div>
         </div>
       `;
     } else {
-      const avatarsHtml = teams
-        .map(
-          (t) =>
-            `<img class="matchup-avatar" src="${escapeHtml(t.src)}" data-team-avatar="${escapeHtml(t.name)}" alt="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" style="--team-accent:${t.accent}" />`
-        )
-        .join("");
+      const avatarsHtml = teams.map((t) => renderPreviewAvatar(t)).join("");
+      const unitWord = isTeamMode() ? "Teams" : "Players";
       matchupHtml = `
         <div class="matchup-multi">
           <div class="matchup-avatar-row">${avatarsHtml}</div>
-          <div class="matchup-multi-meta"><span>${teams.length} Teams</span> • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"} • Grand Finale</div>
+          <div class="matchup-multi-meta"><span>${teams.length} ${unitWord}</span> • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"} • Grand Finale</div>
         </div>
       `;
     }
@@ -3652,73 +3682,163 @@
     `;
   }
 
+  function syncPlayModeUi() {
+    const teamMode = isTeamMode();
+    document.querySelectorAll("#play-mode-switch .play-mode-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mode === state.setup.playMode);
+    });
+    const labelEl = $("team-count-label");
+    if (labelEl) {
+      labelEl.textContent = teamMode ? "How Many Teams?" : "How Many?";
+    }
+    const introBtn = $("btn-introduce-teams");
+    if (introBtn) {
+      introBtn.textContent = teamMode ? "🎬 Introduce Teams" : "🎬 Introduce Players";
+    }
+  }
+
+  function setPlayMode(nextMode, { skipRender = false } = {}) {
+    const normalized = nextMode === "teams" ? "teams" : "players";
+    if (state.setup.playMode === normalized) {
+      syncPlayModeUi();
+      return;
+    }
+    state.setup.playMode = normalized;
+
+    for (let i = 0; i < state.setup.teamNames.length; i++) {
+      const cur = (state.setup.teamNames[i] || "").trim();
+      if (/^(?:team|player)\s*\d+$/i.test(cur)) {
+        state.setup.teamNames[i] = normalized === "teams" ? `Team ${i + 1}` : `Player ${i + 1}`;
+      }
+    }
+
+    if (normalized === "players") {
+      const all = getAllRosterPlayers();
+      if (all.length > 0) {
+        const slotCount = Math.max(1, Math.min(6, all.length));
+        state.setup.numTeams = slotCount;
+        for (let i = 0; i < slotCount; i++) {
+          state.setup.teamNames[i] = all[i];
+          state.setup.teamMembers[i] = [];
+        }
+        state.setup.unassignedPlayers = all.slice(slotCount);
+      } else {
+        for (let i = 0; i < state.setup.teamMembers.length; i++) {
+          state.setup.teamMembers[i] = [];
+        }
+      }
+    } else {
+      const all = getAllRosterPlayers();
+      if (all.length > 0 && getAssignedPlayerCount() === 0 && (state.setup.unassignedPlayers || []).length === 0) {
+        state.setup.unassignedPlayers = [...all];
+        for (let i = 0; i < state.setup.numTeams; i++) {
+          state.setup.teamNames[i] = `Team ${i + 1}`;
+          state.setup.teamMembers[i] = [];
+        }
+      }
+    }
+
+    syncPlayModeUi();
+    if (!skipRender) {
+      syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: false });
+      renderTeamInputs();
+    }
+  }
+
   function renderTeamInputs({ skipAutoMascotFetch = false } = {}) {
     syncTeamPicksArray();
+    syncPlayModeUi();
     const container = $("team-names-list");
     container.innerHTML = "";
     container.classList.remove("two-col", "teams-grid-2col", "compact-teams", "dense-teams");
     container.classList.toggle("zero-token-cards", isZeroTokenMode());
-    while (state.setup.teamNames.length < state.setup.numTeams) {
-      state.setup.teamNames.push(`Team ${state.setup.teamNames.length + 1}`);
-    }
-    while (state.setup.teamMembers.length < state.setup.numTeams) {
-      state.setup.teamMembers.push([]);
-    }
-    while (state.setup.mascotPrompts.length < state.setup.numTeams) {
-      state.setup.mascotPrompts.push("");
+
+    const count = Math.max(0, Number(state.setup.numTeams) || 0);
+    const onboardingEl = $("step1-onboarding-hint");
+    if (onboardingEl) {
+      onboardingEl.classList.toggle("hidden", count > 0);
     }
 
-    for (let i = 0; i < state.setup.numTeams; i++) {
-      const currentName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+    if (count === 0) {
+      renderTeamDraftBoard();
+      renderStep1ShowPreview();
+      updateTeamActionLabels();
+      renderDraftPlayersPreview();
+      return;
+    }
+
+    const teamMode = isTeamMode();
+    while (state.setup.teamNames.length < count) {
+      state.setup.teamNames.push(getDefaultContestantLabel(state.setup.teamNames.length));
+    }
+    while (state.setup.teamMembers.length < count) {
+      state.setup.teamMembers.push([]);
+    }
+    while (state.setup.mascotPrompts.length < count) {
+      state.setup.mascotPrompts.push("");
+    }
+    while (state.setup.assignedMascots.length < count) {
+      state.setup.assignedMascots.push(false);
+    }
+
+    for (let i = 0; i < count; i++) {
+      const defaultLabel = getDefaultContestantLabel(i);
+      const currentName = (state.setup.teamNames[i] || "").trim() || defaultLabel;
       const currentDesc = (state.setup.mascotPrompts[i] || "").trim();
+      const mascotAssigned = hasAssignedMascot(i);
+
       const row = document.createElement("div");
       row.className = "team-input-row";
       row.dataset.teamIdx = String(i);
       row.style.setProperty("--team-accent", getTeamAccent(i));
       const hasSelectedForAssign =
-        Boolean(state.setup.selectedPlayer) && state.setup.selectedPlayer.sourceTeamIdx !== i;
+        teamMode &&
+        Boolean(state.setup.selectedPlayer) &&
+        state.setup.selectedPlayer.sourceTeamIdx !== i;
       if (hasSelectedForAssign) {
         row.classList.add("assign-ready");
       }
 
-      row.addEventListener("dragover", (e) => {
-        if (!draggedPlayerPayload) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-        row.classList.add("drop-target-active");
-      });
-      row.addEventListener("dragleave", (e) => {
-        if (!row.contains(e.relatedTarget)) {
+      if (teamMode) {
+        row.addEventListener("dragover", (e) => {
+          if (!draggedPlayerPayload) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+          row.classList.add("drop-target-active");
+        });
+        row.addEventListener("dragleave", (e) => {
+          if (!row.contains(e.relatedTarget)) {
+            row.classList.remove("drop-target-active");
+          }
+        });
+        row.addEventListener("drop", (e) => {
           row.classList.remove("drop-target-active");
-        }
-      });
-      row.addEventListener("drop", (e) => {
-        row.classList.remove("drop-target-active");
-        if (!draggedPlayerPayload) return;
-        e.preventDefault();
-        const { name, sourceTeamIdx } = draggedPlayerPayload;
-        draggedPlayerPayload = null;
-        if (sourceTeamIdx === i) return;
-        movePlayerToTeam(name, sourceTeamIdx, i);
-      });
-      row.addEventListener("click", (e) => {
-        if (!state.setup.selectedPlayer) return;
-        if (e.target.closest("input, button")) return;
-        const { name, sourceTeamIdx } = state.setup.selectedPlayer;
-        if (sourceTeamIdx === i) {
-          state.setup.selectedPlayer = null;
-          renderTeamInputs();
-          return;
-        }
-        movePlayerToTeam(name, sourceTeamIdx, i);
-      });
+          if (!draggedPlayerPayload) return;
+          e.preventDefault();
+          const { name, sourceTeamIdx } = draggedPlayerPayload;
+          draggedPlayerPayload = null;
+          if (sourceTeamIdx === i) return;
+          movePlayerToTeam(name, sourceTeamIdx, i);
+        });
+        row.addEventListener("click", (e) => {
+          if (!state.setup.selectedPlayer) return;
+          if (e.target.closest("input, button")) return;
+          const { name, sourceTeamIdx } = state.setup.selectedPlayer;
+          if (sourceTeamIdx === i) {
+            state.setup.selectedPlayer = null;
+            renderTeamInputs();
+            return;
+          }
+          movePlayerToTeam(name, sourceTeamIdx, i);
+        });
+      }
 
       const numBadge = document.createElement("span");
       numBadge.className = "team-badge-num";
       numBadge.textContent = String(i + 1);
 
       const avatarBox = document.createElement("div");
-      avatarBox.className = "team-avatar-box";
+      avatarBox.className = "team-avatar-box" + (mascotAssigned ? "" : " is-blank");
 
       const genBadge = document.createElement("span");
       genBadge.className = "avatar-gen-badge";
@@ -3726,14 +3846,29 @@
       genBadge.textContent = isZeroTokenMode() ? "🛡️ Matching…" : "✨ Creating…";
 
       const avatar = document.createElement("img");
-      avatar.className = "team-avatar-setup";
+      avatar.className = "team-avatar-setup" + (mascotAssigned ? "" : " hidden");
       avatar.alt = currentName;
       avatar.dataset.teamAvatar = currentName;
+
+      const blankBtn = document.createElement("button");
+      blankBtn.type = "button";
+      blankBtn.className = "team-avatar-blank" + (mascotAssigned ? " hidden" : "");
+      blankBtn.title = "Choose or generate a mascot";
+      blankBtn.setAttribute("aria-label", `Choose mascot for ${currentName}`);
+      blankBtn.innerHTML = `<span class="blank-mascot-plus">＋</span><span class="blank-mascot-label">Mascot</span>`;
+      blankBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        audio.playSfx("button_click");
+        openMascotPickerModal(i);
+      });
 
       const setAvatarGenerating = (active) => {
         avatar.classList.toggle("loading", active);
         avatarBox.classList.toggle("generating", active);
         if (active) {
+          avatar.classList.remove("hidden");
+          blankBtn.classList.add("hidden");
+          avatarBox.classList.remove("is-blank");
           genBadge.textContent = isZeroTokenMode() ? "🛡️ Matching…" : "✨ Creating…";
         }
       };
@@ -3746,21 +3881,29 @@
       };
 
       const existingHist = getMascotHistory(currentName);
-      if (skipAutoMascotFetch) {
-        if (existingHist.urls.length > 0) {
+      if (mascotAssigned) {
+        if (skipAutoMascotFetch) {
+          if (existingHist.urls.length > 0) {
+            avatar.src = existingHist.urls[existingHist.idx];
+          }
+          setAvatarGenerating(true);
+        } else if (existingHist.urls.length > 0) {
           avatar.src = existingHist.urls[existingHist.idx];
+        } else {
+          setAvatarGenerating(true);
+          fetchAndStoreMascot(currentName, false, currentDesc).then(() => setAvatarGenerating(false));
         }
-        setAvatarGenerating(true);
-      } else if (existingHist.urls.length > 0) {
-        avatar.src = existingHist.urls[existingHist.idx];
-      } else {
-        setAvatarGenerating(true);
-        fetchAndStoreMascot(currentName, false, currentDesc).then(() => setAvatarGenerating(false));
       }
+
       avatar.title = "Click to zoom mascot large for the room";
       avatar.onclick = () => {
+        if (!hasAssignedMascot(i)) {
+          audio.playSfx("button_click");
+          openMascotPickerModal(i);
+          return;
+        }
         audio.playSfx("button_click");
-        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        const targetName = getSetupTeamDisplayName(i);
         openMascotZoom(targetName, avatar.src, { setupTeamIdx: i });
       };
       avatar.onload = () => setAvatarGenerating(false);
@@ -3768,14 +3911,14 @@
 
       const zoomMascotBtn = document.createElement("button");
       zoomMascotBtn.type = "button";
-      zoomMascotBtn.className = "avatar-zoom-badge";
+      zoomMascotBtn.className = "avatar-zoom-badge" + (mascotAssigned ? "" : " hidden");
       zoomMascotBtn.textContent = "+";
       zoomMascotBtn.title = "Zoom mascot large for the room";
       zoomMascotBtn.setAttribute("aria-label", `Zoom ${currentName} mascot`);
       zoomMascotBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         audio.playSfx("button_click");
-        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        const targetName = getSetupTeamDisplayName(i);
         openMascotZoom(targetName, avatar.src, { setupTeamIdx: i });
       });
 
@@ -3783,35 +3926,39 @@
       rerollMascotBtn.type = "button";
       rerollMascotBtn.className = "avatar-reroll-badge";
       const rerollLabel = isZeroTokenMode()
-        ? "Shuffle next studio mascot"
-        : "Generate new AI mascot";
+        ? "Shuffle studio mascot"
+        : "Generate AI mascot";
       rerollMascotBtn.textContent = isZeroTokenMode() ? "🔀" : "🎨";
       rerollMascotBtn.title = rerollLabel;
       rerollMascotBtn.setAttribute("aria-label", rerollLabel);
       rerollMascotBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         audio.playSfx("button_click");
+        state.setup.assignedMascots[i] = true;
         state.mascotsGenerated = true;
         if (state.setup.pendingMascotPrompts) {
           state.setup.pendingMascotPrompts[i] = false;
         }
         updateTeamActionLabels();
-        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        const targetName = getSetupTeamDisplayName(i);
         const targetPrompt = (state.setup.mascotPrompts[i] || "").trim();
         avatar.dataset.teamAvatar = targetName;
         historyNav.dataset.historyNav = targetName;
+        zoomMascotBtn.classList.remove("hidden");
         setAvatarGenerating(true);
         await triggerTeamIconPrefetch([{ teamIdx: i, name: targetName, prompt: targetPrompt }], true);
         setAvatarGenerating(false);
       });
 
+      avatarBox.appendChild(blankBtn);
       avatarBox.appendChild(avatar);
       avatarBox.appendChild(genBadge);
       avatarBox.appendChild(zoomMascotBtn);
       avatarBox.appendChild(rerollMascotBtn);
 
       const historyNav = document.createElement("div");
-      historyNav.className = "avatar-history-nav" + (existingHist.urls.length < 2 ? " hidden" : "");
+      historyNav.className =
+        "avatar-history-nav" + (!mascotAssigned || existingHist.urls.length < 2 ? " hidden" : "");
       historyNav.dataset.historyNav = currentName;
       const prevHistBtn = document.createElement("button");
       prevHistBtn.type = "button";
@@ -3831,14 +3978,13 @@
       const nameStack = document.createElement("div");
       nameStack.className = "team-name-stack";
 
-      const defaultTeamName = `Team ${i + 1}`;
-      const isDefaultTeamName = (val) => /^team\s*\d+$/i.test((val || "").trim());
+      const isDefaultName = (val) => /^(?:team|player)\s*\d+$/i.test((val || "").trim());
 
       const input = document.createElement("input");
       input.type = "text";
       input.className = "text-input";
-      input.value = state.setup.teamNames[i] || defaultTeamName;
-      input.placeholder = `${defaultTeamName} Name`;
+      input.value = state.setup.teamNames[i] || defaultLabel;
+      input.placeholder = `${defaultLabel} Name`;
 
       const descInput = document.createElement("input");
       descInput.type = "text";
@@ -3851,52 +3997,30 @@
       let lastCommittedDesc = currentDesc;
       let submittedViaEnter = false;
 
-      const commitTeamNameMascot = ({ explicit = false } = {}) => {
+      const commitTeamNameOnly = ({ explicit = false } = {}) => {
         if (!input.value.trim()) {
-          input.value = defaultTeamName;
-          state.setup.teamNames[i] = defaultTeamName;
+          input.value = defaultLabel;
+          state.setup.teamNames[i] = defaultLabel;
         }
-        const nextName = (state.setup.teamNames[i] || "").trim() || defaultTeamName;
-        const promptOverride = (state.setup.mascotPrompts[i] || "").trim();
-        const h = getMascotHistory(nextName);
-        if (nextName === lastCommittedName && (h.urls.length > 0 || !promptOverride)) {
+        const nextName = (state.setup.teamNames[i] || "").trim() || defaultLabel;
+        if (nextName !== lastCommittedName || explicit) {
+          lastCommittedName = nextName;
+          avatar.dataset.teamAvatar = nextName;
+          historyNav.dataset.historyNav = nextName;
+          avatar.alt = nextName;
           if (explicit) flashInputCommitted(input);
-          if (h.urls.length > 0) return;
-        }
-        lastCommittedName = nextName;
-        if (state.setup.pendingMascotPrompts) {
-          state.setup.pendingMascotPrompts[i] = false;
-        }
-        avatar.dataset.teamAvatar = nextName;
-        historyNav.dataset.historyNav = nextName;
-        avatar.alt = nextName;
-        flashInputCommitted(input);
-        updateTeamActionLabels();
-        if (!promptOverride && h.urls.length > 0) {
-          avatar.src = h.urls[h.idx];
-          setAvatarGenerating(false);
-          updateHistoryNavForTeam(nextName);
-        } else {
-          if (promptOverride) lastCommittedDesc = promptOverride;
-          setAvatarGenerating(true);
-          showToast(
-            isZeroTokenMode()
-              ? `🛡️ Loading studio mascot for "${nextName}"...`
-              : `🎨 Generating mascot for "${nextName}"...`,
-            2600
-          );
-          fetchAndStoreMascot(nextName, false, promptOverride).then(() => setAvatarGenerating(false));
+          updateTeamActionLabels();
+          renderStep1ShowPreview();
         }
       };
 
       input.addEventListener("focus", () => {
-        if (isDefaultTeamName(input.value)) {
+        if (isDefaultName(input.value)) {
           input.value = "";
           state.setup.teamNames[i] = "";
         }
       });
       input.addEventListener("input", (e) => {
-        // Strictly update state while typing — never trigger mascot fetches until Return or blur
         state.setup.teamNames[i] = e.target.value;
       });
       input.addEventListener("keydown", (e) => {
@@ -3910,16 +4034,15 @@
       input.addEventListener("blur", (e) => {
         const wasEnter = submittedViaEnter;
         submittedViaEnter = false;
-        // If user tabbed/clicked straight into this team's optional mascot description box, wait for that field
         if (!wasEnter && e.relatedTarget === descInput) {
           return;
         }
-        commitTeamNameMascot({ explicit: wasEnter });
+        commitTeamNameOnly({ explicit: wasEnter });
       });
 
       let descSubmittedViaEnter = false;
       const runCustomDesc = ({ explicit = false } = {}) => {
-        const targetName = (state.setup.teamNames[i] || "").trim() || `Team ${i + 1}`;
+        const targetName = getSetupTeamDisplayName(i);
         const customPrompt = (state.setup.mascotPrompts[i] || "").trim();
         if (state.setup.pendingMascotPrompts) {
           state.setup.pendingMascotPrompts[i] = false;
@@ -3927,17 +4050,19 @@
         if (!customPrompt || customPrompt === lastCommittedDesc) {
           if (explicit) flashInputCommitted(descInput);
           if (targetName !== lastCommittedName) {
-            commitTeamNameMascot({ explicit });
+            commitTeamNameOnly({ explicit });
           }
           return;
         }
         lastCommittedName = targetName;
         lastCommittedDesc = customPrompt;
+        state.setup.assignedMascots[i] = true;
         state.mascotsGenerated = true;
         updateTeamActionLabels();
         avatar.dataset.teamAvatar = targetName;
         historyNav.dataset.historyNav = targetName;
         avatar.alt = targetName;
+        zoomMascotBtn.classList.remove("hidden");
         flashInputCommitted(descInput);
         setAvatarGenerating(true);
         showToast(
@@ -3973,26 +4098,28 @@
       });
 
       nameStack.appendChild(input);
-      const rosterMembers = Array.isArray(state.setup.teamMembers[i])
-        ? state.setup.teamMembers[i].filter(Boolean)
-        : [];
-      const totalGuests = getAllRosterPlayers().length;
-      if (rosterMembers.length > 0 || totalGuests > 0) {
-        const rosterZone = document.createElement("div");
-        rosterZone.className = "team-roster-dropzone" + (rosterMembers.length === 0 ? " is-empty" : "");
-        if (rosterMembers.length > 0) {
-          for (const memberName of rosterMembers) {
-            rosterZone.appendChild(createPlayerPillEl(memberName, i));
+      if (teamMode) {
+        const rosterMembers = Array.isArray(state.setup.teamMembers[i])
+          ? state.setup.teamMembers[i].filter(Boolean)
+          : [];
+        const totalGuests = getAllRosterPlayers().length;
+        if (rosterMembers.length > 0 || totalGuests > 0) {
+          const rosterZone = document.createElement("div");
+          rosterZone.className = "team-roster-dropzone" + (rosterMembers.length === 0 ? " is-empty" : "");
+          if (rosterMembers.length > 0) {
+            for (const memberName of rosterMembers) {
+              rosterZone.appendChild(createPlayerPillEl(memberName, i));
+            }
+          } else {
+            const hint = document.createElement("span");
+            hint.className = "team-drop-hint";
+            hint.textContent = hasSelectedForAssign
+              ? `Click to place ${state.setup.selectedPlayer.name} here`
+              : "Drag players here or click a player on the bench";
+            rosterZone.appendChild(hint);
           }
-        } else {
-          const hint = document.createElement("span");
-          hint.className = "team-drop-hint";
-          hint.textContent = hasSelectedForAssign
-            ? `Click to place ${state.setup.selectedPlayer.name} here`
-            : "Drag players here or click a player on the bench";
-          rosterZone.appendChild(hint);
+          nameStack.appendChild(rosterZone);
         }
-        nameStack.appendChild(rosterZone);
       }
       nameStack.appendChild(descInput);
 
@@ -4011,41 +4138,37 @@
         openMascotPickerModal(i);
       });
 
-      const rerollNameBtn = document.createElement("button");
-      rerollNameBtn.type = "button";
-      rerollNameBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
-      rerollNameBtn.textContent = "🎲";
-      rerollNameBtn.title = "Shuffle fun team name";
-      rerollNameBtn.dataset.tooltip = "Shuffle team name";
-      rerollNameBtn.setAttribute("aria-label", "Shuffle fun team name");
-      rerollNameBtn.addEventListener("click", () => {
-        audio.playSfx("button_click");
-        const usedLower = new Set(
-          state.setup.teamNames
-            .slice(0, state.setup.numTeams)
-            .map((n) => (n || "").trim().toLowerCase())
-        );
-        const candidates = FUN_TEAM_NAMES.filter((n) => !usedLower.has(n.toLowerCase()));
-        const pool = candidates.length ? candidates : FUN_TEAM_NAMES;
-        const newName = pool[Math.floor(Math.random() * pool.length)];
-        state.setup.teamNames[i] = newName;
-        state.funNamesGenerated = true;
-        state.mascotsGenerated = true;
-        if (state.setup.pendingMascotPrompts) {
-          state.setup.pendingMascotPrompts[i] = false;
-        }
-        input.value = newName;
-        lastCommittedName = newName;
-        avatar.dataset.teamAvatar = newName;
-        historyNav.dataset.historyNav = newName;
-        avatar.alt = newName;
-        setAvatarGenerating(true);
-        const promptOverride = (state.setup.mascotPrompts[i] || "").trim();
-        fetchAndStoreMascot(newName, false, promptOverride).then(() => setAvatarGenerating(false));
-        updateTeamActionLabels();
-      });
+      if (teamMode) {
+        const rerollNameBtn = document.createElement("button");
+        rerollNameBtn.type = "button";
+        rerollNameBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
+        rerollNameBtn.textContent = "🎲";
+        rerollNameBtn.title = "Shuffle fun team name";
+        rerollNameBtn.dataset.tooltip = "Shuffle team name";
+        rerollNameBtn.setAttribute("aria-label", "Shuffle fun team name");
+        rerollNameBtn.addEventListener("click", () => {
+          audio.playSfx("button_click");
+          const usedLower = new Set(
+            state.setup.teamNames
+              .slice(0, count)
+              .map((n) => (n || "").trim().toLowerCase())
+          );
+          const candidates = FUN_TEAM_NAMES.filter((n) => !usedLower.has(n.toLowerCase()));
+          const pool = candidates.length ? candidates : FUN_TEAM_NAMES;
+          const newName = pool[Math.floor(Math.random() * pool.length)];
+          state.setup.teamNames[i] = newName;
+          state.funNamesGenerated = true;
+          input.value = newName;
+          lastCommittedName = newName;
+          avatar.dataset.teamAvatar = newName;
+          historyNav.dataset.historyNav = newName;
+          avatar.alt = newName;
+          updateTeamActionLabels();
+          renderStep1ShowPreview();
+        });
+        rowActions.appendChild(rerollNameBtn);
+      }
 
-      rowActions.appendChild(rerollNameBtn);
       rowActions.appendChild(pickMascotBtn);
 
       row.appendChild(numBadge);
@@ -4136,6 +4259,15 @@
   }
 
   function getAllRosterPlayers() {
+    if (!isTeamMode()) {
+      const slotNames = state.setup.teamNames
+        .slice(0, state.setup.numTeams)
+        .filter((n) => (n || "").trim() && !/^(?:team|player)\s*\d+$/i.test(n.trim()));
+      const bench = Array.isArray(state.setup.unassignedPlayers)
+        ? state.setup.unassignedPlayers.filter(Boolean)
+        : [];
+      return [...slotNames, ...bench];
+    }
     const activeTeams = state.setup.teamMembers.slice(0, state.setup.numTeams);
     const assigned = activeTeams.flatMap((arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []));
     const bench = Array.isArray(state.setup.unassignedPlayers)
@@ -4145,6 +4277,11 @@
   }
 
   function getAssignedPlayerCount() {
+    if (!isTeamMode()) {
+      return state.setup.teamNames
+        .slice(0, state.setup.numTeams)
+        .filter((n) => (n || "").trim() && !/^(?:team|player)\s*\d+$/i.test(n.trim())).length;
+    }
     return state.setup.teamMembers
       .slice(0, state.setup.numTeams)
       .reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.filter(Boolean).length : 0), 0);
@@ -4159,11 +4296,15 @@
     let nextCount = state.setup.numTeams;
 
     if (totalPlayers > 0) {
-      if (allowAutoSuggest && !state.setup.teamCountManualOverride) {
-        nextCount = getRecommendedTeamCount(totalPlayers);
-      }
-      if (nextCount > totalPlayers) {
+      if (!isTeamMode()) {
         nextCount = Math.max(1, Math.min(6, totalPlayers));
+      } else {
+        if (allowAutoSuggest && !state.setup.teamCountManualOverride) {
+          nextCount = getRecommendedTeamCount(totalPlayers);
+        }
+        if (nextCount === 0 || nextCount > totalPlayers) {
+          nextCount = Math.max(1, Math.min(6, totalPlayers));
+        }
       }
     }
 
@@ -4171,19 +4312,20 @@
       applyTeamCountChange(nextCount, { isManual: false, skipRender: true });
     }
 
+    const unit = isTeamMode() ? "team" : "player";
     document.querySelectorAll("#team-count-pills .choice-pill").forEach((pill) => {
       const n = Number(pill.dataset.teams);
-      const isDisabled = totalPlayers > 0 && n > totalPlayers;
+      const isDisabled = isTeamMode() && totalPlayers > 0 && n > totalPlayers;
       pill.disabled = isDisabled;
-      pill.classList.toggle("active", n === state.setup.numTeams);
-      pill.title = isDisabled ? `Add at least ${n} players for ${n} teams` : `${n} team${n === 1 ? "" : "s"}`;
+      pill.classList.toggle("active", state.setup.numTeams > 0 && n === state.setup.numTeams);
+      pill.title = isDisabled ? `Add at least ${n} players for ${n} teams` : `${n} ${unit}${n === 1 ? "" : "s"}`;
     });
   }
 
   function applyTeamCountChange(nextCount, { isManual = true, skipRender = false } = {}) {
     const clamped = Math.max(1, Math.min(6, Number(nextCount) || 2));
     const totalPlayers = getAllRosterPlayers().length;
-    if (totalPlayers > 0 && clamped > totalPlayers) return;
+    if (isTeamMode() && totalPlayers > 0 && clamped > totalPlayers) return;
 
     if (isManual) {
       state.setup.teamCountManualOverride = true;
@@ -4191,19 +4333,35 @@
 
     const prevCount = state.setup.numTeams;
     if (clamped < prevCount) {
-      // Bounce players from removed teams back onto the Unassigned Bench
-      const existingBenchKeys = new Set(
-        (state.setup.unassignedPlayers || []).map((n) => n.toLowerCase())
-      );
-      for (let t = clamped; t < prevCount; t++) {
-        const displaced = Array.isArray(state.setup.teamMembers[t]) ? state.setup.teamMembers[t] : [];
-        for (const p of displaced) {
-          if (p && !existingBenchKeys.has(p.toLowerCase())) {
-            state.setup.unassignedPlayers.push(p);
-            existingBenchKeys.add(p.toLowerCase());
+      if (isTeamMode()) {
+        const existingBenchKeys = new Set(
+          (state.setup.unassignedPlayers || []).map((n) => n.toLowerCase())
+        );
+        for (let t = clamped; t < prevCount; t++) {
+          const displaced = Array.isArray(state.setup.teamMembers[t]) ? state.setup.teamMembers[t] : [];
+          for (const p of displaced) {
+            if (p && !existingBenchKeys.has(p.toLowerCase())) {
+              state.setup.unassignedPlayers.push(p);
+              existingBenchKeys.add(p.toLowerCase());
+            }
+          }
+          state.setup.teamMembers[t] = [];
+        }
+      } else {
+        const existingBenchKeys = new Set(
+          (state.setup.unassignedPlayers || []).map((n) => n.toLowerCase())
+        );
+        for (let t = clamped; t < prevCount; t++) {
+          const displacedName = (state.setup.teamNames[t] || "").trim();
+          if (
+            displacedName &&
+            !/^(?:team|player)\s*\d+$/i.test(displacedName) &&
+            !existingBenchKeys.has(displacedName.toLowerCase())
+          ) {
+            state.setup.unassignedPlayers.push(displacedName);
+            existingBenchKeys.add(displacedName.toLowerCase());
           }
         }
-        state.setup.teamMembers[t] = [];
       }
       if (state.setup.selectedPlayer && state.setup.selectedPlayer.sourceTeamIdx >= clamped) {
         state.setup.selectedPlayer = null;
@@ -4299,22 +4457,50 @@
     }
 
     const existingKeys = new Set(getAllRosterPlayers().map((n) => n.toLowerCase()));
-    let addedCount = 0;
+    const freshNames = [];
     for (const name of parsed) {
       const key = name.toLowerCase();
       if (existingKeys.has(key)) continue;
       existingKeys.add(key);
-      state.setup.unassignedPlayers.push(name);
-      addedCount += 1;
+      freshNames.push(name);
     }
 
+    const addedCount = freshNames.length;
     if (addedCount > 0) {
+      const totalAfter = getAllRosterPlayers().length + addedCount;
+      if (!isTeamMode() && totalAfter > 6) {
+        setPlayMode("teams", { skipRender: true });
+      }
+
+      if (!isTeamMode()) {
+        const currentSlots = state.setup.numTeams || 0;
+        const targetSlots = Math.min(6, Math.max(currentSlots, totalAfter));
+        state.setup.numTeams = targetSlots;
+        while (state.setup.teamNames.length < targetSlots) {
+          state.setup.teamNames.push(getDefaultContestantLabel(state.setup.teamNames.length));
+        }
+        let cursor = 0;
+        for (let i = 0; i < targetSlots && cursor < freshNames.length; i++) {
+          const cur = (state.setup.teamNames[i] || "").trim();
+          if (!cur || /^(?:team|player)\s*\d+$/i.test(cur)) {
+            state.setup.teamNames[i] = freshNames[cursor++];
+          }
+        }
+        while (cursor < freshNames.length) {
+          state.setup.unassignedPlayers.push(freshNames[cursor++]);
+        }
+      } else {
+        for (const name of freshNames) {
+          state.setup.unassignedPlayers.push(name);
+        }
+      }
+
       state.setup.draftInputExpanded = false;
       hideUnassignedBanner();
       syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
       renderTeamInputs();
     } else if (!silent) {
-      showToast("Those guest names are already on the roster.");
+      showToast("Those player names are already entered.");
     }
     return addedCount;
   }
@@ -4329,6 +4515,13 @@
       removePlayerFromLocation(name, null);
       for (let t = 0; t < state.setup.teamMembers.length; t++) {
         removePlayerFromLocation(name, t);
+      }
+      if (!isTeamMode()) {
+        const remaining = state.setup.teamNames
+          .slice(0, state.setup.numTeams)
+          .filter((n) => (n || "").trim().toLowerCase() !== key);
+        state.setup.numTeams = remaining.length;
+        state.setup.teamNames = [...remaining];
       }
       if (
         state.setup.selectedPlayer &&
@@ -4345,11 +4538,7 @@
       syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
       renderTeamInputs();
     } else {
-      state.setup.unassignedPlayers.push(name);
-      state.setup.draftInputExpanded = false;
-      hideUnassignedBanner();
-      syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
-      renderTeamInputs();
+      addPlayersFromRawText(name, { silent: true, saveToBank: false });
     }
     renderRosterModal();
   }
@@ -4360,6 +4549,10 @@
     state.setup.unassignedPlayers = [];
     for (let t = 0; t < state.setup.teamMembers.length; t++) {
       state.setup.teamMembers[t] = [];
+    }
+    if (!isTeamMode()) {
+      state.setup.numTeams = 0;
+      state.setup.teamNames = [];
     }
     state.setup.selectedPlayer = null;
     state.setup.teamCountManualOverride = false;
@@ -5005,6 +5198,7 @@
       state.setup.draftInputExpanded = true;
     }
 
+    const teamMode = isTeamMode();
     const showInputRow = Boolean(state.setup.draftInputExpanded);
     const showBenchTray = benchCount > 0 || draggingAssigned || selectingAssigned;
 
@@ -5018,13 +5212,12 @@
     }
 
     if (addGuestsBtn) {
-      // Show top-right "+ Add Guests" when the input bar is collapsed
       addGuestsBtn.classList.toggle("hidden", showInputRow);
       addGuestsBtn.setAttribute("aria-expanded", String(showInputRow));
     }
 
     if (summaryEl) {
-      if (totalPlayers === 0) {
+      if (!teamMode || totalPlayers === 0 || state.setup.numTeams === 0) {
         summaryEl.classList.add("hidden");
       } else {
         summaryEl.textContent = formatSplitPreview(totalPlayers, state.setup.numTeams);
@@ -5033,11 +5226,11 @@
     }
 
     if (fillOrderBtn) {
-      fillOrderBtn.classList.toggle("hidden", benchCount === 0);
+      fillOrderBtn.classList.toggle("hidden", !teamMode || benchCount === 0);
     }
 
     if (randBtn) {
-      if (totalPlayers === 0) {
+      if (!teamMode || totalPlayers === 0) {
         randBtn.classList.add("hidden");
       } else {
         randBtn.classList.remove("hidden");
@@ -5053,11 +5246,11 @@
     }
 
     if (reshuffleAllBtn) {
-      reshuffleAllBtn.classList.toggle("hidden", !(assignedCount > 0 && benchCount > 0));
+      reshuffleAllBtn.classList.toggle("hidden", !teamMode || !(assignedCount > 0 && benchCount > 0));
     }
 
     if (introBtn) {
-      introBtn.classList.toggle("hidden", assignedCount === 0);
+      introBtn.classList.toggle("hidden", assignedCount === 0 || state.setup.numTeams === 0);
     }
 
     if (assignHint) {
@@ -5209,6 +5402,7 @@
     const teamCount = nextNames.length;
     state.setup.teamNames = nextNames;
     state.setup.teamMembers = nextMembers;
+    state.setup.assignedMascots = Array.from({ length: teamCount }, () => true);
     state.setup.mascotPrompts = Array.from({ length: teamCount }, () => "");
     state.setup.pendingMascotPrompts = {};
 
@@ -5395,22 +5589,25 @@
   }
 
   function updateTeamActionLabels() {
+    const count = Math.max(0, state.setup.numTeams || 0);
     const mascotBtn = $("btn-generate-icons");
     if (mascotBtn) {
+      mascotBtn.classList.toggle("hidden", count === 0);
       if (isZeroTokenMode()) {
         mascotBtn.textContent = "🎭 Shuffle Mascots";
-        mascotBtn.title = "Shuffle studio mascots for all teams (Zero-Token Mode)";
+        mascotBtn.title = "Shuffle studio mascots for all players/teams (Zero-Token Mode)";
       } else {
         mascotBtn.textContent = state.mascotsGenerated
           ? "🔄 Regenerate Mascots"
           : "🎨 Generate Mascots";
-        mascotBtn.title = "Generate or regenerate AI team mascot icons";
+        mascotBtn.title = "Generate or regenerate AI mascot icons";
       }
     }
     const namesBtn = $("btn-fun-names");
     if (namesBtn) {
+      namesBtn.classList.toggle("hidden", !isTeamMode() || count === 0);
       const hasNonDefaultName = state.setup.teamNames
-        .slice(0, state.setup.numTeams)
+        .slice(0, count)
         .some((n, idx) => (n || "").trim() && (n || "").trim() !== `Team ${idx + 1}`);
       namesBtn.textContent =
         state.funNamesGenerated || hasNonDefaultName
@@ -5551,9 +5748,13 @@
       ? cfg.mistral_model
       : cfg?.gemini_model || "gemini-4-hydrogen";
 
+    const activeCount = Math.max(1, s.numTeams || 0);
+    const unitLabel = isTeamMode()
+      ? (activeCount === 1 ? "Team" : "Teams")
+      : (activeCount === 1 ? "Player" : "Players");
     const items = [
       `🎯 <strong>${s.numRounds}</strong> Rounds`,
-      `👥 <strong>${s.numTeams}</strong> Teams`,
+      `👥 <strong>${activeCount}</strong> ${unitLabel}`,
       `📚 <strong>${
         picked.length > 0
           ? `${picked.length} Drafted Topics`
@@ -5620,13 +5821,15 @@
 
     let teamNames;
     if (Array.isArray(overrideTeams) && overrideTeams.length > 0) {
-      teamNames = overrideTeams.map((n, i) => (n || "").trim() || `Team ${i + 1}`);
+      teamNames = overrideTeams.map((n, i) => (n || "").trim() || getDefaultContestantLabel(i));
       state.setup.numTeams = teamNames.length;
       state.setup.teamNames = [...teamNames];
     } else {
-      teamNames = state.setup.teamNames
-        .slice(0, state.setup.numTeams)
-        .map((n, i) => (n || "").trim() || `Team ${i + 1}`);
+      const effectiveCount = Math.max(1, state.setup.numTeams || 0);
+      if (state.setup.numTeams === 0) {
+        state.setup.numTeams = effectiveCount;
+      }
+      teamNames = Array.from({ length: effectiveCount }, (_, i) => getSetupTeamDisplayName(i));
     }
 
     const categories = getSelectedCategories();
@@ -11150,10 +11353,13 @@
             ? "Shuffling studio mascot..."
             : "Generating custom mascot...";
         }
+        state.setup.assignedMascots[idx] = true;
+        state.mascotsGenerated = true;
         $("mascot-picker-preview").classList.add("loading");
         await triggerTeamIconPrefetch([{ teamIdx: idx, name: teamName, prompt: customPrompt }], true);
         $("mascot-picker-preview").classList.remove("loading");
         $("mascot-picker-preview").src = getTeamIconUrl(teamName, false);
+        renderTeamInputs();
         if (statusEl) {
           delete statusEl.dataset.busy;
           statusEl.textContent = zeroToken
@@ -11222,8 +11428,8 @@
         audio.playSfx("button_click");
         const nextStep = Number(tab.dataset.step);
         const prevStep = state.setup.step;
-        if (nextStep >= 2 && prevStep === 1) {
-          triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
+        if (nextStep >= 2 && prevStep === 1 && state.setup.numTeams === 0) {
+          applyTeamCountChange(2, { isManual: false });
         }
         setWizardStep(nextStep, { fromStep1: prevStep <= 2 && nextStep === 3 });
       });
@@ -11262,6 +11468,13 @@
         if (pill.disabled) return;
         audio.playSfx("button_click");
         applyTeamCountChange(Number(pill.dataset.teams), { isManual: true });
+      });
+    });
+
+    document.querySelectorAll("#play-mode-switch .play-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        audio.playSfx("button_click");
+        setPlayMode(btn.dataset.mode);
       });
     });
 
@@ -11447,9 +11660,14 @@
     });
 
     $("btn-generate-icons").addEventListener("click", async () => {
+      if (state.setup.numTeams === 0) return;
       audio.playSfx("button_click");
+      for (let i = 0; i < state.setup.numTeams; i++) {
+        state.setup.assignedMascots[i] = true;
+      }
       state.mascotsGenerated = true;
       updateTeamActionLabels();
+      renderTeamInputs({ skipAutoMascotFetch: true });
       document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.add("loading"));
       document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.add("generating"));
       try {
@@ -11461,6 +11679,7 @@
     });
 
     $("btn-fun-names").addEventListener("click", async () => {
+      if (state.setup.numTeams === 0) return;
       audio.playSfx("button_click");
       state.funNamesGenerated = true;
       const teamCount = state.setup.numTeams;
@@ -11549,6 +11768,9 @@
     $("btn-step1-next").addEventListener("click", () => {
       audio.playSfx("button_click");
       flushDraftInputToBench({ silent: true });
+      if (state.setup.numTeams === 0) {
+        applyTeamCountChange(2, { isManual: false });
+      }
       const unassigned = state.setup.unassignedPlayers || [];
       if (unassigned.length > 0) {
         const banner = $("step1-unassigned-banner");
@@ -11558,27 +11780,29 @@
             unassigned.length <= 4
               ? unassigned.join(", ")
               : `${unassigned.slice(0, 4).join(", ")} +${unassigned.length - 4} more`;
-          textEl.textContent = `⚠️ ${unassigned.length} guest${unassigned.length === 1 ? " isn't" : "s aren't"} on a team yet (${preview}).`;
+          textEl.textContent = isTeamMode()
+            ? `⚠️ ${unassigned.length} player${unassigned.length === 1 ? " isn't" : "s aren't"} on a team yet (${preview}).`
+            : `⚠️ ${unassigned.length} extra player${unassigned.length === 1 ? " is" : "s are"} on the bench (${preview}).`;
           banner.classList.remove("hidden");
           banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
           return;
         }
       }
       hideUnassignedBanner();
-      triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
       setWizardStep(2);
     });
 
     $("btn-deal-and-continue")?.addEventListener("click", () => {
+      if (!isTeamMode()) {
+        setPlayMode("teams", { skipRender: true });
+      }
       randomizeDraftedTeams({ dealRemainingOnly: true });
-      triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
       setWizardStep(2);
     });
 
     $("btn-continue-unassigned")?.addEventListener("click", () => {
       audio.playSfx("button_click");
       hideUnassignedBanner();
-      triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
       setWizardStep(2);
     });
 

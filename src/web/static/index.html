@@ -87,7 +87,7 @@
     <section id="screen-setup" class="screen">
       <div class="setup-container">
         <div class="setup-stepper">
-          <button class="step-tab active" data-step="1"><span class="step-num">1</span> Teams</button>
+          <button class="step-tab active" data-step="1"><span class="step-num">1</span> Players</button>
           <div class="step-connector"></div>
           <button class="step-tab" data-step="2"><span class="step-num">2</span> Gameplay</button>
           <div class="step-connector"></div>
@@ -96,27 +96,27 @@
           <button class="step-tab" data-step="4"><span class="step-num">4</span> Difficulty &amp; Launch</button>
         </div>
 
-        <!-- Step 1: Teams -->
+        <!-- Step 1: Players -->
         <div id="setup-step-1" class="wizard-step active">
           <div class="panel-card teams-panel-card teams-stage-card">
             <div class="panel-header-row teams-panel-header">
-              <h2>Teams</h2>
+              <h2>Players</h2>
               <div class="toolbar-actions">
-                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost hidden" title="Add or paste more guest names" aria-expanded="true">＋ Add Guests</button>
-                <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost" title="Generate fun team names">🎲 Fun Names</button>
-                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Generate or regenerate AI team mascot icons">🎨 Generate Mascots</button>
-                <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Introduce Teams</button>
+                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost hidden" title="Add or paste more player names" aria-expanded="true">＋ Add Players</button>
+                <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost hidden" title="Generate fun team names">🎲 Fun Names</button>
+                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Assign or shuffle mascot icons">🎭 Shuffle Mascots</button>
+                <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Introduce Players</button>
               </div>
             </div>
 
-            <!-- Compact Guest Input / Bench Strip -->
+            <!-- Compact Player Input / Bench Strip -->
             <div id="player-draft-drawer" class="draft-players-drawer">
               <div id="draft-input-row" class="draft-input-row">
                 <input
                   type="text"
                   id="draft-players-input"
                   class="text-input draft-smart-input"
-                  placeholder="Type a guest name + Enter, or paste a comma-separated list (e.g. Bill, John, Mary Ann, Janet)"
+                  placeholder="Type player names + Enter, or pull saved players &amp; groups from Roster..."
                   autocomplete="off"
                 />
                 <button type="button" id="btn-add-draft-players" class="btn btn-sm btn-secondary">＋ Add</button>
@@ -125,26 +125,35 @@
               <div id="player-bench-tray" class="player-bench-tray hidden" aria-label="Unassigned Players Bench"></div>
             </div>
 
-            <!-- Team Count & Deal Bar -->
+            <!-- Contestant Count & Mode Bar -->
             <div class="field-group team-count-bar team-deal-bar">
               <div class="team-count-left">
-                <label>How Many Teams?</label>
+                <label id="team-count-label">How Many?</label>
                 <div class="pill-row" id="team-count-pills">
                   <button type="button" class="choice-pill" data-teams="1">1</button>
-                  <button type="button" class="choice-pill active" data-teams="2">2</button>
+                  <button type="button" class="choice-pill" data-teams="2">2</button>
                   <button type="button" class="choice-pill" data-teams="3">3</button>
                   <button type="button" class="choice-pill" data-teams="4">4</button>
                   <button type="button" class="choice-pill" data-teams="5">5</button>
                   <button type="button" class="choice-pill" data-teams="6">6</button>
                 </div>
+                <div id="play-mode-switch" class="play-mode-switch" role="group" aria-label="Play Mode">
+                  <button type="button" class="play-mode-btn active" data-mode="players">Players</button>
+                  <button type="button" class="play-mode-btn" data-mode="teams">Teams</button>
+                </div>
                 <span id="draft-split-summary" class="draft-split-pill hidden"></span>
                 <span id="player-assign-hint" class="player-assign-hint hidden"></span>
               </div>
               <div class="draft-deal-actions">
-                <button type="button" id="btn-fill-order-teams" class="btn btn-sm btn-ghost hidden" title="Deal guests into teams in the order listed">📋 Fill in Order</button>
+                <button type="button" id="btn-fill-order-teams" class="btn btn-sm btn-ghost hidden" title="Deal players into teams in the order listed">📋 Fill in Order</button>
                 <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold hidden">🎲 Randomize</button>
-                <button type="button" id="btn-reshuffle-all-teams" class="btn btn-sm btn-ghost hidden" title="Shuffle every guest across all teams">🔄 Reshuffle All</button>
+                <button type="button" id="btn-reshuffle-all-teams" class="btn btn-sm btn-ghost hidden" title="Shuffle every player across all teams">🔄 Reshuffle All</button>
               </div>
+            </div>
+
+            <div id="step1-onboarding-hint" class="step1-onboarding-hint">
+              <p>Type player names above or open <strong>👥 Roster</strong> to pull in saved players or a party group — or simply pick <strong>1–6</strong> spots to start.</p>
+              <p class="muted">Playing head-to-head? Stay in <strong>Players</strong> mode. Hosting a crowd? Switch to <strong>Teams</strong> to draft players onto squads, then pick mascots when ready.</p>
             </div>
 
             <div id="team-names-list" class="team-inputs-list"></div>
@@ -330,7 +339,7 @@
           </div>
 
           <div class="wizard-nav">
-            <button type="button" id="btn-step2-prev" class="btn btn-ghost">← Back: Teams</button>
+            <button type="button" id="btn-step2-prev" class="btn btn-ghost">← Back: Players</button>
             <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
           </div>
         </div>
