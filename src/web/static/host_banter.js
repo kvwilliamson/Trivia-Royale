@@ -945,6 +945,33 @@
       ],
     },
 
+    scoreChallengeWon: {
+      upbeat: [
+        "I stand corrected! Google backs you up, {team}—overturning my call and awarding {pts} points!",
+        "The judges' booth has spoken! My mistake, {team}—take {pts} points!",
+        "You beat the house on review, {team}! I stand corrected—{pts} points on the board!",
+        "Official review complete and I blew that one! {team} earns {pts} points!",
+        "Fair play, {team}! Call overturned—awarding {pts} points!",
+        "My bad, {team}! Google has your back—take {pts} points!",
+      ],
+      funny: [
+        "I stand corrected! Color me embarrassed—Google backs {team} up for {pts} points!",
+        "Well, I'll eat my hat! The replay booth says I was wrong—{team} takes {pts} points!",
+        "Caught red-handed by Google! My apologies, {team}—have {pts} points!",
+        "Look at {team} fact-checking the host and winning! Call overturned—plus {pts} points!",
+        "Okay, okay, you got me! I stand corrected—{pts} points to {team}!",
+        "The internet has spoken and my ego is bruised. {team} claims {pts} points!",
+      ],
+      stern: [
+        "Upon review, I stand corrected. Call overturned—{team} is awarded {pts} points.",
+        "The challenge is upheld. My error—{pts} points to {team}.",
+        "Official ruling reversed. {team} takes {pts} points.",
+        "Fact-check confirmed in your favor, {team}. {pts} points on the board.",
+        "I stand corrected. The booth awards {pts} points to {team}.",
+        "Challenge sustained. {team} receives {pts} points.",
+      ],
+    },
+
     scoreClosestWin: {
       upbeat: [
         "Closest to the pin! {team} takes {pts} points!",
@@ -1558,6 +1585,7 @@
     question,
     streakMilestone = false,
     streakCount = 3,
+    challengeWon = false,
     personality = "funny",
   }) {
     const team = teamName || "Team";
@@ -1569,7 +1597,9 @@
 
     let category = isCorrect ? "scoreCorrect" : "scoreWrong";
     if (isCorrect) {
-      if (qType === "three_clue" && diff === "Hard" && cluesUsed === 1) {
+      if (challengeWon) {
+        category = "scoreChallengeWon";
+      } else if (qType === "three_clue" && diff === "Hard" && cluesUsed === 1) {
         category = "scoreHardOneClue";
       } else if (streakMilestone) {
         category = "scoreStreak";

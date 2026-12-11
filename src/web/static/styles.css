@@ -4510,6 +4510,18 @@ html, body {
   color: #bbf7d0;
 }
 
+.closest-overturn-banner {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+}
+
 .closest-winner-picks {
   display: flex;
   flex-wrap: wrap;

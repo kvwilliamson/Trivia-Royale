@@ -1090,6 +1090,7 @@
     question,
     streakMilestone = false,
     streakCount = 3,
+    challengeWon = false,
   }) {
     if (window.HostBanter && typeof window.HostBanter.pickScoreReaction === "function") {
       return window.HostBanter.pickScoreReaction({
@@ -1099,8 +1100,12 @@
         question,
         streakMilestone,
         streakCount,
+        challengeWon,
         personality: getHostPersonality(),
       });
+    }
+    if (isCorrect && challengeWon) {
+      return `I stand corrected, ${teamName}! Awarding ${pointsDelta} points.`;
     }
     return isCorrect ? `Correct, ${teamName}!` : `Incorrect, ${teamName}.`;
   }
@@ -6475,6 +6480,7 @@
                 state.blitzChallengeIndices.delete(i);
               }
               renderBlitzRecap();
+              syncGoogleChallengeUi(q);
             });
             blitzRecapEl.appendChild(row);
           });
@@ -6523,16 +6529,28 @@
 
         if (gs.closest_evaluation?.entries?.length) {
           evalEl.classList.remove("hidden");
-          evalEl.innerHTML = gs.closest_evaluation.entries
-            .map(
-              (e) =>
-                `<div class="closest-eval-row ${e.is_winner ? "winner-row" : ""}">
-                  <span>${e.is_winner ? "🏆 " : ""}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
-                  <span>Off by ${e.distance}</span>
-                </div>`
-            )
-            .join("");
-          if (!state.challengeOverturnClosest) {
+          if (state.challengeOverturnClosest) {
+            evalEl.innerHTML =
+              `<div class="closest-overturn-banner">⚖️ Official answer overturned — select the real closest team(s) below:</div>` +
+              gs.closest_evaluation.entries
+                .map(
+                  (e) =>
+                    `<div class="closest-eval-row">
+                      <span>${escapeHtml(e.team_name)}</span>
+                      <span>${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
+                    </div>`
+                )
+                .join("");
+          } else {
+            evalEl.innerHTML = gs.closest_evaluation.entries
+              .map(
+                (e) =>
+                  `<div class="closest-eval-row ${e.is_winner ? "winner-row" : ""}">
+                    <span>${e.is_winner ? "🏆 " : ""}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
+                    <span>Off by ${e.distance}</span>
+                  </div>`
+              )
+              .join("");
             state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
           }
         } else {
@@ -6544,7 +6562,7 @@
             ? Math.round((q.current_points || 10) * 1.5)
             : q.current_points;
           $("btn-closest-confirm").textContent = state.challengeOverturnClosest
-            ? `⚖️ Award Challenge (+${cgPts})`
+            ? `⚖️ I Stand Corrected (+${cgPts})`
             : `✓ Award Selected (+${cgPts})`;
           $("btn-closest-confirm").classList.toggle("btn-gold", Boolean(state.challengeOverturnClosest));
           $("btn-closest-confirm").classList.toggle("btn-success", !state.challengeOverturnClosest);
@@ -6989,16 +7007,7 @@
           audio.speak(speech, {
             onDone: () => {
               if (!state.autoScored || state.autoAdvancePaused) return;
-              audio.speak(reaction, {
-                onDone: () => {
-                  const delayMs = audio.voiceEngine === "off" ? 2600 : 200;
-                  clearAutoAdvanceTimer();
-                  state.autoAdvanceTimerId = setTimeout(() => {
-                    state.autoAdvanceTimerId = null;
-                    if (!state.autoAdvancePaused) advanceAfterAutoScore();
-                  }, delayMs);
-                },
-              });
+              audio.speak(reaction);
             },
           });
         } else {
@@ -7060,15 +7069,16 @@
 
     // Play positive ding or negative buzzer immediately on click (skipped for Head-to-Head)
     // and strictly before the host speaks the scoring reaction.
+    const hasChallengeWin = challengeWon || blitzChallengeHits > 0;
     const immediateStreak =
       correct && ((state.game.teams?.[scoringTeamIdx]?.streak || 0) + 1 >= 3);
     const sfxName = correct
-      ? challengeWon || immediateStreak
+      ? hasChallengeWin || immediateStreak
         ? "achievement"
         : "correct"
       : "wrong";
     const sfxPromise =
-      isHeadToHead && !challengeWon
+      isHeadToHead && !hasChallengeWin
         ? Promise.resolve()
         : audio.playSfxAndWait(sfxName, {
             gain: sfxName === "achievement" ? 1.85 : 1.05,
@@ -7143,8 +7153,8 @@
           : null,
       });
 
-      if (challengeWon && fb.is_correct) {
-        showToast(`⚖️ Challenge upheld! +${fb.points_delta} pts (+50% bonus!)`, 3400);
+      if (hasChallengeWin && fb.is_correct) {
+        showToast(`⚖️ I stand corrected! +${fb.points_delta} pts awarded!`, 3400);
       }
 
       // Visual X overlay on wrong answers (SFX already triggered immediately on click above)
@@ -7198,6 +7208,7 @@
         question: scoredQuestion,
         streakMilestone: Boolean(fb.streak_milestone),
         streakCount,
+        challengeWon: Boolean(fb.challenge_won || hasChallengeWin),
       });
 
       if (audio.voiceEngine === "off") {
@@ -7357,17 +7368,35 @@
     showToast("Query copied & opened in Google Search");
   }
 
+  function getThreeClueRevealedCount(q) {
+    const total = Array.isArray(q?.clues) ? q.clues.length : 0;
+    if (!total) return 0;
+    return Math.max(1, Math.min(total, q.clues_revealed || 1));
+  }
+
+  function getBlitzRevealedCount(q) {
+    const total = q?.blitz?.prompts?.length || 0;
+    if (!total) return 0;
+    const results = Array.isArray(q.blitz?.results) ? q.blitz.results : [];
+    const gradedCount = results.filter((r) => r && r !== "timeout").length;
+    return Math.min(total, gradedCount + 1);
+  }
+
   function buildGoogleSearchQuery(q, itemIdx = null) {
     if (!q) return "";
     if (q.question_type === "two_truths_lie") {
-      return q.choices?.[itemIdx] || q.question || "";
+      const stmt = (q.choices?.[itemIdx] || "").trim();
+      return stmt ? `True or false: ${stmt}` : q.question || "";
     }
     if (q.question_type === "rapid_fire_blitz") {
       const promptTxt = (q.blitz?.prompts?.[itemIdx] || "").trim();
       return promptTxt || q.question || "";
     }
     if (q.question_type === "three_clue" && Array.isArray(q.clues) && q.clues.length) {
-      const shownCount = Math.max(1, q.clues_revealed || q.clues.length);
+      const shownCount = getThreeClueRevealedCount(q);
+      if (typeof itemIdx === "number" && itemIdx >= 0 && itemIdx < shownCount) {
+        return (q.clues[itemIdx] || "").trim() || q.question || "";
+      }
       const clueSummary = q.clues.slice(0, shownCount).join(" ").trim();
       return clueSummary || q.question || "";
     }
@@ -7386,7 +7415,17 @@
   function canArmGoogleChallenge(q, itemIdx = null) {
     if (!q || !state.game?.revealed) return false;
     if (q.question_type === "rapid_fire_blitz") {
-      return typeof itemIdx === "number" && !state.blitzChallengeIndices.has(itemIdx);
+      const revealedCount = getBlitzRevealedCount(q);
+      return (
+        typeof itemIdx === "number" &&
+        itemIdx >= 0 &&
+        itemIdx < revealedCount &&
+        !state.blitzRecapFlags[itemIdx] &&
+        !state.blitzChallengeIndices.has(itemIdx)
+      );
+    }
+    if (q.question_type === "closest_guess" && state.challengeOverturnClosest) {
+      return false;
     }
     if (state.autoScored) {
       if (q.question_type === "closest_guess") return true;
@@ -7410,11 +7449,11 @@
         canArmGoogleChallenge(q, state.googleChallenge.itemIdx)
     );
     const pts = getChallengeAwardPoints(q);
-    let armedHtml = `⚖️ Were They Correct? (+${pts} pts)`;
+    let armedHtml = `⚖️ I Stand Corrected (+${pts})`;
     if (q?.question_type === "rapid_fire_blitz" && typeof state.googleChallenge.itemIdx === "number") {
-      armedHtml = `⚖️ #${state.googleChallenge.itemIdx + 1} Correct? (+${pts} pts)`;
+      armedHtml = `⚖️ #${state.googleChallenge.itemIdx + 1} I Stand Corrected (+${pts})`;
     } else if (q?.question_type === "closest_guess" && state.autoScored) {
-      armedHtml = `⚖️ Overturn Answer? (+${pts} pts)`;
+      armedHtml = `⚖️ I Stand Corrected — Repick (+${pts})`;
     }
     btnIds.forEach((id) => {
       const btn = $(id);
@@ -7439,8 +7478,16 @@
     const picker = $("google-item-picker");
     if (!picker || !q) return;
     const isTtl = q.question_type === "two_truths_lie";
-    const items = isTtl ? q.choices || [] : q.blitz?.prompts || [];
-    if (!items.length) {
+    const isThreeClue = q.question_type === "three_clue";
+    const isBlitz = q.question_type === "rapid_fire_blitz";
+    const itemCount = isTtl
+      ? (q.choices || []).length
+      : isThreeClue
+      ? getThreeClueRevealedCount(q)
+      : isBlitz
+      ? getBlitzRevealedCount(q)
+      : 0;
+    if (!itemCount) {
       openGoogleFactCheck(q.question);
       return;
     }
@@ -7448,10 +7495,14 @@
     picker.innerHTML = "";
     const lbl = document.createElement("span");
     lbl.className = "google-picker-label";
-    lbl.textContent = isTtl ? "🔍 Google which statement?" : "🔍 Google which question?";
+    lbl.textContent = isTtl
+      ? "🔍 Google which statement?"
+      : isThreeClue
+      ? "🔍 Google which clue?"
+      : "🔍 Google which question?";
     picker.appendChild(lbl);
 
-    items.forEach((_, idx) => {
+    for (let idx = 0; idx < itemCount; idx++) {
       const numBtn = document.createElement("button");
       numBtn.type = "button";
       numBtn.className = "google-picker-num";
@@ -7466,7 +7517,24 @@
         }
       });
       picker.appendChild(numBtn);
-    });
+    }
+
+    if (isThreeClue && itemCount > 1) {
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "google-picker-num";
+      allBtn.textContent = "All";
+      allBtn.addEventListener("click", () => {
+        picker.classList.add("hidden");
+        const query = buildGoogleSearchQuery(q, null);
+        openGoogleFactCheck(query);
+        if (canArmGoogleChallenge(q, null)) {
+          state.googleChallenge = { questionId: q.id, armed: true, itemIdx: null };
+          syncGoogleChallengeUi(q);
+        }
+      });
+      picker.appendChild(allBtn);
+    }
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -7484,14 +7552,21 @@
     const itemIdx = state.googleChallenge.itemIdx;
 
     if (q.question_type === "rapid_fire_blitz") {
-      if (typeof itemIdx === "number" && itemIdx >= 0 && itemIdx < state.blitzRecapFlags.length) {
+      const revealedCount = getBlitzRevealedCount(q);
+      if (
+        typeof itemIdx === "number" &&
+        itemIdx >= 0 &&
+        itemIdx < revealedCount &&
+        itemIdx < state.blitzRecapFlags.length &&
+        !state.blitzRecapFlags[itemIdx]
+      ) {
         state.blitzRecapFlags[itemIdx] = true;
         state.blitzChallengeIndices.add(itemIdx);
         state.googleChallenge = { questionId: q.id, armed: false, itemIdx: null };
         audio.playSfx("achievement", { gain: 1.5 });
         renderPlayingScreen(false);
         showToast(
-          `⚖️ Challenge upheld on #${itemIdx + 1}! +50% bonus (+${getChallengeAwardPoints(q)} pts).`,
+          `⚖️ I stand corrected on #${itemIdx + 1}! +${getChallengeAwardPoints(q)} pts.`,
           3400
         );
       }
@@ -7512,7 +7587,7 @@
             audio.playSfx("button_click");
             renderPlayingScreen(false);
             showToast(
-              "⚖️ Challenge upheld! Select the winning team(s) below for +50% points.",
+              `⚖️ I stand corrected! Select the real closest team(s) below for +${getChallengeAwardPoints(q)} pts.`,
               3800
             );
             return;
@@ -7555,7 +7630,8 @@
 
     if (
       (q.question_type === "two_truths_lie" && q.choices?.length) ||
-      (q.question_type === "rapid_fire_blitz" && q.blitz?.prompts?.length)
+      (q.question_type === "rapid_fire_blitz" && getBlitzRevealedCount(q) > 0) ||
+      (q.question_type === "three_clue" && getThreeClueRevealedCount(q) > 1)
     ) {
       openGoogleItemPicker(q);
       return;
