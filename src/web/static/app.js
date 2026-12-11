@@ -997,6 +997,328 @@
   audio.speakingCallback = null;
 
   // --- Intro Screen ---
+  const introStageFx = {
+    rafId: null,
+    startTs: 0,
+    imgW: 1536,
+    imgH: 1024,
+    imgLoaded: false,
+    motes: [],
+  };
+
+  function initIntroStageAssets() {
+    if (!introStageFx.imgLoaded) {
+      introStageFx.imgLoaded = true;
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+          introStageFx.imgW = probe.naturalWidth;
+          introStageFx.imgH = probe.naturalHeight;
+        }
+      };
+      probe.src = "/assets/images/backgrounds/TriviaRoyaleScene(2).jpg";
+    }
+    if (introStageFx.motes.length === 0) {
+      for (let i = 0; i < 28; i++) {
+        introStageFx.motes.push({
+          u: 0.14 + Math.random() * 0.72,
+          v: 0.12 + Math.random() * 0.62,
+          vu: (Math.random() - 0.5) * 0.0045,
+          vv: -0.004 - Math.random() * 0.007,
+          size: 1.1 + Math.random() * 1.9,
+          phase: Math.random() * Math.PI * 2,
+          warm: Math.random() < 0.45,
+        });
+      }
+    }
+  }
+
+  function stopIntroStageFx() {
+    if (introStageFx.rafId) {
+      cancelAnimationFrame(introStageFx.rafId);
+      introStageFx.rafId = null;
+    }
+    const canvas = $("intro-stage-fx");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function drawIntroSparkle(ctx, x, y, radius, alpha) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `rgba(255, 252, 232, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = Math.max(1, radius * 0.075);
+    ctx.lineCap = "round";
+    for (let i = 0; i < 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-radius, 0);
+      ctx.lineTo(radius, 0);
+      ctx.stroke();
+      ctx.rotate(Math.PI / 2);
+    }
+    ctx.restore();
+  }
+
+  function startIntroStageFx() {
+    stopIntroStageFx();
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const canvas = $("intro-stage-fx");
+    if (!canvas) return;
+    initIntroStageAssets();
+    introStageFx.startTs = 0;
+
+    // Normalized image coordinates for baked-in "TRIVIA" / "ROYALE" letters
+    const triviaLetters = [
+      { u: 0.405, v: 0.352 }, // T
+      { u: 0.448, v: 0.352 }, // R
+      { u: 0.483, v: 0.352 }, // I
+      { u: 0.514, v: 0.352 }, // V
+      { u: 0.549, v: 0.352 }, // I
+      { u: 0.584, v: 0.352 }, // A
+    ];
+    const royaleLetters = [
+      { u: 0.389, v: 0.440 }, // R
+      { u: 0.436, v: 0.440 }, // O
+      { u: 0.479, v: 0.440 }, // Y
+      { u: 0.517, v: 0.440 }, // A
+      { u: 0.560, v: 0.440 }, // L
+      { u: 0.600, v: 0.440 }, // E
+    ];
+
+    // Overhead truss fixtures & sweeping volumetric spotlights
+    const spotlights = [
+      { u: 0.341, v: 0.112, baseDeg: 78, swingDeg: 22, period: 11.4, phase: 0.2, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
+      { u: 0.654, v: 0.112, baseDeg: 102, swingDeg: 22, period: 13.2, phase: 2.3, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
+      { u: 0.262, v: 0.075, baseDeg: 66, swingDeg: 18, period: 15.6, phase: 1.1, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
+      { u: 0.742, v: 0.075, baseDeg: 114, swingDeg: 18, period: 17.4, phase: 4.0, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
+    ];
+    const rigGlints = [
+      { u: 0.262, v: 0.075, warm: true, phase: 0.0 },
+      { u: 0.341, v: 0.112, warm: false, phase: 1.4 },
+      { u: 0.402, v: 0.075, warm: true, phase: 2.6 },
+      { u: 0.597, v: 0.075, warm: true, phase: 3.9 },
+      { u: 0.654, v: 0.112, warm: false, phase: 5.1 },
+      { u: 0.742, v: 0.075, warm: true, phase: 0.8 },
+    ];
+
+    let lastTs = 0;
+
+    const frame = (ts) => {
+      if (!$("screen-intro")?.classList.contains("active")) {
+        stopIntroStageFx();
+        return;
+      }
+      if (!introStageFx.startTs) introStageFx.startTs = ts;
+      const elapsed = (ts - introStageFx.startTs) / 1000;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.clientWidth || window.innerWidth;
+      const ch = canvas.clientHeight || window.innerHeight;
+      const targetW = Math.round(cw * dpr);
+      const targetH = Math.round(ch * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      // Compute exact CSS background-size: cover + background-position: center box
+      const coverScale = Math.max(cw / introStageFx.imgW, ch / introStageFx.imgH);
+      const drawW = introStageFx.imgW * coverScale;
+      const drawH = introStageFx.imgH * coverScale;
+      const ox = (cw - drawW) / 2;
+      const oy = (ch - drawH) / 2;
+      const toX = (u) => ox + u * drawW;
+      const toY = (v) => oy + v * drawH;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // 1. Sweeping overhead volumetric spotlights
+      for (const sp of spotlights) {
+        const sx = toX(sp.u);
+        const sy = toY(sp.v);
+        const angleRad =
+          ((sp.baseDeg + Math.sin((elapsed * Math.PI * 2) / sp.period + sp.phase) * sp.swingDeg) *
+            Math.PI) /
+          180;
+        const beamLen = sp.len * drawH;
+        const halfWidth = sp.spread * drawW;
+        const tipX = sx + Math.cos(angleRad) * beamLen;
+        const tipY = sy + Math.sin(angleRad) * beamLen;
+        const perpX = -Math.sin(angleRad);
+        const perpY = Math.cos(angleRad);
+        const [r, g, b] = sp.color;
+
+        // Outer soft volumetric cone
+        const outerGrad = ctx.createLinearGradient(sx, sy, tipX, tipY);
+        outerGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 1.15).toFixed(3)})`);
+        outerGrad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.65).toFixed(3)})`);
+        outerGrad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.18).toFixed(3)})`);
+        outerGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        ctx.fillStyle = outerGrad;
+        ctx.beginPath();
+        ctx.moveTo(sx - perpX * (drawW * 0.008), sy - perpY * (drawW * 0.008));
+        ctx.lineTo(sx + perpX * (drawW * 0.008), sy + perpY * (drawW * 0.008));
+        ctx.lineTo(tipX + perpX * halfWidth, tipY + perpY * halfWidth);
+        ctx.lineTo(tipX - perpX * halfWidth, tipY - perpY * halfWidth);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tighter inner core beam
+        const coreGrad = ctx.createLinearGradient(sx, sy, tipX, tipY);
+        coreGrad.addColorStop(0, `rgba(255, 255, 255, ${(sp.alpha * 0.72).toFixed(3)})`);
+        coreGrad.addColorStop(0.3, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.45).toFixed(3)})`);
+        coreGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.moveTo(sx - perpX * (drawW * 0.003), sy - perpY * (drawW * 0.003));
+        ctx.lineTo(sx + perpX * (drawW * 0.003), sy + perpY * (drawW * 0.003));
+        ctx.lineTo(tipX + perpX * (halfWidth * 0.36), tipY + perpY * (halfWidth * 0.36));
+        ctx.lineTo(tipX - perpX * (halfWidth * 0.36), tipY - perpY * (halfWidth * 0.36));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. Subtle breathing glints on overhead truss lights
+      for (const lamp of rigGlints) {
+        const lx = toX(lamp.u);
+        const ly = toY(lamp.v);
+        const pulse = 0.55 + 0.45 * Math.sin(elapsed * 1.9 + lamp.phase);
+        const rad = drawW * (0.018 + 0.007 * pulse);
+        const grad = ctx.createRadialGradient(lx, ly, 0, lx, ly, rad);
+        if (lamp.warm) {
+          grad.addColorStop(0, `rgba(255, 248, 220, ${(0.38 * pulse).toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(251, 191, 36, ${(0.16 * pulse).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+        } else {
+          grad.addColorStop(0, `rgba(224, 244, 255, ${(0.42 * pulse).toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(96, 198, 255, ${(0.18 * pulse).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(96, 198, 255, 0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(lx, ly, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Slow-drifting studio dust motes catching the stage light
+      for (const m of introStageFx.motes) {
+        m.u += m.vu * dt;
+        m.v += m.vv * dt;
+        if (m.v < 0.1) {
+          m.v = 0.72;
+          m.u = 0.14 + Math.random() * 0.72;
+        }
+        if (m.u < 0.12) m.u = 0.86;
+        if (m.u > 0.88) m.u = 0.14;
+        const mx = toX(m.u);
+        const my = toY(m.v);
+        const twinkle = 0.22 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * 1.4 + m.phase), 2);
+        ctx.fillStyle = m.warm
+          ? `rgba(254, 240, 178, ${(twinkle * 0.42).toFixed(3)})`
+          : `rgba(186, 230, 255, ${(twinkle * 0.42).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Sequential "TRIVIA" -> "ROYALE" letter-by-letter wave + diagonal sheen
+      const cycleLen = 7.4;
+      const t = (elapsed + 0.4) % cycleLen;
+
+      const drawLetterFlare = (pt, peakTime) => {
+        const local = t - peakTime;
+        if (local < -0.18 || local > 0.52) return;
+        const env =
+          local < 0
+            ? Math.pow(1 + local / 0.18, 2)
+            : Math.pow(1 - local / 0.52, 2.2);
+        if (env <= 0.01) return;
+
+        const lx = toX(pt.u);
+        const ly = toY(pt.v);
+        const radius = drawW * (0.032 + 0.012 * env);
+        const grad = ctx.createRadialGradient(lx, ly, 0, lx, ly, radius);
+        grad.addColorStop(0, `rgba(255, 255, 245, ${(0.82 * env).toFixed(3)})`);
+        grad.addColorStop(0.32, `rgba(254, 235, 165, ${(0.52 * env).toFixed(3)})`);
+        grad.addColorStop(0.68, `rgba(147, 210, 255, ${(0.18 * env).toFixed(3)})`);
+        grad.addColorStop(1, "rgba(147, 210, 255, 0)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (env > 0.45) {
+          drawIntroSparkle(ctx, lx, ly - drawH * 0.014, drawW * 0.015 * env, (env - 0.4) * 1.15);
+        }
+      };
+
+      // Top line: T-R-I-V-I-A
+      triviaLetters.forEach((pt, idx) => {
+        drawLetterFlare(pt, 0.35 + idx * 0.13);
+      });
+      // Bottom line: R-O-Y-A-L-E after a crisp beat
+      royaleLetters.forEach((pt, idx) => {
+        drawLetterFlare(pt, 1.38 + idx * 0.13);
+      });
+
+      // Diagonal metallic sheen sweep across the full wordmark box
+      const sheenStart = 3.1;
+      const sheenDur = 0.95;
+      if (t >= sheenStart && t <= sheenStart + sheenDur) {
+        const p = (t - sheenStart) / sheenDur;
+        const boxLeft = toX(0.36);
+        const boxRight = toX(0.63);
+        const boxTop = toY(0.305);
+        const boxBot = toY(0.49);
+        const sweepX = boxLeft - drawW * 0.06 + p * (boxRight - boxLeft + drawW * 0.12);
+        const bandW = drawW * 0.055;
+        const fade = Math.sin(p * Math.PI);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(boxLeft, boxTop, boxRight - boxLeft, boxBot - boxTop);
+        ctx.clip();
+
+        const slant = drawW * 0.032;
+        const sheenGrad = ctx.createLinearGradient(sweepX - bandW, 0, sweepX + bandW, 0);
+        sheenGrad.addColorStop(0, "rgba(255, 250, 225, 0)");
+        sheenGrad.addColorStop(0.5, `rgba(255, 250, 225, ${(0.42 * fade).toFixed(3)})`);
+        sheenGrad.addColorStop(1, "rgba(255, 250, 225, 0)");
+
+        ctx.fillStyle = sheenGrad;
+        ctx.beginPath();
+        ctx.moveTo(sweepX - bandW + slant, boxTop);
+        ctx.lineTo(sweepX + bandW + slant, boxTop);
+        ctx.lineTo(sweepX + bandW - slant, boxBot);
+        ctx.lineTo(sweepX - bandW - slant, boxBot);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+      introStageFx.rafId = requestAnimationFrame(frame);
+    };
+
+    introStageFx.rafId = requestAnimationFrame(frame);
+  }
+
   function clearIntroTimers() {
     state.introTimers.forEach((t) => clearTimeout(t));
     state.introTimers = [];
@@ -1005,6 +1327,7 @@
   async function startIntroSequence() {
     clearIntroTimers();
     showScreen("screen-intro");
+    startIntroStageFx();
     $("intro-sub-1").classList.remove("visible");
     $("intro-sub-2").classList.remove("visible");
 
@@ -1028,6 +1351,7 @@
 
   function enterStudioFromIntro() {
     clearIntroTimers();
+    stopIntroStageFx();
     audio.stopMusic();
     audio.playSfx("button_click");
     showScreen("screen-setup");
