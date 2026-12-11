@@ -3258,12 +3258,22 @@
     if (Array.isArray(partial.player_groups)) {
       state.config.settings.player_groups = partial.player_groups;
     }
+    const fallbackBank = state.config.settings.player_bank;
+    const fallbackGroups = state.config.settings.player_groups;
     try {
       const updated = await apiJson("/api/config", {
         method: "POST",
         body: JSON.stringify(partial),
       });
       if (updated && updated.settings) {
+        if (
+          ("player_bank" in partial && !Array.isArray(updated.settings.player_bank)) ||
+          ("player_groups" in partial && !Array.isArray(updated.settings.player_groups))
+        ) {
+          updated.settings.player_bank = Array.isArray(fallbackBank) ? fallbackBank : [];
+          updated.settings.player_groups = Array.isArray(fallbackGroups) ? fallbackGroups : [];
+          showToast("Restart TriviaRoyale server to persist saved roster changes.", true);
+        }
         state.config = updated;
       }
     } catch (err) {
@@ -3667,8 +3677,8 @@
     if (statusEl) {
       statusEl.textContent =
         tonightPlayers.length === 0
-          ? "No players staged for tonight yet."
-          : `${tonightPlayers.length} player${tonightPlayers.length === 1 ? "" : "s"} staged for tonight.`;
+          ? "No players staged for tonight yet · Changes auto-save."
+          : `${tonightPlayers.length} player${tonightPlayers.length === 1 ? "" : "s"} staged for tonight · Changes auto-save.`;
     }
   }
 
