@@ -368,6 +368,53 @@ def test_config_manager_sfx_hidden_ids_normalization_and_persistence(tmp_path: P
     assert from_disk.settings.sfx_hidden_ids == ["MC-1", "BLITZ-2"]
 
 
+def test_config_manager_player_bank_and_groups_persistence(tmp_path: Path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg_file = tmp_path / "config.json"
+
+    cm = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert cm.settings.player_bank == []
+    assert cm.settings.player_groups == []
+
+    updated = cm.update({
+        "player_bank": ["  Kasha ", "kelly", "kasha", "", "  Mary   Ann "],
+        "player_groups": [
+            {
+                "id": "family",
+                "name": " Family ",
+                "players": ["Kelly", "Kasha", "kelly", "  "],
+            },
+            {
+                "id": "dup_name",
+                "name": "family",
+                "players": ["Ignored"],
+            },
+            {"id": "blank", "name": "   ", "players": ["Nobody"]},
+        ],
+    })
+    assert updated.player_bank == ["Kasha", "kelly", "Mary Ann"]
+    assert updated.player_groups == [
+        {"id": "family", "name": "Family", "players": ["Kelly", "Kasha"]}
+    ]
+
+    reloaded = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert reloaded.settings.player_bank == ["Kasha", "kelly", "Mary Ann"]
+    assert reloaded.settings.player_groups == [
+        {"id": "family", "name": "Family", "players": ["Kelly", "Kasha"]}
+    ]
+
+    # Unrelated update preserves roster fields
+    reloaded.update({"use_search_grounding": False})
+    assert reloaded.settings.player_bank == ["Kasha", "kelly", "Mary Ann"]
+    assert len(reloaded.settings.player_groups) == 1
+
+    # Clearing both works cleanly
+    cleared = reloaded.update({"player_bank": [], "player_groups": []})
+    assert cleared.player_bank == []
+    assert cleared.player_groups == []
+
+
 def test_config_manager_per_field_recovery_preserves_zero_token_and_upgrades_deprecated(
     tmp_path: Path,
 ):

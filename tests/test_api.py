@@ -547,6 +547,50 @@ def test_sfx_hidden_ids_config_api_round_trip(tmp_path: Path):
         assert "getHiddenIds" in studio_engine.text
 
 
+def test_player_bank_and_groups_config_api_round_trip(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        initial = client.get("/api/config")
+        assert initial.status_code == 200
+        assert initial.json()["settings"]["player_bank"] == []
+        assert initial.json()["settings"]["player_groups"] == []
+
+        upd = client.post(
+            "/api/config",
+            json={
+                "player_bank": ["Zoe", " Alice ", "alice", "Bob"],
+                "player_groups": [
+                    {
+                        "id": "friday",
+                        "name": "Friday Game Night",
+                        "players": ["Alice", "Bob", "alice"],
+                    }
+                ],
+            },
+        )
+        assert upd.status_code == 200
+        settings = upd.json()["settings"]
+        assert settings["player_bank"] == ["Alice", "Bob", "Zoe"]
+        assert settings["player_groups"] == [
+            {
+                "id": "friday",
+                "name": "Friday Game Night",
+                "players": ["Alice", "Bob"],
+            }
+        ]
+
+        persisted = client.get("/api/config")
+        assert persisted.status_code == 200
+        assert persisted.json()["settings"]["player_bank"] == ["Alice", "Bob", "Zoe"]
+        assert persisted.json()["settings"]["player_groups"][0]["name"] == "Friday Game Night"
+
+        home = client.get("/")
+        assert home.status_code == 200
+        assert "btn-open-roster-modal" in home.text
+        assert "modal-player-roster" in home.text
+        assert "roster-groups-list" in home.text
+        assert "roster-bank-pills" in home.text
+
+
 def test_start_game_validation_and_stage_dom_anchors(tmp_path: Path):
     with _build_test_client(tmp_path) as client:
         # Reject >6 teams

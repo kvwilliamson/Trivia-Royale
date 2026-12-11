@@ -117,6 +117,7 @@
                   autocomplete="off"
                 />
                 <button type="button" id="btn-add-draft-players" class="btn btn-sm btn-secondary">＋ Add</button>
+                <button type="button" id="btn-open-roster-modal" class="btn btn-sm btn-ghost" title="Pick from saved players and groups">👥 Roster</button>
               </div>
               <div id="player-bench-tray" class="player-bench-tray hidden" aria-label="Unassigned Players Bench"></div>
             </div>
@@ -959,6 +960,75 @@
         <div class="modal-footer">
           <span id="settings-save-status" class="muted"></span>
           <button type="button" id="btn-save-settings" class="btn btn-gold btn-lg">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player Bank & Saved Groups Modal -->
+    <div id="modal-player-roster" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roster-modal-title">
+      <div class="modal-card roster-modal-card">
+        <div class="modal-header">
+          <h2 id="roster-modal-title">👥 Saved Roster &amp; Groups</h2>
+          <button type="button" id="btn-close-roster-modal" class="btn btn-icon btn-ghost" aria-label="Close roster modal">✕</button>
+        </div>
+
+        <div class="modal-body roster-modal-body">
+          <!-- Saved Groups Section -->
+          <div class="roster-section">
+            <div class="roster-section-header">
+              <div class="roster-section-title-row">
+                <h3>Saved Groups</h3>
+                <span id="roster-groups-count" class="roster-count-pill">0</span>
+              </div>
+              <div class="roster-section-actions">
+                <button type="button" id="btn-roster-save-current" class="btn btn-xs btn-gold hidden" title="Save tonight's staged players as a reusable group">💾 Save Current</button>
+                <button type="button" id="btn-roster-new-group" class="btn btn-xs btn-secondary">＋ New Group</button>
+              </div>
+            </div>
+
+            <div id="roster-group-editor" class="roster-group-editor hidden">
+              <div class="roster-editor-row">
+                <input type="text" id="roster-group-name-input" class="text-input" placeholder="Group name (e.g. Friday Game Night)" autocomplete="off" />
+              </div>
+              <div class="roster-editor-row">
+                <input type="text" id="roster-group-players-input" class="text-input" placeholder="Comma-separated names, or click players in the bank below" autocomplete="off" />
+              </div>
+              <div class="roster-editor-actions">
+                <span id="roster-editor-hint" class="muted small-note">Tip: click pills below to toggle members in this group.</span>
+                <div class="roster-editor-btns">
+                  <button type="button" id="btn-roster-group-cancel" class="btn btn-xs btn-ghost">Cancel</button>
+                  <button type="button" id="btn-roster-group-save" class="btn btn-xs btn-gold">Save Group</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="roster-groups-list" class="roster-groups-list"></div>
+          </div>
+
+          <!-- Player Bank Section -->
+          <div class="roster-section">
+            <div class="roster-section-header">
+              <div class="roster-section-title-row">
+                <h3>Player Bank</h3>
+                <span id="roster-bank-count" class="roster-count-pill">0</span>
+              </div>
+              <div class="roster-section-actions">
+                <button type="button" id="btn-roster-manage-bank" class="btn btn-xs btn-ghost" title="Remove players from the saved bank">🗑 Manage</button>
+              </div>
+            </div>
+
+            <div class="roster-bank-toolbar">
+              <input type="text" id="roster-bank-quick-input" class="text-input" placeholder="Filter bank or type name(s) + Enter to save..." autocomplete="off" />
+              <button type="button" id="btn-roster-bank-add" class="btn btn-xs btn-secondary">＋ Save to Bank</button>
+            </div>
+
+            <div id="roster-bank-pills" class="roster-bank-pills"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <span id="roster-modal-status" class="muted"></span>
+          <button type="button" id="btn-roster-done" class="btn btn-primary">Done</button>
         </div>
       </div>
     </div>

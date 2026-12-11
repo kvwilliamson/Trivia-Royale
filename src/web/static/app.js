@@ -3231,9 +3231,75 @@
     }
   }
 
-  function addPlayersFromRawText(rawText, { silent = false } = {}) {
+  let rosterModalManageMode = false;
+  let rosterEditingGroupId = null;
+  let rosterEditorOpen = false;
+
+  function getSavedPlayerBank() {
+    const bank = state.config?.settings?.player_bank;
+    return Array.isArray(bank) ? bank : [];
+  }
+
+  function getSavedPlayerGroups() {
+    const groups = state.config?.settings?.player_groups;
+    return Array.isArray(groups) ? groups : [];
+  }
+
+  async function persistRosterConfig(partial) {
+    if (!state.config) {
+      state.config = { settings: {} };
+    }
+    if (!state.config.settings) {
+      state.config.settings = {};
+    }
+    if (Array.isArray(partial.player_bank)) {
+      state.config.settings.player_bank = partial.player_bank;
+    }
+    if (Array.isArray(partial.player_groups)) {
+      state.config.settings.player_groups = partial.player_groups;
+    }
+    try {
+      const updated = await apiJson("/api/config", {
+        method: "POST",
+        body: JSON.stringify(partial),
+      });
+      if (updated && updated.settings) {
+        state.config = updated;
+      }
+    } catch (err) {
+      showToast(`Could not save roster: ${err.message}`, true);
+    }
+  }
+
+  function mergeNamesIntoPlayerBank(names) {
+    const cleaned = (names || [])
+      .map((n) => String(n || "").replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    if (!cleaned.length) return false;
+    const current = getSavedPlayerBank();
+    const seen = new Set(current.map((n) => n.toLowerCase()));
+    const next = [...current];
+    let changed = false;
+    for (const name of cleaned) {
+      const key = name.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      next.push(name);
+      changed = true;
+    }
+    if (!changed) return false;
+    next.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+    persistRosterConfig({ player_bank: next });
+    return true;
+  }
+
+  function addPlayersFromRawText(rawText, { silent = false, saveToBank = true } = {}) {
     const parsed = parsePlayerNames(rawText);
     if (!parsed.length) return 0;
+
+    if (saveToBank) {
+      mergeNamesIntoPlayerBank(parsed);
+    }
 
     const existingKeys = new Set(getAllRosterPlayers().map((n) => n.toLowerCase()));
     let addedCount = 0;
@@ -3254,6 +3320,374 @@
       showToast("Those guest names are already on the roster.");
     }
     return addedCount;
+  }
+
+  function togglePlayerInTonightRoster(name) {
+    const key = (name || "").toLowerCase();
+    if (!key) return;
+    const allCurrent = getAllRosterPlayers();
+    const isPresent = allCurrent.some((p) => p.toLowerCase() === key);
+    audio.playSfx("button_click");
+    if (isPresent) {
+      removePlayerFromLocation(name, null);
+      for (let t = 0; t < state.setup.teamMembers.length; t++) {
+        removePlayerFromLocation(name, t);
+      }
+      if (
+        state.setup.selectedPlayer &&
+        state.setup.selectedPlayer.name.toLowerCase() === key
+      ) {
+        state.setup.selectedPlayer = null;
+      }
+      if (getAllRosterPlayers().length === 0) {
+        state.setup.teamCountManualOverride = false;
+        state.setup.draftShuffled = false;
+        state.setup.draftInputExpanded = true;
+      }
+      hideUnassignedBanner();
+      syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
+      renderTeamInputs();
+    } else {
+      state.setup.unassignedPlayers.push(name);
+      state.setup.draftInputExpanded = false;
+      hideUnassignedBanner();
+      syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
+      renderTeamInputs();
+    }
+    renderRosterModal();
+  }
+
+  function loadPlayerGroupToBench(group) {
+    if (!group || !Array.isArray(group.players) || !group.players.length) {
+      showToast("That group has no players yet.");
+      return;
+    }
+    audio.playSfx("button_click");
+    const added = addPlayersFromRawText(group.players.join(", "), {
+      silent: true,
+      saveToBank: true,
+    });
+    if (added > 0) {
+      showToast(`Loaded "${group.name}" (+${added} guest${added === 1 ? "" : "s"}).`);
+    } else {
+      showToast(`Everyone in "${group.name}" is already on tonight's roster.`);
+    }
+    renderRosterModal();
+  }
+
+  function openRosterGroupEditor(group = null, prefillPlayers = null) {
+    rosterEditorOpen = true;
+    rosterEditingGroupId = group ? group.id : null;
+    const editor = $("roster-group-editor");
+    const nameInput = $("roster-group-name-input");
+    const playersInput = $("roster-group-players-input");
+    if (editor) editor.classList.remove("hidden");
+    if (nameInput) nameInput.value = group ? group.name : "";
+    const initialPlayers = Array.isArray(prefillPlayers)
+      ? prefillPlayers
+      : group && Array.isArray(group.players)
+      ? group.players
+      : [];
+    if (playersInput) playersInput.value = initialPlayers.join(", ");
+    rosterModalManageMode = false;
+    renderRosterModal();
+    nameInput?.focus();
+  }
+
+  function closeRosterGroupEditor() {
+    rosterEditorOpen = false;
+    rosterEditingGroupId = null;
+    $("roster-group-editor")?.classList.add("hidden");
+    renderRosterModal();
+  }
+
+  function togglePlayerInGroupEditor(name) {
+    const playersInput = $("roster-group-players-input");
+    if (!playersInput) return;
+    const current = parsePlayerNames(playersInput.value);
+    const key = name.toLowerCase();
+    const exists = current.some((p) => p.toLowerCase() === key);
+    const next = exists
+      ? current.filter((p) => p.toLowerCase() !== key)
+      : [...current, name];
+    playersInput.value = next.join(", ");
+    audio.playSfx("button_click");
+    renderRosterModal();
+  }
+
+  async function saveRosterGroupFromEditor() {
+    const nameInput = $("roster-group-name-input");
+    const playersInput = $("roster-group-players-input");
+    const name = (nameInput?.value || "").replace(/\s+/g, " ").trim();
+    const players = parsePlayerNames(playersInput?.value || "");
+    if (!name) {
+      showToast("Enter a group name first.", true);
+      nameInput?.focus();
+      return;
+    }
+    if (!players.length) {
+      showToast("Add at least one player to the group.", true);
+      playersInput?.focus();
+      return;
+    }
+
+    const groups = getSavedPlayerGroups().map((g) => ({
+      id: g.id,
+      name: g.name,
+      players: [...(g.players || [])],
+    }));
+
+    const duplicateName = groups.find(
+      (g) =>
+        g.name.toLowerCase() === name.toLowerCase() &&
+        g.id !== rosterEditingGroupId
+    );
+    if (duplicateName) {
+      showToast(`A group named "${duplicateName.name}" already exists.`, true);
+      nameInput?.focus();
+      return;
+    }
+
+    if (rosterEditingGroupId) {
+      const idx = groups.findIndex((g) => g.id === rosterEditingGroupId);
+      if (idx >= 0) {
+        groups[idx] = { id: rosterEditingGroupId, name, players };
+      } else {
+        groups.push({ id: rosterEditingGroupId, name, players });
+      }
+    } else {
+      const slug = name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "group";
+      groups.push({ id: `${slug}_${Date.now().toString(36)}`, name, players });
+    }
+
+    const bank = [...getSavedPlayerBank()];
+    const bankKeys = new Set(bank.map((n) => n.toLowerCase()));
+    for (const p of players) {
+      if (!bankKeys.has(p.toLowerCase())) {
+        bankKeys.add(p.toLowerCase());
+        bank.push(p);
+      }
+    }
+    bank.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+
+    audio.playSfx("button_click");
+    await persistRosterConfig({ player_groups: groups, player_bank: bank });
+    rosterEditorOpen = false;
+    rosterEditingGroupId = null;
+    $("roster-group-editor")?.classList.add("hidden");
+    showToast(`Saved group "${name}" (${players.length} players).`);
+    renderRosterModal();
+  }
+
+  async function deleteSavedPlayerGroup(groupId) {
+    const groups = getSavedPlayerGroups();
+    const target = groups.find((g) => g.id === groupId);
+    if (!target) return;
+    const next = groups.filter((g) => g.id !== groupId);
+    audio.playSfx("button_click");
+    if (rosterEditingGroupId === groupId) {
+      rosterEditorOpen = false;
+      rosterEditingGroupId = null;
+      $("roster-group-editor")?.classList.add("hidden");
+    }
+    await persistRosterConfig({ player_groups: next });
+    showToast(`Deleted group "${target.name}".`);
+    renderRosterModal();
+  }
+
+  async function deletePlayerFromBank(name) {
+    const key = (name || "").toLowerCase();
+    const next = getSavedPlayerBank().filter((p) => p.toLowerCase() !== key);
+    audio.playSfx("button_click");
+    await persistRosterConfig({ player_bank: next });
+    renderRosterModal();
+  }
+
+  function renderRosterModal() {
+    const groups = getSavedPlayerGroups();
+    const bank = getSavedPlayerBank();
+    const tonightPlayers = getAllRosterPlayers();
+    const tonightKeys = new Set(tonightPlayers.map((p) => p.toLowerCase()));
+    const editorKeys = rosterEditorOpen
+      ? new Set(parsePlayerNames($("roster-group-players-input")?.value || "").map((p) => p.toLowerCase()))
+      : null;
+
+    const groupsCountEl = $("roster-groups-count");
+    if (groupsCountEl) groupsCountEl.textContent = String(groups.length);
+    const bankCountEl = $("roster-bank-count");
+    if (bankCountEl) bankCountEl.textContent = String(bank.length);
+
+    const saveCurrentBtn = $("btn-roster-save-current");
+    if (saveCurrentBtn) {
+      saveCurrentBtn.classList.toggle("hidden", tonightPlayers.length === 0);
+    }
+
+    const manageBtn = $("btn-roster-manage-bank");
+    if (manageBtn) {
+      manageBtn.classList.toggle("active", rosterModalManageMode);
+      manageBtn.textContent = rosterModalManageMode ? "✓ Done Managing" : "🗑 Manage";
+      manageBtn.disabled = bank.length === 0;
+    }
+
+    const groupsList = $("roster-groups-list");
+    if (groupsList) {
+      groupsList.innerHTML = "";
+      if (!groups.length) {
+        const empty = document.createElement("div");
+        empty.className = "roster-empty-note";
+        empty.textContent = "No saved groups yet. Click \"＋ New Group\" to prep a game night roster ahead of time.";
+        groupsList.appendChild(empty);
+      } else {
+        for (const group of groups) {
+          const card = document.createElement("div");
+          card.className = "roster-group-card";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "roster-group-load-btn";
+          loadBtn.title = `Load ${group.name} into tonight's roster`;
+          loadBtn.addEventListener("click", () => loadPlayerGroupToBench(group));
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "roster-group-title-row";
+          const title = document.createElement("span");
+          title.className = "roster-group-name";
+          title.textContent = group.name;
+          const badge = document.createElement("span");
+          badge.className = "roster-group-size";
+          badge.textContent = `${group.players.length}`;
+          titleRow.appendChild(title);
+          titleRow.appendChild(badge);
+
+          const preview = document.createElement("div");
+          preview.className = "roster-group-preview";
+          preview.textContent = group.players.join(", ");
+
+          loadBtn.appendChild(titleRow);
+          loadBtn.appendChild(preview);
+
+          const actions = document.createElement("div");
+          actions.className = "roster-group-card-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-xs btn-ghost";
+          editBtn.textContent = "✎";
+          editBtn.title = `Edit ${group.name}`;
+          editBtn.setAttribute("aria-label", `Edit ${group.name}`);
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            audio.playSfx("button_click");
+            openRosterGroupEditor(group);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-xs btn-ghost roster-danger-btn";
+          delBtn.textContent = "×";
+          delBtn.title = `Delete ${group.name}`;
+          delBtn.setAttribute("aria-label", `Delete ${group.name}`);
+          delBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            deleteSavedPlayerGroup(group.id);
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(loadBtn);
+          card.appendChild(actions);
+          groupsList.appendChild(card);
+        }
+      }
+    }
+
+    const bankPillsEl = $("roster-bank-pills");
+    const filterText = ($("roster-bank-quick-input")?.value || "").trim().toLowerCase();
+    if (bankPillsEl) {
+      bankPillsEl.innerHTML = "";
+      const filtered = filterText
+        ? bank.filter((n) => n.toLowerCase().includes(filterText))
+        : bank;
+      if (!bank.length) {
+        const empty = document.createElement("div");
+        empty.className = "roster-empty-note";
+        empty.textContent = "No saved players yet. Anyone you add to a game is saved here automatically.";
+        bankPillsEl.appendChild(empty);
+      } else if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "roster-empty-note";
+        empty.textContent = `No saved players match "${filterText}". Hit Enter or "＋ Save to Bank" to add them.`;
+        bankPillsEl.appendChild(empty);
+      } else {
+        for (const name of filtered) {
+          const key = name.toLowerCase();
+          const isSelected = rosterEditorOpen ? editorKeys.has(key) : tonightKeys.has(key);
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className =
+            "roster-bank-pill" +
+            (isSelected ? " selected" : "") +
+            (rosterModalManageMode ? " manage-mode" : "");
+          pill.title = rosterModalManageMode
+            ? `Remove ${name} from Player Bank`
+            : rosterEditorOpen
+            ? `Toggle ${name} in this group`
+            : isSelected
+            ? `Remove ${name} from tonight's roster`
+            : `Add ${name} to tonight's roster`;
+
+          const label = document.createElement("span");
+          label.textContent = name;
+          pill.appendChild(label);
+
+          const icon = document.createElement("span");
+          icon.className = "roster-bank-pill-icon";
+          icon.textContent = rosterModalManageMode ? "×" : isSelected ? "✓" : "＋";
+          pill.appendChild(icon);
+
+          pill.addEventListener("click", () => {
+            if (rosterModalManageMode) {
+              deletePlayerFromBank(name);
+            } else if (rosterEditorOpen) {
+              togglePlayerInGroupEditor(name);
+            } else {
+              togglePlayerInTonightRoster(name);
+            }
+          });
+          bankPillsEl.appendChild(pill);
+        }
+      }
+    }
+
+    const statusEl = $("roster-modal-status");
+    if (statusEl) {
+      statusEl.textContent =
+        tonightPlayers.length === 0
+          ? "No players staged for tonight yet."
+          : `${tonightPlayers.length} player${tonightPlayers.length === 1 ? "" : "s"} staged for tonight.`;
+    }
+  }
+
+  function openRosterModal() {
+    rosterModalManageMode = false;
+    rosterEditorOpen = false;
+    rosterEditingGroupId = null;
+    $("roster-group-editor")?.classList.add("hidden");
+    const quickInput = $("roster-bank-quick-input");
+    if (quickInput) quickInput.value = "";
+    renderRosterModal();
+    $("modal-player-roster")?.classList.remove("hidden");
+  }
+
+  function closeRosterModal() {
+    rosterModalManageMode = false;
+    rosterEditorOpen = false;
+    rosterEditingGroupId = null;
+    $("modal-player-roster")?.classList.add("hidden");
   }
 
   function flushDraftInputToBench({ silent = true } = {}) {
@@ -3465,6 +3899,19 @@
           toggleDraftPlayersDrawer(true);
         });
         tray.appendChild(addMoreBtn);
+
+        const rosterBtn = document.createElement("button");
+        rosterBtn.type = "button";
+        rosterBtn.className = "bench-add-pill-btn bench-roster-pill-btn";
+        rosterBtn.textContent = "👥";
+        rosterBtn.title = "Open Saved Roster & Groups";
+        rosterBtn.setAttribute("aria-label", "Open Saved Roster and Groups");
+        rosterBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          audio.playSfx("button_click");
+          openRosterModal();
+        });
+        tray.appendChild(rosterBtn);
       }
     } else {
       const hint = document.createElement("span");
@@ -9459,6 +9906,104 @@
       audio.playSfx("button_click");
       const added = flushDraftInputToBench({ silent: false });
       if (!added) $("draft-players-input")?.focus();
+    });
+
+    $("btn-open-roster-modal")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      openRosterModal();
+    });
+
+    $("btn-close-roster-modal")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      closeRosterModal();
+    });
+
+    $("btn-roster-done")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      closeRosterModal();
+    });
+
+    $("modal-player-roster")?.addEventListener("click", (e) => {
+      if (e.target === $("modal-player-roster")) {
+        closeRosterModal();
+      }
+    });
+
+    $("btn-roster-new-group")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      openRosterGroupEditor(null, []);
+    });
+
+    $("btn-roster-save-current")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      openRosterGroupEditor(null, getAllRosterPlayers());
+    });
+
+    $("btn-roster-group-cancel")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      closeRosterGroupEditor();
+    });
+
+    $("btn-roster-group-save")?.addEventListener("click", () => {
+      saveRosterGroupFromEditor();
+    });
+
+    $("roster-group-players-input")?.addEventListener("input", () => {
+      if (rosterEditorOpen) renderRosterModal();
+    });
+
+    $("roster-group-name-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveRosterGroupFromEditor();
+      }
+    });
+
+    $("roster-group-players-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveRosterGroupFromEditor();
+      }
+    });
+
+    $("btn-roster-manage-bank")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      rosterModalManageMode = !rosterModalManageMode;
+      if (rosterModalManageMode && rosterEditorOpen) {
+        rosterEditorOpen = false;
+        rosterEditingGroupId = null;
+        $("roster-group-editor")?.classList.add("hidden");
+      }
+      renderRosterModal();
+    });
+
+    const addQuickBankNames = () => {
+      const input = $("roster-bank-quick-input");
+      const parsed = parsePlayerNames(input?.value || "");
+      if (!parsed.length) {
+        input?.focus();
+        return;
+      }
+      audio.playSfx("button_click");
+      const added = mergeNamesIntoPlayerBank(parsed);
+      if (input) input.value = "";
+      if (added) {
+        showToast(`Saved ${parsed.length} player${parsed.length === 1 ? "" : "s"} to bank.`);
+      } else {
+        showToast("Already in Player Bank.");
+      }
+      renderRosterModal();
+    };
+
+    $("btn-roster-bank-add")?.addEventListener("click", addQuickBankNames);
+    $("roster-bank-quick-input")?.addEventListener("input", () => {
+      renderRosterModal();
+    });
+    $("roster-bank-quick-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addQuickBankNames();
+      }
     });
 
     const benchTrayEl = $("player-bench-tray");

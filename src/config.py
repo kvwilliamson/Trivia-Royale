@@ -87,6 +87,70 @@ def _normalize_sfx_hidden_ids(raw: Any) -> list[str]:
     return result
 
 
+def _normalize_player_names(raw: Any, *, sort_alpha: bool = False) -> list[str]:
+    """Normalize and case-insensitively deduplicate a list of player names."""
+    if not isinstance(raw, (list, tuple)):
+        return []
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        cleaned = " ".join(item.split()).strip()
+        if not cleaned:
+            continue
+        key = cleaned.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(cleaned)
+    if sort_alpha:
+        result.sort(key=lambda s: s.lower())
+    return result
+
+
+def _normalize_player_bank(raw: Any) -> list[str]:
+    """Normalize, deduplicate, and alphabetically sort saved player names."""
+    return _normalize_player_names(raw, sort_alpha=True)
+
+
+def _normalize_player_groups(raw: Any) -> list[dict[str, Any]]:
+    """Normalize saved player groups ({id, name, players}) while preserving order."""
+    if not isinstance(raw, (list, tuple)):
+        return []
+    seen_ids: set[str] = set()
+    seen_names: set[str] = set()
+    result: list[dict[str, Any]] = []
+    for idx, item in enumerate(raw):
+        if not isinstance(item, dict):
+            continue
+        raw_name = item.get("name")
+        if not isinstance(raw_name, str):
+            continue
+        name = " ".join(raw_name.split()).strip()
+        if not name:
+            continue
+        name_key = name.lower()
+        if name_key in seen_names:
+            continue
+        raw_id = item.get("id")
+        gid = (
+            " ".join(raw_id.split()).strip()
+            if isinstance(raw_id, str) and raw_id.strip()
+            else f"group_{idx + 1}"
+        )
+        base_gid = gid
+        suffix = 2
+        while gid in seen_ids:
+            gid = f"{base_gid}_{suffix}"
+            suffix += 1
+        players = _normalize_player_names(item.get("players"), sort_alpha=False)
+        seen_names.add(name_key)
+        seen_ids.add(gid)
+        result.append({"id": gid, "name": name, "players": players})
+    return result
+
+
 HOST_PERSONALITIES: list[dict[str, str]] = [
     {"id": "funny", "label": "😏 Funny & Roasty Host (Default)"},
     {"id": "wildcard", "label": "🎭 Wildcard Chaos (Random Moods)"},
@@ -191,6 +255,8 @@ class AppSettings(BaseModel):
     zero_token_mode: bool = False
     sfx_picks: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_SFX_PICKS))
     sfx_hidden_ids: list[str] = Field(default_factory=list)
+    player_bank: list[str] = Field(default_factory=list)
+    player_groups: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ConfigManager:
@@ -283,6 +349,12 @@ class ConfigManager:
             "sfx_hidden_ids": _normalize_sfx_hidden_ids(
                 self._raw_config.get("sfx_hidden_ids")
             ),
+            "player_bank": _normalize_player_bank(
+                self._raw_config.get("player_bank")
+            ),
+            "player_groups": _normalize_player_groups(
+                self._raw_config.get("player_groups")
+            ),
         }
         try:
             return AppSettings(**payload)
@@ -347,6 +419,8 @@ class ConfigManager:
                 "zero_token_mode",
                 "sfx_picks",
                 "sfx_hidden_ids",
+                "player_bank",
+                "player_groups",
             }
             for key in allowed_pref_keys:
                 if key in updates and updates[key] is not None:
@@ -357,6 +431,10 @@ class ConfigManager:
                         )
                     elif key == "sfx_hidden_ids":
                         merged[key] = _normalize_sfx_hidden_ids(val)
+                    elif key == "player_bank":
+                        merged[key] = _normalize_player_bank(val)
+                    elif key == "player_groups":
+                        merged[key] = _normalize_player_groups(val)
                     elif key in ("gemini_model", "mistral_model", "tts_model", "image_model"):
                         cleaned_model = str(val).strip()
                         if not cleaned_model:

@@ -51,6 +51,8 @@ class ConfigUpdateRequest(BaseModel):
     zero_token_mode: Optional[bool] = None
     sfx_picks: Optional[dict[str, str]] = None
     sfx_hidden_ids: Optional[list[str]] = None
+    player_bank: Optional[list[str]] = None
+    player_groups: Optional[list[dict[str, Any]]] = None
     GEMINI_API_KEY: Optional[str] = None
     MISTRAL_API_KEY: Optional[str] = None
 
