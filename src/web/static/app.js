@@ -1086,6 +1086,74 @@
     ctx.clip("evenodd");
   }
 
+  // TEMPORARY: Coordinate calibration grid for dialing in podium occlusion masks
+  function drawIntroPodiumCalibrationGrid(ctx, toX, toY) {
+    ctx.save();
+    ctx.font = "bold 13px monospace";
+    ctx.textBaseline = "middle";
+
+    const drawLabel = (text, x, y, align = "center") => {
+      ctx.textAlign = align;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.92)";
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(text, x, y);
+    };
+
+    const vTop = 0.55;
+    const vBot = 0.86;
+    const uZones = [
+      [26, 42], // Left podium (0.26 .. 0.42)
+      [60, 76], // Right podium (0.60 .. 0.76)
+    ];
+
+    // Vertical u lines (every 0.01, major every 0.02)
+    for (const [uMin, uMax] of uZones) {
+      for (let ui = uMin; ui <= uMax; ui++) {
+        const u = ui / 100;
+        const x = toX(u);
+        const isMajor = ui % 2 === 0;
+        ctx.strokeStyle = isMajor ? "rgba(255, 255, 255, 0.62)" : "rgba(255, 255, 255, 0.26)";
+        ctx.lineWidth = isMajor ? 1.2 : 0.8;
+        ctx.beginPath();
+        ctx.moveTo(x, toY(vTop));
+        ctx.lineTo(x, toY(vBot));
+        ctx.stroke();
+
+        if (isMajor) {
+          const lbl = `.${ui}`;
+          drawLabel(lbl, x, toY(vTop) - 12);
+          drawLabel(lbl, x, toY(vBot) + 12);
+        }
+      }
+    }
+
+    // Horizontal v lines (every 0.01, major every 0.02) across both podiums
+    for (let vi = 55; vi <= 86; vi++) {
+      const v = vi / 100;
+      const y = toY(v);
+      const isMajor = vi % 2 === 0;
+      ctx.strokeStyle = isMajor ? "rgba(255, 255, 255, 0.62)" : "rgba(255, 255, 255, 0.26)";
+      ctx.lineWidth = isMajor ? 1.2 : 0.8;
+      for (const [uMin, uMax] of uZones) {
+        ctx.beginPath();
+        ctx.moveTo(toX(uMin / 100), y);
+        ctx.lineTo(toX(uMax / 100), y);
+        ctx.stroke();
+      }
+
+      if (isMajor) {
+        const lbl = `.${vi}`;
+        drawLabel(lbl, toX(0.256), y, "right");
+        drawLabel(lbl, toX(0.51), y, "center");
+        drawLabel(lbl, toX(0.764), y, "left");
+      }
+    }
+
+    ctx.restore();
+  }
+
   function drawCameoLimb(ctx, x1, y1, x2, y2, w1, w2) {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -1768,6 +1836,8 @@
               cctx.restore();
             }
           }
+
+          drawIntroPodiumCalibrationGrid(cctx, toX, toY);
         }
       }
 
