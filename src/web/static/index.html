@@ -718,6 +718,11 @@
           <button type="button" id="btn-mascot-zoom-confirm-delete" class="btn mascot-zoom-delete-btn btn-lg">🗑️ Confirm Delete</button>
           <button type="button" id="btn-mascot-zoom-cancel-delete" class="btn btn-ghost btn-lg">Cancel</button>
         </div>
+        <div id="mascot-zoom-preview-actions" class="mascot-zoom-actions hidden">
+          <button type="button" id="btn-mascot-zoom-save-preview" class="btn btn-gold btn-lg">💾 Save Mascot</button>
+          <button type="button" id="btn-mascot-zoom-regen-preview" class="btn btn-primary btn-lg">🔄 Regenerate</button>
+          <button type="button" id="btn-mascot-zoom-cancel-preview" class="btn btn-ghost btn-lg">Cancel</button>
+        </div>
         <div id="mascot-zoom-hint" class="muted">Click anywhere or press ESC to close</div>
       </div>
     </div>
@@ -748,6 +753,19 @@
               </div>
               <div id="mascot-picker-status" class="muted small-note"></div>
             </div>
+          </div>
+
+          <div id="mascot-fun-workshop" class="mascot-fun-workshop">
+            <div class="mascot-fun-workshop-head">
+              <div class="settings-section-title">🎲 Fun Names Mascot Workshop</div>
+              <span id="mascot-fun-progress" class="mascot-fun-progress">0 / 0 covered</span>
+            </div>
+            <div class="mascot-fun-workshop-row">
+              <select id="mascot-fun-select" class="text-input mascot-fun-select" aria-label="Fun team names mascot checklist"></select>
+              <button type="button" id="btn-mascot-fun-action" class="btn btn-primary">✨ Generate Mascot</button>
+              <button type="button" id="btn-mascot-fun-next" class="btn btn-ghost" title="Jump to next fun name without a saved mascot">Next Missing ⏭</button>
+            </div>
+            <div id="mascot-fun-status" class="muted small-note"></div>
           </div>
 
           <div id="mascot-builtin-section" class="mascot-library-section">

@@ -150,18 +150,7 @@ def audit_fun_mascots(
                 "theme": other_theme,
             }
 
-        # 4. Fuzzy / normalized index.json match
-        if hit is None:
-            idx_hit = _find_best_index_match(name, index_entries, disk_pngs, active_theme)
-            if idx_hit:
-                c_key, idx_theme, ratio = idx_hit
-                hit = {
-                    "name": name,
-                    "group": group_id,
-                    "match_type": f"fuzzy_{ratio:.2f}",
-                    "cache_key": c_key,
-                    "theme": idx_theme,
-                }
+        # Exact matches and pinned assignments only (no fuzzy cross-matching)
 
         if hit:
             matched.append(hit)

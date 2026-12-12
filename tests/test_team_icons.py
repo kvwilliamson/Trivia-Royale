@@ -396,3 +396,40 @@ def test_delete_cached_and_builtin_mascots(tmp_path: Path, monkeypatch):
         _d, _m, s = asyncio.run(svc.get_or_generate_icon(f"Zero Team {i}"))
         assert s == "builtin"
         assert svc.get_last_icon_ref(f"Zero Team {i}")[1] != "pirate-captain"
+
+
+def test_preview_and_save_fun_mascot_and_zero_token_block(tmp_path: Path, monkeypatch):
+    import pytest
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    icons_dir = tmp_path / "icons_preview"
+    svc = TeamIconService(cfg, icons_dir=icons_dir)
+
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x44" * 64
+    monkeypatch.setattr(TeamIconService, "_generate_ai_icon_sync", lambda *a, **k: png_bytes)
+
+    # Preview generates image in memory without writing to disk or library
+    preview = asyncio.run(svc.generate_preview("Mordor Walkers", theme="vintage_pub"))
+    assert preview["preview_id"]
+    assert preview["team_name"] == "Mordor Walkers"
+    assert preview["data_url"].startswith("data:image/png;base64,")
+    assert svc.list_library()["saved"] == []
+
+    # Saving commits the preview to disk, index.json, and assignments
+    saved = svc.save_preview(preview["preview_id"])
+    assert saved is not None
+    assert saved["team_name"] == "Mordor Walkers"
+    assert svc._disk_path(saved["cache_key"]).exists()
+    lib = svc.list_library()
+    assert any(item["cache_key"] == saved["cache_key"] for item in lib["saved"])
+    assert lib["assignments"].get("mordor walkers") == saved["cache_key"]
+
+    # Re-saving the same preview_id returns None (consumed)
+    assert svc.save_preview(preview["preview_id"]) is None
+
+    # Zero-Token Mode strictly blocks preview generation
+    cfg.update({"zero_token_mode": True})
+    with pytest.raises(PermissionError):
+        asyncio.run(svc.generate_preview("The Smart Alecks"))

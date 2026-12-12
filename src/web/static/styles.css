@@ -2001,6 +2001,48 @@ html, body {
   font-size: 0.95rem;
 }
 
+.mascot-fun-workshop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+}
+
+.mascot-fun-workshop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mascot-fun-progress {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.mascot-fun-workshop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mascot-fun-select {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 12px;
+  font-size: 0.94rem;
+}
+
 .mascot-library-section {
   display: flex;
   flex-direction: column;

@@ -77,6 +77,16 @@ class MascotAssignRequest(BaseModel):
     clear: bool = False
 
 
+class MascotPreviewRequest(BaseModel):
+    team_name: str
+    prompt: str = ""
+    theme: Optional[str] = None
+
+
+class MascotSavePreviewRequest(BaseModel):
+    preview_id: str
+
+
 class ConfigTestRequest(BaseModel):
     gemini_model: Optional[str] = None
     mistral_model: Optional[str] = None
@@ -469,6 +479,37 @@ def create_app(
         if not deleted:
             raise HTTPException(status_code=404, detail="Saved mascot not found.")
         return {"deleted": True, "kind": "cache", "id": cache_key}
+
+    @app.post("/api/mascots/preview")
+    async def preview_mascot(req: MascotPreviewRequest) -> dict[str, Any]:
+        if cfg.settings.zero_token_mode:
+            raise HTTPException(
+                status_code=403,
+                detail="Mascot generation is disabled in Zero-Token Mode.",
+            )
+        clean_name = (req.team_name or "").strip()
+        if not clean_name:
+            raise HTTPException(status_code=400, detail="Team name is required.")
+        try:
+            return await icons.generate_preview(
+                clean_name,
+                theme=req.theme,
+                prompt=req.prompt,
+            )
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:
+            logger.error("Mascot preview generation failed for '%s': %s", clean_name, exc)
+            raise HTTPException(status_code=502, detail=f"Mascot generation failed: {exc}") from exc
+
+    @app.post("/api/mascots/save-preview")
+    async def save_mascot_preview(req: MascotSavePreviewRequest) -> dict[str, Any]:
+        saved = icons.save_preview(req.preview_id)
+        if not saved:
+            raise HTTPException(status_code=404, detail="Preview not found or expired.")
+        return {"saved": saved}
 
     @app.post("/api/team-icons/assign")
     async def assign_team_icon(req: MascotAssignRequest) -> dict[str, Any]:

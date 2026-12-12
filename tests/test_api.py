@@ -272,6 +272,41 @@ def test_mascot_delete_endpoints(tmp_path: Path):
         assert client.delete("/api/mascots/cached/does-not-exist").status_code == 404
 
 
+def test_mascot_preview_and_save_endpoints(tmp_path: Path, monkeypatch):
+    from src.ai.icon_service import TeamIconService
+
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x55" * 64
+    monkeypatch.setattr(TeamIconService, "_generate_ai_icon_sync", lambda *a, **k: png_bytes)
+
+    with _build_test_client(tmp_path) as client:
+        # Configure a fake Gemini key for live preview generation
+        client.post("/api/config", json={"GEMINI_API_KEY": "fake-key", "zero_token_mode": False})
+
+        prev_res = client.post("/api/mascots/preview", json={"team_name": "Mordor Walkers"})
+        assert prev_res.status_code == 200
+        prev_data = prev_res.json()
+        assert prev_data["preview_id"]
+        assert prev_data["data_url"].startswith("data:image/png;base64,")
+
+        # Still not saved to library until explicitly saved
+        assert client.get("/api/mascots/library").json()["saved"] == []
+
+        save_res = client.post(
+            "/api/mascots/save-preview", json={"preview_id": prev_data["preview_id"]}
+        )
+        assert save_res.status_code == 200
+        saved_key = save_res.json()["saved"]["cache_key"]
+
+        lib = client.get("/api/mascots/library").json()
+        assert any(item["cache_key"] == saved_key for item in lib["saved"])
+        assert lib["assignments"].get("mordor walkers") == saved_key
+
+        # Zero-Token Mode blocks /api/mascots/preview with 403
+        client.post("/api/config", json={"zero_token_mode": True})
+        blocked = client.post("/api/mascots/preview", json={"team_name": "The Smart Alecks"})
+        assert blocked.status_code == 403
+
+
 def test_four_and_six_team_full_game_lifecycle(tmp_path: Path):
     """End-to-end check that 4-team and 6-team games play cleanly through final wagers, grading, and winner."""
     with _build_test_client(tmp_path) as client:

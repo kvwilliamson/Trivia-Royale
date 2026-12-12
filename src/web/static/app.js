@@ -3052,7 +3052,9 @@
     const item = ctx.list[ctx.idx];
     if (!item) return;
     state.mascotZoomDeleteTarget = null;
+    state.mascotZoomPreview = null;
     $("mascot-zoom-delete-actions")?.classList.add("hidden");
+    $("mascot-zoom-preview-actions")?.classList.add("hidden");
     $("mascot-zoom-img").src = item.url;
     const nameEl = $("mascot-zoom-name");
     if (nameEl) {
@@ -3074,9 +3076,261 @@
   function closeMascotZoom() {
     state.mascotZoomCandidate = null;
     state.mascotZoomDeleteTarget = null;
+    state.mascotZoomPreview = null;
     $("mascot-zoom-delete-actions")?.classList.add("hidden");
+    $("mascot-zoom-preview-actions")?.classList.add("hidden");
     $("modal-mascot-zoom")?.classList.add("hidden");
     resumeTimerFromModal();
+  }
+
+  function openFunMascotPreviewZoom(previewData, teamIdx) {
+    state.mascotZoomCandidate = null;
+    state.mascotZoomSetupTeamIdx = null;
+    state.mascotZoomDeleteTarget = null;
+    state.mascotZoomPreview = {
+      previewId: previewData.preview_id,
+      teamName: previewData.team_name,
+      theme: previewData.theme,
+      dataUrl: previewData.data_url,
+      teamIdx,
+    };
+    $("mascot-zoom-img").src = previewData.data_url;
+    const nameEl = $("mascot-zoom-name");
+    if (nameEl) {
+      nameEl.textContent = previewData.team_name;
+      nameEl.classList.remove("hidden");
+    }
+    $("btn-mascot-zoom-prev")?.classList.add("hidden");
+    $("btn-mascot-zoom-next")?.classList.add("hidden");
+    $("mascot-zoom-picker-actions")?.classList.add("hidden");
+    $("mascot-zoom-setup-actions")?.classList.add("hidden");
+    $("mascot-zoom-delete-actions")?.classList.add("hidden");
+    $("mascot-zoom-preview-actions")?.classList.remove("hidden");
+    const saveBtn = $("btn-mascot-zoom-save-preview");
+    const regenBtn = $("btn-mascot-zoom-regen-preview");
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "💾 Save Mascot";
+    }
+    if (regenBtn) {
+      regenBtn.disabled = false;
+      regenBtn.textContent = "🔄 Regenerate";
+    }
+    const hintEl = $("mascot-zoom-hint");
+    if (hintEl) {
+      hintEl.textContent = "Preview only — click Save Mascot to add to Mascot Studio, or Regenerate for another take";
+    }
+    $("modal-mascot-zoom").classList.remove("hidden");
+  }
+
+  async function generateFunMascotPreview(funName, teamIdx) {
+    const cleanName = (funName || "").trim();
+    if (!cleanName) return;
+    if (isZeroTokenMode()) {
+      showToast("🛡️ Switch off Zero-Token Mode in ⚙️ Settings to generate new AI mascots.");
+      return;
+    }
+    const actionBtn = $("btn-mascot-fun-action");
+    const regenBtn = $("btn-mascot-zoom-regen-preview");
+    const saveBtn = $("btn-mascot-zoom-save-preview");
+    const statusEl = $("mascot-fun-status");
+    if (actionBtn) {
+      actionBtn.disabled = true;
+      actionBtn.textContent = "✨ Generating...";
+    }
+    if (regenBtn) {
+      regenBtn.disabled = true;
+      regenBtn.textContent = "⏳ Generating...";
+    }
+    if (saveBtn) saveBtn.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = `Generating AI mascot preview for "${cleanName}"...`;
+    }
+    try {
+      const theme = state.setup.mascotTheme || state.config?.settings?.mascot_theme || "vintage_pub";
+      const preview = await apiJson("/api/mascots/preview", {
+        method: "POST",
+        body: JSON.stringify({ team_name: cleanName, theme }),
+      });
+      audio.playSfx("button_click");
+      openFunMascotPreviewZoom(preview, teamIdx);
+    } catch (err) {
+      showToast(`⚠️ ${err.message}`);
+      if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+      if (regenBtn) {
+        regenBtn.disabled = false;
+        regenBtn.textContent = "🔄 Regenerate";
+      }
+      if (saveBtn) saveBtn.disabled = false;
+    } finally {
+      syncFunWorkshopControls();
+    }
+  }
+
+  async function saveFunMascotPreview() {
+    const preview = state.mascotZoomPreview;
+    if (!preview?.previewId) return;
+    const saveBtn = $("btn-mascot-zoom-save-preview");
+    const regenBtn = $("btn-mascot-zoom-regen-preview");
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+    }
+    if (regenBtn) regenBtn.disabled = true;
+    try {
+      await apiJson("/api/mascots/save-preview", {
+        method: "POST",
+        body: JSON.stringify({ preview_id: preview.previewId }),
+      });
+      audio.playSfx("button_click");
+      state.mascotLibraryCache = null;
+      const savedName = preview.teamName;
+      const teamIdx = preview.teamIdx;
+      const key = savedName.toLowerCase();
+      state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+      if (state.teamIconHistory?.[key]) {
+        delete state.teamIconHistory[key];
+      }
+      refreshTeamAvatarImgs(savedName);
+      closeMascotZoom();
+      showToast(`💾 Saved mascot for "${savedName}"!`);
+      await openMascotPickerModal(teamIdx, { preserveFunSelection: savedName });
+    } catch (err) {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Save Mascot";
+      }
+      if (regenBtn) regenBtn.disabled = false;
+      showToast(`⚠️ Could not save mascot: ${err.message}`);
+    }
+  }
+
+  function buildFunNameSavedLookup(lib, candidateList) {
+    const savedMap = new Map();
+    const candidateIdxByCacheKey = new Map();
+    (candidateList || []).forEach((cand, idx) => {
+      if (cand.cacheKey && !candidateIdxByCacheKey.has(cand.cacheKey)) {
+        candidateIdxByCacheKey.set(cand.cacheKey, idx);
+      }
+    });
+    const assignments = lib?.assignments || {};
+    (lib?.saved || []).forEach((item) => {
+      const lower = (item.name || "").trim().toLowerCase();
+      if (lower && FUN_TEAM_MASCOT_MAP[lower] && !savedMap.has(lower)) {
+        savedMap.set(lower, {
+          cacheKey: item.cache_key,
+          url: item.url,
+          candidateIdx: candidateIdxByCacheKey.get(item.cache_key) ?? -1,
+        });
+      }
+    });
+    FUN_TEAM_NAMES.forEach((name) => {
+      const lower = name.toLowerCase();
+      if (savedMap.has(lower)) return;
+      const norm = lower.replace(/^the\s+/, "").replace(/[^a-z0-9\s]+/g, " ").replace(/\s+/g, " ").trim();
+      const cKey = assignments[lower] || assignments[norm] || "";
+      if (cKey && candidateIdxByCacheKey.has(cKey)) {
+        const candIdx = candidateIdxByCacheKey.get(cKey);
+        savedMap.set(lower, {
+          cacheKey: cKey,
+          url: candidateList[candIdx].url,
+          candidateIdx: candIdx,
+        });
+      }
+    });
+    return savedMap;
+  }
+
+  function syncFunWorkshopControls() {
+    const selectEl = $("mascot-fun-select");
+    const actionBtn = $("btn-mascot-fun-action");
+    const nextBtn = $("btn-mascot-fun-next");
+    const statusEl = $("mascot-fun-status");
+    if (!selectEl || !actionBtn) return;
+
+    const selectedName = selectEl.value || "";
+    const lookup = state.mascotStudioFunLookup || new Map();
+    const hit = lookup.get(selectedName.toLowerCase()) || null;
+    const zeroToken = isZeroTokenMode();
+    const missingCount = FUN_TEAM_NAMES.filter((n) => !lookup.has(n.toLowerCase())).length;
+
+    if (nextBtn) {
+      nextBtn.disabled = missingCount === 0;
+    }
+    if (hit) {
+      actionBtn.disabled = false;
+      actionBtn.textContent = "👁️ View Mascot";
+      actionBtn.title = `Inspect or delete the saved mascot for ${selectedName}`;
+      if (statusEl) {
+        statusEl.textContent = `☑ "${selectedName}" already has a saved mascot — select it or click View Mascot to inspect or delete.`;
+      }
+    } else {
+      actionBtn.disabled = zeroToken || !selectedName;
+      actionBtn.textContent = "✨ Generate Mascot";
+      actionBtn.title = zeroToken
+        ? "Switch off Zero-Token Mode in ⚙️ Settings to generate new mascots"
+        : `Generate a new AI mascot preview for ${selectedName}`;
+      if (statusEl) {
+        statusEl.textContent = zeroToken
+          ? `☐ "${selectedName}" has no saved mascot yet. Switch to Live AI Mode in ⚙️ Settings to generate.`
+          : `☐ "${selectedName}" has no saved mascot yet — click Generate Mascot to preview before saving.`;
+      }
+    }
+  }
+
+  function renderFunMascotWorkshop(lib, candidateList, teamIdx, preserveFunSelection = null) {
+    const selectEl = $("mascot-fun-select");
+    const progressEl = $("mascot-fun-progress");
+    if (!selectEl) return;
+
+    const lookup = buildFunNameSavedLookup(lib, candidateList);
+    state.mascotStudioCandidates = candidateList;
+    state.mascotStudioFunLookup = lookup;
+    state.mascotStudioTeamIdx = teamIdx;
+
+    const prevValue = preserveFunSelection || selectEl.value || "";
+    selectEl.innerHTML = "";
+    let coveredCount = 0;
+    let firstMissing = "";
+    FUN_TEAM_NAMES.forEach((name) => {
+      const hasSaved = lookup.has(name.toLowerCase());
+      if (hasSaved) coveredCount += 1;
+      else if (!firstMissing) firstMissing = name;
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = `${hasSaved ? "☑" : "☐"} ${name}`;
+      selectEl.appendChild(opt);
+    });
+
+    if (prevValue && FUN_TEAM_NAMES.includes(prevValue)) {
+      selectEl.value = prevValue;
+    } else if (firstMissing) {
+      selectEl.value = firstMissing;
+    } else if (FUN_TEAM_NAMES.length) {
+      selectEl.value = FUN_TEAM_NAMES[0];
+    }
+
+    if (progressEl) {
+      progressEl.textContent = `${coveredCount} / ${FUN_TEAM_NAMES.length} covered`;
+    }
+    syncFunWorkshopControls();
+  }
+
+  function openSavedFunMascot(funName) {
+    const lookup = state.mascotStudioFunLookup;
+    const candidates = state.mascotStudioCandidates;
+    if (!lookup || !candidates) return false;
+    const hit = lookup.get((funName || "").toLowerCase());
+    if (!hit || hit.candidateIdx < 0) return false;
+    const teamIdx = state.mascotStudioTeamIdx ?? (state.mascotPickerTeamIdx || 0);
+    const teamName = getSetupTeamDisplayName(teamIdx);
+    audio.playSfx("button_click");
+    openMascotZoom(teamName, hit.url, {
+      list: candidates,
+      idx: hit.candidateIdx,
+      teamIdx,
+    });
+    return true;
   }
 
   function openMascotDeleteConfirm(item, teamIdx) {
@@ -3098,8 +3352,10 @@
     }
     $("btn-mascot-zoom-prev")?.classList.add("hidden");
     $("btn-mascot-zoom-next")?.classList.add("hidden");
+    state.mascotZoomPreview = null;
     $("mascot-zoom-picker-actions")?.classList.add("hidden");
     $("mascot-zoom-setup-actions")?.classList.add("hidden");
+    $("mascot-zoom-preview-actions")?.classList.add("hidden");
     $("mascot-zoom-delete-actions")?.classList.remove("hidden");
     const confirmBtn = $("btn-mascot-zoom-confirm-delete");
     if (confirmBtn) {
@@ -3127,6 +3383,7 @@
         : `/api/mascots/cached/${encodeURIComponent(target.cacheKey)}`;
       await apiJson(endpoint, { method: "DELETE" });
       audio.playSfx("button_click");
+      state.mascotLibraryCache = null;
       const teamIdx = target.teamIdx;
       const ctx = state.mascotZoomCandidate;
       if (ctx && Array.isArray(ctx.list)) {
@@ -3198,7 +3455,9 @@
 
   function openMascotZoom(teamName, imgSrc = "", pickerContext = null) {
     state.mascotZoomDeleteTarget = null;
+    state.mascotZoomPreview = null;
     $("mascot-zoom-delete-actions")?.classList.add("hidden");
+    $("mascot-zoom-preview-actions")?.classList.add("hidden");
     if (pickerContext && Array.isArray(pickerContext.list) && pickerContext.list.length) {
       state.mascotZoomSetupTeamIdx = null;
       $("mascot-zoom-setup-actions")?.classList.add("hidden");
@@ -3293,9 +3552,10 @@
         ? "Browse Mascot Studio below — click any mascot to preview large & select."
         : "Click any mascot below to inspect it large before selecting, or describe your own.";
     }
+    syncFunWorkshopControls();
   }
 
-  async function openMascotPickerModal(teamIdx) {
+  async function openMascotPickerModal(teamIdx, { preserveFunSelection = null } = {}) {
     state.mascotPickerTeamIdx = teamIdx;
     const teamName = getSetupTeamDisplayName(teamIdx);
     const modal = $("modal-mascot-picker");
@@ -3386,10 +3646,13 @@
           savedGrid.appendChild(tile);
         });
       }
+      renderFunMascotWorkshop(lib, candidateList, teamIdx, preserveFunSelection);
     } catch (err) {
       if (builtinGrid) {
         builtinGrid.innerHTML = `<div class="muted">Could not load mascot library: ${escapeHtml(err.message)}</div>`;
       }
+      if (savedGrid) savedGrid.innerHTML = "";
+      if (savedSec) savedSec.classList.add("hidden");
     }
   }
 
@@ -5447,6 +5710,14 @@
       if (key && FUN_TEAM_MASCOT_MAP[key] && !savedByFunKey.has(key)) {
         savedByFunKey.set(key, item.cache_key);
       }
+    });
+    const libAssignments = lib?.assignments || {};
+    FUN_TEAM_NAMES.forEach((name) => {
+      const key = name.toLowerCase();
+      if (savedByFunKey.has(key)) return;
+      const norm = key.replace(/^the\s+/, "").replace(/[^a-z0-9\s]+/g, " ").replace(/\s+/g, " ").trim();
+      const cKey = libAssignments[key] || libAssignments[norm];
+      if (cKey) savedByFunKey.set(key, cKey);
     });
 
     const candidates = shuffleArray(FUN_TEAM_NAMES);
@@ -11388,7 +11659,7 @@
     $("btn-close-settings").addEventListener("click", closeSettingsModal);
     $("modal-mascot-zoom").addEventListener("click", closeMascotZoom);
     $("mascot-zoom-card")?.addEventListener("click", (e) => {
-      if (state.mascotZoomCandidate || state.mascotZoomDeleteTarget) {
+      if (state.mascotZoomCandidate || state.mascotZoomDeleteTarget || state.mascotZoomPreview) {
         e.stopPropagation();
       }
     });
@@ -11437,6 +11708,53 @@
         renderMascotZoomCandidate();
       } else {
         closeMascotZoom();
+      }
+    });
+    $("btn-mascot-zoom-save-preview")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      saveFunMascotPreview();
+    });
+    $("btn-mascot-zoom-regen-preview")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const preview = state.mascotZoomPreview;
+      if (!preview?.teamName) return;
+      generateFunMascotPreview(preview.teamName, preview.teamIdx);
+    });
+    $("btn-mascot-zoom-cancel-preview")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.playSfx("button_click");
+      closeMascotZoom();
+    });
+    $("mascot-fun-select")?.addEventListener("change", () => {
+      syncFunWorkshopControls();
+      const selectedName = $("mascot-fun-select")?.value || "";
+      if (selectedName && state.mascotStudioFunLookup?.has(selectedName.toLowerCase())) {
+        openSavedFunMascot(selectedName);
+      }
+    });
+    $("btn-mascot-fun-action")?.addEventListener("click", () => {
+      const selectedName = $("mascot-fun-select")?.value || "";
+      if (!selectedName) return;
+      if (state.mascotStudioFunLookup?.has(selectedName.toLowerCase())) {
+        openSavedFunMascot(selectedName);
+      } else {
+        const teamIdx = state.mascotStudioTeamIdx ?? (state.mascotPickerTeamIdx || 0);
+        generateFunMascotPreview(selectedName, teamIdx);
+      }
+    });
+    $("btn-mascot-fun-next")?.addEventListener("click", () => {
+      const selectEl = $("mascot-fun-select");
+      const lookup = state.mascotStudioFunLookup || new Map();
+      if (!selectEl || !FUN_TEAM_NAMES.length) return;
+      const curIdx = FUN_TEAM_NAMES.indexOf(selectEl.value);
+      for (let offset = 1; offset <= FUN_TEAM_NAMES.length; offset++) {
+        const cand = FUN_TEAM_NAMES[(Math.max(0, curIdx) + offset) % FUN_TEAM_NAMES.length];
+        if (!lookup.has(cand.toLowerCase())) {
+          audio.playSfx("button_click");
+          selectEl.value = cand;
+          syncFunWorkshopControls();
+          return;
+        }
       }
     });
     const openPickerZoom = () => {

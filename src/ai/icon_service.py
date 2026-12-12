@@ -12,6 +12,7 @@ import json
 import logging
 import re
 import tempfile
+import uuid
 from pathlib import Path
 from threading import Lock
 from typing import Any, Optional
@@ -253,6 +254,7 @@ class TeamIconService:
         self._mem_cache_keys: dict[str, str] = {}
         self._variants: dict[str, int] = {}
         self._last_icon_ref: dict[tuple[str, str, str], tuple[str, str]] = {}
+        self._preview_cache: dict[str, dict[str, Any]] = {}
 
     def _get_key_lock(self, cache_key: str) -> Lock:
         with self._lock:
@@ -670,7 +672,118 @@ class TeamIconService:
                     }
                 )
 
-        return {"builtins": builtins, "saved": saved}
+        assignments_map: dict[str, str] = {}
+        for a_key, rec in self._read_assignments().items():
+            if rec.get("kind") != "cache":
+                continue
+            c_key = str(rec.get("id") or "").strip()
+            if not c_key or not _SAFE_KEY_RE.match(c_key) or not self._disk_path(c_key).exists():
+                continue
+            team_lower = str(rec.get("team_name") or a_key).strip().lower()
+            if team_lower:
+                assignments_map[team_lower] = c_key
+            if a_key:
+                assignments_map[a_key] = c_key
+
+        return {"builtins": builtins, "saved": saved, "assignments": assignments_map}
+
+    def generate_preview_sync(
+        self,
+        team_name: str,
+        *,
+        theme: Optional[str] = None,
+        prompt: str = "",
+    ) -> dict[str, str]:
+        """Generate an unsaved AI mascot preview in memory (never writes to disk until saved)."""
+        settings = self.config_manager.settings
+        if settings.zero_token_mode:
+            raise PermissionError("Mascot generation is disabled in Zero-Token Mode.")
+        if not self.config_manager.gemini_api_key:
+            raise ValueError("Gemini API key is not configured.")
+
+        clean_name = (team_name or "Team").strip() or "Team"
+        custom_prompt = (prompt or "").strip()
+        subject = custom_prompt or clean_name
+        raw_theme = (theme or settings.mascot_theme or DEFAULT_MASCOT_THEME).strip()
+        clean_theme = raw_theme if raw_theme in MASCOT_THEME_PROMPTS else DEFAULT_MASCOT_THEME
+
+        variant_key = f"preview::{slugify_team_name(subject)}__{clean_theme}"
+        with self._lock:
+            variant = self._variants.get(variant_key, 0)
+            self._variants[variant_key] = variant + 1
+
+        png_bytes = self._generate_ai_icon_sync(subject, variant, theme=clean_theme)
+        preview_id = uuid.uuid4().hex[:16]
+        with self._lock:
+            self._preview_cache[preview_id] = {
+                "png_bytes": png_bytes,
+                "team_name": clean_name,
+                "prompt": custom_prompt,
+                "theme": clean_theme,
+            }
+            while len(self._preview_cache) > 24:
+                oldest_key = next(iter(self._preview_cache))
+                self._preview_cache.pop(oldest_key, None)
+
+        b64 = base64.b64encode(png_bytes).decode("ascii")
+        return {
+            "preview_id": preview_id,
+            "team_name": clean_name,
+            "theme": clean_theme,
+            "data_url": f"data:image/png;base64,{b64}",
+        }
+
+    async def generate_preview(
+        self,
+        team_name: str,
+        *,
+        theme: Optional[str] = None,
+        prompt: str = "",
+    ) -> dict[str, str]:
+        """Asynchronously generate an unsaved AI mascot preview."""
+        return await asyncio.to_thread(
+            self.generate_preview_sync,
+            team_name,
+            theme=theme,
+            prompt=prompt,
+        )
+
+    def save_preview(self, preview_id: str) -> Optional[dict[str, str]]:
+        """Persist a previously generated preview to disk, index.json, and team assignment."""
+        clean_id = (preview_id or "").strip()
+        if not clean_id:
+            return None
+        with self._lock:
+            item = self._preview_cache.pop(clean_id, None)
+        if not item:
+            return None
+
+        clean_name = str(item["team_name"])
+        custom_prompt = str(item.get("prompt") or "")
+        clean_theme = str(item.get("theme") or DEFAULT_MASCOT_THEME)
+        png_bytes: bytes = item["png_bytes"]
+
+        slug = slugify_team_name(clean_name)
+        cache_key = f"{slug}__{clean_theme}"
+        self._write_disk_cache(cache_key, png_bytes)
+        self._record_index_entry(
+            clean_name,
+            clean_theme,
+            cache_key,
+            prompt=custom_prompt or clean_name,
+            team_name=clean_name,
+        )
+        self.assign_team_mascot(clean_name, cache_key=cache_key, prompt=custom_prompt)
+        with self._lock:
+            self._mem_cache[cache_key] = (png_bytes, "image/png", "ai")
+            self._mem_cache_keys[cache_key] = cache_key
+        self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "cache", cache_key)
+        return {
+            "team_name": clean_name,
+            "cache_key": cache_key,
+            "theme": clean_theme,
+            "url": f"/api/mascots/cached/{cache_key}",
+        }
 
     def _build_icon_prompt(
         self, subject_desc: str, variant: int, theme: str = DEFAULT_MASCOT_THEME
