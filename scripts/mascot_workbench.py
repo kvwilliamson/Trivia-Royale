@@ -24,10 +24,11 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.fun_mascot_tool import (
-    STUDIO_PORTRAIT_STYLE,
+    WEB_THEME_OPTIONS,
     _normalize_web_image,
     audit_fun_mascots,
     build_web_prompt,
+    get_web_style_clause,
 )
 from src.ai.icon_service import TeamIconService, slugify_team_name
 from src.config import ConfigManager, DEFAULT_MASCOT_THEME
@@ -104,19 +105,16 @@ def create_workbench_app(*, theme_override: Optional[str] = None) -> FastAPI:
         return HTMLResponse(WORKBENCH_HTML)
 
     @app.get("/api/status")
-    async def get_status() -> dict[str, Any]:
-        theme = _active_theme()
-        report = audit_fun_mascots(theme=theme)
+    async def get_status(theme: Optional[str] = None) -> dict[str, Any]:
+        active_theme = _active_theme(theme)
+        report = audit_fun_mascots(theme=active_theme)
         matched_by_name = {item["name"]: item for item in report["matched"]}
 
-        items: list[dict[str, Any]] = []
-        # Preserve original FUN_TEAM_MASCOT_GROUPS order
-        ordered_names = [m["name"] for m in report["matched"]] + [m["name"] for m in report["missing"]]
-        # Re-read canonical group order via audit lists
+        # Preserve canonical FUN_TEAM_MASCOT_GROUPS order
         from scripts.fun_mascot_tool import load_fun_team_groups
 
         groups = load_fun_team_groups()
-        items = []
+        items: list[dict[str, Any]] = []
         for group_id, names in groups.items():
             for name in names:
                 hit = matched_by_name.get(name)
@@ -127,7 +125,7 @@ def create_workbench_app(*, theme_override: Optional[str] = None) -> FastAPI:
                         "covered": hit is not None,
                         "cache_key": hit["cache_key"] if hit else "",
                         "existing_url": f"/api/existing/{hit['cache_key']}" if hit else "",
-                        "default_prompt": build_web_prompt(name),
+                        "default_prompt": build_web_prompt(name, theme=active_theme),
                     }
                 )
 
@@ -137,7 +135,8 @@ def create_workbench_app(*, theme_override: Optional[str] = None) -> FastAPI:
             "total_fun_names": report["total_fun_names"],
             "matched_count": report["matched_count"],
             "missing_count": report["missing_count"],
-            "style_clause": STUDIO_PORTRAIT_STYLE,
+            "style_clause": get_web_style_clause(active_theme),
+            "themes": WEB_THEME_OPTIONS,
             "items": items,
         }
 
@@ -279,6 +278,30 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       background: rgba(56, 189, 248, 0.14);
       border-color: rgba(56, 189, 248, 0.35);
       color: var(--blue);
+    }
+    .theme-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px 3px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--blue);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .theme-picker select {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 2px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(6, 10, 28, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
     }
     .progress-track {
       width: 100%;
@@ -493,7 +516,10 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       </div>
       <div class="meta-pills">
         <span id="pill-progress" class="pill">Loading...</span>
-        <span id="pill-theme" class="pill pill-blue">Theme: ...</span>
+        <label class="theme-picker" title="Select mascot art style and saved theme tag">
+          <span>Theme:</span>
+          <select id="theme-select" aria-label="Mascot theme"></select>
+        </label>
       </div>
       <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
     </div>
@@ -576,10 +602,13 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
   <div id="toast" class="toast"></div>
 
   <script>
+    const THEME_STORAGE_KEY = "tr_mascot_workbench_theme";
+
     const state = {
       status: null,
       visibleItems: [],
       selectedName: "",
+      selectedTheme: "",
       trimMargin: 0.04,
       stagedDataUrl: null,
       stagedImg: null,
@@ -597,8 +626,15 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
+    function getThemeStyleClause(themeId) {
+      const themes = state.status?.themes || [];
+      const found = themes.find((t) => t.id === themeId);
+      if (found && found.style) return found.style;
+      return state.status?.style_clause || "";
+    }
+
     function buildPromptText(teamName, hint) {
-      const style = state.status?.style_clause || "";
+      const style = getThemeStyleClause(state.selectedTheme);
       const cleanHint = (hint || "").trim();
       const cue = cleanHint
         ? `Visual concept: ${cleanHint} (inspired by the trivia team name "${teamName}").`
@@ -748,9 +784,37 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       const res = await fetch("/api/status");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.status = await res.json();
-      const { matched_count, total_fun_names, missing_count, active_theme } = state.status;
+      const { matched_count, total_fun_names, missing_count, active_theme, themes = [] } = state.status;
       $("pill-progress").textContent = `${matched_count} / ${total_fun_names} covered (${missing_count} left)`;
-      $("pill-theme").textContent = `Theme: ${active_theme}`;
+
+      const themeSel = $("theme-select");
+      themeSel.innerHTML = "";
+      themes.forEach((t) => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.label;
+        themeSel.appendChild(opt);
+      });
+
+      const savedTheme = (() => {
+        try { return window.localStorage.getItem(THEME_STORAGE_KEY) || ""; } catch (_) { return ""; }
+      })();
+      const validIds = new Set(themes.map((t) => t.id));
+      if (!state.selectedTheme) {
+        if (savedTheme && validIds.has(savedTheme)) {
+          state.selectedTheme = savedTheme;
+        } else if (validIds.has("watercolor")) {
+          state.selectedTheme = "watercolor";
+        } else if (validIds.has(active_theme)) {
+          state.selectedTheme = active_theme;
+        } else if (themes.length) {
+          state.selectedTheme = themes[0].id;
+        }
+      }
+      if (state.selectedTheme && validIds.has(state.selectedTheme)) {
+        themeSel.value = state.selectedTheme;
+      }
+
       const pct = total_fun_names ? Math.round((matched_count / total_fun_names) * 100) : 0;
       $("progress-fill").style.width = `${pct}%`;
       rebuildDropdown(preferredName);
@@ -822,6 +886,7 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
             team_name: item.name,
             image_data_url: state.stagedDataUrl,
             trim_margin: state.trimMargin,
+            theme: state.selectedTheme || undefined,
           }),
         });
         const data = await res.json();
@@ -846,6 +911,16 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
     }
 
     // Event wiring
+    $("theme-select").addEventListener("change", () => {
+      state.selectedTheme = $("theme-select").value;
+      try { window.localStorage.setItem(THEME_STORAGE_KEY, state.selectedTheme); } catch (_) {}
+      const item = getCurrentItem();
+      if (item) {
+        $("prompt-box").value = buildPromptText(item.name, $("visual-hint").value);
+      }
+      const label = $("theme-select").selectedOptions[0]?.textContent || state.selectedTheme;
+      showToast(`Theme switched to ${label}`);
+    });
     $("chk-missing-only").addEventListener("change", () => rebuildDropdown(state.selectedName));
     $("fun-select").addEventListener("change", () => {
       state.selectedName = $("fun-select").value;

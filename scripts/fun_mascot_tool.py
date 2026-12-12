@@ -20,6 +20,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.ai.icon_service import (
+    MASCOT_THEME_PROMPTS,
     TeamIconService,
     _assignment_key,
     _normalize_fuzzy_name,
@@ -42,6 +43,42 @@ STUDIO_PORTRAIT_STYLE = (
     "framing filling 85% of a 1:1 square frame with atmospheric loose watercolor background accents, pure textless "
     "artwork with zero words, letters, numbers, banners, ribbons, watermarks, or circular borders."
 )
+
+_WEB_PORTRAIT_FRAMING_SUFFIX = (
+    "Lively upper-body portrait framing filling 85% of a 1:1 square frame, pure textless artwork with zero words, "
+    "letters, numbers, banners, ribbons, watermarks, or circular borders."
+)
+
+_WEB_THEME_LABELS: list[tuple[str, str]] = [
+    ("watercolor", "🎨 Ink & Watercolor"),
+    ("vintage_pub", "🍺 Vintage Pub Print"),
+    ("comic_book", "💥 Comic Book"),
+    ("oil_painting", "🖼️ Classical Oil Painting"),
+    ("clay_3d", "🧸 3D Vinyl / Clay Studio"),
+    ("sports_vector", "⚡ Pro Sports Vector"),
+    ("cinematic_photo", "📷 Cinematic Portrait"),
+    ("neon_scifi", "🚀 Neon Sci-Fi"),
+]
+
+
+def get_web_style_clause(theme: Optional[str] = None) -> str:
+    clean = (theme or "").strip()
+    if not clean or clean == "watercolor":
+        return STUDIO_PORTRAIT_STYLE
+    base = MASCOT_THEME_PROMPTS.get(clean)
+    if not base:
+        return STUDIO_PORTRAIT_STYLE
+    return f"{base} {_WEB_PORTRAIT_FRAMING_SUFFIX}"
+
+
+WEB_THEME_OPTIONS: list[dict[str, str]] = [
+    {
+        "id": theme_id,
+        "label": label,
+        "style": get_web_style_clause(theme_id),
+    }
+    for theme_id, label in _WEB_THEME_LABELS
+]
 
 
 def load_fun_team_groups(app_js_path: Path = APP_JS_PATH) -> dict[str, list[str]]:
@@ -240,13 +277,14 @@ def _print_audit(report: dict[str, Any], show_missing: bool = False) -> None:
             print(f"  [ ] {item['name']}  ({item['group']})")
 
 
-def build_web_prompt(team_name: str) -> str:
+def build_web_prompt(team_name: str, theme: Optional[str] = None) -> str:
+    style_clause = get_web_style_clause(theme)
     return (
         f"STRICT RULE — ZERO TEXT: Generate pure textless visual character artwork only. "
         f"Do NOT include any text, words, letters, numbers, names, labels, signs, banners, or typography anywhere. "
         f"Create a close-up 1:1 square character portrait visually inspired by the trivia team name: {team_name}. "
         f"Use that name strictly as visual cues for character appearance, clothing, animal, or props — NEVER write or spell any part of it. "
-        f"Style: {STUDIO_PORTRAIT_STYLE}"
+        f"Style: {style_clause}"
     )
 
 
@@ -258,6 +296,7 @@ def export_prompts(
     prompts_txt_path: Path = DEFAULT_PROMPTS_TXT_PATH,
 ) -> dict[str, Any]:
     report = audit_fun_mascots(theme=theme)
+    active_theme = report["active_theme"]
     missing = report["missing"][: max(0, count)]
     items: list[dict[str, Any]] = []
     for idx, entry in enumerate(missing, start=1):
@@ -268,7 +307,7 @@ def export_prompts(
                 "name": name,
                 "group": entry["group"],
                 "slug": slugify_team_name(name),
-                "prompt": build_web_prompt(name),
+                "prompt": build_web_prompt(name, theme=active_theme),
             }
         )
 
