@@ -35,10 +35,12 @@ DEFAULT_DONE_DIR = REPO_ROOT / "tmp" / "mascot_done"
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 
 STUDIO_PORTRAIT_STYLE = (
-    "Modern editorial ink-and-painterly character portrait, crisp black ink outlines with rich warm digital shading, "
-    "dramatic golden-amber studio backlighting against a dark charcoal vignette backdrop, tight head-and-shoulders "
-    "framing filling 85% of a 1:1 square frame, pure textless artwork with zero words, letters, numbers, banners, "
-    "ribbons, watermarks, or circular borders."
+    "Expressive hand-drawn ink-and-watercolor editorial character illustration on warm off-white textured watercolor "
+    "paper, crisp black brush-ink outlines paired with loose translucent watercolor washes, luminous wet-on-wet blooms "
+    "of warm amber gold, coral red, burnt sienna, and subtle teal-sepia shadows, delicate paint splatters and soft "
+    "vertical watercolor drips fading naturally into unpainted off-white paper edges, lively upper-body portrait "
+    "framing filling 85% of a 1:1 square frame with atmospheric loose watercolor background accents, pure textless "
+    "artwork with zero words, letters, numbers, banners, ribbons, watermarks, or circular borders."
 )
 
 
