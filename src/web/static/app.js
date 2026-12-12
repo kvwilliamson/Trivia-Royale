@@ -478,9 +478,9 @@
       return this.playMusic("/assets/audio/TriviaRoyaleTheme(2).mp3", false, 0.4);
     }
 
-    playThinkingTheme() {
+    playThinkingTheme(volume = 0.25) {
       const idx = Math.floor(Math.random() * 7) + 1;
-      return this.playMusic(`/assets/audio/TQ_music_${idx}.mp3`, true, 0.25);
+      return this.playMusic(`/assets/audio/TQ_music_${idx}.mp3`, true, volume);
     }
 
     playFinalWagerTheme() {
@@ -8052,7 +8052,7 @@
                       if (showBlitz && $("blitz-stage-panel")) {
                         $("blitz-stage-panel").classList.remove("hidden");
                       }
-                      audio.playThinkingTheme();
+                      audio.playThinkingTheme(0.125);
                       startTimer(turnTimerSeconds);
                       audio.speak(blitzFirstPromptSpeech);
                     },
