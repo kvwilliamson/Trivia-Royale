@@ -615,7 +615,8 @@ def test_start_game_validation_and_stage_dom_anchors(tmp_path: Path):
         )
         assert bad_diff.status_code == 422
 
-        # Stage card and search-verified badge anchors exist in index.html
+        # Stage card anchor exists and Search Verified badges are removed from index.html
         html = client.get("/").text
         assert 'id="question-card"' in html
-        assert 'id="badge-grounding"' in html
+        assert 'id="badge-grounding"' not in html
+        assert 'id="final-badge-grounded"' not in html

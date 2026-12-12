@@ -7001,7 +7001,6 @@
       "badge-points",
       "final-badge-cat",
       "final-badge-diff",
-      "final-badge-grounded",
     ];
     const badgeEls = badgeIds.map((id) => $(id)).filter(Boolean);
     const finalGoldBadge = document.querySelector("#screen-final-stage .badge-gold");
@@ -7166,12 +7165,11 @@
     });
   }
 
-  function startFinalBadgeReveal(actualCategory = "", actualDifficulty = "", isGrounded = false) {
+  function startFinalBadgeReveal(actualCategory = "", actualDifficulty = "") {
     clearBadgeStagger();
     const goldEl = document.querySelector("#screen-final-stage .badge-gold");
     const catEl = $("final-badge-cat");
     const diffEl = $("final-badge-diff");
-    const groundedEl = $("final-badge-grounded");
     const finalCat = actualCategory || catEl?.textContent || "";
     const finalDiff = actualDifficulty || diffEl?.textContent || "";
 
@@ -7189,7 +7187,7 @@
       if (diffEl && finalDiff) diffEl.textContent = finalDiff;
     };
 
-    const stagedEls = [catEl, diffEl, isGrounded ? groundedEl : null].filter(Boolean);
+    const stagedEls = [catEl, diffEl].filter(Boolean);
     stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
     flashBadge(goldEl, "badge-format-spotlight");
 
@@ -7234,9 +7232,6 @@
             if (diffEl) {
               diffEl.textContent = finalDiff;
               flashBadge(diffEl, "badge-slot-locked");
-            }
-            if (isGrounded && groundedEl) {
-              flashBadge(groundedEl, "badge-reveal-flash");
             }
             audio.playSfx("slot_clunk_difficulty", { gain: 0.76 });
 
@@ -7608,9 +7603,6 @@
         : `+${q.blitz.points_per_hit}/hit (max ${q.blitz.max_points})`;
     } else {
       $("badge-points").textContent = `${q.current_points} pts`;
-    }
-    if ($("badge-grounding")) {
-      $("badge-grounding").classList.toggle("hidden", !q.grounded);
     }
 
     $("question-text").textContent = q.question;
@@ -9609,7 +9601,6 @@
     renderScoreboard("final-scoreboard-bar");
     $("final-badge-cat").textContent = fq.category;
     $("final-badge-diff").textContent = fq.difficulty;
-    $("final-badge-grounded").classList.toggle("hidden", !fq.grounded);
     $("final-question-text").textContent = fq.question || "";
 
     if (!gs.final_revealed) {
@@ -9626,8 +9617,7 @@
 
         const badgeRevealPromise = startFinalBadgeReveal(
           fq.category,
-          fq.difficulty,
-          Boolean(fq.grounded)
+          fq.difficulty
         );
         const revealEpoch = state.finalBadgeRevealEpoch;
         badgeRevealPromise.then(() => {
@@ -9945,19 +9935,22 @@
     yearEl.classList.toggle("etched", instant);
 
     teamEl.innerHTML = "";
-    teamEl.classList.toggle("long-name", rawTeam.length > 18);
+    teamEl.classList.toggle("medium-name", rawTeam.length >= 13 && rawTeam.length <= 17);
+    teamEl.classList.toggle("long-name", rawTeam.length >= 18 && rawTeam.length <= 24);
+    teamEl.classList.toggle("very-long-name", rawTeam.length > 24);
     const teamChars = [];
-    for (const ch of rawTeam) {
-      const span = document.createElement("span");
-      if (ch === " ") {
-        span.className = "plaque-ch space";
-        span.innerHTML = "&nbsp;";
-      } else {
+    const teamWords = rawTeam.split(/\s+/).filter(Boolean);
+    for (const word of teamWords) {
+      const wordSpan = document.createElement("span");
+      wordSpan.className = "plaque-team-word";
+      for (const ch of word) {
+        const span = document.createElement("span");
         span.className = instant ? "plaque-ch etched-instant" : "plaque-ch";
         span.textContent = ch;
         teamChars.push(span);
+        wordSpan.appendChild(span);
       }
-      teamEl.appendChild(span);
+      teamEl.appendChild(wordSpan);
     }
 
     dividerEl.classList.toggle("etched", instant);
