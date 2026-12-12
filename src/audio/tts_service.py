@@ -370,7 +370,7 @@ class TTSService:
 
         client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(api_version="v1beta", timeout=8000),
+            http_options=types.HttpOptions(api_version="v1beta", timeout=15000),
         )
         models_to_try = [tts_model] + [m for m in FALLBACK_TTS_MODELS if m != tts_model]
         last_exc: Optional[Exception] = None

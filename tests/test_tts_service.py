@@ -94,6 +94,7 @@ def test_gemini_tts_styled_plain_and_404_fallbacks(tmp_path: Path, monkeypatch):
     assert mime == "audio/wav"
     assert audio_bytes[:4] == b"RIFF"
     assert client_kwargs[0]["http_options"].api_version == "v1beta"
+    assert client_kwargs[0]["http_options"].timeout >= 10000
     assert captured[0][0] == "gemini-3.8-flash-tts"
     assert "foreign words" in captured[0][1].speech_metadata.style
     assert captured[0][2].speech_config.voice_config.prebuilt_voice_config.voice_name == "Kore"
