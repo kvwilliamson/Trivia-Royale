@@ -3051,6 +3051,8 @@
     if (!ctx || !Array.isArray(ctx.list) || !ctx.list.length) return;
     const item = ctx.list[ctx.idx];
     if (!item) return;
+    state.mascotZoomDeleteTarget = null;
+    $("mascot-zoom-delete-actions")?.classList.add("hidden");
     $("mascot-zoom-img").src = item.url;
     const nameEl = $("mascot-zoom-name");
     if (nameEl) {
@@ -3078,7 +3080,6 @@
   }
 
   function openMascotDeleteConfirm(item, teamIdx) {
-    state.mascotZoomCandidate = null;
     state.mascotZoomSetupTeamIdx = null;
     state.mascotZoomDeleteTarget = {
       builtinId: item.builtinId || null,
@@ -3107,7 +3108,7 @@
     }
     const hintEl = $("mascot-zoom-hint");
     if (hintEl) {
-      hintEl.textContent = "Confirm to remove this mascot from Mascot Studio, or click outside / press ESC to cancel";
+      hintEl.textContent = "Confirm to remove this mascot from Mascot Studio, or Cancel to go back";
     }
     $("modal-mascot-zoom").classList.remove("hidden");
   }
@@ -3127,7 +3128,18 @@
       await apiJson(endpoint, { method: "DELETE" });
       audio.playSfx("button_click");
       const teamIdx = target.teamIdx;
-      closeMascotZoom();
+      const ctx = state.mascotZoomCandidate;
+      if (ctx && Array.isArray(ctx.list)) {
+        ctx.list.splice(ctx.idx, 1);
+        if (ctx.list.length > 0) {
+          ctx.idx = Math.min(ctx.idx, ctx.list.length - 1);
+          renderMascotZoomCandidate();
+        } else {
+          closeMascotZoom();
+        }
+      } else {
+        closeMascotZoom();
+      }
 
       // Bust cached avatar versions so any team using the deleted mascot refreshes cleanly
       for (let i = 0; i < (state.setup.numTeams || 0); i++) {
@@ -3335,44 +3347,20 @@
         builtinTitle.textContent = `🎭 ${builtins.length} Studio Mascot${builtins.length === 1 ? "" : "s"} (Click to Preview Large & Select)`;
       }
 
-      const attachDeleteBtn = (tile, candidate) => {
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "mascot-tile-delete-btn";
-        delBtn.title = "Delete mascot";
-        delBtn.setAttribute("aria-label", candidate.label ? `Delete ${candidate.label}` : "Delete mascot");
-        delBtn.textContent = "✕";
-        delBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          audio.playSfx("button_click");
-          openMascotDeleteConfirm(candidate, teamIdx);
-        });
-        tile.appendChild(delBtn);
-      };
-
       if (builtinGrid) {
         builtinGrid.innerHTML = "";
         builtins.forEach((item, bIdx) => {
-          const tile = document.createElement("div");
-          tile.setAttribute("role", "button");
-          tile.tabIndex = 0;
+          const tile = document.createElement("button");
+          tile.type = "button";
           tile.className = "mascot-choice-tile";
           tile.innerHTML = `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}" loading="lazy" /><span class="mascot-choice-label">${escapeHtml(item.label)}</span>`;
-          attachDeleteBtn(tile, candidateList[bIdx]);
-          const openPreview = () => {
+          tile.addEventListener("click", () => {
             audio.playSfx("button_click");
             openMascotZoom(teamName, item.url, {
               list: candidateList,
               idx: bIdx,
               teamIdx,
             });
-          };
-          tile.addEventListener("click", openPreview);
-          tile.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              openPreview();
-            }
           });
           builtinGrid.appendChild(tile);
         });
@@ -3382,27 +3370,18 @@
         savedSec.classList.toggle("hidden", savedList.length === 0);
         savedGrid.innerHTML = "";
         savedList.forEach((item, sIdx) => {
-          const tile = document.createElement("div");
-          tile.setAttribute("role", "button");
-          tile.tabIndex = 0;
+          const tile = document.createElement("button");
+          tile.type = "button";
           tile.className = "mascot-choice-tile mascot-saved-tile";
           tile.title = "Click to preview full screen";
           tile.innerHTML = `<img src="${escapeHtml(item.url)}" alt="Saved mascot" loading="lazy" />`;
-          attachDeleteBtn(tile, candidateList[builtins.length + sIdx]);
-          const openPreview = () => {
+          tile.addEventListener("click", () => {
             audio.playSfx("button_click");
             openMascotZoom(teamName, item.url, {
               list: candidateList,
               idx: builtins.length + sIdx,
               teamIdx,
             });
-          };
-          tile.addEventListener("click", openPreview);
-          tile.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              openPreview();
-            }
           });
           savedGrid.appendChild(tile);
         });
@@ -11430,6 +11409,14 @@
       audio.playSfx("button_click");
       closeMascotZoom();
     });
+    $("btn-mascot-zoom-delete")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const ctx = state.mascotZoomCandidate;
+      const item = ctx?.list?.[ctx.idx];
+      if (!item) return;
+      audio.playSfx("button_click");
+      openMascotDeleteConfirm(item, ctx.teamIdx);
+    });
     $("btn-mascot-zoom-studio")?.addEventListener("click", (e) => {
       e.stopPropagation();
       audio.playSfx("button_click");
@@ -11446,7 +11433,11 @@
     $("btn-mascot-zoom-cancel-delete")?.addEventListener("click", (e) => {
       e.stopPropagation();
       audio.playSfx("button_click");
-      closeMascotZoom();
+      if (state.mascotZoomCandidate?.list?.length) {
+        renderMascotZoomCandidate();
+      } else {
+        closeMascotZoom();
+      }
     });
     const openPickerZoom = () => {
       const idx = state.mascotPickerTeamIdx || 0;
@@ -12254,7 +12245,7 @@
       if (!$("modal-mascot-zoom").classList.contains("hidden")) {
         if (e.key === "Escape") {
           closeMascotZoom();
-        } else if (state.mascotZoomCandidate) {
+        } else if (state.mascotZoomCandidate && !state.mascotZoomDeleteTarget) {
           if (e.key === "ArrowLeft") {
             e.preventDefault();
             stepMascotZoomCandidate(-1);
