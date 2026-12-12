@@ -5,11 +5,14 @@ from __future__ import annotations
 
 import argparse
 import base64
+import platform
+import subprocess
+import sys
 import threading
+import time
 import webbrowser
 from pathlib import Path
 from typing import Any, Optional
-import sys
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
@@ -35,6 +38,42 @@ class SaveMascotRequest(BaseModel):
     image_data_url: str
     trim_margin: float = Field(default=0.04, ge=0.0, le=0.20)
     theme: Optional[str] = None
+
+
+class PrimeGeminiRequest(BaseModel):
+    prompt: str
+    auto_paste: bool = False
+    paste_delay_sec: float = Field(default=3.2, ge=0.5, le=10.0)
+
+
+def _copy_to_macos_clipboard(text: str) -> bool:
+    if platform.system() != "Darwin":
+        return False
+    try:
+        subprocess.run(["pbcopy"], input=text.encode("utf-8"), check=True)
+        return True
+    except Exception:
+        return False
+
+
+def _trigger_macos_paste(delay_sec: float) -> tuple[bool, str]:
+    if platform.system() != "Darwin":
+        return False, "Auto-paste is only supported on macOS."
+    time.sleep(delay_sec)
+    script = 'tell application "System Events" to keystroke "v" using command down'
+    try:
+        res = subprocess.run(
+            ["osascript", "-e", script],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if res.returncode == 0:
+            return True, "Pasted into Gemini"
+        err = (res.stderr or res.stdout or "").strip()
+        return False, err or "macOS Accessibility permission required for auto-paste."
+    except Exception as exc:
+        return False, str(exc)
 
 
 def _decode_data_url(data_url: str) -> bytes:
@@ -149,6 +188,23 @@ def create_workbench_app(*, theme_override: Optional[str] = None) -> FastAPI:
             "size_bytes": len(png_bytes),
             "url": f"/api/existing/{cache_key}",
         }
+
+    @app.post("/api/prime-gemini")
+    async def prime_gemini(req: PrimeGeminiRequest) -> dict[str, Any]:
+        prompt_text = (req.prompt or "").strip()
+        if not prompt_text:
+            raise HTTPException(status_code=400, detail="Prompt is empty.")
+        copied = _copy_to_macos_clipboard(prompt_text)
+        pasted = False
+        note = "Prompt copied to clipboard — press Cmd+V in Gemini."
+        if req.auto_paste:
+            pasted, paste_msg = _trigger_macos_paste(req.paste_delay_sec)
+            note = (
+                "Prompt pasted into Gemini — press Enter to generate."
+                if pasted
+                else f"Prompt copied (auto-paste skipped: {paste_msg})"
+            )
+        return {"copied": copied, "pasted": pasted, "note": note}
 
     return app
 
@@ -461,13 +517,20 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       <div class="row">
         <input type="text" id="visual-hint" placeholder="Optional visual cue (e.g. 'wizard holding espresso cup', 'cheeky fox detective')..." autocomplete="off" />
         <button type="button" id="btn-copy-prompt" class="btn btn-primary">📋 Copy Prompt</button>
+        <button type="button" id="btn-prime-gemini" class="btn btn-gold" title="Copy prompt, open/reuse Gemini tab, and optionally auto-paste">🚀 Prime Gemini</button>
       </div>
       <textarea id="prompt-box" spellcheck="false"></textarea>
       <div class="row" style="justify-content: space-between;">
-        <label class="check-label">
-          <input type="checkbox" id="chk-auto-copy" checked />
-          Auto-copy next prompt after Save &amp; Next
-        </label>
+        <div class="row">
+          <label class="check-label">
+            <input type="checkbox" id="chk-auto-copy" checked />
+            Auto-copy next prompt after Save &amp; Next
+          </label>
+          <label class="check-label" title="After opening Gemini, sends Cmd+V automatically (requires macOS Accessibility permission for Terminal/Python)">
+            <input type="checkbox" id="chk-auto-paste" checked />
+            Auto-paste into Gemini (macOS)
+          </label>
+        </div>
         <span class="muted">Tip: Right-click image in Gemini Web → <strong>Copy Image</strong> → click here &amp; press <strong>Cmd+V</strong></span>
       </div>
     </div>
@@ -640,6 +703,7 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
         $("cur-status-badge").classList.add("covered");
         $("prompt-box").value = "";
         $("btn-copy-prompt").disabled = true;
+        $("btn-prime-gemini").disabled = true;
         clearStaged();
         return;
       }
@@ -652,6 +716,7 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       $("visual-hint").value = "";
       $("prompt-box").value = buildPromptText(item.name, "");
       $("btn-copy-prompt").disabled = false;
+      $("btn-prime-gemini").disabled = false;
       clearStaged();
     }
 
@@ -702,6 +767,31 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
         document.execCommand("copy");
         if (!silent) showToast(`📋 Copied prompt for "${state.selectedName}"`);
       }
+    }
+
+    async function primeGemini() {
+      const text = $("prompt-box").value.trim();
+      if (!text) return;
+      const autoPaste = $("chk-auto-paste").checked;
+      await copyCurrentPrompt(true);
+      // Open or reuse a single named Gemini tab so tabs don't pile up
+      window.open("https://gemini.google.com/app", "gemini_mascot_studio");
+      showToast(
+        autoPaste
+          ? `🚀 Opening Gemini & auto-pasting "${state.selectedName}"...`
+          : `🚀 Opened Gemini — press Cmd+V for "${state.selectedName}"`
+      );
+      try {
+        const res = await fetch("/api/prime-gemini", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: text, auto_paste: autoPaste }),
+        });
+        const data = await res.json();
+        if (res.ok && data.note) {
+          showToast(data.pasted ? `✨ ${data.note}` : `📋 ${data.note}`);
+        }
+      } catch (_) {}
     }
 
     function stepSelection(delta) {
@@ -768,6 +858,7 @@ WORKBENCH_HTML = r"""<!DOCTYPE html>
       if (item) $("prompt-box").value = buildPromptText(item.name, $("visual-hint").value);
     });
     $("btn-copy-prompt").addEventListener("click", () => copyCurrentPrompt(false));
+    $("btn-prime-gemini").addEventListener("click", () => primeGemini());
     $("btn-clear").addEventListener("click", clearStaged);
     $("btn-save-next").addEventListener("click", saveAndNext);
 
