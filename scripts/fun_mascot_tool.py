@@ -5,11 +5,15 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import io
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any, Optional
+
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -19,11 +23,23 @@ from src.ai.icon_service import (
     TeamIconService,
     _assignment_key,
     _normalize_fuzzy_name,
+    _normalize_png,
     slugify_team_name,
 )
 from src.config import ConfigManager, DEFAULT_MASCOT_THEME
 
 APP_JS_PATH = REPO_ROOT / "src" / "web" / "static" / "app.js"
+DEFAULT_QUEUE_PATH = REPO_ROOT / "tmp" / "mascot_queue.json"
+DEFAULT_PROMPTS_TXT_PATH = REPO_ROOT / "tmp" / "mascot_prompts.txt"
+DEFAULT_DONE_DIR = REPO_ROOT / "tmp" / "mascot_done"
+IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
+
+STUDIO_PORTRAIT_STYLE = (
+    "Modern editorial ink-and-painterly character portrait, crisp black ink outlines with rich warm digital shading, "
+    "dramatic golden-amber studio backlighting against a dark charcoal vignette backdrop, tight head-and-shoulders "
+    "framing filling 85% of a 1:1 square frame, pure textless artwork with zero words, letters, numbers, banners, "
+    "ribbons, watermarks, or circular borders."
+)
 
 
 def load_fun_team_groups(app_js_path: Path = APP_JS_PATH) -> dict[str, list[str]]:
@@ -222,13 +238,233 @@ def _print_audit(report: dict[str, Any], show_missing: bool = False) -> None:
             print(f"  [ ] {item['name']}  ({item['group']})")
 
 
+def build_web_prompt(team_name: str) -> str:
+    return (
+        f"STRICT RULE — ZERO TEXT: Generate pure textless visual character artwork only. "
+        f"Do NOT include any text, words, letters, numbers, names, labels, signs, banners, or typography anywhere. "
+        f"Create a close-up 1:1 square character portrait visually inspired by the trivia team name: {team_name}. "
+        f"Use that name strictly as visual cues for character appearance, clothing, animal, or props — NEVER write or spell any part of it. "
+        f"Style: {STUDIO_PORTRAIT_STYLE}"
+    )
+
+
+def export_prompts(
+    count: int,
+    *,
+    theme: Optional[str] = None,
+    queue_path: Path = DEFAULT_QUEUE_PATH,
+    prompts_txt_path: Path = DEFAULT_PROMPTS_TXT_PATH,
+) -> dict[str, Any]:
+    report = audit_fun_mascots(theme=theme)
+    missing = report["missing"][: max(0, count)]
+    items: list[dict[str, Any]] = []
+    for idx, entry in enumerate(missing, start=1):
+        name = entry["name"]
+        items.append(
+            {
+                "index": idx,
+                "name": name,
+                "group": entry["group"],
+                "slug": slugify_team_name(name),
+                "prompt": build_web_prompt(name),
+            }
+        )
+
+    payload = {
+        "active_theme": report["active_theme"],
+        "total_missing_before": report["missing_count"],
+        "items": items,
+    }
+    queue_path.parent.mkdir(parents=True, exist_ok=True)
+    queue_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    lines: list[str] = [
+        f"# Fun Mascot Prompts ({len(items)} of {report['missing_count']} missing)",
+        f"# Save downloaded keepers into tmp/mascot_inbox/ in order (or name them 01.png, 02.png, ...).",
+        "",
+    ]
+    for item in items:
+        lines.append(f"=== {item['index']:02d}. {item['name']} ===")
+        lines.append(item["prompt"])
+        lines.append("")
+    prompts_txt_path.write_text("\n".join(lines), encoding="utf-8")
+
+    print(f"Exported {len(items)} prompts ({report['missing_count']} missing total).")
+    print(f"Queue manifest : {queue_path}")
+    print(f"Prompts file   : {prompts_txt_path}\n")
+    for item in items:
+        print(f"--- [{item['index']:02d}] {item['name']} ---")
+        print(item["prompt"])
+        print()
+    return payload
+
+
+def _normalize_web_image(raw_bytes: bytes, trim_margin: float = 0.04, size: int = 512) -> bytes:
+    """Optionally trim a small outer margin (removes corner watermarks) and normalize to 512x512 PNG."""
+    with Image.open(io.BytesIO(raw_bytes)) as img:
+        rgba = img.convert("RGBA")
+        w, h = rgba.size
+        if 0.0 < trim_margin < 0.25:
+            dx = int(round(w * trim_margin))
+            dy = int(round(h * trim_margin))
+            if (w - 2 * dx) >= 64 and (h - 2 * dy) >= 64:
+                rgba = rgba.crop((dx, dy, w - dx, h - dy))
+        buf = io.BytesIO()
+        rgba.save(buf, format="PNG")
+    return _normalize_png(buf.getvalue(), size=size)
+
+
+def _pair_inbox_files(files: list[Path], queue_items: list[dict[str, Any]]) -> tuple[list[tuple[Path, dict[str, Any]]], list[Path]]:
+    """Pair inbox images to queue items by explicit index/slug prefix first, then chronologically."""
+    remaining_items = list(queue_items)
+    pairs: list[tuple[Path, dict[str, Any]]] = []
+    unmatched_files: list[Path] = []
+
+    for path in files:
+        stem_lower = path.stem.lower()
+        matched_item: Optional[dict[str, Any]] = None
+
+        # 1. Explicit numeric prefix (e.g. 01.png, 01_foo.png, 1-bar.webp)
+        m = re.match(r"^0*(\d+)(?:[^0-9].*)?$", stem_lower)
+        if m:
+            wanted_idx = int(m.group(1))
+            for item in remaining_items:
+                if int(item["index"]) == wanted_idx:
+                    matched_item = item
+                    break
+
+        # 2. Exact slug or normalized name in filename
+        if matched_item is None:
+            for item in remaining_items:
+                slug_base = re.sub(r"-[0-9a-f]{8}$", "", str(item["slug"]))
+                if str(item["slug"]) in stem_lower or (slug_base and slug_base in stem_lower):
+                    matched_item = item
+                    break
+
+        if matched_item is not None:
+            pairs.append((path, matched_item))
+            remaining_items.remove(matched_item)
+        else:
+            unmatched_files.append(path)
+
+    # 3. Chronological (oldest download first) for remaining files
+    unmatched_files.sort(key=lambda p: (p.stat().st_mtime, p.name))
+    still_extra: list[Path] = []
+    for path in unmatched_files:
+        if remaining_items:
+            pairs.append((path, remaining_items.pop(0)))
+        else:
+            still_extra.append(path)
+
+    return pairs, still_extra
+
+
+def ingest_inbox(
+    inbox_dir: Path,
+    *,
+    queue_path: Path = DEFAULT_QUEUE_PATH,
+    done_dir: Path = DEFAULT_DONE_DIR,
+    theme: Optional[str] = None,
+    trim_margin: float = 0.04,
+    dry_run: bool = False,
+) -> int:
+    if not inbox_dir.exists():
+        print(f"Inbox directory not found: {inbox_dir}", file=sys.stderr)
+        return 1
+    if not queue_path.exists():
+        print(f"Queue manifest not found: {queue_path} (run --export-prompts first).", file=sys.stderr)
+        return 1
+
+    queue_data = json.loads(queue_path.read_text(encoding="utf-8"))
+    queue_items: list[dict[str, Any]] = list(queue_data.get("items") or [])
+    if not queue_items:
+        print("Queue is empty — run --export-prompts to generate the next batch.")
+        return 0
+
+    files = [
+        p
+        for p in sorted(inbox_dir.iterdir(), key=lambda p: (p.stat().st_mtime, p.name))
+        if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS and not p.name.startswith(".")
+    ]
+    if not files:
+        print(f"No image files (.png/.jpg/.webp) found in {inbox_dir}")
+        return 0
+
+    pairs, extra_files = _pair_inbox_files(files, queue_items)
+    cfg = ConfigManager()
+    active_theme = (theme or queue_data.get("active_theme") or cfg.settings.mascot_theme or DEFAULT_MASCOT_THEME).strip()
+    svc = TeamIconService(cfg)
+
+    mode_label = "DRY RUN" if dry_run else "INGESTING"
+    print(f"[{mode_label}] {len(pairs)} image(s) -> theme={active_theme} (trim={trim_margin:.0%}, 512x512 PNG)\n")
+
+    ingested_indices: set[int] = set()
+    for src_path, item in pairs:
+        name = str(item["name"])
+        slug = slugify_team_name(name)
+        cache_key = f"{slug}__{active_theme}"
+        print(f"  [{int(item['index']):02d}] {src_path.name}  ->  {name}  ({cache_key}.png)")
+        if dry_run:
+            continue
+
+        raw_bytes = src_path.read_bytes()
+        png_bytes = _normalize_web_image(raw_bytes, trim_margin=trim_margin, size=512)
+        svc._write_disk_cache(cache_key, png_bytes)
+        svc._record_index_entry(
+            name,
+            active_theme,
+            cache_key,
+            prompt=name,
+            team_name=name,
+        )
+        svc.assign_team_mascot(name, cache_key=cache_key)
+
+        done_dir.mkdir(parents=True, exist_ok=True)
+        dest_archive = done_dir / f"{int(item['index']):02d}_{slug}{src_path.suffix.lower()}"
+        shutil.move(str(src_path), str(dest_archive))
+        ingested_indices.add(int(item["index"]))
+
+    if extra_files:
+        print(f"\nWarning: {len(extra_files)} extra file(s) in {inbox_dir} had no remaining queue slot:")
+        for p in extra_files:
+            print(f"  - {p.name}")
+
+    if not dry_run and ingested_indices:
+        remaining = [it for it in queue_items if int(it["index"]) not in ingested_indices]
+        queue_data["items"] = remaining
+        queue_path.write_text(json.dumps(queue_data, indent=2), encoding="utf-8")
+        print(f"\nDone! Saved {len(ingested_indices)} mascot(s) to {svc.icons_dir}. {len(remaining)} left in current queue.")
+    elif dry_run:
+        print("\nDry run complete — no files were modified. Remove --dry-run to commit.")
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit saved AI mascots against the 201 fun team names.")
+    parser = argparse.ArgumentParser(description="Audit, export prompts, and ingest web-generated mascots for fun team names.")
     parser.add_argument("--audit", action="store_true", help="Run read-only audit of saved mascots.")
-    parser.add_argument("--theme", type=str, default=None, help="Override mascot theme to check against.")
+    parser.add_argument("--export-prompts", type=int, metavar="N", help="Export the next N missing fun team name prompts.")
+    parser.add_argument("--ingest", type=Path, metavar="DIR", help="Ingest downloaded images from DIR using tmp/mascot_queue.json.")
+    parser.add_argument("--queue", type=Path, default=DEFAULT_QUEUE_PATH, help="Path to queue manifest JSON.")
+    parser.add_argument("--done-dir", type=Path, default=DEFAULT_DONE_DIR, help="Directory to archive ingested raw downloads.")
+    parser.add_argument("--trim-margin", type=float, default=0.04, help="Fraction to trim from each edge before 512x512 resize (default: 0.04).")
+    parser.add_argument("--dry-run", action="store_true", help="Preview --ingest pairings without writing files.")
+    parser.add_argument("--theme", type=str, default=None, help="Override mascot theme to check/save against.")
     parser.add_argument("--list-missing", action="store_true", help="Also print all missing fun names.")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON report.")
     args = parser.parse_args()
+
+    if args.export_prompts is not None:
+        export_prompts(args.export_prompts, theme=args.theme, queue_path=args.queue)
+        return 0
+    if args.ingest is not None:
+        return ingest_inbox(
+            args.ingest,
+            queue_path=args.queue,
+            done_dir=args.done_dir,
+            theme=args.theme,
+            trim_margin=args.trim_margin,
+            dry_run=args.dry_run,
+        )
 
     report = audit_fun_mascots(theme=args.theme)
     if args.json:
