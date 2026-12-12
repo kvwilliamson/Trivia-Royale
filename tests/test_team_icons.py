@@ -351,3 +351,48 @@ def test_live_mode_transient_fallback_not_cached_and_fuzzy_icon_ref_preserved(
     kind2, id2 = svc.get_last_icon_ref("Cosmik Owls")
     assert sf1 == "ai" and sf2 == "ai"
     assert kind1 == "cache" and kind2 == "cache" and id1 == id2 and svc._disk_path(id2).exists()
+
+
+def test_delete_cached_and_builtin_mascots(tmp_path: Path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    icons_dir = tmp_path / "icons_delete"
+    svc = TeamIconService(cfg, icons_dir=icons_dir)
+
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x33" * 64
+    monkeypatch.setattr(TeamIconService, "_generate_ai_icon_sync", lambda *a, **k: png_bytes)
+
+    # Create and assign a saved AI mascot
+    _data, _mime, src = asyncio.run(svc.get_or_generate_icon("Delete Me Team"))
+    assert src == "ai"
+    lib_before = svc.list_library()
+    assert len(lib_before["saved"]) == 1
+    c_key = lib_before["saved"][0]["cache_key"]
+    svc.assign_team_mascot("Other Team", cache_key=c_key)
+
+    # Delete saved AI mascot -> removed from disk, index, assignments, and library
+    assert svc.delete_cached_icon(c_key) is True
+    assert svc.delete_cached_icon(c_key) is False
+    assert not svc._disk_path(c_key).exists()
+    assert svc.get_cached_icon(c_key) is None
+    assert svc.list_library()["saved"] == []
+    assert svc._read_assignments() == {}
+
+    # Delete a built-in Studio Mascot -> hidden from library & assignments cleared
+    svc.assign_team_mascot("Brew Crew", builtin_id="pirate-captain")
+    assert svc.delete_builtin_icon("pirate-captain") is True
+    assert svc.delete_builtin_icon("pirate-captain") is False
+    assert svc.delete_builtin_icon("nonexistent-id") is False
+    assert svc.get_builtin_icon("pirate-captain") is None
+    builtin_ids = [m["id"] for m in svc.list_library()["builtins"]]
+    assert "pirate-captain" not in builtin_ids
+    assert len(builtin_ids) == 14
+    assert svc._read_assignments() == {}
+
+    # Zero-Token Mode rotation never serves the deleted built-in mascot
+    cfg.update({"zero_token_mode": True})
+    for i in range(20):
+        _d, _m, s = asyncio.run(svc.get_or_generate_icon(f"Zero Team {i}"))
+        assert s == "builtin"
+        assert svc.get_last_icon_ref(f"Zero Team {i}")[1] != "pirate-captain"

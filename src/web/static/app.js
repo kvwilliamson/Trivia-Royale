@@ -3071,8 +3071,89 @@
 
   function closeMascotZoom() {
     state.mascotZoomCandidate = null;
+    state.mascotZoomDeleteTarget = null;
+    $("mascot-zoom-delete-actions")?.classList.add("hidden");
     $("modal-mascot-zoom")?.classList.add("hidden");
     resumeTimerFromModal();
+  }
+
+  function openMascotDeleteConfirm(item, teamIdx) {
+    state.mascotZoomCandidate = null;
+    state.mascotZoomSetupTeamIdx = null;
+    state.mascotZoomDeleteTarget = {
+      builtinId: item.builtinId || null,
+      cacheKey: item.cacheKey || null,
+      label: item.label || "",
+      url: item.url,
+      teamIdx,
+    };
+    $("mascot-zoom-img").src = item.url;
+    const nameEl = $("mascot-zoom-name");
+    if (nameEl) {
+      nameEl.textContent = item.builtinId && item.label
+        ? `Delete "${item.label}"?`
+        : "Delete this saved mascot?";
+      nameEl.classList.remove("hidden");
+    }
+    $("btn-mascot-zoom-prev")?.classList.add("hidden");
+    $("btn-mascot-zoom-next")?.classList.add("hidden");
+    $("mascot-zoom-picker-actions")?.classList.add("hidden");
+    $("mascot-zoom-setup-actions")?.classList.add("hidden");
+    $("mascot-zoom-delete-actions")?.classList.remove("hidden");
+    const confirmBtn = $("btn-mascot-zoom-confirm-delete");
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "🗑️ Confirm Delete";
+    }
+    const hintEl = $("mascot-zoom-hint");
+    if (hintEl) {
+      hintEl.textContent = "Confirm to remove this mascot from Mascot Studio, or click outside / press ESC to cancel";
+    }
+    $("modal-mascot-zoom").classList.remove("hidden");
+  }
+
+  async function confirmMascotZoomDelete() {
+    const target = state.mascotZoomDeleteTarget;
+    if (!target) return;
+    const confirmBtn = $("btn-mascot-zoom-confirm-delete");
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Deleting...";
+    }
+    try {
+      const endpoint = target.builtinId
+        ? `/api/mascots/builtin/${encodeURIComponent(target.builtinId)}`
+        : `/api/mascots/cached/${encodeURIComponent(target.cacheKey)}`;
+      await apiJson(endpoint, { method: "DELETE" });
+      audio.playSfx("button_click");
+      const teamIdx = target.teamIdx;
+      closeMascotZoom();
+
+      // Bust cached avatar versions so any team using the deleted mascot refreshes cleanly
+      for (let i = 0; i < (state.setup.numTeams || 0); i++) {
+        const name = getSetupTeamDisplayName(i);
+        const key = name.toLowerCase();
+        state.teamIconVersions[key] = (state.teamIconVersions[key] || 0) + 1;
+        if (state.teamIconHistory?.[key]) {
+          delete state.teamIconHistory[key];
+        }
+        refreshTeamAvatarImgs(name);
+      }
+      renderTeamInputs();
+      renderTeamDraftBoard();
+      showToast(
+        target.builtinId && target.label
+          ? `🗑️ Removed "${target.label}" from Mascot Studio`
+          : "🗑️ Deleted saved mascot"
+      );
+      await openMascotPickerModal(teamIdx);
+    } catch (err) {
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = "🗑️ Confirm Delete";
+      }
+      showToast(`⚠️ Could not delete mascot: ${err.message}`);
+    }
   }
 
   function stepMascotZoomCandidate(delta) {
@@ -3104,6 +3185,8 @@
   }
 
   function openMascotZoom(teamName, imgSrc = "", pickerContext = null) {
+    state.mascotZoomDeleteTarget = null;
+    $("mascot-zoom-delete-actions")?.classList.add("hidden");
     if (pickerContext && Array.isArray(pickerContext.list) && pickerContext.list.length) {
       state.mascotZoomSetupTeamIdx = null;
       $("mascot-zoom-setup-actions")?.classList.add("hidden");
@@ -3243,20 +3326,53 @@
         })),
       ];
 
+      const builtinSec = $("mascot-builtin-section");
+      const builtinTitle = $("mascot-builtin-title");
+      if (builtinSec) {
+        builtinSec.classList.toggle("hidden", builtins.length === 0);
+      }
+      if (builtinTitle) {
+        builtinTitle.textContent = `🎭 ${builtins.length} Studio Mascot${builtins.length === 1 ? "" : "s"} (Click to Preview Large & Select)`;
+      }
+
+      const attachDeleteBtn = (tile, candidate) => {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mascot-tile-delete-btn";
+        delBtn.title = "Delete mascot";
+        delBtn.setAttribute("aria-label", candidate.label ? `Delete ${candidate.label}` : "Delete mascot");
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          audio.playSfx("button_click");
+          openMascotDeleteConfirm(candidate, teamIdx);
+        });
+        tile.appendChild(delBtn);
+      };
+
       if (builtinGrid) {
         builtinGrid.innerHTML = "";
         builtins.forEach((item, bIdx) => {
-          const tile = document.createElement("button");
-          tile.type = "button";
+          const tile = document.createElement("div");
+          tile.setAttribute("role", "button");
+          tile.tabIndex = 0;
           tile.className = "mascot-choice-tile";
           tile.innerHTML = `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.label)}" loading="lazy" /><span class="mascot-choice-label">${escapeHtml(item.label)}</span>`;
-          tile.addEventListener("click", () => {
+          attachDeleteBtn(tile, candidateList[bIdx]);
+          const openPreview = () => {
             audio.playSfx("button_click");
             openMascotZoom(teamName, item.url, {
               list: candidateList,
               idx: bIdx,
               teamIdx,
             });
+          };
+          tile.addEventListener("click", openPreview);
+          tile.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openPreview();
+            }
           });
           builtinGrid.appendChild(tile);
         });
@@ -3266,18 +3382,27 @@
         savedSec.classList.toggle("hidden", savedList.length === 0);
         savedGrid.innerHTML = "";
         savedList.forEach((item, sIdx) => {
-          const tile = document.createElement("button");
-          tile.type = "button";
+          const tile = document.createElement("div");
+          tile.setAttribute("role", "button");
+          tile.tabIndex = 0;
           tile.className = "mascot-choice-tile mascot-saved-tile";
           tile.title = "Click to preview full screen";
           tile.innerHTML = `<img src="${escapeHtml(item.url)}" alt="Saved mascot" loading="lazy" />`;
-          tile.addEventListener("click", () => {
+          attachDeleteBtn(tile, candidateList[builtins.length + sIdx]);
+          const openPreview = () => {
             audio.playSfx("button_click");
             openMascotZoom(teamName, item.url, {
               list: candidateList,
               idx: builtins.length + sIdx,
               teamIdx,
             });
+          };
+          tile.addEventListener("click", openPreview);
+          tile.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openPreview();
+            }
           });
           savedGrid.appendChild(tile);
         });
@@ -11284,7 +11409,7 @@
     $("btn-close-settings").addEventListener("click", closeSettingsModal);
     $("modal-mascot-zoom").addEventListener("click", closeMascotZoom);
     $("mascot-zoom-card")?.addEventListener("click", (e) => {
-      if (state.mascotZoomCandidate) {
+      if (state.mascotZoomCandidate || state.mascotZoomDeleteTarget) {
         e.stopPropagation();
       }
     });
@@ -11313,6 +11438,15 @@
       if (Number.isInteger(targetIdx)) {
         openMascotPickerModal(targetIdx);
       }
+    });
+    $("btn-mascot-zoom-confirm-delete")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      confirmMascotZoomDelete();
+    });
+    $("btn-mascot-zoom-cancel-delete")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.playSfx("button_click");
+      closeMascotZoom();
     });
     const openPickerZoom = () => {
       const idx = state.mascotPickerTeamIdx || 0;

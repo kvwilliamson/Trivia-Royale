@@ -456,6 +456,20 @@ def create_app(
             headers={"Cache-Control": "public, max-age=3600"},
         )
 
+    @app.delete("/api/mascots/builtin/{mascot_id}")
+    async def delete_builtin_mascot(mascot_id: str) -> dict[str, Any]:
+        deleted = icons.delete_builtin_icon(mascot_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Built-in mascot not found.")
+        return {"deleted": True, "kind": "builtin", "id": mascot_id}
+
+    @app.delete("/api/mascots/cached/{cache_key}")
+    async def delete_cached_mascot(cache_key: str) -> dict[str, Any]:
+        deleted = icons.delete_cached_icon(cache_key)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Saved mascot not found.")
+        return {"deleted": True, "kind": "cache", "id": cache_key}
+
     @app.post("/api/team-icons/assign")
     async def assign_team_icon(req: MascotAssignRequest) -> dict[str, Any]:
         assigned = icons.assign_team_mascot(

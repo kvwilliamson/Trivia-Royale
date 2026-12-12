@@ -250,6 +250,28 @@ def test_team_icon_endpoints(tmp_path: Path):
         assert "/api/team-icon?name=" in icons_list[0]["url"]
 
 
+def test_mascot_delete_endpoints(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        # Delete a built-in Studio Mascot
+        lib1 = client.get("/api/mascots/library").json()
+        assert len(lib1["builtins"]) == 15
+
+        del_builtin = client.delete("/api/mascots/builtin/ember-dragon")
+        assert del_builtin.status_code == 200
+        assert del_builtin.json()["deleted"] is True
+
+        # Deleting again or unknown returns 404
+        assert client.delete("/api/mascots/builtin/ember-dragon").status_code == 404
+        assert client.get("/api/mascots/builtin/ember-dragon").status_code == 404
+
+        lib2 = client.get("/api/mascots/library").json()
+        assert len(lib2["builtins"]) == 14
+        assert all(m["id"] != "ember-dragon" for m in lib2["builtins"])
+
+        # Unknown saved mascot returns 404
+        assert client.delete("/api/mascots/cached/does-not-exist").status_code == 404
+
+
 def test_four_and_six_team_full_game_lifecycle(tmp_path: Path):
     """End-to-end check that 4-team and 6-team games play cleanly through final wagers, grading, and winner."""
     with _build_test_client(tmp_path) as client:

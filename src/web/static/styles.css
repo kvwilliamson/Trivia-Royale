@@ -2014,6 +2014,7 @@ html, body {
 }
 
 .mascot-choice-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2031,6 +2032,41 @@ html, body {
   transform: translateY(-2px);
   border-color: var(--gold);
   background: rgba(251, 191, 36, 0.12);
+}
+
+.mascot-tile-delete-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  background: rgba(185, 28, 28, 0.82);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.14s ease, transform 0.14s ease, background 0.14s ease;
+  z-index: 2;
+}
+
+.mascot-choice-tile:hover .mascot-tile-delete-btn,
+.mascot-tile-delete-btn:hover,
+.mascot-tile-delete-btn:focus-visible {
+  opacity: 1;
+}
+
+.mascot-tile-delete-btn:hover {
+  background: #dc2626;
+  border-color: #fecaca;
+  transform: scale(1.14);
 }
 
 .mascot-choice-tile img {
@@ -2720,6 +2756,19 @@ html, body {
   justify-content: center;
   gap: 14px;
   margin-bottom: 12px;
+}
+
+.mascot-zoom-delete-btn {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  color: #fff;
+  border: 1.5px solid rgba(254, 202, 202, 0.55);
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+}
+
+.mascot-zoom-delete-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  border-color: #fecaca;
+  transform: translateY(-1px);
 }
 
 .team-badge-num {

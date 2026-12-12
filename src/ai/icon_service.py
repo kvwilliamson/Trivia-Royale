@@ -271,6 +271,28 @@ class TeamIconService:
     def _assignments_path(self) -> Path:
         return self.icons_dir / "assignments.json"
 
+    def _hidden_builtins_path(self) -> Path:
+        return self.icons_dir / "hidden_builtins.json"
+
+    def _read_hidden_builtins(self) -> set[str]:
+        path = self._hidden_builtins_path()
+        try:
+            if path.exists():
+                data = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return {str(item).strip() for item in data if str(item).strip()}
+        except Exception as exc:
+            logger.debug("Could not read hidden built-in mascots: %s", exc)
+        return set()
+
+    def _write_hidden_builtins(self, hidden: set[str]) -> None:
+        try:
+            self._atomic_write_text(
+                self._hidden_builtins_path(), json.dumps(sorted(hidden), indent=2)
+            )
+        except Exception as exc:
+            logger.debug("Could not update hidden built-in mascots: %s", exc)
+
     def _read_index(self) -> list[dict[str, str]]:
         path = self._index_path()
         try:
@@ -359,7 +381,7 @@ class TeamIconService:
             return removed
 
         record: Optional[dict[str, str]] = None
-        if builtin_id and builtin_id in BUILTIN_MASCOT_MAP:
+        if builtin_id and builtin_id in BUILTIN_MASCOT_MAP and builtin_id not in self._read_hidden_builtins():
             record = {
                 "kind": "builtin",
                 "id": builtin_id,
@@ -491,6 +513,8 @@ class TeamIconService:
             logger.debug("Could not persist icon cache for %s: %s", slug, exc)
 
     def get_builtin_icon(self, mascot_id: str) -> Optional[tuple[bytes, str]]:
+        if mascot_id in self._read_hidden_builtins():
+            return None
         info = BUILTIN_MASCOT_MAP.get(mascot_id)
         if not info:
             return None
@@ -508,7 +532,92 @@ class TeamIconService:
             return data, "image/png"
         return None
 
+    def delete_cached_icon(self, cache_key: str) -> bool:
+        """Delete a saved AI mascot PNG from disk and remove any index/assignment/cache references."""
+        clean_key = (cache_key or "").strip()
+        if not clean_key or not _SAFE_KEY_RE.match(clean_key):
+            return False
+
+        deleted = False
+        with self._lock:
+            disk_path = self._disk_path(clean_key)
+            if disk_path.exists():
+                try:
+                    disk_path.unlink()
+                    deleted = True
+                except OSError as exc:
+                    logger.warning("Could not delete cached mascot %s: %s", clean_key, exc)
+
+            entries = self._read_index()
+            filtered_entries = [e for e in entries if e.get("cache_key") != clean_key]
+            if len(filtered_entries) != len(entries):
+                deleted = True
+                try:
+                    self._atomic_write_text(
+                        self._index_path(), json.dumps(filtered_entries, indent=2)
+                    )
+                except Exception as exc:
+                    logger.debug("Could not prune mascot index for %s: %s", clean_key, exc)
+
+            assignments = self._read_assignments()
+            pruned_assignments = {
+                k: v
+                for k, v in assignments.items()
+                if not (v.get("kind") == "cache" and v.get("id") == clean_key)
+            }
+            if len(pruned_assignments) != len(assignments):
+                deleted = True
+                self._write_assignments(pruned_assignments)
+
+            mem_keys_to_drop = [
+                k
+                for k in self._mem_cache
+                if k == clean_key or self._mem_cache_keys.get(k) == clean_key
+            ]
+            for k in mem_keys_to_drop:
+                self._mem_cache.pop(k, None)
+                self._mem_cache_keys.pop(k, None)
+
+            ref_keys_to_drop = [
+                k for k, v in self._last_icon_ref.items() if v == ("cache", clean_key)
+            ]
+            for k in ref_keys_to_drop:
+                self._last_icon_ref.pop(k, None)
+
+        return deleted
+
+    def delete_builtin_icon(self, mascot_id: str) -> bool:
+        """Hide a built-in Studio Mascot from the library and clear any team assignments to it."""
+        clean_id = (mascot_id or "").strip()
+        if clean_id not in BUILTIN_MASCOT_MAP:
+            return False
+
+        with self._lock:
+            hidden = self._read_hidden_builtins()
+            if clean_id in hidden:
+                return False
+            hidden.add(clean_id)
+            self._write_hidden_builtins(hidden)
+
+            assignments = self._read_assignments()
+            pruned_assignments = {
+                k: v
+                for k, v in assignments.items()
+                if not (v.get("kind") == "builtin" and v.get("id") == clean_id)
+            }
+            if len(pruned_assignments) != len(assignments):
+                self._write_assignments(pruned_assignments)
+
+            ref_keys_to_drop = [
+                k for k, v in self._last_icon_ref.items() if v == ("builtin", clean_id)
+            ]
+            for k in ref_keys_to_drop:
+                self._last_icon_ref.pop(k, None)
+
+        return True
+
     def list_library(self) -> dict[str, Any]:
+        hidden_builtins = self._read_hidden_builtins()
         builtins = [
             {
                 "id": m["id"],
@@ -516,6 +625,7 @@ class TeamIconService:
                 "url": f"/api/mascots/builtin/{m['id']}",
             }
             for m in BUILTIN_MASCOTS
+            if m["id"] not in hidden_builtins
         ]
 
         saved: list[dict[str, str]] = []
@@ -751,10 +861,12 @@ class TeamIconService:
 
             settings = self.config_manager.settings
             if settings.zero_token_mode:
-                if BUILTIN_MASCOTS:
+                hidden_builtins = self._read_hidden_builtins()
+                active_builtins = [m for m in BUILTIN_MASCOTS if m["id"] not in hidden_builtins]
+                if active_builtins:
                     seed = int(hashlib.md5(subject.lower().encode("utf-8")).hexdigest()[:8], 16)
-                    for offset in range(len(BUILTIN_MASCOTS)):
-                        cand_id = BUILTIN_MASCOTS[(seed + variant + offset) % len(BUILTIN_MASCOTS)]["id"]
+                    for offset in range(len(active_builtins)):
+                        cand_id = active_builtins[(seed + variant + offset) % len(active_builtins)]["id"]
                         res = self.get_builtin_icon(cand_id)
                         if res:
                             if force_regenerate:
