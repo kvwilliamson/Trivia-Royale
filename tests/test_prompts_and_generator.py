@@ -30,9 +30,22 @@ def test_build_generation_prompt_modes_and_avoid():
     assert "multiple_choice" in user_mixed
     assert "three_clue" in user_mixed
     assert "two_truths_lie" in user_mixed
+    assert "PLAUSIBLE, realistic-sounding FALSE statement" in user_mixed
     assert "rapid_fire_blitz" in user_mixed
     assert "closest_guess" in user_mixed
     assert "Neil Armstrong (Apollo 11)" in user_mixed
+
+    _, user_easy = build_generation_prompt(
+        categories=["Animals"],
+        difficulties=["Easy"],
+        count=4,
+        format_mode="mixed",
+        avoid_items=[],
+        is_final=False,
+        use_search_grounding=False,
+    )
+    assert "plausible-sounding, real-world falsehood" in user_easy
+    assert "clearly fishy fabrication" not in user_easy
 
     _, user_final = build_generation_prompt(
         categories=["Cats", "France"],

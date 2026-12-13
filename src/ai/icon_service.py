@@ -937,6 +937,7 @@ class TeamIconService:
         force_regenerate: bool = False,
         theme: Optional[str] = None,
         prompt: Optional[str] = None,
+        allow_ai_generate: bool = True,
     ) -> tuple[bytes, str, str]:
         clean_name = (team_name or "Team").strip() or "Team"
         custom_prompt = (prompt or "").strip()
@@ -1005,7 +1006,7 @@ class TeamIconService:
                     return entry
 
             settings = self.config_manager.settings
-            if settings.zero_token_mode:
+            if settings.zero_token_mode or not allow_ai_generate:
                 hidden_builtins = self._read_hidden_builtins()
                 active_builtins = [m for m in BUILTIN_MASCOTS if m["id"] not in hidden_builtins]
                 if active_builtins:
@@ -1064,6 +1065,7 @@ class TeamIconService:
         force_regenerate: bool = False,
         theme: Optional[str] = None,
         prompt: Optional[str] = None,
+        allow_ai_generate: bool = True,
     ) -> tuple[bytes, str, str]:
         """Return (image_bytes, media_type, source) asynchronously."""
         return await asyncio.to_thread(
@@ -1072,4 +1074,5 @@ class TeamIconService:
             force_regenerate,
             theme,
             prompt,
+            allow_ai_generate,
         )

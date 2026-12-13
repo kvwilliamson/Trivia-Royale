@@ -487,3 +487,46 @@ def test_cross_theme_exact_slug_cache_reuse_and_force_override(tmp_path: Path, m
     )
     assert src4 == "ai" and d4 == clay_png
     assert len(ai_calls) == 2
+
+
+def test_passive_lookup_uses_builtin_bank_without_calling_ai(tmp_path: Path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-img-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "cfg.json")
+    svc = TeamIconService(cfg, icons_dir=tmp_path / "icons")
+
+    ai_calls = []
+
+    def fake_ai(subject, variant, theme="vintage_pub"):
+        ai_calls.append((subject, theme))
+        return base64.b64decode(_make_sample_png_b64(color=(90, 180, 240)))
+
+    monkeypatch.setattr(svc, "_generate_ai_icon_sync", fake_ai)
+
+    # Passive lookup (allow_ai_generate=False) pulls from built-in mascot bank with 0 AI calls
+    data1, mime1, src1 = asyncio.run(
+        svc.get_or_generate_icon("Brand New Custom Squad", allow_ai_generate=False)
+    )
+    assert src1 == "builtin"
+    assert mime1 in ("image/png", "image/webp", "image/svg+xml")
+    assert len(data1) > 100
+    assert ai_calls == []
+
+    # Explicit Generate (allow_ai_generate=True) calls AI and caches to disk
+    data2, mime2, src2 = asyncio.run(
+        svc.get_or_generate_icon(
+            "Brand New Custom Squad", force_regenerate=True, allow_ai_generate=True
+        )
+    )
+    assert src2 == "ai"
+    assert mime2 == "image/png"
+    assert len(ai_calls) == 1
+
+    # Subsequent passive lookup reuses the cached AI mascot with 0 additional AI calls
+    data3, mime3, src3 = asyncio.run(
+        svc.get_or_generate_icon("Brand New Custom Squad", allow_ai_generate=False)
+    )
+    assert src3 == "ai"
+    assert mime3 == "image/png"
+    assert data3 == data2
+    assert len(ai_calls) == 1

@@ -545,8 +545,9 @@
         .then(async (res) => {
           if (!res.ok) return null;
           const source = res.headers.get("X-TTS-Source") || "";
+          const fallbackReason = res.headers.get("X-TTS-Fallback-Reason") || "";
           const blob = await res.blob();
-          return { blob, source };
+          return { blob, source, fallbackReason };
         })
         .catch(() => null);
       this.prefetched.set(key, promise);
@@ -569,6 +570,7 @@
         const cacheKey = `${this.voiceEngine}::${cleaned}`;
         let blob = null;
         let ttsSource = "";
+        let ttsFallbackReason = "";
         if (this.audioCache.has(cacheKey)) {
           const hit = this.audioCache.get(cacheKey);
           this.audioCache.delete(cacheKey);
@@ -581,6 +583,7 @@
           if (cached && cached.blob) {
             blob = cached.blob;
             ttsSource = cached.source || "";
+            ttsFallbackReason = cached.fallbackReason || "";
           }
         }
         if (controller.signal.aborted) return;
@@ -600,6 +603,7 @@
                 throw new Error(`TTS HTTP ${res.status}`);
               }
               ttsSource = res.headers.get("X-TTS-Source") || "";
+              ttsFallbackReason = res.headers.get("X-TTS-Fallback-Reason") || "";
               blob = await res.blob();
               if (controller.signal.aborted) return;
               lastErr = null;
@@ -635,7 +639,13 @@
           Date.now() - this.lastFallbackToastAt > 30000
         ) {
           this.lastFallbackToastAt = Date.now();
-          showToast("⚠️ Gemini TTS had a brief outage — using offline fallback voice for this line", 3600);
+          let fallbackMsg = "⚠️ Gemini TTS had a brief outage — using offline fallback voice for this line";
+          if (ttsFallbackReason === "billing") {
+            fallbackMsg = "⚠️ Gemini API credits depleted (402) — using offline fallback voice";
+          } else if (ttsFallbackReason === "auth") {
+            fallbackMsg = "⚠️ Gemini API key rejected — using offline fallback voice";
+          }
+          showToast(fallbackMsg, 3600);
         }
 
         const url = URL.createObjectURL(blob);
@@ -6062,32 +6072,22 @@
     prefetchStep1TeamCheckinLine();
 
     try {
-      if (isZeroTokenMode()) {
-        let assignments = offlineAssignments;
-        if (!assignments) {
-          const lib = await getMascotLibrary();
-          const builtins = shuffleArray(lib.builtins || []);
-          assignments = nextNames.map((name, idx) => ({
-            name,
-            builtinId: builtins.length ? builtins[idx % builtins.length].id : null,
-            cacheKey: null,
-          }));
-        }
-        // Pin & load matched offline mascots BEFORE rendering so no redundant fetch fires
-        await pinAndPreloadOfflineMascots(assignments);
-        renderTeamInputs();
-      } else {
-        // Online Mode: reuse saved/cached mascots first; only call Gemini when uncached
-        state.mascotsGenerated = true;
-        updateTeamActionLabels();
-        renderTeamInputs({ skipAutoMascotFetch: true });
-        try {
-          await triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
-        } finally {
-          document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
-          document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
-        }
+      let assignments = offlineAssignments;
+      if (!assignments) {
+        const lib = await getMascotLibrary();
+        const bankPool = shuffleArray([
+          ...(lib.builtins || []).map((b) => ({ builtinId: b.id, cacheKey: null })),
+          ...(lib.saved || []).map((s) => ({ builtinId: null, cacheKey: s.cache_key })),
+        ]);
+        assignments = nextNames.map((name, idx) => ({
+          name,
+          builtinId: bankPool.length ? bankPool[idx % bankPool.length].builtinId : null,
+          cacheKey: bankPool.length ? bankPool[idx % bankPool.length].cacheKey : null,
+        }));
       }
+      // Always pull from the mascot bank by default (0 tokens); AI generation is explicit-click only
+      await pinAndPreloadOfflineMascots(assignments);
+      renderTeamInputs();
     } finally {
       state.setup.mascotsBatchBusy = false;
       syncStep1GuidedProgression();
@@ -12476,7 +12476,6 @@
     $("btn-generate-icons").addEventListener("click", async () => {
       if (state.setup.numTeams === 0) return;
       audio.playSfx("button_click");
-      const shouldForce = isZeroTokenMode() || state.mascotsGenerated;
       state.setup.mascotsBatchBusy = true;
       prefetchStep1TeamCheckinLine();
       for (let i = 0; i < state.setup.numTeams; i++) {
@@ -12488,7 +12487,18 @@
       document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.add("loading"));
       document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.add("generating"));
       try {
-        await triggerTeamIconPrefetch(buildSetupTeamIconItems(), shouldForce);
+        const lib = await getMascotLibrary();
+        const bankPool = shuffleArray([
+          ...(lib.builtins || []).map((b) => ({ builtinId: b.id, cacheKey: null })),
+          ...(lib.saved || []).map((s) => ({ builtinId: null, cacheKey: s.cache_key })),
+        ]);
+        const assignments = buildSetupTeamIconItems().map((item, idx) => ({
+          name: item.name,
+          builtinId: bankPool.length ? bankPool[idx % bankPool.length].builtinId : null,
+          cacheKey: bankPool.length ? bankPool[idx % bankPool.length].cacheKey : null,
+        }));
+        await pinAndPreloadOfflineMascots(assignments);
+        renderTeamInputs();
       } finally {
         document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
         document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
@@ -12505,16 +12515,9 @@
       const existingMembers = Array.from({ length: teamCount }, (_, i) =>
         Array.isArray(state.setup.teamMembers[i]) ? [...state.setup.teamMembers[i]] : []
       );
-      let nextNames = [];
-      let offlineAssignments = null;
-      if (isZeroTokenMode()) {
-        const lib = await getMascotLibrary();
-        offlineAssignments = pickOfflineMatchedFunTeams(teamCount, lib);
-        nextNames = offlineAssignments.map((a) => a.name);
-      } else {
-        const shuffled = shuffleArray(FUN_TEAM_NAMES);
-        nextNames = Array.from({ length: teamCount }, (_, i) => shuffled[i % shuffled.length]);
-      }
+      const lib = await getMascotLibrary();
+      const offlineAssignments = pickOfflineMatchedFunTeams(teamCount, lib);
+      const nextNames = offlineAssignments.map((a) => a.name);
       await applyShuffledTeamsAndMascots(nextNames, existingMembers, { offlineAssignments });
     });
 

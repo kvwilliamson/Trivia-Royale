@@ -231,6 +231,8 @@ def create_app(
             updates = req.model_dump(exclude_none=False)
             filtered = {k: v for k, v in updates.items() if v is not None}
             cfg.update(filtered)
+            if hasattr(tts, "reset_cooldown"):
+                tts.reset_cooldown()
             return cfg.to_public_dict(history_count=hist.count())
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -340,6 +342,7 @@ def create_app(
                 headers={
                     "X-TTS-Source": source,
                     "X-TTS-Model": getattr(tts, "last_model_used", "") if source == "ai" else source,
+                    "X-TTS-Fallback-Reason": getattr(tts, "last_fallback_reason", "") if source == "fallback" else "",
                 },
             )
         except Exception as exc:
@@ -427,6 +430,7 @@ def create_app(
             force_regenerate=refresh,
             theme=resolved_theme,
             prompt=prompt,
+            allow_ai_generate=False,
         )
         icon_kind, icon_id = icons.get_last_icon_ref(name, resolved_theme, prompt)
         cache_header = "no-store" if (refresh or prompt.strip()) else "public, max-age=300"
@@ -550,6 +554,7 @@ def create_app(
                     force_regenerate=req.force,
                     theme=resolved_theme,
                     prompt=p,
+                    allow_ai_generate=bool(req.force),
                 )
                 for n, p in pairs
             )

@@ -236,8 +236,8 @@ def test_team_icon_endpoints(tmp_path: Path):
     with _build_test_client(tmp_path) as client:
         icon_res = client.get("/api/team-icon?name=Cat%20Ladies")
         assert icon_res.status_code == 200
-        assert icon_res.headers.get("X-Icon-Source") in ("ai", "fallback")
-        assert b"<svg" in icon_res.content or icon_res.content.startswith(b"\x89PNG")
+        assert icon_res.headers.get("X-Icon-Source") == "builtin"
+        assert icon_res.content.startswith(b"\x89PNG") or b"<svg" in icon_res.content
 
         batch_res = client.post(
             "/api/team-icons/generate",

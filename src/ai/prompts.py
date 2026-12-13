@@ -51,16 +51,18 @@ def _build_difficulty_clause(difficulties: Sequence[str]) -> str:
             "Use famous household-name subjects (blockbuster movies, iconic songs, famous landmarks, everyday pop culture, well-known history/animals). "
             "Keep `Easy` questions SHORT, DIRECT, and CLEAR (1 crisp sentence, ideally 10-18 words—NEVER a dense 35-word paragraph stuffed with obscure names, dates, flight numbers, or trivia footnotes). "
             "For `Easy` `three_clue` questions, the answer must be a widely recognized household name and every clue should be short, plain-English, and recognizable. "
-            "For `Easy` `two_truths_lie` questions, pair two clear well-known facts with one playful, clearly fishy fabrication. "
+            "For `Easy` `two_truths_lie` questions, pair two well-known facts with one plausible-sounding, real-world falsehood (such as a swapped origin, common myth, or tweaked everyday detail) that casual players can still spot—NEVER use silly, cartoonish, sci-fi, or obviously absurd nonsense. "
             "For `Easy` `rapid_fire_blitz` rounds, write 6 super-snappy, everyday 4-to-10-word prompts with unmistakable 1-to-2-word answers."
         )
     if "Medium" in chosen:
         lines.append(
-            "- `Medium`: Classic pub-trivia sweet spot—familiar topics with an engaging twist that roughly 50-65% of players can solve or deduce. Keep wording crisp (1-2 concise sentences)."
+            "- `Medium`: Classic pub-trivia sweet spot—familiar topics with an engaging twist that roughly 50-65% of players can solve or deduce. Keep wording crisp (1-2 concise sentences). "
+            "For `Medium` `two_truths_lie` questions, make the lie a convincing, realistic-sounding falsehood (swapped record, tweaked location/era, or believable myth) that makes players pause and debate."
         )
     if "Hard" in chosen:
         lines.append(
-            "- `Hard`: True Jeopardy! / championship challenge—deeper cuts, specific records, history, science, or arts that roughly 20-35% of players nail."
+            "- `Hard`: True Jeopardy! / championship challenge—deeper cuts, specific records, history, science, or arts that roughly 20-35% of players nail. "
+            "For `Hard` `two_truths_lie` questions, craft a subtle, expert-level falsehood (a near-miss detail or plausible false attribution) that blends seamlessly with the two truths."
         )
     return "\n".join(lines)
 
@@ -146,9 +148,9 @@ def build_generation_prompt(
             "multiple_choice": "`multiple_choice`: `choices` MUST be an array of 4 plausible distinct strings (do NOT prefix with A/B/C/D), and `answer` MUST match one of those 4 strings verbatim.",
             "three_clue": "`three_clue`: a 'Who / What Am I?' progressive reveal. `question` is the short category prompt (e.g. 'Name this landmark:' or 'Identify this movie:'), and `clues` MUST have EXACTLY 3 concise strings ordered from trickiest (Clue 1) to easiest/most obvious (Clue 3).",
             "two_truths_lie": (
-                f"`two_truths_lie` ({ttl_note}): 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
+                f"`two_truths_lie` ({ttl_note}): 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 PLAUSIBLE, realistic-sounding FALSE statement; all 3 statements must match in tone, length, and specificity—NEVER use absurd, cartoonish, sci-fi, or jokey lies; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
                 if is_all_six
-                else "`two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 FALSE fabrication; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
+                else "`two_truths_lie`: 'Two Truths & a Lie' — `question` is a short prompt (e.g. 'Spot the lie:' or 'Which statement is FALSE?'), `choices` MUST be an array of EXACTLY 3 concise single-sentence statements (2 genuinely TRUE facts and 1 PLAUSIBLE, realistic-sounding FALSE statement; all 3 statements must match in tone, length, and specificity—NEVER use absurd, cartoonish, sci-fi, or jokey lies; randomize which position holds the lie; do NOT prefix with 1/2/3 or A/B/C and do NOT label them True/False), `answer` MUST match the single FALSE statement verbatim, and `fun_fact` briefly explains why that statement is false (and confirms the truth)."
             ),
             "rapid_fire_blitz": (
                 f"`rapid_fire_blitz` ({blitz_note}): a 6-prompt lightning round within one category! `question` is a short punchy theme title (e.g. 'Lightning Round: Rodents!' or 'Rapid-Fire Blitz: Space!'), `clues` MUST be an array of EXACTLY 6 crisp, rapid-fire mini-questions (4-12 words each, mix of quick one-word Q&A and crisp True/False), `choices` MUST be an array of EXACTLY 6 matching short answers in the EXACT same index order (`choices[i]` answers `clues[i]`), `answer` is all 6 answers joined by ' • ', and `fun_fact` is a crisp 1-sentence bonus fact tied to the theme."

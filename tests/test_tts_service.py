@@ -406,3 +406,84 @@ def test_tts_rejects_off_and_preserves_inflight_on_caller_cancel(tmp_path: Path,
         assert calls == 1
 
     asyncio.run(_scenario())
+
+
+def test_gemini_tts_billing_402_cools_down_and_falls_back(tmp_path: Path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-tts-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "cfg.json")
+    svc = TTSService(models_dir=tmp_path / "models", config_manager=cfg)
+
+    gemini_calls = []
+
+    class FakeModels402:
+        def generate_content(self, *, model, contents, config):
+            gemini_calls.append(model)
+            raise RuntimeError(
+                "402 RESOURCE_EXHAUSTED. {'error': {'code': 402, "
+                "'message': 'Your prepayment credits are depleted.', 'status': 'RESOURCE_EXHAUSTED'}}"
+            )
+
+    monkeypatch.setattr(
+        tts_service.genai,
+        "Client",
+        lambda api_key=None, **_kwargs: SimpleNamespace(models=FakeModels402()),
+    )
+
+    kokoro_calls = []
+
+    def fake_kokoro(text: str, voice_name: str = "af_heart"):
+        kokoro_calls.append((text, voice_name))
+        return _make_wav_bytes(), "audio/wav"
+
+    monkeypatch.setattr(svc, "_synthesize_kokoro_sync", fake_kokoro)
+
+    # First call hits 402 -> no retries, no fallback Gemini model, sets billing cooldown & falls back to Kokoro
+    data1, mime1, src1 = asyncio.run(svc.synthesize_with_meta("Line one", "gemini-puck"))
+    assert src1 == "fallback"
+    assert mime1 == "audio/wav"
+    assert data1[:4] == b"RIFF"
+    assert gemini_calls == ["gemini-3.8-flash-tts"]
+    assert svc.last_fallback_reason == "billing"
+
+    # Second call during cooldown skips outbound Gemini API completely and preserves fallback reason
+    _, _, src2 = asyncio.run(svc.synthesize_with_meta("Line two", "gemini-puck"))
+    assert src2 == "fallback"
+    assert gemini_calls == ["gemini-3.8-flash-tts"]
+    assert svc.last_fallback_reason == "billing"
+    assert len(kokoro_calls) == 2
+
+    # Fallback audio is NOT cached under active Gemini key, and reset_cooldown() allows recovery
+    svc.reset_cooldown()
+    assert svc.last_fallback_reason == ""
+
+    class FakeModelsRecovered:
+        def generate_content(self, *, model, contents, config):
+            gemini_calls.append(model)
+            return SimpleNamespace(
+                candidates=[
+                    SimpleNamespace(
+                        content=SimpleNamespace(
+                            parts=[
+                                SimpleNamespace(
+                                    inline_data=SimpleNamespace(
+                                        data=_make_wav_bytes(),
+                                        mime_type="audio/wav",
+                                    )
+                                )
+                            ]
+                        )
+                    )
+                ]
+            )
+
+    monkeypatch.setattr(
+        tts_service.genai,
+        "Client",
+        lambda api_key=None, **_kwargs: SimpleNamespace(models=FakeModelsRecovered()),
+    )
+
+    _, _, src3 = asyncio.run(svc.synthesize_with_meta("Line one", "gemini-puck"))
+    assert src3 == "ai"
+    assert svc.last_fallback_reason == ""
+    assert len(gemini_calls) == 2

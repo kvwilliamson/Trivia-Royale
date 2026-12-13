@@ -158,6 +158,7 @@ class TTSService:
         self._kokoro: Any = None
         self._piper: Any = None
         self.last_model_used: str = ""
+        self.last_fallback_reason: str = ""
         self._model_lock = Lock()
         self._cache_lock = Lock()
         self._cache: OrderedDict[tuple[Any, ...], tuple[bytes, str, str]] = OrderedDict()
@@ -165,10 +166,16 @@ class TTSService:
         self._unsupported_speech_meta_models: set[str] = set()
         self._gemini_cooldown_until: float = 0.0
 
+    def reset_cooldown(self) -> None:
+        """Clear any active Gemini TTS cooldown (e.g., after updating API settings)."""
+        self._gemini_cooldown_until = 0.0
+        self.last_fallback_reason = ""
+
     def clear_cache(self) -> None:
         """Clear cached synthesized audio (e.g., after updating pronunciation rules)."""
         with self._cache_lock:
             self._cache.clear()
+        self.reset_cooldown()
 
     def _get_cached(self, key: tuple[Any, ...]) -> Optional[tuple[bytes, str, str]]:
         with self._cache_lock:
@@ -353,7 +360,8 @@ class TTSService:
         if not api_key:
             raise ValueError("Gemini API key is not configured for Gemini TTS.")
         if time.monotonic() < self._gemini_cooldown_until:
-            raise RuntimeError("Gemini TTS temporarily cooling down after rate limit/timeout.")
+            reason = self.last_fallback_reason or "rate_limit"
+            raise RuntimeError(f"Gemini TTS temporarily cooling down ({reason}).")
 
         tts_model = (
             self.config_manager.settings.tts_model
@@ -387,18 +395,35 @@ class TTSService:
                     max_attempts=attempts,
                 )
                 self._gemini_cooldown_until = 0.0
+                self.last_fallback_reason = ""
                 return result
             except Exception as exc:
                 last_exc = exc
-                if _is_auth_error(exc) or _is_billing_error(exc):
+                if _is_billing_error(exc):
+                    self._gemini_cooldown_until = time.monotonic() + 60.0
+                    self.last_fallback_reason = "billing"
+                    logger.warning(
+                        "Gemini TTS billing/credits error (%s); cooling down 60s to Kokoro.",
+                        exc,
+                    )
+                    raise
+                if _is_auth_error(exc):
+                    self._gemini_cooldown_until = time.monotonic() + 60.0
+                    self.last_fallback_reason = "auth"
+                    logger.warning(
+                        "Gemini TTS auth error (%s); cooling down 60s to Kokoro.",
+                        exc,
+                    )
                     raise
                 if self._is_rate_limit_or_timeout_error(exc):
                     self._gemini_cooldown_until = time.monotonic() + 20.0
+                    self.last_fallback_reason = "rate_limit"
                     logger.warning(
                         "Gemini TTS rate-limited/timed out (%s); cooling down 20s to Kokoro.",
                         exc,
                     )
                     raise
+                self.last_fallback_reason = ""
                 logger.warning(
                     "Gemini TTS model '%s' exhausted retries (%s).",
                     candidate_model,
@@ -567,6 +592,8 @@ class TTSService:
             try:
                 data, mime = await self._run_engine(normalized_engine, spoken_text)
                 source = "ai" if is_cloud_engine else "local"
+                if source == "ai":
+                    self.last_fallback_reason = ""
                 entry = (data, mime, source)
                 self._set_cached(cache_key, entry)
                 return entry
