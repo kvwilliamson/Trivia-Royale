@@ -2400,24 +2400,56 @@
     }
   }
 
+  const DRAFT_TEAM_ADVANCE_DELAY_MS = 1000;
+
+  function cancelPendingDraftAdvance() {
+    if (state._draftAdvanceTimer) {
+      clearTimeout(state._draftAdvanceTimer);
+      state._draftAdvanceTimer = null;
+    }
+  }
+
+  function findNextOpenDraftTeam(excludeTeamIdx = -1) {
+    const maxPicks = getMaxPicksPerTeam();
+    const n = Math.max(0, state.setup.numTeams || 0);
+    for (let i = 0; i < n; i++) {
+      if (i === excludeTeamIdx) continue;
+      if ((state.setup.teamPicks[i] || []).length < maxPicks) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
   function speakCategorySelection(spokenText, prevTeamIdx) {
+    cancelPendingDraftAdvance();
     const raw = (spokenText || "").trim();
     if (!raw) return;
     // Ensure terminal punctuation so short 1-word typed categories always synthesize cleanly
     const cleanSpoken = /[.!?]$/.test(raw) ? raw : `${raw}.`;
     const maxPicks = getMaxPicksPerTeam();
-    const nextTeam = state.setup.activeDraftTeam;
     const prevComplete = (state.setup.teamPicks[prevTeamIdx] || []).length >= maxPicks;
-    const nextNeedsPicks =
-      nextTeam !== prevTeamIdx &&
+    const nextOpen = prevComplete ? findNextOpenDraftTeam(prevTeamIdx) : -1;
+    const shouldAdvance =
       prevComplete &&
-      (state.setup.teamPicks[nextTeam] || []).length < maxPicks;
+      nextOpen !== -1 &&
+      state.setup.activeDraftTeam === prevTeamIdx;
 
-    if (nextNeedsPicks) {
-      const nextName = getSetupTeamDisplayName(nextTeam);
+    if (shouldAdvance) {
       audio.speak(cleanSpoken, {
         onDone: () => {
-          if (state.setup.step === 3) {
+          if (state.setup.step !== 3) return;
+          cancelPendingDraftAdvance();
+          state._draftAdvanceTimer = setTimeout(() => {
+            state._draftAdvanceTimer = null;
+            if (state.setup.step !== 3) return;
+            if (state.setup.activeDraftTeam !== prevTeamIdx) return;
+            if ((state.setup.teamPicks[prevTeamIdx] || []).length < maxPicks) return;
+            const targetNext = findNextOpenDraftTeam(prevTeamIdx);
+            if (targetNext === -1) return;
+            state.setup.activeDraftTeam = targetNext;
+            renderTeamDraftBoard();
+            const nextName = getSetupTeamDisplayName(targetNext);
             audio.speak(
               hostLine("step2Handoffs", {
                 team: nextName,
@@ -2425,7 +2457,7 @@
                 maxPicksWord: getMaxPicksPerTeamWord(),
               })
             );
-          }
+          }, DRAFT_TEAM_ADVANCE_DELAY_MS);
         },
       });
     } else {
@@ -2439,6 +2471,7 @@
       stopFormatExplainer({ stopAudio: true });
     }
     if (prevStep === 3 && stepNum !== 3) {
+      cancelPendingDraftAdvance();
       flushUncommittedDraftInputs({ announce: false });
     }
     state.setup.step = stepNum;
@@ -2544,7 +2577,7 @@
     return clean;
   }
 
-  function addCategoryPick(cat, { targetTeamIdx = null } = {}) {
+  function addCategoryPick(cat, { targetTeamIdx = null, deferAdvance = false } = {}) {
     const clean = (cat || "").trim();
     if (!clean) return false;
     if (isEffectiveOfflineBank() && !isBuiltInCategory(clean)) {
@@ -2576,8 +2609,9 @@
       targetTeam = openIdx;
     }
 
+    cancelPendingDraftAdvance();
     state.setup.teamPicks[targetTeam].push(clean);
-    if (state.setup.teamPicks[targetTeam].length >= maxPicks) {
+    if (!deferAdvance && state.setup.teamPicks[targetTeam].length >= maxPicks) {
       const nextOpen = state.setup.teamPicks
         .slice(0, state.setup.numTeams)
         .findIndex((arr) => arr.length < maxPicks);
@@ -2625,7 +2659,8 @@
         return false;
       }
       inp.dataset.committed = "1";
-      const added = addCategoryPick(matchedBuiltIn, { targetTeamIdx: teamIdx });
+      const deferAdvance = announce && !nextFocus && nextActiveTeam === null;
+      const added = addCategoryPick(matchedBuiltIn, { targetTeamIdx: teamIdx, deferAdvance });
       if (added) {
         state.setup.categoryFilter = "";
         if (nextFocus && Number.isInteger(nextFocus.teamIdx)) {
@@ -2648,7 +2683,8 @@
     inp.dataset.committed = "1";
 
     const canonical = canonicalizeCategoryName(raw);
-    const added = addCategoryPick(canonical, { targetTeamIdx: teamIdx });
+    const deferAdvance = announce && !nextFocus && nextActiveTeam === null;
+    const added = addCategoryPick(canonical, { targetTeamIdx: teamIdx, deferAdvance });
     if (added) {
       state.setup.categoryFilter = "";
       if (nextFocus && Number.isInteger(nextFocus.teamIdx)) {
@@ -2692,6 +2728,7 @@
   }
 
   function removeCategoryPick(teamIdx, pickIdx) {
+    cancelPendingDraftAdvance();
     flushUncommittedDraftInputs({ announce: false });
     if (!state.setup.teamPicks[teamIdx]) return;
     state.setup.teamPicks[teamIdx].splice(pickIdx, 1);
@@ -2759,6 +2796,7 @@
         state.pendingDraftCardTeam = null;
         audio.playSfx("button_click");
         const committed = flushUncommittedDraftInputs({ announce: true });
+        cancelPendingDraftAdvance();
         state.setup.activeDraftTeam = t;
         if (committed || state.setup.categoryFilter) {
           renderCategories();
@@ -2992,6 +3030,7 @@
     randBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       audio.playSfx("button_click");
+      cancelPendingDraftAdvance();
       flushUncommittedDraftInputs({ announce: false });
       const allCats = (state.categoriesData && state.categoriesData.all) || [];
       const available = allCats.filter((c) => !findCategoryOwner(c));
@@ -3002,10 +3041,7 @@
         state.setup.teamPicks[t].push(chosen);
         newlyPicked.push(chosen);
       }
-      const nextOpen = state.setup.teamPicks
-        .slice(0, state.setup.numTeams)
-        .findIndex((arr) => arr.length < maxPicks);
-      state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
+      state.setup.activeDraftTeam = t;
       renderCategories();
       const quip = hostLine("randomFillQuips");
       const spoken = newlyPicked.length
@@ -6287,10 +6323,10 @@
           return;
         }
         const pick = available[Math.floor(Math.random() * available.length)];
-        const prevTeam = state.setup.activeDraftTeam;
-        if (addCategoryPick(pick)) {
+        if (addCategoryPick(pick, { deferAdvance: true })) {
+          const pickedTeam = state.setup.activeDraftTeam;
           renderCategories();
-          speakCategorySelection(pick, prevTeam);
+          speakCategorySelection(pick, pickedTeam);
         }
       });
       box.appendChild(titleBtn);
@@ -6314,10 +6350,10 @@
           if (currentOwner) {
             removeCategoryPick(currentOwner.teamIdx, currentOwner.pickIdx);
           } else {
-            const prevTeam = state.setup.activeDraftTeam;
-            if (addCategoryPick(cat)) {
+            if (addCategoryPick(cat, { deferAdvance: true })) {
+              const pickedTeam = state.setup.activeDraftTeam;
               renderCategories();
-              speakCategorySelection(cat, prevTeam);
+              speakCategorySelection(cat, pickedTeam);
             }
           }
         });
@@ -6348,10 +6384,10 @@
           if (currentOwner) {
             removeCategoryPick(currentOwner.teamIdx, currentOwner.pickIdx);
           } else {
-            const prevTeam = state.setup.activeDraftTeam;
-            if (addCategoryPick(customCat)) {
+            if (addCategoryPick(customCat, { deferAdvance: true })) {
+              const pickedTeam = state.setup.activeDraftTeam;
               renderCategories();
-              speakCategorySelection(customCat, prevTeam);
+              speakCategorySelection(customCat, pickedTeam);
             }
           }
         });
@@ -12611,6 +12647,7 @@
 
     $("btn-random-team-cats")?.addEventListener("click", () => {
       audio.playSfx("button_click");
+      cancelPendingDraftAdvance();
       flushUncommittedDraftInputs({ announce: false });
       syncTeamPicksArray();
       const maxPicks = getMaxPicksPerTeam();
@@ -12625,10 +12662,7 @@
         state.setup.teamPicks[t].push(chosen);
         newlyPicked.push(chosen);
       }
-      const nextOpen = state.setup.teamPicks
-        .slice(0, state.setup.numTeams)
-        .findIndex((arr) => arr.length < maxPicks);
-      state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
+      state.setup.activeDraftTeam = t;
       renderCategories();
       const quip = hostLine("randomFillQuips");
       const spoken = newlyPicked.length
@@ -12639,6 +12673,7 @@
 
     $("btn-random-cats")?.addEventListener("click", () => {
       audio.playSfx("button_click");
+      cancelPendingDraftAdvance();
       flushUncommittedDraftInputs({ announce: false });
       syncTeamPicksArray();
       const maxPicks = getMaxPicksPerTeam();
@@ -12677,6 +12712,7 @@
 
     $("btn-clear-cats").addEventListener("click", () => {
       audio.playSfx("button_click");
+      cancelPendingDraftAdvance();
       state.setup.teamPicks = Array.from({ length: state.setup.numTeams }, () => []);
       state.setup.activeDraftTeam = 0;
       renderCategories();
