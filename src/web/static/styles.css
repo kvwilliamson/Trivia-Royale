@@ -3204,24 +3204,29 @@ html, body {
 
 .draft-slots {
   display: grid;
-  grid-template-columns: repeat(var(--draft-slot-count, 2), minmax(220px, 275px));
+  grid-template-columns: repeat(var(--draft-slot-count, 2), minmax(260px, 345px));
   gap: 12px;
 }
 
 .draft-slots.draft-slots-3 {
-  grid-template-columns: repeat(3, minmax(180px, 230px));
+  grid-template-columns: repeat(3, minmax(215px, 275px));
 }
 
 .draft-slot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: 8px;
+  padding: 12px 14px;
   border-radius: 13px;
   font-size: 1.32rem;
   min-height: 58px;
   min-width: 0;
+}
+
+.draft-slots.draft-slots-3 .draft-slot {
+  font-size: 1.12rem;
+  padding: 10px 12px;
 }
 
 .draft-slot.filled {
