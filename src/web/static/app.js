@@ -793,6 +793,7 @@
       useSearchGrounding: true,
       teamPicks: [[], []],
       activeDraftTeam: 0,
+      draftSpotlightRevealed: true,
       customCategories: [],
       useDefaultBank: false,
       difficulties: new Set(["Medium"]),
@@ -2423,7 +2424,13 @@
     return getMaxPicksPerTeam(numTeams) === 2 ? "two" : "three";
   }
 
-  function speakSetupStepPrompt(stepNum, { forceWelcome = false } = {}) {
+  let draftIntroToken = 0;
+
+  function cancelPendingDraftIntro() {
+    draftIntroToken += 1;
+  }
+
+  function speakSetupStepPrompt(stepNum, { forceWelcome = false, deferReveal = false } = {}) {
     if (stepNum === 1) {
       const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
       state.pendingStep1Welcome = null;
@@ -2440,25 +2447,53 @@
         .slice(0, state.setup.numTeams)
         .some((picks) => (picks || []).length < maxPicks);
       if (forceWelcome || hasOpenSlots) {
+        const firstOpenIdx = state.setup.teamPicks
+          .slice(0, state.setup.numTeams)
+          .findIndex((picks) => (picks || []).length < maxPicks);
+        const targetIdx = firstOpenIdx !== -1 ? firstOpenIdx : state.setup.activeDraftTeam;
+        const targetTeam = getSetupTeamDisplayName(targetIdx);
         const alreadyIntroduced = Boolean(
           state.setup.introducedTeamsKey &&
             state.setup.introducedTeamsKey === getSetupTeamsIntroKey()
         );
+        let openerLine = "";
         if (alreadyIntroduced) {
-          const firstOpenIdx = state.setup.teamPicks
-            .slice(0, state.setup.numTeams)
-            .findIndex((picks) => (picks || []).length < maxPicks);
-          const targetIdx = firstOpenIdx !== -1 ? firstOpenIdx : state.setup.activeDraftTeam;
-          const targetTeam = getSetupTeamDisplayName(targetIdx);
           const pool =
             allNames.length === 1 ? "step2OpenersPostIntroSolo" : "step2OpenersPostIntro";
-          audio.speak(hostLine(pool, { team: targetTeam, maxPicks, maxPicksWord }));
+          openerLine = hostLine(pool, { team: targetTeam, maxPicks, maxPicksWord });
         } else {
           const pool = allNames.length === 1 ? "step2OpenersSolo" : "step2Openers";
-          audio.speak(
-            hostLine(pool, { teams: formatSpokenList(allNames), maxPicks, maxPicksWord })
-          );
+          openerLine = hostLine(pool, {
+            teams: formatSpokenList(allNames),
+            maxPicks,
+            maxPicksWord,
+          });
         }
+
+        if (deferReveal && audio.voiceEngine !== "off") {
+          const myIntroToken = ++draftIntroToken;
+          const calloutLine = allNames.length > 1 ? `Okay, ${targetTeam}, you're up!` : "";
+          if (calloutLine) {
+            audio.prefetchTts(calloutLine);
+          }
+          audio.speak(openerLine, {
+            onDone: () => {
+              if (state.setup.step !== 3 || myIntroToken !== draftIntroToken) return;
+              state.setup.draftSpotlightRevealed = true;
+              state.setup.activeDraftTeam = targetIdx;
+              renderTeamDraftBoard();
+              if (calloutLine) {
+                audio.speak(calloutLine);
+              }
+            },
+          });
+        } else {
+          state.setup.draftSpotlightRevealed = true;
+          audio.speak(openerLine);
+        }
+      } else if (deferReveal) {
+        state.setup.draftSpotlightRevealed = true;
+        renderTeamDraftBoard();
       }
     } else if (stepNum === 4) {
       audio.speak(hostLine("step3Prompts"));
@@ -2536,7 +2571,9 @@
       stopFormatExplainer({ stopAudio: true });
     }
     if (prevStep === 3 && stepNum !== 3) {
+      cancelPendingDraftIntro();
       cancelPendingDraftAdvance();
+      state.setup.draftSpotlightRevealed = true;
       flushUncommittedDraftInputs({ announce: false });
     }
     state.setup.step = stepNum;
@@ -2546,10 +2583,24 @@
     document.querySelectorAll(".wizard-step").forEach((sec) => {
       sec.classList.toggle("active", sec.id === `setup-step-${stepNum}`);
     });
+    let deferDraftReveal = false;
     if (stepNum === 2) {
       renderStep1ShowPreview();
       scheduleFormatBriefingPrefetch(0);
     } else if (stepNum === 3) {
+      cancelPendingDraftIntro();
+      syncTeamPicksArray();
+      const hasAnyPicks = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .some((picks) => (picks || []).length > 0);
+      deferDraftReveal = Boolean(
+        speakPrompt &&
+          audio.voiceEngine !== "off" &&
+          state.setup.numTeams > 0 &&
+          (fromStep1 || prevStep === 1 || prevStep === 2) &&
+          !hasAnyPicks
+      );
+      state.setup.draftSpotlightRevealed = !deferDraftReveal;
       renderTeamDraftBoard();
       updateCategoryDraftOfflineLock();
     } else if (stepNum === 4) {
@@ -2558,6 +2609,7 @@
     if (speakPrompt) {
       speakSetupStepPrompt(stepNum, {
         forceWelcome: fromStep1 || prevStep === 1 || prevStep === 2,
+        deferReveal: deferDraftReveal,
       });
     }
   }
@@ -2674,7 +2726,9 @@
       targetTeam = openIdx;
     }
 
+    cancelPendingDraftIntro();
     cancelPendingDraftAdvance();
+    state.setup.draftSpotlightRevealed = true;
     state.setup.teamPicks[targetTeam].push(clean);
     if (!deferAdvance && state.setup.teamPicks[targetTeam].length >= maxPicks) {
       const nextOpen = state.setup.teamPicks
@@ -2815,6 +2869,7 @@
     const teamMode = isTeamMode();
     const activeTeam = Math.max(0, Math.min(n - 1, Number(state.setup.activeDraftTeam) || 0));
     state.setup.activeDraftTeam = activeTeam;
+    const spotlightRevealed = state.setup.draftSpotlightRevealed !== false;
 
     let totalPicks = 0;
     const targetTotal = n * maxPicks;
@@ -2823,10 +2878,11 @@
     }
     const allTeamsComplete = targetTotal > 0 && totalPicks >= targetTotal;
 
+    const spotlightKey = spotlightRevealed ? String(activeTeam) : "pending";
     const prevSpotlightTeam = board.dataset.spotlightTeam;
     const spotlightChanged =
-      prevSpotlightTeam !== undefined && prevSpotlightTeam !== String(activeTeam);
-    board.dataset.spotlightTeam = String(activeTeam);
+      prevSpotlightTeam !== undefined && prevSpotlightTeam !== spotlightKey;
+    board.dataset.spotlightTeam = spotlightKey;
 
     // 1. Slim Team Switcher Strip
     const switcher = document.createElement("div");
@@ -2838,7 +2894,7 @@
     for (let t = 0; t < n; t++) {
       const picks = state.setup.teamPicks[t] || [];
       const isDone = picks.length >= maxPicks;
-      const isActive = activeTeam === t;
+      const isActive = spotlightRevealed && activeTeam === t;
       const teamName = (state.setup.teamNames[t] || "").trim() || (teamMode ? `Team ${t + 1}` : `Player ${t + 1}`);
 
       const pill = document.createElement("button");
@@ -2861,7 +2917,9 @@
         state.pendingDraftCardTeam = null;
         audio.playSfx("button_click");
         const committed = flushUncommittedDraftInputs({ announce: true });
+        cancelPendingDraftIntro();
         cancelPendingDraftAdvance();
+        state.setup.draftSpotlightRevealed = true;
         state.setup.activeDraftTeam = t;
         if (committed || state.setup.categoryFilter) {
           renderCategories();
@@ -2896,6 +2954,25 @@
       switcher.appendChild(pill);
     }
     board.appendChild(switcher);
+
+    if (!spotlightRevealed) {
+      const waitingCard = document.createElement("div");
+      waitingCard.className = "draft-spotlight-card is-waiting";
+      const waitingInner = document.createElement("div");
+      waitingInner.className = "draft-waiting-content";
+      const waitingTitle = document.createElement("div");
+      waitingTitle.className = "draft-waiting-title";
+      waitingTitle.textContent = "🎙️ Category Draft";
+      const waitingSub = document.createElement("div");
+      waitingSub.className = "draft-waiting-sub";
+      const catWord = maxPicks === 1 ? "category" : "categories";
+      waitingSub.textContent = `Each ${teamMode ? "team" : "player"} picks up to ${maxPicks} ${catWord} for tonight's shared pool…`;
+      waitingInner.appendChild(waitingTitle);
+      waitingInner.appendChild(waitingSub);
+      waitingCard.appendChild(waitingInner);
+      board.appendChild(waitingCard);
+      return;
+    }
 
     // 2. Single "On the Clock" Spotlight Bar (active team only)
     const t = activeTeam;
@@ -12841,7 +12918,9 @@
 
     $("btn-clear-cats").addEventListener("click", () => {
       audio.playSfx("button_click");
+      cancelPendingDraftIntro();
       cancelPendingDraftAdvance();
+      state.setup.draftSpotlightRevealed = true;
       state.setup.teamPicks = Array.from({ length: state.setup.numTeams }, () => []);
       state.setup.activeDraftTeam = 0;
       renderCategories();
