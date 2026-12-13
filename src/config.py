@@ -247,6 +247,7 @@ class AppSettings(BaseModel):
     tts_engine: TTSEngineId = "gemini-kore"
     tts_model: str = DEFAULT_TTS_MODEL
     read_fun_facts: bool = True
+    final_reveal_timing: Literal["before_wager", "after_wager"] = "before_wager"
     default_timer_seconds: int = Field(default=30, ge=0, le=120)
     image_model: str = DEFAULT_IMAGE_MODEL
     mascot_theme: str = DEFAULT_MASCOT_THEME
@@ -338,6 +339,9 @@ class ConfigManager:
             "tts_engine": self._raw_config.get("tts_engine", "gemini-kore"),
             "tts_model": str(self._raw_config.get("tts_model") or "").strip() or DEFAULT_TTS_MODEL,
             "read_fun_facts": self._raw_config.get("read_fun_facts", True),
+            "final_reveal_timing": self._raw_config.get(
+                "final_reveal_timing", "before_wager"
+            ),
             "default_timer_seconds": self._raw_config.get("default_timer_seconds", 30),
             "image_model": str(self._raw_config.get("image_model") or "").strip()
             or DEFAULT_IMAGE_MODEL,
@@ -411,6 +415,7 @@ class ConfigManager:
                 "tts_engine",
                 "tts_model",
                 "read_fun_facts",
+                "final_reveal_timing",
                 "default_timer_seconds",
                 "image_model",
                 "mascot_theme",

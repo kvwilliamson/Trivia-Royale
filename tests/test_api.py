@@ -677,3 +677,40 @@ def test_start_game_validation_and_stage_dom_anchors(tmp_path: Path):
         assert 'id="question-card"' in html
         assert 'id="badge-grounding"' not in html
         assert 'id="final-badge-grounded"' not in html
+
+
+def test_final_reveal_timing_config_roundtrip_and_ui_anchors(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        initial = client.get("/api/config")
+        assert initial.status_code == 200
+        assert initial.json()["settings"]["final_reveal_timing"] == "before_wager"
+
+        upd_after = client.post("/api/config", json={"final_reveal_timing": "after_wager"})
+        assert upd_after.status_code == 200
+        assert upd_after.json()["settings"]["final_reveal_timing"] == "after_wager"
+        assert client.get("/api/config").json()["settings"]["final_reveal_timing"] == "after_wager"
+
+        upd_before = client.post("/api/config", json={"final_reveal_timing": "before_wager"})
+        assert upd_before.status_code == 200
+        assert upd_before.json()["settings"]["final_reveal_timing"] == "before_wager"
+
+        invalid = client.post("/api/config", json={"final_reveal_timing": "during_wager"})
+        assert invalid.status_code == 422
+
+        html = client.get("/").text
+        assert 'id="cfg-final-reveal-timing"' in html
+        assert 'id="wager-final-reveal-bar"' in html
+        assert 'id="wager-badge-cat"' in html
+        assert 'id="wager-badge-diff"' in html
+        assert 'id="final-wagers-subtitle"' in html
+
+        app_js = client.get("/static/app.js").text
+        assert "getFinalRevealTiming" in app_js
+        assert "syncFinalWagersRevealUi" in app_js
+        assert "finalWagerIntrosRevealed" in app_js
+
+        banter_js = client.get("/static/host_banter.js").text
+        assert "finalWagerIntrosRevealed" in banter_js
+
+        css = client.get("/static/styles.css").text
+        assert ".wager-final-reveal-bar" in css

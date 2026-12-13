@@ -105,7 +105,6 @@
                 <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost hidden" title="Add or paste more player names" aria-expanded="true">＋ Add Players</button>
                 <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost hidden" title="Generate fun team names">🎲 Fun Names</button>
                 <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Assign or shuffle mascot icons">🎭 Shuffle Mascots</button>
-                <button type="button" id="btn-introduce-teams" class="btn btn-sm btn-primary hidden">🎬 Introduce Players</button>
               </div>
             </div>
 
@@ -156,6 +155,11 @@
               <p class="muted">Playing head-to-head? Stay in <strong>Players</strong> mode. Hosting a crowd? Switch to <strong>Teams</strong> to draft players onto squads, then pick mascots when ready.</p>
             </div>
 
+            <div id="step1-team-checkin-banner" class="step1-team-checkin-banner hidden" role="status" aria-live="polite">
+              <span class="step1-checkin-icon" aria-hidden="true">🎤</span>
+              <span class="step1-checkin-text">Like your team name &amp; mascot? Ask to reroll, or give us your own custom creation!</span>
+            </div>
+
             <div id="team-names-list" class="team-inputs-list"></div>
 
             <div id="step1-unassigned-banner" class="unassigned-warning-banner hidden" role="alert">
@@ -168,6 +172,7 @@
           </div>
 
           <div class="wizard-nav wizard-nav-end">
+            <button type="button" id="btn-introduce-teams" class="btn btn-primary btn-lg hidden">🎬 Introduce Players</button>
             <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Gameplay →</button>
           </div>
         </div>
@@ -549,7 +554,12 @@
         <div class="final-hero">
           <div class="intro-badge finale-strobe-badge">⚡ GRAND FINALE ⚡</div>
           <h1 class="finale-marquee-title">Final Question Round</h1>
-          <p class="muted">Lock in each team's wager before the mystery category &amp; final question are revealed!</p>
+          <div id="wager-final-reveal-bar" class="wager-final-reveal-bar hidden">
+            <span id="wager-badge-gold" class="q-badge badge-gold">🏆 FINAL TOPIC</span>
+            <span id="wager-badge-cat" class="q-badge badge-cat">Category</span>
+            <span id="wager-badge-diff" class="q-badge badge-diff">Hard</span>
+          </div>
+          <p id="final-wagers-subtitle" class="muted">Lock in each team's wager before the mystery category &amp; final question are revealed!</p>
         </div>
 
         <div id="final-wagers-grid" class="wagers-grid"></div>
@@ -878,6 +888,14 @@
                   <option value="watercolor">🖌️ Watercolor &amp; Ink</option>
                   <option value="cinematic_photo">📸 Cinematic Studio Photo</option>
                   <option value="neon_scifi">🤖 Neon Sci-Fi / Arcade</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="cfg-final-reveal-timing">Final Category &amp; Difficulty Reveal</label>
+                <select id="cfg-final-reveal-timing" class="text-input">
+                  <option value="before_wager">Before Wagers (Default)</option>
+                  <option value="after_wager">After Wagers (Mystery Mode)</option>
                 </select>
               </div>
 

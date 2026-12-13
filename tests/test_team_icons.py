@@ -433,3 +433,57 @@ def test_preview_and_save_fun_mascot_and_zero_token_block(tmp_path: Path, monkey
     cfg.update({"zero_token_mode": True})
     with pytest.raises(PermissionError):
         asyncio.run(svc.generate_preview("The Smart Alecks"))
+
+
+def test_cross_theme_exact_slug_cache_reuse_and_force_override(tmp_path: Path, monkeypatch):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "cfg.json")
+    icons_dir = tmp_path / "icons_cross_theme"
+    svc = TeamIconService(cfg, icons_dir=icons_dir)
+
+    vintage_png = b"\x89PNG\r\n\x1a\n" + b"\x55" * 64
+    clay_png = b"\x89PNG\r\n\x1a\n" + b"\x66" * 64
+    ai_calls: list[tuple[str, str]] = []
+
+    def _fake_gen(self, subject: str, variant: int, theme: str = "vintage_pub") -> bytes:
+        ai_calls.append((subject, theme))
+        return vintage_png if theme == "vintage_pub" else clay_png
+
+    monkeypatch.setattr(TeamIconService, "_generate_ai_icon_sync", _fake_gen)
+
+    # First generation under vintage_pub writes disk cache without pinning assignments.json
+    d1, mime1, src1 = asyncio.run(
+        svc.get_or_generate_icon("Quiztopher Walken", force_regenerate=False, theme="vintage_pub")
+    )
+    assert src1 == "ai" and mime1 == "image/png" and d1 == vintage_png
+    assert ai_calls == [("Quiztopher Walken", "vintage_pub")]
+    assert svc._read_assignments() == {}
+
+    # Fresh service with active theme switched to clay_3d reuses vintage_pub PNG with 0 AI calls
+    cfg.update({"mascot_theme": "clay_3d"})
+    svc2 = TeamIconService(cfg, icons_dir=icons_dir)
+    d2, mime2, src2 = asyncio.run(
+        svc2.get_or_generate_icon("Quiztopher Walken", force_regenerate=False, theme="clay_3d")
+    )
+    vintage_key = f"{slugify_team_name('Quiztopher Walken')}__vintage_pub"
+    assert src2 == "ai" and mime2 == "image/png" and d2 == vintage_png
+    assert ai_calls == [("Quiztopher Walken", "vintage_pub")]
+    assert svc2.get_last_icon_ref("Quiztopher Walken", "clay_3d") == ("cache", vintage_key)
+
+    # Explicit force_regenerate=True generates fresh artwork in clay_3d and updates subsequent lookups
+    d3, mime3, src3 = asyncio.run(
+        svc2.get_or_generate_icon("Quiztopher Walken", force_regenerate=True, theme="clay_3d")
+    )
+    clay_key = f"{slugify_team_name('Quiztopher Walken')}__clay_3d"
+    assert src3 == "ai" and mime3 == "image/png" and d3 == clay_png
+    assert ai_calls == [("Quiztopher Walken", "vintage_pub"), ("Quiztopher Walken", "clay_3d")]
+    assert svc2.get_last_icon_ref("Quiztopher Walken", "clay_3d") == ("cache", clay_key)
+
+    # Reloaded service now serves the newly generated clay_3d mascot with 0 additional AI calls
+    svc3 = TeamIconService(cfg, icons_dir=icons_dir)
+    d4, _, src4 = asyncio.run(
+        svc3.get_or_generate_icon("Quiztopher Walken", force_regenerate=False, theme="clay_3d")
+    )
+    assert src4 == "ai" and d4 == clay_png
+    assert len(ai_calls) == 2

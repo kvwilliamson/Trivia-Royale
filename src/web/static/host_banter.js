@@ -45,6 +45,45 @@
       ],
     },
 
+    step1TeamCheckin: {
+      upbeat: [
+        "Like your team name and mascot? Ask to reroll, or give us your own custom creation!",
+        "Check out your team names and mascots up on the board! Love what you got, or want to reroll or pitch us your own custom creation?",
+        "How are we feeling about those team names and mascots? Ask for a reroll anytime, or dream up your own custom creation!",
+        "Take a look at your squad names and mascots! Ready to rock them, or want to reroll or give us your own custom creation?",
+        "Your team names and mascots are live! Love your look, or want a reroll—or even better, your own custom creation?",
+        "Spotlight check on your team names and mascots! Keep them, ask to reroll, or call out your own custom creation!",
+        "Look at those team names and mascots shining on stage! Want to reroll anything, or give us your own custom creation?",
+        "How do you like your team name and mascot? Speak up for a reroll, or invent your own custom creation!",
+        "Teams, check out your names and mascots! Love them as-is, or want a quick reroll or your own custom creation?",
+        "There are your team names and mascots! Like what you see? Ask to reroll, or give us your own custom creation!",
+      ],
+      funny: [
+        "Like your team name and mascot? Speak now for a reroll, or pitch us your own custom creation!",
+        "Take a good look at your team name and mascot—love the vibe, or want a reroll or your own wild custom creation?",
+        "How are those team names and mascots treating you? Ask to reroll if you want a do-over, or give us your own custom creation!",
+        "Teams, inspect your names and mascots! Ready to wear them proudly, or want a reroll or your own custom creation?",
+        "No pressure, this only goes on the hall-of-fame scoreboard! Like your team name and mascot, or want to reroll or give us your own custom creation?",
+        "Check out those team names and mascots! Keep the magic, ask for a reroll, or hit us with your own custom creation!",
+        "Love your team name and mascot, or is somebody already plotting a rebrand? Ask to reroll, or give us your own custom creation!",
+        "Look up at the big screen—like your team name and mascot? Call out for a reroll, or invent your own custom creation!",
+        "Before we make it official: love your team name and mascot? Ask to reroll, or bring your own custom creation to the stage!",
+        "Every legend starts with a great brand! Like your team name and mascot? Ask to reroll, or give us your own custom creation!",
+      ],
+      stern: [
+        "Review your team names and mascots on the board. If you prefer a change, request a reroll or give us your own custom creation.",
+        "Teams, inspect your assigned names and mascots. Request a reroll now, or provide your own custom creation before introductions begin.",
+        "Like your team name and mascot? Speak up to reroll, or submit your own custom creation.",
+        "Check your team name and mascot carefully. You may request a reroll or declare your own custom creation before we proceed.",
+        "Your team names and mascots are displayed. Confirm you approve, ask to reroll, or give us your own custom creation.",
+        "Take a moment to verify your team name and mascot. Ask for a reroll, or supply your own custom creation now.",
+        "Before we introduce the squads, review your team name and mascot. Request a reroll, or present your own custom creation.",
+        "Look over your team names and mascots. If any squad wishes to reroll or offer a custom creation, say so now.",
+        "Teams, examine your banners and mascots. Approve them, ask to reroll, or give us your own custom creation.",
+        "Final check on team names and mascots: keep what you have, request a reroll, or give us your own custom creation.",
+      ],
+    },
+
     step2Openers: {
       upbeat: [
         "Welcome, {teams}! Pick up to {maxPicksWord} categories each—they all go into one shared pool for everyone!",
@@ -1232,6 +1271,33 @@
         "The Final Question Round begins. {standings}. How much will you risk before the category is revealed?",
         "Everything comes down to this final wager. {standings}. Lock in your numbers.",
         "The grand finale is here. {standings}. Choose your wager wisely.",
+      ],
+    },
+
+    finalWagerIntrosRevealed: {
+      upbeat: [
+        "Welcome to the Final Question Round! Here's where you stand: {standings}. With {difficulty} {category} on the board, how much do you want to wager?",
+        "It all comes down to this! {standings}. You've got {category} at {difficulty} difficulty—lock in your strategy and place your wagers!",
+        "Grand finale time! Here are the standings: {standings}. Sizing up {difficulty} {category}—how much are you wagering?",
+        "The moment we've been waiting for—the Final Question Round! {standings}. You see the board: {category}, {difficulty} level. Place your bets!",
+        "Everything's on the line in the Final Question Round! {standings}. How confident are you in {difficulty} {category}? Lock in those wagers!",
+        "One final showdown for all the glory! {standings}. With {category} at {difficulty} difficulty ahead, place your wagers!",
+      ],
+      funny: [
+        "Final Question Round! {standings}. You're staring down {difficulty} {category}—time to play it cool or push all the chips in. How much do you want to wager?",
+        "Drumroll please! Final Question Round! {standings}. {difficulty} {category} is officially on the marquee—dream big and place your bets!",
+        "It's the Final Question Round! {standings}. Check your confidence on {category} at {difficulty} difficulty—let's see some bold strategy!",
+        "Final Question Round! {standings}. Time for a little napkin math on {difficulty} {category}—place your wagers!",
+        "Grand finale time! {standings}. The wheel gave you {difficulty} {category}—bet smart, bet bold, or swing for the stars!",
+        "Here we go, Final Question Round! {standings}. Do you trust your squad on {difficulty} {category}? Lock in your wagers!",
+      ],
+      stern: [
+        "You have arrived at the Final Question Round. Standings: {standings}. The category is {category}, difficulty {difficulty}. Place your wagers now.",
+        "Final Question Round. {standings}. Consider {difficulty} {category} carefully and lock in your wagers.",
+        "One final question remains: {category}, at {difficulty} difficulty. {standings}. State your wagers.",
+        "The Final Question Round begins. {standings}. How much will you risk on {difficulty} {category}?",
+        "Everything comes down to this final wager on {difficulty} {category}. {standings}. Lock in your numbers.",
+        "The grand finale is here. {standings}. Assess {category} at {difficulty} difficulty and choose your wager wisely.",
       ],
     },
 

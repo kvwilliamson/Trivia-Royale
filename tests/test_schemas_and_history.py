@@ -441,3 +441,35 @@ def test_config_manager_per_field_recovery_preserves_zero_token_and_upgrades_dep
     updated = cm.update({"read_fun_facts": False})
     assert updated.zero_token_mode is True
     assert updated.read_fun_facts is False
+
+
+def test_config_manager_final_reveal_timing_persistence_and_recovery(tmp_path: Path):
+    import pytest
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg_file = tmp_path / "config.json"
+
+    cm = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert cm.settings.final_reveal_timing == "before_wager"
+    assert cm.to_public_dict()["settings"]["final_reveal_timing"] == "before_wager"
+
+    updated = cm.update({"final_reveal_timing": "after_wager"})
+    assert updated.final_reveal_timing == "after_wager"
+    reloaded = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert reloaded.settings.final_reveal_timing == "after_wager"
+
+    reloaded.update({"final_reveal_timing": "before_wager"})
+    assert ConfigManager(env_path=env_file, config_file=cfg_file).settings.final_reveal_timing == "before_wager"
+
+    with pytest.raises(ValueError):
+        reloaded.update({"final_reveal_timing": "mid_wager"})
+
+    # Per-field recovery resets invalid final_reveal_timing while preserving valid settings
+    cfg_file.write_text(
+        json.dumps({"read_fun_facts": False, "final_reveal_timing": "invalid_value"}),
+        encoding="utf-8",
+    )
+    recovered = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert recovered.settings.final_reveal_timing == "before_wager"
+    assert recovered.settings.read_fun_facts is False

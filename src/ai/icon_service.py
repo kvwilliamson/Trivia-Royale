@@ -480,6 +480,34 @@ class TeamIconService:
         match = self._find_fuzzy_disk_cache_entry(team_name, theme)
         return match[1] if match else None
 
+    def _find_any_theme_disk_cache_entry(self, slug: str) -> Optional[tuple[str, bytes]]:
+        """Find an exact-slug cached PNG saved under any mascot theme."""
+        if not slug or not _SAFE_KEY_RE.match(slug) or not self.icons_dir.exists():
+            return None
+        prefix = f"{slug}__"
+        candidates: list[tuple[int, str]] = []
+        try:
+            for png_path in self.icons_dir.glob(f"{prefix}*.png"):
+                stem = png_path.stem
+                if not stem.startswith(prefix) or not _SAFE_KEY_RE.match(stem):
+                    continue
+                try:
+                    st = png_path.stat()
+                except OSError:
+                    continue
+                if st.st_size > 0:
+                    candidates.append((st.st_mtime_ns, stem))
+        except OSError as exc:
+            logger.debug("Could not scan cross-theme icon cache for %s: %s", slug, exc)
+            return None
+
+        candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        for _mtime, c_key in candidates:
+            disk_bytes = self._read_disk_cache(c_key)
+            if disk_bytes is not None:
+                return c_key, disk_bytes
+        return None
+
     def _read_disk_cache(self, slug: str) -> Optional[bytes]:
         try:
             if not _SAFE_KEY_RE.match(slug):
@@ -960,6 +988,10 @@ class TeamIconService:
                     fuzzy = self._find_fuzzy_disk_cache_entry(subject, clean_theme)
                     if fuzzy:
                         resolved_key, cached_disk = fuzzy
+                if not cached_disk and not custom_prompt:
+                    other_theme = self._find_any_theme_disk_cache_entry(slug)
+                    if other_theme:
+                        resolved_key, cached_disk = other_theme
                 if cached_disk:
                     if custom_prompt and self._disk_path(resolved_key).exists():
                         self.assign_team_mascot(

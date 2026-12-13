@@ -137,8 +137,9 @@ def _find_best_index_match(
 def audit_fun_mascots(
     theme: Optional[str] = None,
     icons_dir: Optional[Path] = None,
+    config_manager: Optional[ConfigManager] = None,
 ) -> dict[str, Any]:
-    cfg = ConfigManager()
+    cfg = config_manager or ConfigManager()
     active_theme = (theme or cfg.settings.mascot_theme or DEFAULT_MASCOT_THEME).strip()
     svc = TeamIconService(cfg, icons_dir=icons_dir)
 
@@ -147,13 +148,16 @@ def audit_fun_mascots(
         (group_id, name) for group_id, names in groups.items() for name in names
     ]
 
-    disk_pngs: set[str] = (
-        {p.stem for p in svc.icons_dir.glob("*.png") if p.stat().st_size > 0}
-        if svc.icons_dir.exists()
-        else set()
-    )
+    disk_png_stats: dict[str, tuple[int, int]] = {}
+    if svc.icons_dir.exists():
+        for p in svc.icons_dir.glob("*.png"):
+            st = p.stat()
+            if st.st_size > 0:
+                disk_png_stats[p.stem] = (st.st_mtime_ns, st.st_size)
+    disk_pngs: set[str] = set(disk_png_stats)
     assignments = svc._read_assignments()
     index_entries = svc._read_index()
+    index_by_key = {str(e.get("cache_key") or ""): e for e in index_entries}
 
     slug_to_keys: dict[str, list[tuple[str, str]]] = {}
     for stem in sorted(disk_pngs):
@@ -173,12 +177,14 @@ def audit_fun_mascots(
         if a_rec and a_rec.get("kind") == "cache":
             c_key = str(a_rec.get("id") or "")
             if c_key in disk_pngs:
+                inferred_theme = c_key.rsplit("__", 1)[1] if "__" in c_key else ""
+                indexed_theme = str(index_by_key.get(c_key, {}).get("theme") or "").strip()
                 hit = {
                     "name": name,
                     "group": group_id,
                     "match_type": "assigned",
                     "cache_key": c_key,
-                    "theme": c_key.rsplit("__", 1)[1] if "__" in c_key else "",
+                    "theme": inferred_theme or indexed_theme,
                 }
 
         # 2. Exact slug match for active theme
@@ -208,13 +214,15 @@ def audit_fun_mascots(
         # Exact matches and pinned assignments only (no fuzzy cross-matching)
 
         if hit:
+            mtime_ns, size_bytes = disk_png_stats[hit["cache_key"]]
+            hit["version"] = f"{mtime_ns}-{size_bytes}"
+            hit["size_bytes"] = size_bytes
             matched.append(hit)
             used_cache_keys.add(hit["cache_key"])
         else:
             missing.append({"name": name, "group": group_id})
 
     unmatched_saved: list[dict[str, str]] = []
-    index_by_key = {str(e.get("cache_key") or ""): e for e in index_entries}
     for stem in sorted(disk_pngs - used_cache_keys):
         entry = index_by_key.get(stem, {})
         unmatched_saved.append(

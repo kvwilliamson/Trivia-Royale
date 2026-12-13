@@ -734,6 +734,9 @@
       draftRawText: "",
       draftShuffled: false,
       introducedTeamsKey: "",
+      teamCheckinSpoken: false,
+      pendingTeamCheckinLine: "",
+      mascotsBatchBusy: false,
       formatMode: "mixed",
       selectedFormats: new Set(ALL_QUESTION_FORMATS),
       timerSeconds: 30,
@@ -2265,7 +2268,8 @@
       cursor = endChar + 1;
     });
 
-    const outro = "That's the lineup — good luck, everybody!";
+    const outro =
+      "Oh, and one more thing — you can challenge any question by Googling it; if you're right, you earn bonus points! That's the lineup — good luck, everybody!";
     parts.push(outro);
     const fullText = parts.join(" ");
     return { text: fullText, totalChars: fullText.length, segments };
@@ -2702,201 +2706,318 @@
     if (!board) return;
     board.innerHTML = "";
     const n = state.setup.numTeams;
-    board.classList.toggle("draft-teams-3", n === 3);
-    board.classList.toggle("draft-teams-4", n === 4);
-    board.classList.toggle("draft-teams-5-6", n >= 5);
+    if (n <= 0) return;
 
     const maxPicks = getMaxPicksPerTeam();
+    const offlineOnly = isEffectiveOfflineBank();
+    const teamMode = isTeamMode();
+    const activeTeam = Math.max(0, Math.min(n - 1, Number(state.setup.activeDraftTeam) || 0));
+    state.setup.activeDraftTeam = activeTeam;
+
     let totalPicks = 0;
-    const targetTotal = state.setup.numTeams * maxPicks;
+    const targetTotal = n * maxPicks;
+    for (let i = 0; i < n; i++) {
+      totalPicks += (state.setup.teamPicks[i] || []).length;
+    }
+    const allTeamsComplete = targetTotal > 0 && totalPicks >= targetTotal;
 
-    for (let t = 0; t < state.setup.numTeams; t++) {
+    const prevSpotlightTeam = board.dataset.spotlightTeam;
+    const spotlightChanged =
+      prevSpotlightTeam !== undefined && prevSpotlightTeam !== String(activeTeam);
+    board.dataset.spotlightTeam = String(activeTeam);
+
+    // 1. Slim Team Switcher Strip
+    const switcher = document.createElement("div");
+    switcher.className = "draft-switcher-strip";
+    switcher.style.setProperty("--draft-team-count", String(n));
+    switcher.setAttribute("role", "tablist");
+    switcher.setAttribute("aria-label", teamMode ? "Teams" : "Players");
+
+    for (let t = 0; t < n; t++) {
       const picks = state.setup.teamPicks[t] || [];
-      totalPicks += picks.length;
-      const teamName = (state.setup.teamNames[t] || "").trim() || `Team ${t + 1}`;
+      const isDone = picks.length >= maxPicks;
+      const isActive = activeTeam === t;
+      const teamName = (state.setup.teamNames[t] || "").trim() || (teamMode ? `Team ${t + 1}` : `Player ${t + 1}`);
 
-      const card = document.createElement("div");
-      card.className = "team-draft-card" + (state.setup.activeDraftTeam === t ? " active" : "");
-      card.style.setProperty("--team-accent", getTeamAccent(t));
-      card.addEventListener("mousedown", (e) => {
-        if (
-          e.target.closest(".draft-slot-input") ||
-          e.target.closest(".draft-slot-remove") ||
-          e.target.closest(".draft-random-btn") ||
-          e.target.closest(".draft-avatar")
-        ) {
-          return;
-        }
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className =
+        "draft-team-pill" +
+        (isActive ? " active" : "") +
+        (isDone ? " complete" : "");
+      pill.style.setProperty("--team-accent", getTeamAccent(t));
+      pill.setAttribute("role", "tab");
+      pill.setAttribute("aria-selected", String(isActive));
+      pill.title = picks.length
+        ? `${teamName}: ${picks.join(", ")} (click to edit)`
+        : `Switch to ${teamName}`;
+
+      pill.addEventListener("mousedown", () => {
         state.pendingDraftCardTeam = t;
       });
-      card.addEventListener("click", () => {
+      pill.addEventListener("click", () => {
         state.pendingDraftCardTeam = null;
         audio.playSfx("button_click");
-        flushUncommittedDraftInputs({ announce: true });
+        const committed = flushUncommittedDraftInputs({ announce: true });
         state.setup.activeDraftTeam = t;
-        renderTeamDraftBoard();
-      });
-
-      const head = document.createElement("div");
-      head.className = "draft-card-head";
-
-      const identity = document.createElement("div");
-      identity.className = "draft-team-identity";
-      if (hasAssignedMascot(t)) {
-        const avatar = document.createElement("img");
-        avatar.className = "draft-avatar";
-        avatar.alt = `${teamName} mascot`;
-        avatar.title = "Click to zoom mascot";
-        avatar.dataset.teamAvatar = teamName;
-        avatar.src = getTeamIconUrl(teamName, false);
-        avatar.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openMascotZoom(teamName);
-        });
-        identity.appendChild(avatar);
-      }
-      const nameEl = document.createElement("span");
-      nameEl.className = "draft-team-name";
-      nameEl.textContent = teamName;
-      identity.appendChild(nameEl);
-
-      const actions = document.createElement("div");
-      actions.className = "draft-card-actions";
-      const randBtn = document.createElement("button");
-      randBtn.type = "button";
-      randBtn.className = "draft-random-btn";
-      randBtn.textContent = "🎲";
-      randBtn.title = `Randomly fill remaining picks for ${teamName}`;
-      randBtn.addEventListener("mousedown", () => suppressDraftBlurBriefly());
-      randBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        audio.playSfx("button_click");
-        flushUncommittedDraftInputs({ announce: false });
-        const allCats = (state.categoriesData && state.categoriesData.all) || [];
-        const available = allCats.filter((c) => !findCategoryOwner(c));
-        const newlyPicked = [];
-        while (state.setup.teamPicks[t].length < maxPicks && available.length > 0) {
-          const pickIdx = Math.floor(Math.random() * available.length);
-          const chosen = available.splice(pickIdx, 1)[0];
-          state.setup.teamPicks[t].push(chosen);
-          newlyPicked.push(chosen);
-        }
-        const nextOpen = state.setup.teamPicks
-          .slice(0, state.setup.numTeams)
-          .findIndex((arr) => arr.length < maxPicks);
-        state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
-        renderCategories();
-        const quip = hostLine("randomFillQuips");
-        const spoken = newlyPicked.length
-          ? `${quip} ${formatRandomCategorySummary(teamName, newlyPicked)}.`
-          : quip;
-        speakCategorySelection(spoken, t);
-      });
-
-      const countEl = document.createElement("span");
-      countEl.className = "draft-count-pill";
-      countEl.textContent = `${picks.length}/${maxPicks}`;
-      actions.appendChild(randBtn);
-      actions.appendChild(countEl);
-
-      head.appendChild(identity);
-      head.appendChild(actions);
-      card.appendChild(head);
-
-      const slots = document.createElement("div");
-      slots.className = "draft-slots";
-      for (let s = 0; s < maxPicks; s++) {
-        const slot = document.createElement("div");
-        if (picks[s]) {
-          slot.className = "draft-slot filled";
-          const label = document.createElement("span");
-          label.textContent = picks[s];
-          const rmBtn = document.createElement("button");
-          rmBtn.type = "button";
-          rmBtn.className = "draft-slot-remove";
-          rmBtn.textContent = "×";
-          rmBtn.title = `Remove ${picks[s]}`;
-          rmBtn.addEventListener("mousedown", () => suppressDraftBlurBriefly());
-          rmBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            audio.playSfx("button_click");
-            removeCategoryPick(t, s);
-          });
-          slot.appendChild(label);
-          slot.appendChild(rmBtn);
+        if (committed || state.setup.categoryFilter) {
+          renderCategories();
         } else {
-          slot.className = "draft-slot empty";
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.className = "draft-slot-input";
-          inp.dataset.teamIdx = String(t);
-          inp.dataset.slotIdx = String(s);
-          inp.placeholder = isEffectiveOfflineBank()
-            ? state.setup.activeDraftTeam === t
-              ? `Pick ${s + 1} (type to filter built-in...)`
-              : `Pick ${s + 1} (click topic below)`
-            : state.setup.activeDraftTeam === t
-            ? `Pick ${s + 1} (type to filter or add...)`
-            : `Pick ${s + 1}...`;
-          inp.addEventListener("mousedown", (e) => {
-            e.stopPropagation();
-            state.pendingDraftFocus = { teamIdx: t, slotIdx: s };
-          });
-          inp.addEventListener("click", (e) => e.stopPropagation());
-          inp.addEventListener("focus", () => {
-            if (state.setup.activeDraftTeam !== t) {
-              state.setup.activeDraftTeam = t;
-              board.querySelectorAll(".team-draft-card").forEach((c, cIdx) => {
-                c.classList.toggle("active", cIdx === t);
-              });
-            }
-          });
-          inp.addEventListener("input", () => {
-            inp.dataset.committed = "";
-            inp.dataset.cancelled = "";
-            state.setup.categoryFilter = inp.value.trim().toLowerCase();
-            renderCategoryGroupsOnly(state.setup.categoryFilter);
-          });
-          inp.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              const val = inp.value.trim();
-              if (!val) return;
-              audio.playSfx("button_click");
-              state.pendingDraftFocus = null;
-              state.pendingDraftCardTeam = null;
-              commitDraftSlotInput(t, inp, { announce: true, rerender: true, explicitEnter: true });
-            } else if (e.key === "Escape") {
-              inp.dataset.cancelled = "1";
-              inp.value = "";
-              state.setup.categoryFilter = "";
-              renderCategoryGroupsOnly("");
-              inp.blur();
-            }
-          });
-          inp.addEventListener("blur", () => {
-            const nextFocus = state.pendingDraftFocus;
-            const nextCardTeam = state.pendingDraftCardTeam;
+          renderTeamDraftBoard();
+        }
+      });
+
+      const pillLeft = document.createElement("span");
+      pillLeft.className = "draft-pill-left";
+      if (hasAssignedMascot(t)) {
+        const miniAvatar = document.createElement("img");
+        miniAvatar.className = "draft-pill-avatar";
+        miniAvatar.alt = `${teamName} mascot`;
+        miniAvatar.dataset.teamAvatar = teamName;
+        miniAvatar.src = getTeamIconUrl(teamName, false);
+        pillLeft.appendChild(miniAvatar);
+      }
+      const pillName = document.createElement("span");
+      pillName.className = "draft-pill-name";
+      pillName.textContent = teamName;
+      pillLeft.appendChild(pillName);
+
+      const pillStatus = document.createElement("span");
+      pillStatus.className = "draft-pill-status" + (isDone ? " done" : "");
+      pillStatus.textContent = isDone
+        ? `✓ ${picks.length}/${maxPicks}`
+        : `${picks.length}/${maxPicks}`;
+
+      pill.appendChild(pillLeft);
+      pill.appendChild(pillStatus);
+      switcher.appendChild(pill);
+    }
+    board.appendChild(switcher);
+
+    // 2. Single "On the Clock" Spotlight Bar (active team only)
+    const t = activeTeam;
+    const picks = state.setup.teamPicks[t] || [];
+    const isTeamFull = picks.length >= maxPicks;
+    const teamName = (state.setup.teamNames[t] || "").trim() || (teamMode ? `Team ${t + 1}` : `Player ${t + 1}`);
+    const members = teamMode
+      ? (state.setup.teamMembers?.[t] || []).map((m) => (m || "").trim()).filter(Boolean)
+      : [];
+
+    const spotlight = document.createElement("div");
+    spotlight.className =
+      "draft-spotlight-card" +
+      (isTeamFull ? " complete" : "") +
+      (spotlightChanged ? " spotlight-enter" : "");
+    spotlight.style.setProperty("--team-accent", getTeamAccent(t));
+
+    // Left: Enlarged Mascot + Identity
+    const left = document.createElement("div");
+    left.className = "draft-spotlight-left";
+
+    if (hasAssignedMascot(t)) {
+      const avatar = document.createElement("img");
+      avatar.className = "draft-avatar draft-spotlight-avatar";
+      avatar.alt = `${teamName} mascot`;
+      avatar.title = "Click to zoom mascot";
+      avatar.dataset.teamAvatar = teamName;
+      avatar.src = getTeamIconUrl(teamName, false);
+      avatar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openMascotZoom(teamName);
+      });
+      left.appendChild(avatar);
+    }
+
+    const identity = document.createElement("div");
+    identity.className = "draft-spotlight-identity";
+
+    const badgeRow = document.createElement("div");
+    badgeRow.className = "draft-spotlight-badge-row";
+    const clockBadge = document.createElement("span");
+    clockBadge.className = "draft-clock-badge" + (isTeamFull ? " done" : "");
+    if (allTeamsComplete) {
+      clockBadge.textContent = "✓ ALL PICKS LOCKED";
+    } else if (isTeamFull) {
+      clockBadge.textContent = "✓ PICKS LOCKED";
+    } else {
+      const dot = document.createElement("span");
+      dot.className = "draft-clock-dot";
+      dot.setAttribute("aria-hidden", "true");
+      clockBadge.appendChild(dot);
+      clockBadge.appendChild(document.createTextNode("ON THE CLOCK"));
+    }
+    badgeRow.appendChild(clockBadge);
+    if (!allTeamsComplete) {
+      const progressPill = document.createElement("span");
+      progressPill.className = "draft-progress-pill";
+      progressPill.textContent = `${picks.length} of ${maxPicks} picked`;
+      badgeRow.appendChild(progressPill);
+    }
+    identity.appendChild(badgeRow);
+
+    const heading = document.createElement("div");
+    heading.className = "draft-spotlight-heading";
+    const nameEl = document.createElement("span");
+    nameEl.className = "draft-team-name";
+    nameEl.textContent = teamName;
+    heading.appendChild(nameEl);
+    if (members.length > 0) {
+      const membersEl = document.createElement("span");
+      membersEl.className = "draft-team-members";
+      membersEl.textContent = `(${members.join(", ")})`;
+      heading.appendChild(membersEl);
+    }
+    identity.appendChild(heading);
+
+    const sub = document.createElement("div");
+    sub.className = "draft-spotlight-sub";
+    const catWord = maxPicks === 1 ? "category" : "categories";
+    if (allTeamsComplete) {
+      sub.textContent = `All ${totalPicks} categories locked in — click any ${teamMode ? "team" : "player"} above to swap, or click Next: Difficulty →`;
+    } else if (isTeamFull) {
+      sub.textContent = `All picks locked — click × to swap a category, or switch ${teamMode ? "teams" : "players"} above`;
+    } else if (offlineOnly) {
+      sub.textContent = `Pick ${maxPicks} built-in ${catWord} below or type to filter`;
+    } else {
+      sub.appendChild(document.createTextNode(`Pick ${maxPicks} below — or `));
+      const customTip = document.createElement("span");
+      customTip.className = "draft-custom-tip";
+      customTip.textContent = "✨ type in a box to create a brand-new custom category!";
+      sub.appendChild(customTip);
+    }
+    identity.appendChild(sub);
+
+    left.appendChild(identity);
+    spotlight.appendChild(left);
+
+    // Right: Horizontal Pick Slots + Dice Roll
+    const controls = document.createElement("div");
+    controls.className = "draft-spotlight-controls";
+
+    const slots = document.createElement("div");
+    slots.className = "draft-slots" + (maxPicks >= 3 ? " draft-slots-3" : "");
+    slots.style.setProperty("--draft-slot-count", String(maxPicks));
+
+    for (let s = 0; s < maxPicks; s++) {
+      const slot = document.createElement("div");
+      if (picks[s]) {
+        slot.className = "draft-slot filled";
+        const label = document.createElement("span");
+        label.className = "draft-slot-label";
+        label.textContent = picks[s];
+        label.title = picks[s];
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "draft-slot-remove";
+        rmBtn.textContent = "×";
+        rmBtn.title = `Remove ${picks[s]}`;
+        rmBtn.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+        rmBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          audio.playSfx("button_click");
+          removeCategoryPick(t, s);
+        });
+        slot.appendChild(label);
+        slot.appendChild(rmBtn);
+      } else {
+        slot.className = "draft-slot empty";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "draft-slot-input";
+        inp.dataset.teamIdx = String(t);
+        inp.dataset.slotIdx = String(s);
+        inp.placeholder = "Click or Type";
+        inp.addEventListener("mousedown", (e) => {
+          e.stopPropagation();
+          state.pendingDraftFocus = { teamIdx: t, slotIdx: s };
+        });
+        inp.addEventListener("click", (e) => e.stopPropagation());
+        inp.addEventListener("focus", () => {
+          if (state.setup.activeDraftTeam !== t) {
+            state.setup.activeDraftTeam = t;
+          }
+        });
+        inp.addEventListener("input", () => {
+          inp.dataset.committed = "";
+          inp.dataset.cancelled = "";
+          state.setup.categoryFilter = inp.value.trim().toLowerCase();
+          renderCategoryGroupsOnly(state.setup.categoryFilter);
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const val = inp.value.trim();
+            if (!val) return;
+            audio.playSfx("button_click");
             state.pendingDraftFocus = null;
             state.pendingDraftCardTeam = null;
-            if (state.suppressDraftBlurCommit) return;
-            if (inp.dataset.committed === "1" || inp.dataset.cancelled === "1") return;
-            if (!inp.value.trim()) return;
-            commitDraftSlotInput(t, inp, {
-              announce: true,
-              rerender: true,
-              nextFocus,
-              nextActiveTeam: nextCardTeam,
-            });
+            commitDraftSlotInput(t, inp, { announce: true, rerender: true, explicitEnter: true });
+          } else if (e.key === "Escape") {
+            inp.dataset.cancelled = "1";
+            inp.value = "";
+            state.setup.categoryFilter = "";
+            renderCategoryGroupsOnly("");
+            inp.blur();
+          }
+        });
+        inp.addEventListener("blur", () => {
+          const nextFocus = state.pendingDraftFocus;
+          const nextCardTeam = state.pendingDraftCardTeam;
+          state.pendingDraftFocus = null;
+          state.pendingDraftCardTeam = null;
+          if (state.suppressDraftBlurCommit) return;
+          if (inp.dataset.committed === "1" || inp.dataset.cancelled === "1") return;
+          if (!inp.value.trim()) return;
+          commitDraftSlotInput(t, inp, {
+            announce: true,
+            rerender: true,
+            nextFocus,
+            nextActiveTeam: nextCardTeam,
           });
-          slot.appendChild(inp);
-        }
-        slots.appendChild(slot);
+        });
+        slot.appendChild(inp);
       }
-
-      card.appendChild(slots);
-      board.appendChild(card);
+      slots.appendChild(slot);
     }
+
+    const randBtn = document.createElement("button");
+    randBtn.type = "button";
+    randBtn.className = "draft-random-btn";
+    randBtn.textContent = "🎲 Roll";
+    randBtn.disabled = isTeamFull;
+    randBtn.title = isTeamFull
+      ? "All category slots are filled — remove a pick to roll again"
+      : `Randomly fill remaining picks for ${teamName}`;
+    randBtn.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    randBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.playSfx("button_click");
+      flushUncommittedDraftInputs({ announce: false });
+      const allCats = (state.categoriesData && state.categoriesData.all) || [];
+      const available = allCats.filter((c) => !findCategoryOwner(c));
+      const newlyPicked = [];
+      while (state.setup.teamPicks[t].length < maxPicks && available.length > 0) {
+        const pickIdx = Math.floor(Math.random() * available.length);
+        const chosen = available.splice(pickIdx, 1)[0];
+        state.setup.teamPicks[t].push(chosen);
+        newlyPicked.push(chosen);
+      }
+      const nextOpen = state.setup.teamPicks
+        .slice(0, state.setup.numTeams)
+        .findIndex((arr) => arr.length < maxPicks);
+      state.setup.activeDraftTeam = nextOpen !== -1 ? nextOpen : t;
+      renderCategories();
+      const quip = hostLine("randomFillQuips");
+      const spoken = newlyPicked.length
+        ? `${quip} ${formatRandomCategorySummary(teamName, newlyPicked)}.`
+        : quip;
+      speakCategorySelection(spoken, t);
+    });
+
+    controls.appendChild(slots);
+    controls.appendChild(randBtn);
+    spotlight.appendChild(controls);
+    board.appendChild(spotlight);
 
     if (state.pendingDraftFocus) {
       const target = state.pendingDraftFocus;
@@ -4062,6 +4183,7 @@
     if (introBtn) {
       introBtn.textContent = teamMode ? "🎬 Introduce Teams" : "🎬 Introduce Players";
     }
+    syncStep1GuidedProgression();
   }
 
   function setPlayMode(nextMode, { skipRender = false } = {}) {
@@ -4080,6 +4202,8 @@
     }
 
     if (normalized === "players") {
+      state.setup.teamCheckinSpoken = false;
+      state.setup.pendingTeamCheckinLine = "";
       const all = getAllRosterPlayers();
       if (all.length > 0) {
         const slotCount = Math.max(1, Math.min(6, all.length));
@@ -4258,7 +4382,10 @@
           avatar.src = existingHist.urls[existingHist.idx];
         } else {
           setAvatarGenerating(true);
-          fetchAndStoreMascot(currentName, false, currentDesc).then(() => setAvatarGenerating(false));
+          fetchAndStoreMascot(currentName, false, currentDesc).then(() => {
+            setAvatarGenerating(false);
+            syncStep1GuidedProgression();
+          });
         }
       }
 
@@ -4306,15 +4433,16 @@
         if (state.setup.pendingMascotPrompts) {
           state.setup.pendingMascotPrompts[i] = false;
         }
-        updateTeamActionLabels();
         const targetName = getSetupTeamDisplayName(i);
         const targetPrompt = (state.setup.mascotPrompts[i] || "").trim();
         avatar.dataset.teamAvatar = targetName;
         historyNav.dataset.historyNav = targetName;
         zoomMascotBtn.classList.remove("hidden");
         setAvatarGenerating(true);
+        updateTeamActionLabels();
         await triggerTeamIconPrefetch([{ teamIdx: i, name: targetName, prompt: targetPrompt }], true);
         setAvatarGenerating(false);
+        syncStep1GuidedProgression();
       });
 
       avatarBox.appendChild(blankBtn);
@@ -4389,6 +4517,7 @@
       });
       input.addEventListener("input", (e) => {
         state.setup.teamNames[i] = e.target.value;
+        syncStep1GuidedProgression();
       });
       input.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
@@ -4425,20 +4554,23 @@
         lastCommittedDesc = customPrompt;
         state.setup.assignedMascots[i] = true;
         state.mascotsGenerated = true;
-        updateTeamActionLabels();
         avatar.dataset.teamAvatar = targetName;
         historyNav.dataset.historyNav = targetName;
         avatar.alt = targetName;
         zoomMascotBtn.classList.remove("hidden");
         flashInputCommitted(descInput);
         setAvatarGenerating(true);
+        updateTeamActionLabels();
         showToast(
           isZeroTokenMode()
             ? `🛡️ Matching studio mascot for "${targetName}"...`
             : `🎨 Generating custom mascot for "${targetName}"...`,
           2600
         );
-        fetchAndStoreMascot(targetName, false, customPrompt).then(() => setAvatarGenerating(false));
+        fetchAndStoreMascot(targetName, false, customPrompt).then(() => {
+          setAvatarGenerating(false);
+          syncStep1GuidedProgression();
+        });
       };
       descInput.addEventListener("input", (e) => {
         state.setup.mascotPrompts[i] = e.target.value;
@@ -4925,6 +5057,8 @@
     state.setup.teamCountManualOverride = false;
     state.setup.draftShuffled = false;
     state.setup.draftInputExpanded = true;
+    state.setup.teamCheckinSpoken = false;
+    state.setup.pendingTeamCheckinLine = "";
     hideUnassignedBanner();
     syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
     renderTeamInputs();
@@ -5538,6 +5672,112 @@
     }
   }
 
+  const DEFAULT_STEP1_TEAM_CHECKIN_LINE =
+    "Like your team name and mascot? Ask to reroll, or give us your own custom creation!";
+
+  function prefetchStep1TeamCheckinLine() {
+    if (
+      state.setup.teamCheckinSpoken ||
+      !isTeamMode() ||
+      audio.voiceEngine === "off" ||
+      getAssignedPlayerCount() === 0 ||
+      (state.setup.unassignedPlayers || []).length > 0
+    ) {
+      return;
+    }
+    const line =
+      state.setup.pendingTeamCheckinLine ||
+      hostLine("step1TeamCheckin") ||
+      DEFAULT_STEP1_TEAM_CHECKIN_LINE;
+    state.setup.pendingTeamCheckinLine = line;
+    audio.prefetchTts(line);
+  }
+
+  function maybeSpeakStep1TeamCheckin() {
+    if (
+      state.setup.teamCheckinSpoken ||
+      state.setup.mascotsBatchBusy ||
+      state.teamIntroActive ||
+      state.setup.step !== 1 ||
+      $("screen-setup")?.classList.contains("hidden") ||
+      document.querySelector("#team-names-list .team-avatar-box.generating")
+    ) {
+      return;
+    }
+    state.setup.teamCheckinSpoken = true;
+    const line =
+      state.setup.pendingTeamCheckinLine ||
+      hostLine("step1TeamCheckin") ||
+      DEFAULT_STEP1_TEAM_CHECKIN_LINE;
+    state.setup.pendingTeamCheckinLine = "";
+    if (audio.voiceEngine !== "off") {
+      audio.speak(line);
+    }
+  }
+
+  function syncStep1GuidedProgression() {
+    const countBar = document.querySelector("#setup-step-1 .team-count-bar");
+    const fillOrderBtn = $("btn-fill-order-teams");
+    const randBtn = $("btn-randomize-teams");
+    const funNamesBtn = $("btn-fun-names");
+    const mascotBtn = $("btn-generate-icons");
+    const introBtn = $("btn-introduce-teams");
+    const nextBtn = $("btn-step1-next");
+    const checkinBanner = $("step1-team-checkin-banner");
+
+    const setCue = (el, cls, active) => {
+      if (el) el.classList.toggle(cls, Boolean(active));
+    };
+
+    const teamMode = isTeamMode();
+    const teamCount = Math.max(0, Number(state.setup.numTeams) || 0);
+    const benchCount = (state.setup.unassignedPlayers || []).length;
+    const assignedCount = getAssignedPlayerCount();
+
+    let stage = "none";
+    if (teamMode && teamCount > 0) {
+      if (benchCount > 0) {
+        stage = "deal";
+      } else if (assignedCount > 0) {
+        const hasCustomName = Array.from({ length: teamCount }, (_, idx) => {
+          const val = (state.setup.teamNames[idx] || "").trim();
+          return Boolean(val) && !/^team\s*\d+$/i.test(val);
+        }).some(Boolean);
+
+        const allMascotsAssigned = Array.from({ length: teamCount }, (_, idx) =>
+          hasAssignedMascot(idx)
+        ).every(Boolean);
+
+        if (!hasCustomName) {
+          stage = "names";
+        } else if (!allMascotsAssigned) {
+          stage = "mascots";
+        } else {
+          const alreadyIntroduced = Boolean(
+            state.setup.introducedTeamsKey &&
+              state.setup.introducedTeamsKey === getSetupTeamsIntroKey()
+          );
+          stage = alreadyIntroduced ? "ready_next" : "checkin_intro";
+        }
+      }
+    }
+
+    setCue(countBar, "step1-count-highlight", stage === "deal");
+    setCue(fillOrderBtn, "step1-guide-pulse", stage === "deal");
+    setCue(randBtn, "step1-guide-pulse", stage === "deal");
+    setCue(funNamesBtn, "step1-guide-pulse", stage === "names");
+    setCue(mascotBtn, "step1-guide-pulse", stage === "mascots");
+    setCue(introBtn, "step1-guide-pulse", stage === "checkin_intro");
+    setCue(nextBtn, "step1-guide-pulse", stage === "ready_next");
+
+    if (checkinBanner) {
+      checkinBanner.classList.toggle("hidden", stage !== "checkin_intro");
+    }
+    if (stage === "checkin_intro") {
+      maybeSpeakStep1TeamCheckin();
+    }
+  }
+
   function renderDraftPlayersPreview() {
     const drawer = $("player-draft-drawer");
     const inputRow = $("draft-input-row");
@@ -5629,6 +5869,8 @@
         assignHint.classList.add("hidden");
       }
     }
+
+    syncStep1GuidedProgression();
   }
 
   function toggleDraftPlayersDrawer(forceOpen = null) {
@@ -5780,32 +6022,39 @@
     state.setup.assignedMascots = Array.from({ length: teamCount }, () => true);
     state.setup.mascotPrompts = Array.from({ length: teamCount }, () => "");
     state.setup.pendingMascotPrompts = {};
+    state.setup.mascotsBatchBusy = true;
+    prefetchStep1TeamCheckinLine();
 
-    if (isZeroTokenMode()) {
-      let assignments = offlineAssignments;
-      if (!assignments) {
-        const lib = await getMascotLibrary();
-        const builtins = shuffleArray(lib.builtins || []);
-        assignments = nextNames.map((name, idx) => ({
-          name,
-          builtinId: builtins.length ? builtins[idx % builtins.length].id : null,
-          cacheKey: null,
-        }));
+    try {
+      if (isZeroTokenMode()) {
+        let assignments = offlineAssignments;
+        if (!assignments) {
+          const lib = await getMascotLibrary();
+          const builtins = shuffleArray(lib.builtins || []);
+          assignments = nextNames.map((name, idx) => ({
+            name,
+            builtinId: builtins.length ? builtins[idx % builtins.length].id : null,
+            cacheKey: null,
+          }));
+        }
+        // Pin & load matched offline mascots BEFORE rendering so no redundant fetch fires
+        await pinAndPreloadOfflineMascots(assignments);
+        renderTeamInputs();
+      } else {
+        // Online Mode: reuse saved/cached mascots first; only call Gemini when uncached
+        state.mascotsGenerated = true;
+        updateTeamActionLabels();
+        renderTeamInputs({ skipAutoMascotFetch: true });
+        try {
+          await triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
+        } finally {
+          document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
+          document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
+        }
       }
-      // Pin & load matched offline mascots BEFORE rendering so no redundant fetch fires
-      await pinAndPreloadOfflineMascots(assignments);
-      renderTeamInputs();
-    } else {
-      // Online Mode: always generate fresh AI mascots via API
-      state.mascotsGenerated = true;
-      updateTeamActionLabels();
-      renderTeamInputs({ skipAutoMascotFetch: true });
-      try {
-        await triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
-      } finally {
-        document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
-        document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
-      }
+    } finally {
+      state.setup.mascotsBatchBusy = false;
+      syncStep1GuidedProgression();
     }
   }
 
@@ -5952,6 +6201,7 @@
 
       if (i === teams.length - 1) {
         state.setup.introducedTeamsKey = getSetupTeamsIntroKey();
+        syncStep1GuidedProgression();
       }
 
       // 1.25s beat between teams (and a brief beat after the final team)
@@ -5961,6 +6211,7 @@
 
     state.teamIntroActive = false;
     overlay.classList.add("hidden");
+    syncStep1GuidedProgression();
   }
 
   function updateTeamActionLabels() {
@@ -5989,6 +6240,7 @@
           ? "🔄 Regenerate Names"
           : "🎲 Fun Names";
     }
+    syncStep1GuidedProgression();
   }
 
   function renderCategories() {
@@ -6086,6 +6338,9 @@
         chip.type = "button";
         const owner = findCategoryOwner(customCat);
         chip.className = "cat-chip" + (owner ? " selected" : "");
+        if (owner) {
+          chip.style.setProperty("--team-accent", getTeamAccent(owner.teamIdx));
+        }
         chip.textContent = `✨ ${customCat}`;
         chip.addEventListener("click", () => {
           audio.playSfx("button_click");
@@ -7376,6 +7631,9 @@
       "badge-points",
       "final-badge-cat",
       "final-badge-diff",
+      "wager-badge-gold",
+      "wager-badge-cat",
+      "wager-badge-diff",
     ];
     const badgeEls = badgeIds.map((id) => $(id)).filter(Boolean);
     const finalGoldBadge = document.querySelector("#screen-final-stage .badge-gold");
@@ -7540,11 +7798,20 @@
     });
   }
 
-  function startFinalBadgeReveal(actualCategory = "", actualDifficulty = "") {
+  function getFinalRevealTiming() {
+    return state.config?.settings?.final_reveal_timing === "after_wager"
+      ? "after_wager"
+      : "before_wager";
+  }
+
+  function startFinalBadgeReveal(actualCategory = "", actualDifficulty = "", options = {}) {
     clearBadgeStagger();
-    const goldEl = document.querySelector("#screen-final-stage .badge-gold");
-    const catEl = $("final-badge-cat");
-    const diffEl = $("final-badge-diff");
+    const goldEl =
+      options.goldEl !== undefined
+        ? options.goldEl
+        : document.querySelector("#screen-final-stage .badge-gold");
+    const catEl = options.catEl || $("final-badge-cat");
+    const diffEl = options.diffEl || $("final-badge-diff");
     const finalCat = actualCategory || catEl?.textContent || "";
     const finalDiff = actualDifficulty || diffEl?.textContent || "";
 
@@ -7566,8 +7833,10 @@
     stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
     flashBadge(goldEl, "badge-format-spotlight");
 
-    const isCurrentFinal = () =>
-      state.game?.phase === "final_question" && !state.game?.final_revealed;
+    const isCurrentFinal =
+      typeof options.isActive === "function"
+        ? options.isActive
+        : () => state.game?.phase === "final_question" && !state.game?.final_revealed;
 
     const catStartMs = FINAL_SLOT_CAT_START_MS;
     const catLockMs = catStartMs + FINAL_SLOT_CAT_LOCK_OFFSET_MS;
@@ -9810,8 +10079,34 @@
     });
   }
 
+  function syncFinalWagersRevealUi(gs = state.game) {
+    const fq = gs?.final_question;
+    const revealBeforeWager =
+      getFinalRevealTiming() === "before_wager" && Boolean(fq?.category);
+    const bar = $("wager-final-reveal-bar");
+    if (bar) {
+      bar.classList.toggle("hidden", !revealBeforeWager);
+    }
+    const catEl = $("wager-badge-cat");
+    if (catEl && fq?.category) {
+      catEl.textContent = fq.category;
+    }
+    const diffEl = $("wager-badge-diff");
+    if (diffEl && fq?.difficulty) {
+      diffEl.textContent = fq.difficulty;
+    }
+    const subtitleEl = $("final-wagers-subtitle");
+    if (subtitleEl) {
+      subtitleEl.textContent = revealBeforeWager
+        ? "Study the final category & difficulty, then lock in your wagers!"
+        : "Lock in each team's wager before the mystery category & final question are revealed!";
+    }
+    return revealBeforeWager;
+  }
+
   function renderFinalWagersScreen() {
     const gs = state.game;
+    const revealBeforeWager = syncFinalWagersRevealUi(gs);
     state.wagersMasked = false;
     const maskBtn = $("btn-toggle-wager-mask");
     if (maskBtn) maskBtn.textContent = "🙈 Hide Wagers";
@@ -9936,7 +10231,37 @@
         }
       }
     }
-    audio.speak(hostLine("finalWagerIntros", { standings }));
+    if (revealBeforeWager && gs.final_question?.category) {
+      const fq = gs.final_question;
+      const wagerIntroLine = hostLine("finalWagerIntrosRevealed", {
+        standings,
+        category: fq.category,
+        difficulty: fq.difficulty || "Hard",
+      });
+      audio.prefetchTts(wagerIntroLine);
+      const badgeRevealPromise = startFinalBadgeReveal(
+        fq.category,
+        fq.difficulty || "",
+        {
+          goldEl: $("wager-badge-gold"),
+          catEl: $("wager-badge-cat"),
+          diffEl: $("wager-badge-diff"),
+          isActive: () => state.game?.phase === "final_wagers",
+        }
+      );
+      const revealEpoch = state.finalBadgeRevealEpoch;
+      badgeRevealPromise.then(() => {
+        if (
+          state.finalBadgeRevealEpoch !== revealEpoch ||
+          state.game?.phase !== "final_wagers"
+        ) {
+          return;
+        }
+        audio.speak(wagerIntroLine);
+      });
+    } else {
+      audio.speak(hostLine("finalWagerIntros", { standings }));
+    }
   }
 
   async function handleLockWagers() {
@@ -9990,19 +10315,7 @@
         audio.prefetchTts(ruleIntroLine);
         audio.prefetchTts(fq.question);
 
-        const badgeRevealPromise = startFinalBadgeReveal(
-          fq.category,
-          fq.difficulty
-        );
-        const revealEpoch = state.finalBadgeRevealEpoch;
-        badgeRevealPromise.then(() => {
-          if (
-            state.finalBadgeRevealEpoch !== revealEpoch ||
-            state.game?.phase !== "final_question" ||
-            state.game.final_revealed
-          ) {
-            return;
-          }
+        const beginFinalQuestionNarration = () => {
           audio.speak(ruleIntroLine, {
             onDone: () => {
               if (state.game?.phase !== "final_question" || state.game.final_revealed) return;
@@ -10017,7 +10330,27 @@
               });
             },
           });
-        });
+        };
+
+        if (getFinalRevealTiming() === "after_wager") {
+          const badgeRevealPromise = startFinalBadgeReveal(
+            fq.category,
+            fq.difficulty
+          );
+          const revealEpoch = state.finalBadgeRevealEpoch;
+          badgeRevealPromise.then(() => {
+            if (
+              state.finalBadgeRevealEpoch !== revealEpoch ||
+              state.game?.phase !== "final_question" ||
+              state.game.final_revealed
+            ) {
+              return;
+            }
+            beginFinalQuestionNarration();
+          });
+        } else {
+          beginFinalQuestionNarration();
+        }
       } else {
         $("final-pre-reveal").classList.remove("hidden");
       }
@@ -11276,6 +11609,10 @@
       }
       hostSel.value = cfg.settings.host_personality || "funny";
     }
+    const revealTimingSel = $("cfg-final-reveal-timing");
+    if (revealTimingSel) {
+      revealTimingSel.value = cfg.settings.final_reveal_timing || "before_wager";
+    }
     $("cfg-gemini-key").value = "";
     $("cfg-mistral-key").value = "";
     $("badge-gemini-key").textContent = cfg.has_gemini_key ? "Configured ✓" : "Not set";
@@ -11501,6 +11838,7 @@
   async function saveSettings() {
     const chosenVoice = $("cfg-tts-engine")?.value;
     const prevZeroToken = isZeroTokenMode();
+    const prevRevealTiming = getFinalRevealTiming();
     const payload = {
       primary_provider: $("cfg-provider").value,
       gemini_model: $("cfg-gemini-model").value,
@@ -11509,6 +11847,7 @@
       tts_model: $("cfg-tts-model")?.value,
       use_search_grounding: $("cfg-grounding").checked,
       read_fun_facts: $("cfg-read-facts").checked,
+      final_reveal_timing: $("cfg-final-reveal-timing")?.value,
       enable_team_icons: $("cfg-team-icons").checked,
       mascot_theme: $("cfg-mascot-theme")?.value,
       host_personality: $("cfg-host-personality")?.value,
@@ -11525,18 +11864,21 @@
         body: JSON.stringify(payload),
       });
       state.config = updated;
+      if (
+        state.game?.phase === "final_wagers" &&
+        prevRevealTiming !== getFinalRevealTiming()
+      ) {
+        clearBadgeStagger();
+        syncFinalWagersRevealUi(state.game);
+      }
       if (chosenVoice) {
         audio.voiceEngine = chosenVoice;
       }
       audio.prefetched.clear();
       scheduleFormatBriefingPrefetch(0);
       state.setup.useSearchGrounding = updated.settings.use_search_grounding;
-      const prevTheme = state.setup.mascotTheme;
       state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
       updateZeroTokenUi();
-      if (prevTheme !== state.setup.mascotTheme && !updated.settings.zero_token_mode) {
-        triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
-      }
       if (prevZeroToken !== Boolean(updated.settings.zero_token_mode)) {
         showToast(
           updated.settings.zero_token_mode
@@ -12098,6 +12440,9 @@
     $("btn-generate-icons").addEventListener("click", async () => {
       if (state.setup.numTeams === 0) return;
       audio.playSfx("button_click");
+      const shouldForce = isZeroTokenMode() || state.mascotsGenerated;
+      state.setup.mascotsBatchBusy = true;
+      prefetchStep1TeamCheckinLine();
       for (let i = 0; i < state.setup.numTeams; i++) {
         state.setup.assignedMascots[i] = true;
       }
@@ -12107,10 +12452,12 @@
       document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.add("loading"));
       document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.add("generating"));
       try {
-        await triggerTeamIconPrefetch(buildSetupTeamIconItems(), true);
+        await triggerTeamIconPrefetch(buildSetupTeamIconItems(), shouldForce);
       } finally {
         document.querySelectorAll(".team-avatar-setup").forEach((img) => img.classList.remove("loading"));
         document.querySelectorAll(".team-avatar-box").forEach((box) => box.classList.remove("generating"));
+        state.setup.mascotsBatchBusy = false;
+        syncStep1GuidedProgression();
       }
     });
 
@@ -12534,6 +12881,8 @@
       cleanupActiveMatchUi();
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
       state.game = null;
+      state.setup.teamCheckinSpoken = false;
+      state.setup.pendingTeamCheckinLine = "";
       updateUndoScoreButton();
       showScreen("screen-setup");
       setWizardStep(1);
