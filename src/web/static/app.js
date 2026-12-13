@@ -528,10 +528,11 @@
       }
     }
 
-    prefetchTts(text) {
+    prefetchTts(text, { engineOverride } = {}) {
       const cleaned = (text || "").trim();
-      if (!cleaned || this.voiceEngine === "off") return;
-      const key = `${this.voiceEngine}::${cleaned}`;
+      const targetEngine = engineOverride || this.voiceEngine;
+      if (!cleaned || this.voiceEngine === "off" || targetEngine === "off") return;
+      const key = `${targetEngine}::${cleaned}`;
       if (this.prefetched.has(key)) return;
       if (this.prefetched.size >= 8) {
         const oldestKey = this.prefetched.keys().next().value;
@@ -540,7 +541,7 @@
       const promise = fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: cleaned, engine: this.voiceEngine }),
+        body: JSON.stringify({ text: cleaned, engine: targetEngine }),
       })
         .then(async (res) => {
           if (!res.ok) return null;
@@ -553,10 +554,11 @@
       this.prefetched.set(key, promise);
     }
 
-    async speak(text, { onStart, onPlayStart, onDone } = {}) {
+    async speak(text, { onStart, onPlayStart, onDone, engineOverride } = {}) {
       this.stopTts();
       const cleaned = (text || "").trim();
-      if (!cleaned || this.voiceEngine === "off") {
+      const targetEngine = engineOverride || this.voiceEngine;
+      if (!cleaned || this.voiceEngine === "off" || targetEngine === "off") {
         if (onDone) onDone();
         return;
       }
@@ -567,7 +569,7 @@
       if (this.speakingCallback) this.speakingCallback(true);
 
       try {
-        const cacheKey = `${this.voiceEngine}::${cleaned}`;
+        const cacheKey = `${targetEngine}::${cleaned}`;
         let blob = null;
         let ttsSource = "";
         let ttsFallbackReason = "";
@@ -596,7 +598,7 @@
               const res = await fetch("/api/tts", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ text: cleaned, engine: this.voiceEngine }),
+                body: JSON.stringify({ text: cleaned, engine: targetEngine }),
                 signal: controller.signal,
               });
               if (!res.ok) {
@@ -667,6 +669,44 @@
       } catch (err) {
         if (err && err.name !== "AbortError") {
           console.warn("TTS playback skipped:", err);
+        }
+      } finally {
+        if (this.speakingCallback) this.speakingCallback(false);
+        if (!controller.signal.aborted && onDone) {
+          onDone();
+        }
+      }
+    }
+
+    async speakUrl(url, { onStart, onPlayStart, onDone } = {}) {
+      this.stopTts();
+      if (!url || this.voiceEngine === "off") {
+        if (onDone) onDone();
+        return;
+      }
+      const controller = new AbortController();
+      this.ttsAbort = controller;
+      if (onStart) onStart();
+      if (this.speakingCallback) this.speakingCallback(true);
+
+      try {
+        const audio = new Audio(url);
+        this.ttsAudio = audio;
+        if (onPlayStart) onPlayStart(audio);
+
+        await new Promise((resolve) => {
+          const finish = () => {
+            if (this.speakingCallback) this.speakingCallback(false);
+            resolve();
+          };
+          audio.onended = finish;
+          audio.onerror = finish;
+          controller.signal.addEventListener("abort", finish, { once: true });
+          audio.play().catch(finish);
+        });
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          console.warn("Pre-recorded audio playback skipped:", err);
         }
       } finally {
         if (this.speakingCallback) this.speakingCallback(false);
@@ -2178,6 +2218,12 @@
     }
   }
 
+  const PRE_RECORDED_ALL_FORMATS_BRIEFING_URL = "/assets/audio/format_briefing_all_gemini_puck.wav";
+
+  function isAllFormatsBriefing(selectedFormats) {
+    return ALL_QUESTION_FORMATS.every((fmt) => selectedFormats.includes(fmt));
+  }
+
   let formatExplainToken = 0;
   let formatBriefingPrefetchTimer = null;
 
@@ -2189,9 +2235,11 @@
     const run = () => {
       formatBriefingPrefetchTimer = null;
       if (state.setup.step !== 2 || audio.voiceEngine === "off") return;
-      const briefing = buildFormatBriefingScript(getSelectedFormats());
+      const selected = getSelectedFormats();
+      if (isAllFormatsBriefing(selected)) return;
+      const briefing = buildFormatBriefingScript(selected);
       if (briefing && briefing.text) {
-        audio.prefetchTts(briefing.text);
+        audio.prefetchTts(briefing.text, { engineOverride: "uncle-buck" });
       }
     };
     if (delayMs <= 0) {
@@ -2294,7 +2342,8 @@
       showToast("Announcer voice is off — enable a voice in Settings to hear format rules.");
       return;
     }
-    const briefing = buildFormatBriefingScript(getSelectedFormats());
+    const selected = getSelectedFormats();
+    const briefing = buildFormatBriefingScript(selected);
     if (!briefing) return;
 
     stopFormatExplainer({ stopAudio: true });
@@ -2302,7 +2351,7 @@
     state.formatExplainMode = "preparing";
     updateExplainFormatsButtonUi();
 
-    audio.speak(briefing.text, {
+    const playbackCallbacks = {
       onPlayStart: (audioEl) => {
         if (myToken !== formatExplainToken) return;
         state.formatExplainMode = "all";
@@ -2329,7 +2378,13 @@
         updateExplainFormatsButtonUi();
         scheduleFormatBriefingPrefetch(0);
       },
-    });
+    };
+
+    if (isAllFormatsBriefing(selected)) {
+      audio.speakUrl(PRE_RECORDED_ALL_FORMATS_BRIEFING_URL, playbackCallbacks);
+    } else {
+      audio.speak(briefing.text, { ...playbackCallbacks, engineOverride: "uncle-buck" });
+    }
   }
 
   function playSingleFormatExplanation(qtype) {
@@ -4688,28 +4743,58 @@
         rerollNameBtn.type = "button";
         rerollNameBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
         rerollNameBtn.textContent = "🎲";
-        rerollNameBtn.title = "Shuffle fun team name";
-        rerollNameBtn.dataset.tooltip = "Shuffle team name";
-        rerollNameBtn.setAttribute("aria-label", "Shuffle fun team name");
-        rerollNameBtn.addEventListener("click", () => {
+        rerollNameBtn.title = "Shuffle fun team name & mascot";
+        rerollNameBtn.dataset.tooltip = "Shuffle name & mascot";
+        rerollNameBtn.setAttribute("aria-label", "Shuffle fun team name and mascot");
+        let rollToken = 0;
+        rerollNameBtn.addEventListener("click", async () => {
           audio.playSfx("button_click");
+          const myRollToken = ++rollToken;
+          const lib = await getMascotLibrary();
+          if (myRollToken !== rollToken) return;
+          const savedByFunKey = buildFunTeamSavedMap(lib);
           const usedLower = new Set(
             state.setup.teamNames
               .slice(0, count)
               .map((n) => (n || "").trim().toLowerCase())
+              .filter(Boolean)
           );
-          const candidates = FUN_TEAM_NAMES.filter((n) => !usedLower.has(n.toLowerCase()));
-          const pool = candidates.length ? candidates : FUN_TEAM_NAMES;
-          const newName = pool[Math.floor(Math.random() * pool.length)];
+          const usedMascotKeys = collectUsedTeamMascotKeys(count, i, savedByFunKey);
+          const [picked] = pickOfflineMatchedFunTeams(1, lib, {
+            excludeNames: usedLower,
+            excludeMascotKeys: usedMascotKeys,
+          });
+          if (!picked) return;
+          const newName = picked.name;
           state.setup.teamNames[i] = newName;
           state.funNamesGenerated = true;
+          state.setup.assignedMascots[i] = true;
+          state.setup.mascotPrompts[i] = "";
+          if (state.setup.pendingMascotPrompts) {
+            state.setup.pendingMascotPrompts[i] = false;
+          }
           input.value = newName;
           lastCommittedName = newName;
+          descInput.value = "";
+          lastCommittedDesc = "";
           avatar.dataset.teamAvatar = newName;
           historyNav.dataset.historyNav = newName;
           avatar.alt = newName;
+          zoomMascotBtn.classList.remove("hidden");
+          zoomMascotBtn.setAttribute("aria-label", `Zoom ${newName} mascot`);
+          setAvatarGenerating(true);
           updateTeamActionLabels();
           renderStep1ShowPreview();
+          try {
+            await pinAndPreloadOfflineMascots([picked]);
+          } finally {
+            if (myRollToken === rollToken && state.setup.teamNames[i] === newName) {
+              setAvatarGenerating(false);
+              updateHistoryNavForTeam(newName);
+              renderStep1ShowPreview();
+              syncStep1GuidedProgression();
+            }
+          }
         });
         rowActions.appendChild(rerollNameBtn);
       }
@@ -5989,7 +6074,7 @@
     return state.mascotLibraryCache || { builtins: [], saved: [] };
   }
 
-  function pickOfflineMatchedFunTeams(count, lib) {
+  function buildFunTeamSavedMap(lib) {
     // Build lookup of previously saved AI mascots that match an official FUN_TEAM_NAMES entry
     // (personal/guest names in saved cache are strictly ignored).
     const savedByFunKey = new Map();
@@ -6007,33 +6092,74 @@
       const cKey = libAssignments[key] || libAssignments[norm];
       if (cKey) savedByFunKey.set(key, cKey);
     });
+    return savedByFunKey;
+  }
+
+  function resolveFunTeamMascotAssignment(name, savedByFunKey) {
+    const key = (name || "").trim().toLowerCase();
+    const savedKey = savedByFunKey.get(key) || null;
+    const builtinId = savedKey ? null : FUN_TEAM_MASCOT_MAP[key] || null;
+    const uniqKey = savedKey
+      ? `cache:${savedKey}`
+      : builtinId
+        ? `builtin:${builtinId}`
+        : `name:${key}`;
+    return { name, builtinId, cacheKey: savedKey, uniqKey };
+  }
+
+  function collectUsedTeamMascotKeys(teamCount, skipIdx, savedByFunKey) {
+    const used = new Set();
+    for (let idx = 0; idx < teamCount; idx++) {
+      if (idx === skipIdx) continue;
+      const otherName = (state.setup.teamNames[idx] || "").trim();
+      if (!otherName) continue;
+      const hist = getMascotHistory(otherName);
+      const cur = hist.idx >= 0 ? hist.entries?.[hist.idx] : null;
+      if (cur?.iconKind && cur?.iconId) {
+        used.add(`${cur.iconKind}:${cur.iconId}`);
+        continue;
+      }
+      const mapped = resolveFunTeamMascotAssignment(otherName, savedByFunKey);
+      if (mapped.cacheKey || mapped.builtinId) {
+        used.add(mapped.uniqKey);
+      }
+    }
+    return used;
+  }
+
+  function pickOfflineMatchedFunTeams(count, lib, { excludeNames = null, excludeMascotKeys = null } = {}) {
+    const savedByFunKey = buildFunTeamSavedMap(lib);
+    const excludedNameSet = excludeNames instanceof Set ? excludeNames : new Set();
+    const usedMascotKeys = new Set(excludeMascotKeys instanceof Set ? excludeMascotKeys : []);
 
     const candidates = shuffleArray(FUN_TEAM_NAMES);
     const chosen = [];
-    const usedMascotKeys = new Set();
 
-    // Pass 1: select fun names whose matched mascot (saved exact match or curated Studio Mascot) is unique in this game
+    // Pass 1: select unused fun names whose matched mascot (saved exact match or curated Studio Mascot) is unique in this game
     for (const name of candidates) {
       if (chosen.length >= count) break;
-      const key = name.toLowerCase();
-      const savedKey = savedByFunKey.get(key) || null;
-      const builtinId = savedKey ? null : FUN_TEAM_MASCOT_MAP[key] || null;
-      const uniqKey = savedKey ? `cache:${savedKey}` : `builtin:${builtinId}`;
-      if (usedMascotKeys.has(uniqKey)) continue;
-      usedMascotKeys.add(uniqKey);
-      chosen.push({ name, builtinId, cacheKey: savedKey });
+      if (excludedNameSet.has(name.toLowerCase())) continue;
+      const entry = resolveFunTeamMascotAssignment(name, savedByFunKey);
+      if (usedMascotKeys.has(entry.uniqKey)) continue;
+      usedMascotKeys.add(entry.uniqKey);
+      chosen.push({ name: entry.name, builtinId: entry.builtinId, cacheKey: entry.cacheKey });
     }
 
-    // Fallback safety if count somehow exceeds distinct available mascots
+    // Pass 2: allow mascot reuse if needed, still avoiding excluded team names
+    for (const name of candidates) {
+      if (chosen.length >= count) break;
+      if (excludedNameSet.has(name.toLowerCase())) continue;
+      if (chosen.some((c) => c.name === name)) continue;
+      const entry = resolveFunTeamMascotAssignment(name, savedByFunKey);
+      chosen.push({ name: entry.name, builtinId: entry.builtinId, cacheKey: entry.cacheKey });
+    }
+
+    // Fallback safety if count somehow exceeds remaining fun names
     for (const name of candidates) {
       if (chosen.length >= count) break;
       if (chosen.some((c) => c.name === name)) continue;
-      const key = name.toLowerCase();
-      chosen.push({
-        name,
-        builtinId: FUN_TEAM_MASCOT_MAP[key] || null,
-        cacheKey: savedByFunKey.get(key) || null,
-      });
+      const entry = resolveFunTeamMascotAssignment(name, savedByFunKey);
+      chosen.push({ name: entry.name, builtinId: entry.builtinId, cacheKey: entry.cacheKey });
     }
     return chosen;
   }
