@@ -768,6 +768,7 @@
     categoriesData: { groups: [], all: [] },
     setup: {
       step: 1,
+      rosterStage: "pick",
       numRounds: 5,
       playMode: "players",
       numTeams: 0,
@@ -4503,21 +4504,98 @@
     }
   }
 
+  function isRosterPickPhase() {
+    return state.setup.rosterStage !== "stage";
+  }
+
+  function syncDraftAddButtonState() {
+    const inputEl = $("draft-players-input");
+    const addBtn = $("btn-add-draft-players");
+    if (!addBtn) return;
+    const hasText = Boolean((inputEl?.value || "").trim());
+    addBtn.disabled = !hasText;
+  }
+
+  function enterStep1Stage(mode) {
+    const allPlayers = getAllRosterPlayers();
+    if (!allPlayers.length) {
+      showToast("Pick or type at least one player first.");
+      $("draft-players-input")?.focus();
+      return;
+    }
+    const targetMode = mode === "teams" || allPlayers.length > 6 ? "teams" : "players";
+    state.setup.rosterStage = "stage";
+    state.setup.teamCountManualOverride = false;
+    state.setup.playMode = targetMode;
+
+    if (targetMode === "players") {
+      const slotCount = Math.max(1, Math.min(6, allPlayers.length));
+      state.setup.numTeams = slotCount;
+      state.setup.teamNames = allPlayers.slice(0, slotCount);
+      state.setup.teamMembers = Array.from({ length: slotCount }, () => []);
+      state.setup.unassignedPlayers = [];
+    } else {
+      const assignedCount = getAssignedPlayerCount();
+      if (assignedCount === 0) {
+        const recCount = getRecommendedTeamCount(allPlayers.length);
+        state.setup.numTeams = Math.max(2, Math.min(6, Math.min(recCount, allPlayers.length)));
+        state.setup.unassignedPlayers = [...allPlayers];
+        state.setup.teamNames = Array.from({ length: state.setup.numTeams }, (_, i) => `Team ${i + 1}`);
+        state.setup.teamMembers = Array.from({ length: state.setup.numTeams }, () => []);
+      } else {
+        syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: false });
+      }
+    }
+
+    hideUnassignedBanner();
+    syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: false });
+    renderTeamInputs();
+  }
+
+  function returnToRosterPicker() {
+    state.setup.rosterStage = "pick";
+    rosterModalManageMode = false;
+    rosterEditorOpen = false;
+    rosterEditingGroupId = null;
+    $("roster-group-editor")?.classList.add("hidden");
+    renderRosterModal();
+    renderTeamInputs();
+    syncDraftAddButtonState();
+  }
+
   function renderTeamInputs({ skipAutoMascotFetch = false } = {}) {
     syncTeamPicksArray();
     syncPlayModeUi();
+
+    const pickPhase = isRosterPickPhase();
+    const pickerEl = $("step1-roster-picker");
+    const stageEl = $("step1-stage-area");
+    const navEl = $("step1-wizard-nav");
+    const titleEl = $("step1-panel-title");
+    const teamCountBar = $("step1-team-count-bar");
+
+    if (pickerEl) pickerEl.classList.toggle("hidden", !pickPhase);
+    if (stageEl) stageEl.classList.toggle("hidden", pickPhase);
+    if (navEl) navEl.classList.toggle("hidden", pickPhase);
+    if (titleEl) {
+      titleEl.textContent = pickPhase
+        ? "Who's Playing Tonight?"
+        : isTeamMode()
+        ? "Teams"
+        : "Players";
+    }
+    if (teamCountBar) {
+      teamCountBar.classList.toggle("hidden", pickPhase || !isTeamMode());
+    }
+
     const container = $("team-names-list");
     container.innerHTML = "";
     container.classList.remove("two-col", "teams-grid-2col", "compact-teams", "dense-teams");
     container.classList.toggle("zero-token-cards", isZeroTokenMode());
 
     const count = Math.max(0, Number(state.setup.numTeams) || 0);
-    const onboardingEl = $("step1-onboarding-hint");
-    if (onboardingEl) {
-      onboardingEl.classList.toggle("hidden", count > 0);
-    }
 
-    if (count === 0) {
+    if (pickPhase || count === 0) {
       renderTeamDraftBoard();
       renderStep1ShowPreview();
       updateTeamActionLabels();
@@ -5263,38 +5341,46 @@
 
     const addedCount = freshNames.length;
     if (addedCount > 0) {
-      const totalAfter = getAllRosterPlayers().length + addedCount;
-      if (!isTeamMode() && totalAfter > 6) {
-        setPlayMode("teams", { skipRender: true });
-      }
-
-      if (!isTeamMode()) {
-        const currentSlots = state.setup.numTeams || 0;
-        const targetSlots = Math.min(6, Math.max(currentSlots, totalAfter));
-        state.setup.numTeams = targetSlots;
-        while (state.setup.teamNames.length < targetSlots) {
-          state.setup.teamNames.push(getDefaultContestantLabel(state.setup.teamNames.length));
-        }
-        let cursor = 0;
-        for (let i = 0; i < targetSlots && cursor < freshNames.length; i++) {
-          const cur = (state.setup.teamNames[i] || "").trim();
-          if (!cur || /^(?:team|player)\s*\d+$/i.test(cur)) {
-            state.setup.teamNames[i] = freshNames[cursor++];
-          }
-        }
-        while (cursor < freshNames.length) {
-          state.setup.unassignedPlayers.push(freshNames[cursor++]);
-        }
-      } else {
+      if (isRosterPickPhase()) {
         for (const name of freshNames) {
           state.setup.unassignedPlayers.push(name);
         }
-      }
+        hideUnassignedBanner();
+        renderRosterModal();
+      } else {
+        const totalAfter = getAllRosterPlayers().length + addedCount;
+        if (!isTeamMode() && totalAfter > 6) {
+          setPlayMode("teams", { skipRender: true });
+        }
 
-      state.setup.draftInputExpanded = false;
-      hideUnassignedBanner();
-      syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
-      renderTeamInputs();
+        if (!isTeamMode()) {
+          const currentSlots = state.setup.numTeams || 0;
+          const targetSlots = Math.min(6, Math.max(currentSlots, totalAfter));
+          state.setup.numTeams = targetSlots;
+          while (state.setup.teamNames.length < targetSlots) {
+            state.setup.teamNames.push(getDefaultContestantLabel(state.setup.teamNames.length));
+          }
+          let cursor = 0;
+          for (let i = 0; i < targetSlots && cursor < freshNames.length; i++) {
+            const cur = (state.setup.teamNames[i] || "").trim();
+            if (!cur || /^(?:team|player)\s*\d+$/i.test(cur)) {
+              state.setup.teamNames[i] = freshNames[cursor++];
+            }
+          }
+          while (cursor < freshNames.length) {
+            state.setup.unassignedPlayers.push(freshNames[cursor++]);
+          }
+        } else {
+          for (const name of freshNames) {
+            state.setup.unassignedPlayers.push(name);
+          }
+        }
+
+        state.setup.draftInputExpanded = false;
+        hideUnassignedBanner();
+        syncTeamCountPillsAndAutoSuggest({ allowAutoSuggest: true });
+        renderTeamInputs();
+      }
     } else if (!silent) {
       showToast("Those player names are already entered.");
     }
@@ -5611,7 +5697,7 @@
     }
 
     const bankPillsEl = $("roster-bank-pills");
-    const filterText = ($("roster-bank-quick-input")?.value || "").trim().toLowerCase();
+    const filterText = ($("draft-players-input")?.value || "").trim().toLowerCase();
     if (bankPillsEl) {
       bankPillsEl.innerHTML = "";
       const filtered = filterText
@@ -5620,12 +5706,12 @@
       if (!bank.length) {
         const empty = document.createElement("div");
         empty.className = "roster-empty-note";
-        empty.textContent = "No saved players yet. Anyone you add to a game is saved here automatically.";
+        empty.textContent = "No saved players yet. Anyone you add above is saved here automatically.";
         bankPillsEl.appendChild(empty);
       } else if (!filtered.length) {
         const empty = document.createElement("div");
         empty.className = "roster-empty-note";
-        empty.textContent = `No saved players match "${filterText}". Hit Enter or "＋ Save to Bank" to add them.`;
+        empty.textContent = `No saved players match "${filterText}". Press Enter or click "＋ Add" to add them.`;
         bankPillsEl.appendChild(empty);
       } else {
         for (const name of filtered) {
@@ -5668,6 +5754,11 @@
       }
     }
 
+    const stagedSectionEl = $("step1-staged-section");
+    if (stagedSectionEl) {
+      stagedSectionEl.classList.toggle("hidden", tonightPlayers.length === 0);
+    }
+
     const stagedCountEl = $("roster-staged-count");
     if (stagedCountEl) stagedCountEl.textContent = String(tonightPlayers.length);
 
@@ -5679,61 +5770,70 @@
     const stagedPillsEl = $("roster-staged-pills");
     if (stagedPillsEl) {
       stagedPillsEl.innerHTML = "";
-      if (!tonightPlayers.length) {
-        const empty = document.createElement("div");
-        empty.className = "roster-empty-note";
-        empty.textContent = "Click a Saved Group or tap names in the Player Bank above to stage players for tonight.";
-        stagedPillsEl.appendChild(empty);
-      } else {
-        for (const name of tonightPlayers) {
-          const pill = document.createElement("span");
-          pill.className = "roster-staged-pill";
+      for (const name of tonightPlayers) {
+        const pill = document.createElement("span");
+        pill.className = "roster-staged-pill";
 
-          const label = document.createElement("span");
-          label.textContent = name;
-          pill.appendChild(label);
+        const label = document.createElement("span");
+        label.textContent = name;
+        pill.appendChild(label);
 
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.className = "roster-staged-pill-remove";
-          removeBtn.textContent = "×";
-          removeBtn.title = `Remove ${name} from tonight's roster`;
-          removeBtn.setAttribute("aria-label", `Remove ${name} from tonight's roster`);
-          removeBtn.addEventListener("click", () => {
-            togglePlayerInTonightRoster(name);
-          });
-          pill.appendChild(removeBtn);
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "roster-staged-pill-remove";
+        removeBtn.textContent = "×";
+        removeBtn.title = `Remove ${name} from tonight's roster`;
+        removeBtn.setAttribute("aria-label", `Remove ${name} from tonight's roster`);
+        removeBtn.addEventListener("click", () => {
+          togglePlayerInTonightRoster(name);
+        });
+        pill.appendChild(removeBtn);
 
-          stagedPillsEl.appendChild(pill);
-        }
+        stagedPillsEl.appendChild(pill);
       }
     }
 
-    const statusEl = $("roster-modal-status");
-    if (statusEl) {
-      statusEl.textContent =
-        tonightPlayers.length === 0
-          ? "Changes auto-save."
-          : `${tonightPlayers.length} player${tonightPlayers.length === 1 ? "" : "s"} ready for tonight · Changes auto-save.`;
+    const actionsEl = $("step1-roster-actions");
+    const soloBtn = $("btn-step1-play-solo");
+    const teamsBtn = $("btn-step1-play-teams");
+    const n = tonightPlayers.length;
+    if (actionsEl) {
+      actionsEl.classList.toggle("hidden", n === 0);
     }
+    if (soloBtn && teamsBtn) {
+      if (n >= 1 && n <= 3) {
+        soloBtn.classList.remove("hidden", "btn-secondary");
+        soloBtn.classList.add("btn-primary");
+        soloBtn.textContent = `Continue with ${n} Player${n === 1 ? "" : "s"} →`;
+        teamsBtn.classList.add("hidden");
+      } else if (n >= 4 && n <= 6) {
+        soloBtn.classList.remove("hidden", "btn-primary");
+        soloBtn.classList.add("btn-secondary");
+        soloBtn.textContent = `Play Individually (${n})`;
+        teamsBtn.classList.remove("hidden", "btn-secondary");
+        teamsBtn.classList.add("btn-primary");
+        teamsBtn.textContent = `Play in Teams (${n}) →`;
+      } else if (n >= 7) {
+        soloBtn.classList.add("hidden");
+        teamsBtn.classList.remove("hidden", "btn-secondary");
+        teamsBtn.classList.add("btn-primary");
+        teamsBtn.textContent = `Continue to Teams (${n}) →`;
+      } else {
+        soloBtn.classList.add("hidden");
+        teamsBtn.classList.add("hidden");
+      }
+    }
+    syncDraftAddButtonState();
   }
 
   function openRosterModal() {
-    rosterModalManageMode = false;
-    rosterEditorOpen = false;
-    rosterEditingGroupId = null;
-    $("roster-group-editor")?.classList.add("hidden");
-    const quickInput = $("roster-bank-quick-input");
-    if (quickInput) quickInput.value = "";
-    renderRosterModal();
-    $("modal-player-roster")?.classList.remove("hidden");
+    returnToRosterPicker();
   }
 
   function closeRosterModal() {
     rosterModalManageMode = false;
     rosterEditorOpen = false;
     rosterEditingGroupId = null;
-    $("modal-player-roster")?.classList.add("hidden");
   }
 
   function flushDraftInputToBench({ silent = true } = {}) {
@@ -6102,22 +6202,20 @@
       state.setup.draftInputExpanded = true;
     }
 
+    const pickPhase = isRosterPickPhase();
     const teamMode = isTeamMode();
-    const showInputRow = Boolean(state.setup.draftInputExpanded);
-    const showBenchTray = benchCount > 0 || draggingAssigned || selectingAssigned;
+    const showBenchTray = !pickPhase && teamMode && (benchCount > 0 || draggingAssigned || selectingAssigned);
 
-    if (inputRow) {
-      inputRow.classList.toggle("hidden", !showInputRow);
-    }
     renderPlayerBench();
 
     if (drawer) {
-      drawer.classList.toggle("hidden", !showInputRow && !showBenchTray);
+      drawer.classList.toggle("hidden", !showBenchTray);
     }
 
     if (addGuestsBtn) {
-      addGuestsBtn.classList.toggle("hidden", showInputRow);
-      addGuestsBtn.setAttribute("aria-expanded", String(showInputRow));
+      addGuestsBtn.classList.toggle("hidden", pickPhase);
+      addGuestsBtn.textContent =
+        totalPlayers > 0 ? `👥 Edit Players (${totalPlayers})` : "👥 Edit Players";
     }
 
     if (summaryEl) {
@@ -6544,9 +6642,10 @@
 
   function updateTeamActionLabels() {
     const count = Math.max(0, state.setup.numTeams || 0);
+    const pickPhase = isRosterPickPhase();
     const mascotBtn = $("btn-generate-icons");
     if (mascotBtn) {
-      mascotBtn.classList.toggle("hidden", count === 0);
+      mascotBtn.classList.toggle("hidden", pickPhase || count === 0);
       if (isZeroTokenMode()) {
         mascotBtn.textContent = "🎭 Shuffle Mascots";
         mascotBtn.title = "Shuffle studio mascots for all players/teams (Zero-Token Mode)";
@@ -12845,17 +12944,35 @@
 
     $("btn-draft-players")?.addEventListener("click", () => {
       audio.playSfx("button_click");
-      toggleDraftPlayersDrawer();
+      returnToRosterPicker();
+    });
+
+    $("btn-step1-play-solo")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      flushDraftInputToBench({ silent: true });
+      enterStep1Stage("players");
+    });
+
+    $("btn-step1-play-teams")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      flushDraftInputToBench({ silent: true });
+      enterStep1Stage("teams");
+    });
+
+    $("draft-players-input")?.addEventListener("input", () => {
+      syncDraftAddButtonState();
+      if (isRosterPickPhase()) {
+        renderRosterModal();
+      }
     });
 
     $("draft-players-input")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
+        if (!($("draft-players-input")?.value || "").trim()) return;
         audio.playSfx("button_click");
         flushDraftInputToBench({ silent: false });
-      } else if (e.key === "Escape" && getAllRosterPlayers().length > 0) {
-        e.preventDefault();
-        toggleDraftPlayersDrawer(false);
+        syncDraftAddButtonState();
       }
     });
 
@@ -12866,13 +12983,19 @@
         audio.playSfx("button_click");
         addPlayersFromRawText(pasted, { silent: false });
         if ($("draft-players-input")) $("draft-players-input").value = "";
+        syncDraftAddButtonState();
       }
     });
 
     $("btn-add-draft-players")?.addEventListener("click", () => {
+      if (!($("draft-players-input")?.value || "").trim()) {
+        $("draft-players-input")?.focus();
+        return;
+      }
       audio.playSfx("button_click");
-      const added = flushDraftInputToBench({ silent: false });
-      if (!added) $("draft-players-input")?.focus();
+      flushDraftInputToBench({ silent: false });
+      syncDraftAddButtonState();
+      $("draft-players-input")?.focus();
     });
 
     $("btn-open-roster-modal")?.addEventListener("click", () => {
@@ -13689,6 +13812,7 @@
       state.config = cfg;
       state.categoriesData = cats;
       syncStudioSfxSettings(cfg.settings);
+      renderRosterModal();
 
       const voiceAlias = { "Kokoro-82M": "uncle-buck", "Piper": "piper", "edge-tts": "princess" };
       const rawVoice = cfg.settings.tts_engine || "gemini-kore";

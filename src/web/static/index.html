@@ -100,78 +100,142 @@
         <div id="setup-step-1" class="wizard-step active">
           <div class="panel-card teams-panel-card teams-stage-card">
             <div class="panel-header-row teams-panel-header">
-              <h2>Players</h2>
+              <h2 id="step1-panel-title">Who's Playing Tonight?</h2>
               <div class="toolbar-actions">
-                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost hidden" title="Add or paste more player names" aria-expanded="true">＋ Add Players</button>
+                <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost hidden" title="Edit players or switch between solo and teams">👥 Edit Players</button>
                 <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost hidden" title="Generate fun team names">🎲 Fun Names</button>
-                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary" title="Assign or shuffle mascot icons">🎭 Shuffle Mascots</button>
+                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary hidden" title="Assign or shuffle mascot icons">🎭 Shuffle Mascots</button>
               </div>
             </div>
 
-            <!-- Compact Player Input / Bench Strip -->
-            <div id="player-draft-drawer" class="draft-players-drawer">
-              <div id="draft-input-row" class="draft-input-row">
+            <!-- Phase A: Inline Player & Group Picker -->
+            <div id="step1-roster-picker" class="step1-roster-picker">
+              <div id="draft-input-row" class="draft-input-row step1-picker-input-row">
                 <input
                   type="text"
                   id="draft-players-input"
                   class="text-input draft-smart-input"
-                  placeholder="Type player names + Enter, or pull saved players &amp; groups from Roster..."
+                  placeholder="Type a player name + Enter, or filter saved players..."
                   autocomplete="off"
                 />
-                <button type="button" id="btn-add-draft-players" class="btn btn-sm btn-secondary">＋ Add</button>
-                <button type="button" id="btn-open-roster-modal" class="btn btn-sm btn-ghost" title="Pick from saved players and groups">👥 Roster</button>
+                <button type="button" id="btn-add-draft-players" class="btn btn-sm btn-secondary" disabled>＋ Add</button>
               </div>
-              <div id="player-bench-tray" class="player-bench-tray hidden" aria-label="Unassigned Players Bench"></div>
-            </div>
 
-            <!-- Contestant Count & Mode Bar -->
-            <div class="field-group team-count-bar team-deal-bar">
-              <div class="team-count-left">
-                <label id="team-count-label">How Many?</label>
-                <div class="pill-row" id="team-count-pills">
-                  <button type="button" class="choice-pill" data-teams="1">1</button>
-                  <button type="button" class="choice-pill" data-teams="2">2</button>
-                  <button type="button" class="choice-pill" data-teams="3">3</button>
-                  <button type="button" class="choice-pill" data-teams="4">4</button>
-                  <button type="button" class="choice-pill" data-teams="5">5</button>
-                  <button type="button" class="choice-pill" data-teams="6">6</button>
+              <!-- Saved Groups Section -->
+              <div class="roster-section">
+                <div class="roster-section-header">
+                  <div class="roster-section-title-row">
+                    <h3>Saved Groups</h3>
+                    <span id="roster-groups-count" class="roster-count-pill">0</span>
+                  </div>
+                  <div class="roster-section-actions">
+                    <button type="button" id="btn-roster-new-group" class="btn btn-xs btn-ghost">＋ New Group</button>
+                  </div>
                 </div>
-                <div id="play-mode-switch" class="play-mode-switch" role="group" aria-label="Play Mode">
-                  <button type="button" class="play-mode-btn active" data-mode="players">Players</button>
-                  <button type="button" class="play-mode-btn" data-mode="teams">Teams</button>
+
+                <div id="roster-group-editor" class="roster-group-editor hidden">
+                  <div class="roster-editor-row">
+                    <input type="text" id="roster-group-name-input" class="text-input" placeholder="Group name (e.g. Friday Game Night)" autocomplete="off" />
+                  </div>
+                  <div class="roster-editor-row">
+                    <input type="text" id="roster-group-players-input" class="text-input" placeholder="Comma-separated names, or tap players in the bank below" autocomplete="off" />
+                  </div>
+                  <div class="roster-editor-actions">
+                    <span id="roster-editor-hint" class="muted small-note">Tip: tap names below to toggle members in this group.</span>
+                    <div class="roster-editor-btns">
+                      <button type="button" id="btn-roster-group-cancel" class="btn btn-xs btn-ghost">Cancel</button>
+                      <button type="button" id="btn-roster-group-save" class="btn btn-xs btn-gold">Save Group</button>
+                    </div>
+                  </div>
                 </div>
-                <span id="draft-split-summary" class="draft-split-pill hidden"></span>
-                <span id="player-assign-hint" class="player-assign-hint hidden"></span>
+
+                <div id="roster-groups-list" class="roster-groups-list"></div>
               </div>
-              <div class="draft-deal-actions">
-                <button type="button" id="btn-fill-order-teams" class="btn btn-sm btn-ghost hidden" title="Deal players into teams in the order listed">📋 Fill in Order</button>
-                <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold hidden">🎲 Randomize</button>
-                <button type="button" id="btn-reshuffle-all-teams" class="btn btn-sm btn-ghost hidden" title="Shuffle every player across all teams">🔄 Reshuffle All</button>
+
+              <!-- Player Bank Section -->
+              <div class="roster-section">
+                <div class="roster-section-header">
+                  <div class="roster-section-title-row">
+                    <h3>Player Bank</h3>
+                    <span id="roster-bank-count" class="roster-count-pill">0</span>
+                  </div>
+                  <div class="roster-section-actions">
+                    <button type="button" id="btn-roster-manage-bank" class="btn btn-xs btn-ghost" title="Remove players from the saved bank">🗑 Manage</button>
+                  </div>
+                </div>
+
+                <div id="roster-bank-pills" class="roster-bank-pills"></div>
+              </div>
+
+              <!-- Playing Tonight Strip (appears once >= 1 player is staged) -->
+              <div id="step1-staged-section" class="roster-section roster-staged-section hidden">
+                <div class="roster-section-header">
+                  <div class="roster-section-title-row">
+                    <h3>Playing Tonight</h3>
+                    <span id="roster-staged-count" class="roster-count-pill roster-count-pill-gold">0</span>
+                  </div>
+                  <div class="roster-section-actions">
+                    <button type="button" id="btn-roster-save-current" class="btn btn-xs btn-gold hidden" title="Save tonight's players as a reusable group">💾 Save Group</button>
+                    <button type="button" id="btn-roster-clear-staged" class="btn btn-xs btn-ghost roster-danger-btn hidden" title="Clear tonight's players">Clear All</button>
+                  </div>
+                </div>
+                <div id="roster-staged-pills" class="roster-staged-pills"></div>
+              </div>
+
+              <!-- Adaptive Continue Bar (Solo vs Teams based on headcount) -->
+              <div id="step1-roster-actions" class="step1-roster-actions hidden">
+                <button type="button" id="btn-step1-play-solo" class="btn btn-secondary btn-lg hidden">Play Individually</button>
+                <button type="button" id="btn-step1-play-teams" class="btn btn-primary btn-lg hidden">Play in Teams →</button>
               </div>
             </div>
 
-            <div id="step1-onboarding-hint" class="step1-onboarding-hint">
-              <p>Type player names above or open <strong>👥 Roster</strong> to pull in saved players or a party group — or simply pick <strong>1–6</strong> spots to start.</p>
-              <p class="muted">Playing head-to-head? Stay in <strong>Players</strong> mode. Hosting a crowd? Switch to <strong>Teams</strong> to draft players onto squads, then pick mascots when ready.</p>
-            </div>
+            <!-- Phase B: Team Drafting, Names, Mascots & Introductions -->
+            <div id="step1-stage-area" class="step1-stage-area hidden">
+              <!-- Bench Strip (Teams mode) -->
+              <div id="player-draft-drawer" class="draft-players-drawer hidden">
+                <div id="player-bench-tray" class="player-bench-tray hidden" aria-label="Unassigned Players Bench"></div>
+              </div>
 
-            <div id="step1-team-checkin-banner" class="step1-team-checkin-banner hidden" role="status" aria-live="polite">
-              <span class="step1-checkin-icon" aria-hidden="true">🎤</span>
-              <span class="step1-checkin-text">Like your team name &amp; mascot? Ask to reroll, or give us your own custom creation!</span>
-            </div>
+              <!-- Team Count & Deal Bar (Teams mode only) -->
+              <div id="step1-team-count-bar" class="field-group team-count-bar team-deal-bar hidden">
+                <div class="team-count-left">
+                  <label id="team-count-label">How Many Teams?</label>
+                  <div class="pill-row" id="team-count-pills">
+                    <button type="button" class="choice-pill" data-teams="1">1</button>
+                    <button type="button" class="choice-pill" data-teams="2">2</button>
+                    <button type="button" class="choice-pill" data-teams="3">3</button>
+                    <button type="button" class="choice-pill" data-teams="4">4</button>
+                    <button type="button" class="choice-pill" data-teams="5">5</button>
+                    <button type="button" class="choice-pill" data-teams="6">6</button>
+                  </div>
+                  <span id="draft-split-summary" class="draft-split-pill hidden"></span>
+                  <span id="player-assign-hint" class="player-assign-hint hidden"></span>
+                </div>
+                <div class="draft-deal-actions">
+                  <button type="button" id="btn-fill-order-teams" class="btn btn-sm btn-ghost hidden" title="Deal players into teams in the order listed">📋 Fill in Order</button>
+                  <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold hidden">🎲 Randomize</button>
+                  <button type="button" id="btn-reshuffle-all-teams" class="btn btn-sm btn-ghost hidden" title="Shuffle every player across all teams">🔄 Reshuffle All</button>
+                </div>
+              </div>
 
-            <div id="team-names-list" class="team-inputs-list"></div>
+              <div id="step1-team-checkin-banner" class="step1-team-checkin-banner hidden" role="status" aria-live="polite">
+                <span class="step1-checkin-icon" aria-hidden="true">🎤</span>
+                <span class="step1-checkin-text">Like your team name &amp; mascot? Ask to reroll, or give us your own custom creation!</span>
+              </div>
 
-            <div id="step1-unassigned-banner" class="unassigned-warning-banner hidden" role="alert">
-              <span id="step1-unassigned-text" class="unassigned-warning-text"></span>
-              <div class="unassigned-warning-actions">
-                <button type="button" id="btn-deal-and-continue" class="btn btn-sm btn-gold">🎲 Deal Randomly &amp; Continue</button>
-                <button type="button" id="btn-continue-unassigned" class="btn btn-sm btn-ghost">Continue Anyway</button>
+              <div id="team-names-list" class="team-inputs-list"></div>
+
+              <div id="step1-unassigned-banner" class="unassigned-warning-banner hidden" role="alert">
+                <span id="step1-unassigned-text" class="unassigned-warning-text"></span>
+                <div class="unassigned-warning-actions">
+                  <button type="button" id="btn-deal-and-continue" class="btn btn-sm btn-gold">🎲 Deal Randomly &amp; Continue</button>
+                  <button type="button" id="btn-continue-unassigned" class="btn btn-sm btn-ghost">Continue Anyway</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="wizard-nav wizard-nav-end">
+          <div id="step1-wizard-nav" class="wizard-nav wizard-nav-end hidden">
             <button type="button" id="btn-introduce-teams" class="btn btn-primary btn-lg hidden">🎬 Introduce Players</button>
             <button type="button" id="btn-step1-next" class="btn btn-primary btn-lg">Next: Gameplay →</button>
           </div>
@@ -1011,89 +1075,6 @@
         <div class="modal-footer">
           <span id="settings-save-status" class="muted"></span>
           <button type="button" id="btn-save-settings" class="btn btn-gold btn-lg">Save Settings</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Player Bank & Saved Groups Modal -->
-    <div id="modal-player-roster" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roster-modal-title">
-      <div class="modal-card roster-modal-card">
-        <div class="modal-header">
-          <h2 id="roster-modal-title">👥 Saved Roster &amp; Groups</h2>
-          <button type="button" id="btn-close-roster-modal" class="btn btn-icon btn-ghost" aria-label="Close roster modal">✕</button>
-        </div>
-
-        <div class="modal-body roster-modal-body">
-          <!-- Saved Groups Section -->
-          <div class="roster-section">
-            <div class="roster-section-header">
-              <div class="roster-section-title-row">
-                <h3>Saved Groups</h3>
-                <span id="roster-groups-count" class="roster-count-pill">0</span>
-              </div>
-              <div class="roster-section-actions">
-                <button type="button" id="btn-roster-save-current" class="btn btn-xs btn-gold hidden" title="Save tonight's staged players as a reusable group">💾 Save Current</button>
-                <button type="button" id="btn-roster-new-group" class="btn btn-xs btn-secondary">＋ New Group</button>
-              </div>
-            </div>
-
-            <div id="roster-group-editor" class="roster-group-editor hidden">
-              <div class="roster-editor-row">
-                <input type="text" id="roster-group-name-input" class="text-input" placeholder="Group name (e.g. Friday Game Night)" autocomplete="off" />
-              </div>
-              <div class="roster-editor-row">
-                <input type="text" id="roster-group-players-input" class="text-input" placeholder="Comma-separated names, or click players in the bank below" autocomplete="off" />
-              </div>
-              <div class="roster-editor-actions">
-                <span id="roster-editor-hint" class="muted small-note">Tip: click pills below to toggle members in this group.</span>
-                <div class="roster-editor-btns">
-                  <button type="button" id="btn-roster-group-cancel" class="btn btn-xs btn-ghost">Cancel</button>
-                  <button type="button" id="btn-roster-group-save" class="btn btn-xs btn-gold">Save Group</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="roster-groups-list" class="roster-groups-list"></div>
-          </div>
-
-          <!-- Player Bank Section -->
-          <div class="roster-section">
-            <div class="roster-section-header">
-              <div class="roster-section-title-row">
-                <h3>Player Bank</h3>
-                <span id="roster-bank-count" class="roster-count-pill">0</span>
-              </div>
-              <div class="roster-section-actions">
-                <button type="button" id="btn-roster-manage-bank" class="btn btn-xs btn-ghost" title="Remove players from the saved bank">🗑 Manage</button>
-              </div>
-            </div>
-
-            <div class="roster-bank-toolbar">
-              <input type="text" id="roster-bank-quick-input" class="text-input" placeholder="Type name(s) + Enter to add, or filter bank..." autocomplete="off" />
-              <button type="button" id="btn-roster-bank-add" class="btn btn-xs btn-secondary">＋ Add</button>
-            </div>
-
-            <div id="roster-bank-pills" class="roster-bank-pills"></div>
-          </div>
-
-          <!-- Staged for Tonight Section -->
-          <div class="roster-section roster-staged-section">
-            <div class="roster-section-header">
-              <div class="roster-section-title-row">
-                <h3>Staged for Tonight</h3>
-                <span id="roster-staged-count" class="roster-count-pill roster-count-pill-gold">0</span>
-              </div>
-              <div class="roster-section-actions">
-                <button type="button" id="btn-roster-clear-staged" class="btn btn-xs btn-ghost roster-danger-btn hidden" title="Clear tonight's staged players">Clear All</button>
-              </div>
-            </div>
-            <div id="roster-staged-pills" class="roster-staged-pills"></div>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <span id="roster-modal-status" class="muted"></span>
-          <button type="button" id="btn-roster-done" class="btn btn-primary">Done</button>
         </div>
       </div>
     </div>

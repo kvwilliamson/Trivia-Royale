@@ -642,8 +642,10 @@ def test_player_bank_and_groups_config_api_round_trip(tmp_path: Path):
 
         home = client.get("/")
         assert home.status_code == 200
-        assert "btn-open-roster-modal" in home.text
-        assert "modal-player-roster" in home.text
+        assert "step1-roster-picker" in home.text
+        assert "step1-stage-area" in home.text
+        assert "btn-step1-play-solo" in home.text
+        assert "btn-step1-play-teams" in home.text
         assert "roster-groups-list" in home.text
         assert "roster-bank-pills" in home.text
         assert "roster-staged-pills" in home.text
