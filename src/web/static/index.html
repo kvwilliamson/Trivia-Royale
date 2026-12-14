@@ -121,35 +121,44 @@
                 <button type="button" id="btn-add-draft-players" class="btn btn-sm btn-secondary" disabled>＋ Add</button>
               </div>
 
-              <!-- Saved Groups Section -->
-              <div class="roster-section">
-                <div class="roster-section-header">
-                  <div class="roster-section-title-row">
-                    <h3>Saved Groups</h3>
+              <!-- Saved Groups Section (collapsed to one line by default) -->
+              <div id="step1-groups-section" class="roster-section roster-groups-section is-collapsed">
+                <div id="step1-groups-header" class="roster-section-header roster-groups-header">
+                  <button
+                    type="button"
+                    id="btn-toggle-saved-groups"
+                    class="roster-groups-toggle"
+                    aria-expanded="false"
+                    aria-controls="roster-groups-body"
+                  >
+                    <span id="roster-groups-chevron" class="roster-groups-chevron" aria-hidden="true">▸</span>
+                    <span class="roster-groups-heading">Saved Groups</span>
                     <span id="roster-groups-count" class="roster-count-pill">0</span>
-                  </div>
+                  </button>
                   <div class="roster-section-actions">
                     <button type="button" id="btn-roster-new-group" class="btn btn-xs btn-ghost">＋ New Group</button>
                   </div>
                 </div>
 
-                <div id="roster-group-editor" class="roster-group-editor hidden">
-                  <div class="roster-editor-row">
-                    <input type="text" id="roster-group-name-input" class="text-input" placeholder="Group name (e.g. Friday Game Night)" autocomplete="off" />
-                  </div>
-                  <div class="roster-editor-row">
-                    <input type="text" id="roster-group-players-input" class="text-input" placeholder="Comma-separated names, or tap players in the bank below" autocomplete="off" />
-                  </div>
-                  <div class="roster-editor-actions">
-                    <span id="roster-editor-hint" class="muted small-note">Tip: tap names below to toggle members in this group.</span>
-                    <div class="roster-editor-btns">
-                      <button type="button" id="btn-roster-group-cancel" class="btn btn-xs btn-ghost">Cancel</button>
-                      <button type="button" id="btn-roster-group-save" class="btn btn-xs btn-gold">Save Group</button>
+                <div id="roster-groups-body" class="roster-groups-body hidden">
+                  <div id="roster-group-editor" class="roster-group-editor hidden">
+                    <div class="roster-editor-row">
+                      <input type="text" id="roster-group-name-input" class="text-input" placeholder="Group name (e.g. Friday Game Night)" autocomplete="off" />
+                    </div>
+                    <div class="roster-editor-row">
+                      <input type="text" id="roster-group-players-input" class="text-input" placeholder="Comma-separated names, or tap players in the bank below" autocomplete="off" />
+                    </div>
+                    <div class="roster-editor-actions">
+                      <span id="roster-editor-hint" class="muted small-note">Tip: tap names below to toggle members in this group.</span>
+                      <div class="roster-editor-btns">
+                        <button type="button" id="btn-roster-group-cancel" class="btn btn-xs btn-ghost">Cancel</button>
+                        <button type="button" id="btn-roster-group-save" class="btn btn-xs btn-gold">Save Group</button>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div id="roster-groups-list" class="roster-groups-list"></div>
+                  <div id="roster-groups-list" class="roster-groups-list"></div>
+                </div>
               </div>
 
               <!-- Player Bank Section -->

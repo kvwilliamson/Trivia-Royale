@@ -4558,6 +4558,7 @@
     rosterEditorOpen = false;
     rosterEditingGroupId = null;
     $("roster-group-editor")?.classList.add("hidden");
+    setRosterGroupsExpanded(false);
     renderRosterModal();
     renderTeamInputs();
     syncDraftAddButtonState();
@@ -5253,6 +5254,19 @@
   let rosterModalManageMode = false;
   let rosterEditingGroupId = null;
   let rosterEditorOpen = false;
+  let rosterGroupsExpanded = false;
+
+  function setRosterGroupsExpanded(expanded) {
+    rosterGroupsExpanded = Boolean(expanded);
+    const section = $("step1-groups-section");
+    const body = $("roster-groups-body");
+    const toggleBtn = $("btn-toggle-saved-groups");
+    const chevron = $("roster-groups-chevron");
+    if (section) section.classList.toggle("is-collapsed", !rosterGroupsExpanded);
+    if (body) body.classList.toggle("hidden", !rosterGroupsExpanded);
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(rosterGroupsExpanded));
+    if (chevron) chevron.textContent = rosterGroupsExpanded ? "▾" : "▸";
+  }
 
   function getSavedPlayerBank() {
     const bank = state.config?.settings?.player_bank;
@@ -5467,6 +5481,7 @@
   }
 
   function openRosterGroupEditor(group = null, prefillPlayers = null) {
+    setRosterGroupsExpanded(true);
     rosterEditorOpen = true;
     rosterEditingGroupId = group ? group.id : null;
     const editor = $("roster-group-editor");
@@ -13023,7 +13038,14 @@
       }
     });
 
-    $("btn-roster-new-group")?.addEventListener("click", () => {
+    $("step1-groups-header")?.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-roster-new-group")) return;
+      audio.playSfx("button_click");
+      setRosterGroupsExpanded(!rosterGroupsExpanded);
+    });
+
+    $("btn-roster-new-group")?.addEventListener("click", (e) => {
+      e.stopPropagation();
       audio.playSfx("button_click");
       openRosterGroupEditor(null, []);
     });
