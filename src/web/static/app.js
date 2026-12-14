@@ -7447,23 +7447,41 @@
       const nameEl = document.createElement("div");
       nameEl.className = "podium-name";
       nameEl.textContent = team.name;
+      nameEl.title = team.name;
       info.appendChild(nameEl);
 
-      const scoreEl = document.createElement("div");
-      scoreEl.className = "podium-score";
-      scoreEl.textContent = `${team.score} pts`;
-      info.appendChild(scoreEl);
+      const members = Array.isArray(team.members)
+        ? team.members.map((m) => (m || "").trim()).filter(Boolean)
+        : [];
+      if (members.length > 0) {
+        const membersEl = document.createElement("div");
+        membersEl.className = "podium-members";
+        const memberText = members.join(", ");
+        membersEl.textContent = memberText;
+        membersEl.title = `${team.name}: ${memberText} (click to expand)`;
+        membersEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          membersEl.classList.toggle("expanded");
+        });
+        info.appendChild(membersEl);
+      }
 
-      const metaEl = document.createElement("div");
-      metaEl.className = "podium-meta";
       if (team.streak >= 2) {
+        const metaEl = document.createElement("div");
+        metaEl.className = "podium-meta";
         const sb = document.createElement("span");
         sb.className = "streak-badge";
         sb.textContent = `🔥 ${team.streak} streak`;
         metaEl.appendChild(sb);
+        info.appendChild(metaEl);
       }
-      info.appendChild(metaEl);
       card.appendChild(info);
+
+      const scoreEl = document.createElement("div");
+      scoreEl.className = "podium-score";
+      scoreEl.textContent = String(team.score);
+      scoreEl.title = `${team.score} points`;
+      card.appendChild(scoreEl);
 
       container.appendChild(card);
     });
@@ -7501,7 +7519,8 @@
       typeof requestAnimationFrame !== "function" ||
       typeof performance === "undefined"
     ) {
-      scoreEl.textContent = `${toVal} pts`;
+      scoreEl.textContent = String(toVal);
+      scoreEl.title = `${toVal} points`;
       return;
     }
     const startTs = performance.now();
@@ -7510,11 +7529,12 @@
       const progress = Math.min(1, Math.max(0, (now - startTs) / durationMs));
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(fromVal + diff * eased);
-      scoreEl.textContent = `${current} pts`;
+      scoreEl.textContent = String(current);
       if (progress < 1) {
         requestAnimationFrame(step);
       } else {
-        scoreEl.textContent = `${toVal} pts`;
+        scoreEl.textContent = String(toVal);
+        scoreEl.title = `${toVal} points`;
       }
     };
     requestAnimationFrame(step);
@@ -8922,7 +8942,102 @@
         $("closest-guess-inputs").classList.add("hidden");
         preActions.classList.add("hidden");
 
+        const clearTurnSpotlight = () => {
+          const existing = document.getElementById("turn-spotlight-overlay");
+          if (existing) existing.remove();
+        };
+
+        const showTurnSpotlight = (teamIdx, isFirst) => {
+          clearTurnSpotlight();
+          const team = (gs.teams || [])[teamIdx];
+          if (!team) return null;
+          const overlay = document.createElement("div");
+          overlay.id = "turn-spotlight-overlay";
+          overlay.className = "turn-spotlight-overlay";
+
+          const card = document.createElement("div");
+          card.className = "turn-spotlight-card";
+          card.style.setProperty("--team-accent", getTeamAccent(teamIdx));
+
+          const badge = document.createElement("div");
+          badge.className = "turn-spotlight-badge";
+          badge.textContent = isFirst ? "🎙️ FIRST UP" : "🎙️ YOU'RE UP";
+
+          const body = document.createElement("div");
+          body.className = "turn-spotlight-body";
+
+          const avatar = document.createElement("img");
+          avatar.className = "turn-spotlight-avatar";
+          avatar.alt = team.name;
+          avatar.src = getTeamIconUrl(team.name, false);
+          body.appendChild(avatar);
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "turn-spotlight-text";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "turn-spotlight-name";
+          nameEl.textContent = team.name;
+          textWrap.appendChild(nameEl);
+
+          const members = Array.isArray(team.members)
+            ? team.members.map((m) => (m || "").trim()).filter(Boolean)
+            : [];
+          if (members.length > 0) {
+            const membersEl = document.createElement("div");
+            membersEl.className = "turn-spotlight-members";
+            membersEl.textContent = members.join(" • ");
+            textWrap.appendChild(membersEl);
+          }
+
+          body.appendChild(textWrap);
+
+          const scoreEl = document.createElement("div");
+          scoreEl.className = "turn-spotlight-score";
+          scoreEl.textContent = String(team.score);
+          body.appendChild(scoreEl);
+
+          card.appendChild(badge);
+          card.appendChild(body);
+          overlay.appendChild(card);
+          document.body.appendChild(overlay);
+          return { overlay, card, teamIdx };
+        };
+
+        const collapseTurnSpotlight = (handle) =>
+          new Promise((resolve) => {
+            if (!handle || !handle.overlay || !handle.overlay.isConnected) {
+              resolve();
+              return;
+            }
+            const { overlay, card, teamIdx } = handle;
+            const target = document.querySelector(
+              `#scoreboard-bar .team-podium[data-team-idx="${teamIdx}"]`
+            );
+            if (target && typeof card.getBoundingClientRect === "function") {
+              const fromRect = card.getBoundingClientRect();
+              const toRect = target.getBoundingClientRect();
+              const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+              const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+              const scale = Math.max(
+                0.28,
+                Math.min(0.6, toRect.width / Math.max(1, fromRect.width))
+              );
+              overlay.classList.add("collapsing");
+              card.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+              card.style.opacity = "0";
+              setTimeout(() => {
+                overlay.remove();
+                resolve();
+              }, 420);
+            } else {
+              overlay.remove();
+              resolve();
+            }
+          });
+
         const runTurnIntroAndQuestion = async () => {
+          clearTurnSpotlight();
           const qCard = $("question-card");
           if (isHeadToHead) {
             if (qCard) {
@@ -8976,13 +9091,40 @@
             ? `Question 1: ${q.blitz.prompts[0] || ""}`
             : "";
 
+          const spotlightHandle = !isHeadToHead
+            ? showTurnSpotlight(gs.current_team_idx, isFirstTurn)
+            : null;
+          let spotlightDismissedEarly = false;
+          let proceedToQuestion = null;
+          if (spotlightHandle) {
+            spotlightHandle.overlay.addEventListener("click", () => {
+              spotlightDismissedEarly = true;
+              if (typeof proceedToQuestion === "function") {
+                proceedToQuestion();
+              } else {
+                collapseTurnSpotlight(spotlightHandle);
+              }
+            });
+          }
+
           audio.speak(introSpeech, {
             onPlayStart: () => {
               // Prefetch the next spoken line once intro audio has started playing (zero contention on Turn 1)
               audio.prefetchTts(isBlitzIntro ? blitzBriefingSpeech : buildQuestionSpeechText(q));
             },
             onDone: () => {
-              setTimeout(() => {
+              let started = false;
+              let holdTimer = null;
+              const launchQuestion = async () => {
+                if (started) return;
+                started = true;
+                if (holdTimer) {
+                  clearTimeout(holdTimer);
+                  holdTimer = null;
+                }
+                if (spotlightHandle) {
+                  await collapseTurnSpotlight(spotlightHandle);
+                }
                 if (
                   state.game?.phase !== "playing" ||
                   state.game.revealed ||
@@ -9047,7 +9189,14 @@
                     },
                   });
                 }
-              }, 150);
+              };
+              proceedToQuestion = launchQuestion;
+              const holdMs = spotlightHandle
+                ? spotlightDismissedEarly
+                  ? 0
+                  : 1800
+                : 150;
+              holdTimer = setTimeout(launchQuestion, holdMs);
             },
           });
         };
