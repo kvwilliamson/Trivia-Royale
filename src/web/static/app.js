@@ -10590,9 +10590,11 @@
     }
     const subtitleEl = $("final-wagers-subtitle");
     if (subtitleEl) {
-      subtitleEl.textContent = revealBeforeWager
-        ? "Study the final category & difficulty, then lock in your wagers!"
-        : "Lock in each team's wager before the mystery category & final question are revealed!";
+      subtitleEl.classList.toggle("hidden", revealBeforeWager);
+      if (!revealBeforeWager) {
+        subtitleEl.textContent =
+          "Lock in each team's wager before the mystery category & final question are revealed!";
+      }
     }
     return revealBeforeWager;
   }
@@ -10724,6 +10726,7 @@
         }
       }
     }
+    const screenEl = $("screen-final-wagers");
     if (revealBeforeWager && gs.final_question?.category) {
       const fq = gs.final_question;
       const wagerIntroLine = hostLine("finalWagerIntrosRevealed", {
@@ -10731,28 +10734,69 @@
         category: fq.category,
         difficulty: fq.difficulty || "Hard",
       });
+      const setupLine =
+        "Eyes up, everyone—it's time for the Final Question Round! Let's reveal tonight's final category.";
+      audio.prefetchTts(setupLine);
       audio.prefetchTts(wagerIntroLine);
-      const badgeRevealPromise = startFinalBadgeReveal(
-        fq.category,
-        fq.difficulty || "",
-        {
-          goldEl: $("wager-badge-gold"),
-          catEl: $("wager-badge-cat"),
-          diffEl: $("wager-badge-diff"),
-          isActive: () => state.game?.phase === "final_wagers",
-        }
-      );
-      const revealEpoch = state.finalBadgeRevealEpoch;
-      badgeRevealPromise.then(() => {
-        if (
-          state.finalBadgeRevealEpoch !== revealEpoch ||
-          state.game?.phase !== "final_wagers"
-        ) {
-          return;
-        }
-        audio.speak(wagerIntroLine);
-      });
+
+      if (screenEl) screenEl.classList.add("final-topic-revealing");
+      const catEl = $("wager-badge-cat");
+      const diffEl = $("wager-badge-diff");
+      if (catEl) catEl.textContent = "???";
+      if (diffEl) diffEl.textContent = "???";
+
+      clearBadgeStagger();
+      const myEpoch = (state.finalBadgeRevealEpoch || 0) + 1;
+      state.finalBadgeRevealEpoch = myEpoch;
+
+      const isStillFinalWagers = () =>
+        state.finalBadgeRevealEpoch === myEpoch &&
+        state.game?.phase === "final_wagers";
+
+      const runFinalTopicReveal = () => {
+        if (!isStillFinalWagers()) return;
+        audio.speak(setupLine, {
+          onPlayStart: () => {
+            audio.prefetchTts(wagerIntroLine);
+          },
+          onDone: () => {
+            if (!isStillFinalWagers()) return;
+            const badgeRevealPromise = startFinalBadgeReveal(
+              fq.category,
+              fq.difficulty || "",
+              {
+                goldEl: $("wager-badge-gold"),
+                catEl: $("wager-badge-cat"),
+                diffEl: $("wager-badge-diff"),
+                isActive: () => state.game?.phase === "final_wagers",
+              }
+            );
+            const revealEpoch = state.finalBadgeRevealEpoch;
+            badgeRevealPromise.then(() => {
+              if (
+                state.finalBadgeRevealEpoch !== revealEpoch ||
+                state.game?.phase !== "final_wagers"
+              ) {
+                return;
+              }
+              setTimeout(() => {
+                if (
+                  state.finalBadgeRevealEpoch !== revealEpoch ||
+                  state.game?.phase !== "final_wagers"
+                ) {
+                  return;
+                }
+                if (screenEl) screenEl.classList.remove("final-topic-revealing");
+                audio.speak(wagerIntroLine);
+              }, 750);
+            });
+          },
+        });
+      };
+
+      badgeStaggerTimers.push(setTimeout(runFinalTopicReveal, 900));
     } else {
+      if (screenEl) screenEl.classList.remove("final-topic-revealing");
       audio.speak(hostLine("finalWagerIntros", { standings }));
     }
   }
