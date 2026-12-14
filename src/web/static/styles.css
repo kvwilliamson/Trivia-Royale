@@ -4362,21 +4362,26 @@ html, body {
 /* --- TIMER RING --- */
 .timer-widget {
   flex-shrink: 0;
+  margin: -14px 0;
 }
 
 .timer-ring-btn {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 96px;
+  height: 96px;
   border: none;
   background: transparent;
   padding: 0;
   cursor: pointer;
 }
 
+.timer-ring-btn .timer-value {
+  font-size: 2.05rem;
+}
+
 .timer-svg {
-  width: 68px;
-  height: 68px;
+  width: 96px;
+  height: 96px;
   transform: rotate(-90deg);
 }
 

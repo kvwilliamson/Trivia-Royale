@@ -8014,7 +8014,8 @@
     questionId,
     questionType = "standard",
     actualCategory = "",
-    actualDifficulty = ""
+    actualDifficulty = "",
+    options = {}
   ) {
     clearBadgeStagger();
     const timing = FORMAT_REVEAL_TIMING[questionType] || FORMAT_REVEAL_TIMING.standard;
@@ -8022,6 +8023,8 @@
     const catEl = $("badge-category");
     const diffEl = $("badge-difficulty");
     const ptsEl = $("badge-points");
+    const finalFmtHtml = fmtEl ? fmtEl.innerHTML : "";
+    const finalFmtText = (fmtEl?.textContent || "").trim();
     const finalCat = actualCategory || catEl?.textContent || "";
     const finalDiff = actualDifficulty || diffEl?.textContent || "";
 
@@ -8029,25 +8032,36 @@
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     );
     if (prefersReducedMotion) {
+      if (fmtEl && finalFmtHtml) fmtEl.innerHTML = finalFmtHtml;
       if (catEl && finalCat) catEl.textContent = finalCat;
       if (diffEl && finalDiff) diffEl.textContent = finalDiff;
+      if (options.formatSfxName) {
+        audio.playSfx(options.formatSfxName, { gain: 1.35 });
+      }
       return Promise.resolve();
     }
 
     badgeRestoreActuals = () => {
+      if (fmtEl && finalFmtHtml) fmtEl.innerHTML = finalFmtHtml;
       if (catEl && finalCat) catEl.textContent = finalCat;
       if (diffEl && finalDiff) diffEl.textContent = finalDiff;
     };
 
+    const shuffleFormat = Boolean(options.shuffleFormat && fmtEl);
     const stagedEls = [catEl, diffEl, ptsEl].filter(Boolean);
+    if (shuffleFormat) stagedEls.unshift(fmtEl);
     stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
-    flashBadge(fmtEl, "badge-format-spotlight");
+    if (!shuffleFormat) {
+      flashBadge(fmtEl, "badge-format-spotlight");
+    }
 
     const isCurrentTurn = () =>
       state.game?.phase === "playing" &&
       !state.game?.revealed &&
       state.game?.question?.id === questionId;
 
+    const FMT_OFFSETS_MS = [0, 85, 180, 290, 420];
+    const fmtLockMs = shuffleFormat ? 560 : 0;
     const h2hDurationMs =
       questionType === "closest_guess" && window.TriviaStudioSfx?.getDurationMs
         ? window.TriviaStudioSfx.getDurationMs("head_to_head")
@@ -8055,7 +8069,9 @@
     const catStartMs =
       h2hDurationMs > 0
         ? Math.max(timing.catStartMs, h2hDurationMs + 120)
-        : timing.catStartMs;
+        : shuffleFormat
+          ? Math.max(timing.catStartMs, fmtLockMs + 420)
+          : timing.catStartMs;
     const catLockMs = catStartMs + SLOT_CAT_LOCK_OFFSET_MS;
     const diffStartMs = catLockMs + SLOT_GAP_AFTER_CAT_MS;
     const diffLockMs = diffStartMs + SLOT_DIFF_LOCK_OFFSET_MS;
@@ -8070,6 +8086,43 @@
         resolve();
       };
       badgeStaggerResolvers.push(done);
+
+      if (shuffleFormat) {
+        const formatLabels = [
+          "Standard",
+          "Multiple Choice",
+          "3-Clue Progressive",
+          "Two Truths & a Lie",
+          "Rapid-Fire Blitz",
+          "Closest Guess",
+        ];
+        const decoyPool = formatLabels.filter(
+          (lbl) => lbl.toLowerCase() !== finalFmtText.toLowerCase()
+        );
+        FMT_OFFSETS_MS.forEach((offsetMs, idx) => {
+          badgeStaggerTimers.push(
+            setTimeout(() => {
+              if (!isCurrentTurn() || !fmtEl) return;
+              const decoy = decoyPool[idx % decoyPool.length] || formatLabels[0];
+              fmtEl.textContent = decoy;
+              flashBadge(fmtEl, "badge-slot-rolling");
+              audio.playSfx("slot_tick", { gain: 0.54 });
+            }, offsetMs)
+          );
+        });
+
+        // Format lock-in + format-specific SFX
+        badgeStaggerTimers.push(
+          setTimeout(() => {
+            if (!isCurrentTurn() || !fmtEl) return;
+            fmtEl.innerHTML = finalFmtHtml;
+            flashBadge(fmtEl, "badge-slot-locked");
+            if (options.formatSfxName) {
+              audio.playSfx(options.formatSfxName, { gain: 1.35 });
+            }
+          }, fmtLockMs)
+        );
+      }
 
       // Stop format hold-flash once the category reel begins
       badgeStaggerTimers.push(
@@ -9184,16 +9237,13 @@
             closest_guess: "head_to_head",
           };
           const cueName = formatSfxMap[q.question_type] || "format_standard";
-          const badgeRevealPromise = startStaggeredBadgeReveal(
+          await startStaggeredBadgeReveal(
             q.id,
             q.question_type,
             q.category,
-            q.difficulty
+            q.difficulty,
+            { shuffleFormat: true, formatSfxName: cueName }
           );
-          await Promise.all([
-            badgeRevealPromise,
-            audio.playSfxAndWait(cueName, { gain: 1.35, gapMs: 90 }),
-          ]);
           if (!isTurnStillActive()) return;
 
           // 3. Speak format callout, then launch the question
