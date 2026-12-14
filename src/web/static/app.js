@@ -8878,16 +8878,14 @@
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
         state.blitzChallengeIndices = new Set();
-        const badgeRevealPromise = startStaggeredBadgeReveal(
-          q.id,
-          q.question_type,
-          q.category,
-          q.difficulty
-        );
+        clearBadgeStagger();
+        ["badge-format", "badge-category", "badge-difficulty", "badge-points"].forEach((id) => {
+          $(id)?.classList.add("badge-staged-hidden");
+        });
         audio.stopMusic();
         const isBlitz = q.question_type === "rapid_fire_blitz";
         const effectiveTimer = isBlitz
-          ? Math.max(35, gs.timer_seconds || 35)
+          ? Math.max(40, gs.timer_seconds || 40)
           : gs.timer_seconds;
         $("timer-widget").classList.toggle("hidden", effectiveTimer <= 0);
         if (effectiveTimer > 0) {
@@ -8916,9 +8914,9 @@
         };
         const formatCallout = formatSpokenMap[q.question_type] || "Standard question.";
         const introPool = isFirstTurn ? "firstTurnIntros" : "turnIntros";
-        const introSpeech = isHeadToHead
+        const teamIntroSpeech = isHeadToHead
           ? hostLine("closestGuessIntros", { teams: teamsLabel })
-          : `${hostLine(introPool, { team: activeTeamName })} ${formatCallout}`;
+          : hostLine(introPool, { team: activeTeamName });
         const introHeadline = isHeadToHead
           ? "🎙️ Head-to-head! Keep your answers secret!"
           : isFirstTurn
@@ -9039,50 +9037,13 @@
         const runTurnIntroAndQuestion = async () => {
           clearTurnSpotlight();
           const qCard = $("question-card");
-          if (isHeadToHead) {
-            if (qCard) {
-              qCard.classList.remove("head-to-head-alert-flash");
-              void qCard.offsetWidth;
-              qCard.classList.add("head-to-head-alert-flash");
-            }
-            // Prefetch the Head-to-Head intro while the alert sound & staged badges play out
-            audio.prefetchTts(introSpeech);
-            await Promise.all([
-              badgeRevealPromise,
-              audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 550 }),
-            ]);
-            if (
-              state.game?.phase !== "playing" ||
-              state.game.revealed ||
-              state.game.question?.id !== q.id
-            ) {
-              return;
-            }
-          } else {
-            const formatSfxMap = {
-              standard: "format_standard",
-              multiple_choice: "format_mc",
-              three_clue: "format_three_clue",
-              two_truths_lie: "format_two_truths_lie",
-              rapid_fire_blitz: "format_rapid_fire_blitz",
-              closest_guess: "head_to_head",
-            };
-            const cueName = formatSfxMap[q.question_type] || "format_standard";
-            audio.prefetchTts(introSpeech);
-            await Promise.all([
-              badgeRevealPromise,
-              audio.playSfxAndWait(cueName, { gain: 1.35, gapMs: 90 }),
-            ]);
-            if (
-              state.game?.phase !== "playing" ||
-              state.game.revealed ||
-              state.game.question?.id !== q.id
-            ) {
-              return;
-            }
-          }
+          const isTurnStillActive = () =>
+            state.game?.phase === "playing" &&
+            !state.game.revealed &&
+            state.game.question?.id === q.id;
 
-          const isBlitzIntro = q.question_type === "rapid_fire_blitz" && Boolean(q.blitz?.prompts?.length);
+          const isBlitzIntro =
+            q.question_type === "rapid_fire_blitz" && Boolean(q.blitz?.prompts?.length);
           const blitzPerHit = q.blitz?.points_per_hit || 4;
           const blitzBriefingSpeech = isBlitzIntro
             ? `${(q.question || "Rapid-Fire Blitz").trim()}. ${blitzPerHit} points per answer.`
@@ -9091,112 +9052,157 @@
             ? `Question 1: ${q.blitz.prompts[0] || ""}`
             : "";
 
-          const spotlightHandle = !isHeadToHead
-            ? showTurnSpotlight(gs.current_team_idx, isFirstTurn)
-            : null;
-          let spotlightDismissedEarly = false;
-          let proceedToQuestion = null;
-          if (spotlightHandle) {
-            spotlightHandle.overlay.addEventListener("click", () => {
-              spotlightDismissedEarly = true;
-              if (typeof proceedToQuestion === "function") {
-                proceedToQuestion();
-              } else {
-                collapseTurnSpotlight(spotlightHandle);
-              }
-            });
-          }
-
-          audio.speak(introSpeech, {
-            onPlayStart: () => {
-              // Prefetch the next spoken line once intro audio has started playing (zero contention on Turn 1)
-              audio.prefetchTts(isBlitzIntro ? blitzBriefingSpeech : buildQuestionSpeechText(q));
-            },
-            onDone: () => {
-              let started = false;
-              let holdTimer = null;
-              const launchQuestion = async () => {
-                if (started) return;
-                started = true;
-                if (holdTimer) {
-                  clearTimeout(holdTimer);
-                  holdTimer = null;
-                }
-                if (spotlightHandle) {
-                  await collapseTurnSpotlight(spotlightHandle);
-                }
-                if (
-                  state.game?.phase !== "playing" ||
-                  state.game.revealed ||
-                  state.game.question?.id !== q.id
-                ) {
-                  return;
-                }
-                $("question-text").textContent = q.question || "";
-                if (showMc) $("mc-choices-grid").classList.remove("hidden");
-                if (showTtl && $("ttl-choices-list")) $("ttl-choices-list").classList.remove("hidden");
-                if (showClues) $("clues-container").classList.remove("hidden");
-                if (showCg) $("closest-guess-inputs").classList.remove("hidden");
-                const isBlitzQ = q.question_type === "rapid_fire_blitz";
-                if (!isBlitzQ) preActions.classList.remove("hidden");
-                const turnTimerSeconds = isBlitzQ
-                  ? Math.max(35, gs.timer_seconds || 35)
-                  : gs.timer_seconds;
-                if (isBlitzIntro) {
-                  audio.speak(blitzBriefingSpeech, {
-                    onPlayStart: () => {
-                      audio.prefetchTts(blitzFirstPromptSpeech);
-                    },
-                    onDone: () => {
-                      if (
-                        state.game?.phase !== "playing" ||
-                        state.game.revealed ||
-                        state.game.question?.id !== q.id
-                      ) {
-                        return;
-                      }
-                      if (showBlitz && $("blitz-stage-panel")) {
-                        $("blitz-stage-panel").classList.remove("hidden");
-                      }
-                      audio.playThinkingTheme(0.125);
-                      startTimer(turnTimerSeconds);
-                      audio.speak(blitzFirstPromptSpeech);
-                    },
-                  });
-                } else if (q.question_type === "multiple_choice" && q.choices?.length) {
-                  runStagedMcQuestionSequence(q, {
-                    onComplete: () => {
-                      if (isActiveMcTurn(q.id)) {
-                        audio.playThinkingTheme();
-                        startTimer(turnTimerSeconds);
-                      }
-                    },
-                  });
-                } else {
+          const startQuestionStage = () => {
+            if (!isTurnStillActive()) return;
+            $("question-text").textContent = q.question || "";
+            if (showMc) $("mc-choices-grid").classList.remove("hidden");
+            if (showTtl && $("ttl-choices-list")) $("ttl-choices-list").classList.remove("hidden");
+            if (showClues) $("clues-container").classList.remove("hidden");
+            if (showCg) $("closest-guess-inputs").classList.remove("hidden");
+            const isBlitzQ = q.question_type === "rapid_fire_blitz";
+            if (!isBlitzQ) preActions.classList.remove("hidden");
+            const turnTimerSeconds = isBlitzQ
+              ? Math.max(40, gs.timer_seconds || 40)
+              : gs.timer_seconds;
+            if (isBlitzIntro) {
+              audio.speak(blitzBriefingSpeech, {
+                onPlayStart: () => {
+                  audio.prefetchTts(blitzFirstPromptSpeech);
+                  if (q.blitz.prompts[1]) audio.prefetchTts(q.blitz.prompts[1]);
+                  if (q.blitz.prompts[2]) audio.prefetchTts(q.blitz.prompts[2]);
+                },
+                onDone: () => {
+                  if (!isTurnStillActive()) return;
                   if (showBlitz && $("blitz-stage-panel")) {
                     $("blitz-stage-panel").classList.remove("hidden");
                   }
-                  audio.speak(buildQuestionSpeechText(q), {
-                    onDone: () => {
-                      if (
-                        state.game?.phase === "playing" &&
-                        !state.game.revealed &&
-                        state.game.question?.id === q.id
-                      ) {
-                        audio.playThinkingTheme();
-                        startTimer(turnTimerSeconds);
-                      }
-                    },
-                  });
+                  audio.playThinkingTheme(0.125);
+                  startTimer(turnTimerSeconds);
+                  audio.speak(blitzFirstPromptSpeech);
+                },
+              });
+            } else if (q.question_type === "multiple_choice" && q.choices?.length) {
+              runStagedMcQuestionSequence(q, {
+                onComplete: () => {
+                  if (isActiveMcTurn(q.id)) {
+                    audio.playThinkingTheme();
+                    startTimer(turnTimerSeconds);
+                  }
+                },
+              });
+            } else {
+              if (showBlitz && $("blitz-stage-panel")) {
+                $("blitz-stage-panel").classList.remove("hidden");
+              }
+              audio.speak(buildQuestionSpeechText(q), {
+                onDone: () => {
+                  if (isTurnStillActive()) {
+                    audio.playThinkingTheme();
+                    startTimer(turnTimerSeconds);
+                  }
+                },
+              });
+            }
+          };
+
+          if (isHeadToHead) {
+            const badgeRevealPromise = startStaggeredBadgeReveal(
+              q.id,
+              q.question_type,
+              q.category,
+              q.difficulty
+            );
+            if (qCard) {
+              qCard.classList.remove("head-to-head-alert-flash");
+              void qCard.offsetWidth;
+              qCard.classList.add("head-to-head-alert-flash");
+            }
+            audio.prefetchTts(teamIntroSpeech);
+            await Promise.all([
+              badgeRevealPromise,
+              audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 550 }),
+            ]);
+            if (!isTurnStillActive()) return;
+            audio.speak(teamIntroSpeech, {
+              onPlayStart: () => {
+                audio.prefetchTts(buildQuestionSpeechText(q));
+              },
+              onDone: () => {
+                setTimeout(startQuestionStage, 150);
+              },
+            });
+            return;
+          }
+
+          // 1. Show Team Spotlight first and announce who's up
+          const spotlightHandle = showTurnSpotlight(gs.current_team_idx, isFirstTurn);
+          await new Promise((resolve) => {
+            let done = false;
+            let holdTimer = null;
+            let speechFinished = false;
+            const finishSpotlight = async () => {
+              if (done) return;
+              done = true;
+              if (holdTimer) {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+              }
+              await collapseTurnSpotlight(spotlightHandle);
+              resolve();
+            };
+            if (spotlightHandle) {
+              spotlightHandle.overlay.addEventListener("click", () => {
+                if (speechFinished) {
+                  finishSpotlight();
+                } else {
+                  audio.stopTts();
+                  finishSpotlight();
                 }
-              };
-              proceedToQuestion = launchQuestion;
-              const holdMs = spotlightHandle
-                ? spotlightDismissedEarly
-                  ? 0
-                  : 1800
-                : 150;
-              holdTimer = setTimeout(launchQuestion, holdMs);
+              });
+            }
+            audio.speak(teamIntroSpeech, {
+              onPlayStart: () => {
+                audio.prefetchTts(formatCallout);
+              },
+              onDone: () => {
+                speechFinished = true;
+                if (done) return;
+                holdTimer = setTimeout(finishSpotlight, 1800);
+              },
+            });
+          });
+
+          if (!isTurnStillActive()) return;
+
+          // 2. Reveal question type, category, and difficulty badges + format SFX
+          const formatSfxMap = {
+            standard: "format_standard",
+            multiple_choice: "format_mc",
+            three_clue: "format_three_clue",
+            two_truths_lie: "format_two_truths_lie",
+            rapid_fire_blitz: "format_rapid_fire_blitz",
+            closest_guess: "head_to_head",
+          };
+          const cueName = formatSfxMap[q.question_type] || "format_standard";
+          const badgeRevealPromise = startStaggeredBadgeReveal(
+            q.id,
+            q.question_type,
+            q.category,
+            q.difficulty
+          );
+          await Promise.all([
+            badgeRevealPromise,
+            audio.playSfxAndWait(cueName, { gain: 1.35, gapMs: 90 }),
+          ]);
+          if (!isTurnStillActive()) return;
+
+          // 3. Speak format callout, then launch the question
+          audio.speak(formatCallout, {
+            onPlayStart: () => {
+              audio.prefetchTts(isBlitzIntro ? blitzBriefingSpeech : buildQuestionSpeechText(q));
+            },
+            onDone: () => {
+              setTimeout(startQuestionStage, 150);
             },
           });
         };
@@ -9596,8 +9602,18 @@
             state.blitzPausedByReveal = false;
             renderTimerRing();
           }
-          if (q?.blitz?.prompts?.[q.blitz.current_index]) {
-            audio.speak(q.blitz.prompts[q.blitz.current_index]);
+          const nextIdx = q?.blitz?.current_index;
+          if (q?.blitz?.prompts?.[nextIdx]) {
+            audio.speak(q.blitz.prompts[nextIdx], {
+              onPlayStart: () => {
+                if (q.blitz.prompts[nextIdx + 1]) {
+                  audio.prefetchTts(q.blitz.prompts[nextIdx + 1]);
+                }
+                if (q.blitz.prompts[nextIdx + 2]) {
+                  audio.prefetchTts(q.blitz.prompts[nextIdx + 2]);
+                }
+              },
+            });
           }
         }
       } catch (err) {
