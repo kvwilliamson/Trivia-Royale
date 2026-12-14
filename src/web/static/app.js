@@ -2501,6 +2501,7 @@
   }
 
   const DRAFT_TEAM_ADVANCE_DELAY_MS = 1000;
+  const DRAFT_SUMMARY_REVEAL_DELAY_MS = 2000;
 
   function cancelPendingDraftAdvance() {
     if (state._draftAdvanceTimer) {
@@ -2534,6 +2535,10 @@
       prevComplete &&
       nextOpen !== -1 &&
       state.setup.activeDraftTeam === prevTeamIdx;
+    const shouldShowSummary =
+      prevComplete &&
+      nextOpen === -1 &&
+      state.setup.activeDraftTeam === prevTeamIdx;
 
     if (shouldAdvance) {
       audio.speak(cleanSpoken, {
@@ -2558,6 +2563,20 @@
               })
             );
           }, DRAFT_TEAM_ADVANCE_DELAY_MS);
+        },
+      });
+    } else if (shouldShowSummary) {
+      audio.speak(cleanSpoken, {
+        onDone: () => {
+          if (state.setup.step !== 3) return;
+          cancelPendingDraftAdvance();
+          state._draftAdvanceTimer = setTimeout(() => {
+            state._draftAdvanceTimer = null;
+            if (state.setup.step !== 3) return;
+            if (findNextOpenDraftTeam(-1) !== -1) return;
+            state.setup.draftSummaryVisible = true;
+            renderTeamDraftBoard();
+          }, DRAFT_SUMMARY_REVEAL_DELAY_MS);
         },
       });
     } else {
@@ -2848,6 +2867,7 @@
 
   function removeCategoryPick(teamIdx, pickIdx) {
     cancelPendingDraftAdvance();
+    state.setup.draftSummaryVisible = false;
     flushUncommittedDraftInputs({ announce: false });
     if (!state.setup.teamPicks[teamIdx]) return;
     state.setup.teamPicks[teamIdx].splice(pickIdx, 1);
@@ -2877,8 +2897,18 @@
       totalPicks += (state.setup.teamPicks[i] || []).length;
     }
     const allTeamsComplete = targetTotal > 0 && totalPicks >= targetTotal;
+    if (!allTeamsComplete) {
+      state.setup.draftSummaryVisible = false;
+    }
+    const showSummary = Boolean(
+      spotlightRevealed && allTeamsComplete && state.setup.draftSummaryVisible
+    );
 
-    const spotlightKey = spotlightRevealed ? String(activeTeam) : "pending";
+    const spotlightKey = !spotlightRevealed
+      ? "pending"
+      : showSummary
+        ? "summary"
+        : String(activeTeam);
     const prevSpotlightTeam = board.dataset.spotlightTeam;
     const spotlightChanged =
       prevSpotlightTeam !== undefined && prevSpotlightTeam !== spotlightKey;
@@ -2894,7 +2924,7 @@
     for (let t = 0; t < n; t++) {
       const picks = state.setup.teamPicks[t] || [];
       const isDone = picks.length >= maxPicks;
-      const isActive = spotlightRevealed && activeTeam === t;
+      const isActive = spotlightRevealed && !showSummary && activeTeam === t;
       const teamName = (state.setup.teamNames[t] || "").trim() || (teamMode ? `Team ${t + 1}` : `Player ${t + 1}`);
 
       const pill = document.createElement("button");
@@ -2920,6 +2950,7 @@
         cancelPendingDraftIntro();
         cancelPendingDraftAdvance();
         state.setup.draftSpotlightRevealed = true;
+        state.setup.draftSummaryVisible = false;
         state.setup.activeDraftTeam = t;
         if (committed || state.setup.categoryFilter) {
           renderCategories();
@@ -2971,6 +3002,64 @@
       waitingInner.appendChild(waitingSub);
       waitingCard.appendChild(waitingInner);
       board.appendChild(waitingCard);
+      return;
+    }
+
+    if (showSummary) {
+      const summaryCard = document.createElement("div");
+      summaryCard.className =
+        "draft-spotlight-card draft-summary-card" +
+        (spotlightChanged ? " spotlight-enter" : "");
+
+      const header = document.createElement("div");
+      header.className = "draft-summary-header";
+
+      const titleGroup = document.createElement("div");
+      titleGroup.className = "draft-summary-title-group";
+      const titleEl = document.createElement("div");
+      titleEl.className = "draft-summary-title";
+      titleEl.textContent = "Tonight's Categories";
+      const subEl = document.createElement("div");
+      subEl.className = "draft-summary-sub";
+      subEl.textContent = `All ${totalPicks} locked in — click any ${teamMode ? "team" : "player"} above to edit`;
+      titleGroup.appendChild(titleEl);
+      titleGroup.appendChild(subEl);
+
+      const allSelected = [];
+      const pillsWrap = document.createElement("div");
+      pillsWrap.className = "draft-summary-pills";
+      for (let idx = 0; idx < n; idx++) {
+        const teamPicks = state.setup.teamPicks[idx] || [];
+        const ownerName =
+          (state.setup.teamNames[idx] || "").trim() ||
+          (teamMode ? `Team ${idx + 1}` : `Player ${idx + 1}`);
+        for (const cat of teamPicks) {
+          allSelected.push(cat);
+          const catPill = document.createElement("span");
+          catPill.className = "draft-summary-pill";
+          catPill.style.setProperty("--team-accent", getTeamAccent(idx));
+          catPill.textContent = cat;
+          catPill.title = `${cat} — picked by ${ownerName}`;
+          pillsWrap.appendChild(catPill);
+        }
+      }
+
+      const announceBtn = document.createElement("button");
+      announceBtn.type = "button";
+      announceBtn.className = "draft-announce-btn";
+      announceBtn.textContent = "🔊 Announce Tonight's Categories";
+      announceBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        audio.playSfx("button_click");
+        if (!allSelected.length) return;
+        audio.speak(`Tonight's categories are: ${formatSpokenList(allSelected)}.`);
+      });
+
+      header.appendChild(titleGroup);
+      header.appendChild(announceBtn);
+      summaryCard.appendChild(header);
+      summaryCard.appendChild(pillsWrap);
+      board.appendChild(summaryCard);
       return;
     }
 

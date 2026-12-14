@@ -3080,6 +3080,93 @@ html, body {
   color: var(--text-muted);
 }
 
+.draft-spotlight-card.draft-summary-card {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 26px;
+  border-color: rgba(250, 204, 21, 0.52);
+  background: linear-gradient(
+    90deg,
+    rgba(16, 26, 58, 0.92) 0%,
+    rgba(10, 18, 44, 0.92) 55%,
+    rgba(16, 26, 58, 0.92) 100%
+  );
+  box-shadow:
+    0 0 28px rgba(250, 204, 21, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.draft-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.draft-summary-title-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.draft-summary-title {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 0.01em;
+}
+
+.draft-summary-sub {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: rgba(203, 213, 225, 0.85);
+}
+
+.draft-announce-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(250, 204, 21, 0.6);
+  background: rgba(250, 204, 21, 0.14);
+  color: #fef08a;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.draft-announce-btn:hover {
+  background: rgba(250, 204, 21, 0.24);
+  border-color: rgba(250, 204, 21, 0.85);
+  transform: translateY(-1px);
+}
+
+.draft-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.draft-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: color-mix(in srgb, var(--team-accent, #38bdf8) 22%, rgba(15, 23, 42, 0.85));
+  border: 1.5px solid color-mix(in srgb, var(--team-accent, #38bdf8) 65%, transparent);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--team-accent, #38bdf8) 20%, transparent);
+}
+
 .draft-spotlight-left {
   display: flex;
   align-items: center;
