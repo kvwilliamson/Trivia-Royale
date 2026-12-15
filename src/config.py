@@ -248,6 +248,7 @@ class AppSettings(BaseModel):
     tts_model: str = DEFAULT_TTS_MODEL
     read_fun_facts: bool = True
     final_reveal_timing: Literal["before_wager", "after_wager"] = "before_wager"
+    display_mode: Literal["standard", "tv_maximized"] = "standard"
     default_timer_seconds: int = Field(default=30, ge=0, le=120)
     image_model: str = DEFAULT_IMAGE_MODEL
     mascot_theme: str = DEFAULT_MASCOT_THEME
@@ -342,6 +343,7 @@ class ConfigManager:
             "final_reveal_timing": self._raw_config.get(
                 "final_reveal_timing", "before_wager"
             ),
+            "display_mode": self._raw_config.get("display_mode", "standard"),
             "default_timer_seconds": self._raw_config.get("default_timer_seconds", 30),
             "image_model": str(self._raw_config.get("image_model") or "").strip()
             or DEFAULT_IMAGE_MODEL,
@@ -416,6 +418,7 @@ class ConfigManager:
                 "tts_model",
                 "read_fun_facts",
                 "final_reveal_timing",
+                "display_mode",
                 "default_timer_seconds",
                 "image_model",
                 "mascot_theme",

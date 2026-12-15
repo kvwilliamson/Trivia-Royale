@@ -1597,6 +1597,52 @@
     return picked;
   }
 
+  function getTimeOfDayInfo(now = new Date()) {
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 12) {
+      return {
+        period: "morning",
+        title: "This Morning",
+        possessiveTitle: "This Morning's",
+        possessiveCap: "This morning's",
+        possessiveLower: "this morning's",
+        adverbCap: "This morning",
+        adverbLower: "this morning",
+      };
+    }
+    if (hour >= 12 && hour < 17) {
+      return {
+        period: "day",
+        title: "Today",
+        possessiveTitle: "Today's",
+        possessiveCap: "Today's",
+        possessiveLower: "today's",
+        adverbCap: "Today",
+        adverbLower: "today",
+      };
+    }
+    return {
+      period: "night",
+      title: "Tonight",
+      possessiveTitle: "Tonight's",
+      possessiveCap: "Tonight's",
+      possessiveLower: "tonight's",
+      adverbCap: "Tonight",
+      adverbLower: "tonight",
+    };
+  }
+
+  function adaptTimeOfDay(text, now = new Date()) {
+    if (!text) return text;
+    const tod = getTimeOfDayInfo(now);
+    if (tod.period === "night") return text;
+    return String(text)
+      .replace(/\bTonight['’]s\b/g, tod.possessiveCap)
+      .replace(/\btonight['’]s\b/g, tod.possessiveLower)
+      .replace(/\bTonight\b/g, tod.adverbCap)
+      .replace(/\btonight\b/g, tod.adverbLower);
+  }
+
   function resolveMood(personality) {
     if (personality && personality !== "wildcard" && MOODS.includes(personality)) {
       return personality;
@@ -1613,10 +1659,10 @@
     if (comp && comp.hooks.length && comp.rallies.length && (Math.random() < 0.75 || !standalone.length)) {
       const hookIdx = drawFromBag(`step1::hook::${mood}`, comp.hooks.length);
       const rallyIdx = drawFromBag(`step1::rally::${mood}`, comp.rallies.length);
-      return `${comp.hooks[hookIdx]} ${comp.rallies[rallyIdx]}`;
+      return adaptTimeOfDay(`${comp.hooks[hookIdx]} ${comp.rallies[rallyIdx]}`);
     }
     const idx = drawFromBag(`step1::standalone::${mood}`, standalone.length);
-    return standalone[idx] || "";
+    return adaptTimeOfDay(standalone[idx] || "");
   }
 
   function getPool(category, personality) {
@@ -1641,7 +1687,7 @@
     for (const [k, v] of Object.entries(resolvedVars)) {
       line = line.replaceAll(`{${k}}`, String(v));
     }
-    return line;
+    return adaptTimeOfDay(line);
   }
 
   function pickScoreReaction({
@@ -1692,6 +1738,8 @@
 
   window.HostBanter = {
     SCRIPTS,
+    getTimeOfDayInfo,
+    adaptTimeOfDay,
     pick,
     pickScoreReaction,
   };

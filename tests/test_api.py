@@ -716,3 +716,41 @@ def test_final_reveal_timing_config_roundtrip_and_ui_anchors(tmp_path: Path):
 
         css = client.get("/static/styles.css").text
         assert ".wager-final-reveal-bar" in css
+
+
+def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        initial = client.get("/api/config")
+        assert initial.status_code == 200
+        assert initial.json()["settings"]["display_mode"] == "standard"
+
+        upd_tv = client.post("/api/config", json={"display_mode": "tv_maximized"})
+        assert upd_tv.status_code == 200
+        assert upd_tv.json()["settings"]["display_mode"] == "tv_maximized"
+        assert client.get("/api/config").json()["settings"]["display_mode"] == "tv_maximized"
+
+        upd_std = client.post("/api/config", json={"display_mode": "standard"})
+        assert upd_std.status_code == 200
+        assert upd_std.json()["settings"]["display_mode"] == "standard"
+
+        invalid = client.post("/api/config", json={"display_mode": "jumbo"})
+        assert invalid.status_code == 422
+
+        html = client.get("/").text
+        assert 'id="cfg-display-mode"' in html
+        assert 'id="btn-display-mode"' in html
+        assert 'id="step1-staged-heading"' in html
+        assert ">Manage</button>" in html
+        assert "🗑 Manage" not in html
+
+        app_js = client.get("/static/app.js").text
+        assert "getTimeOfDay" in app_js
+        assert "applyDisplayMode" in app_js
+        assert "🗑 Manage" not in app_js
+
+        banter_js = client.get("/static/host_banter.js").text
+        assert "getTimeOfDayInfo" in banter_js
+        assert "adaptTimeOfDay" in banter_js
+
+        css = client.get("/static/styles.css").text
+        assert "html.display-mode-tv" in css

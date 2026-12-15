@@ -473,3 +473,34 @@ def test_config_manager_final_reveal_timing_persistence_and_recovery(tmp_path: P
     recovered = ConfigManager(env_path=env_file, config_file=cfg_file)
     assert recovered.settings.final_reveal_timing == "before_wager"
     assert recovered.settings.read_fun_facts is False
+
+
+def test_config_manager_display_mode_persistence_and_recovery(tmp_path: Path):
+    import pytest
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg_file = tmp_path / "config.json"
+
+    cm = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert cm.settings.display_mode == "standard"
+    assert cm.to_public_dict()["settings"]["display_mode"] == "standard"
+
+    updated = cm.update({"display_mode": "tv_maximized"})
+    assert updated.display_mode == "tv_maximized"
+    reloaded = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert reloaded.settings.display_mode == "tv_maximized"
+
+    reloaded.update({"display_mode": "standard"})
+    assert ConfigManager(env_path=env_file, config_file=cfg_file).settings.display_mode == "standard"
+
+    with pytest.raises(ValueError):
+        reloaded.update({"display_mode": "cinema_ultra"})
+
+    cfg_file.write_text(
+        json.dumps({"read_fun_facts": False, "display_mode": "bad_mode"}),
+        encoding="utf-8",
+    )
+    recovered = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert recovered.settings.display_mode == "standard"
+    assert recovered.settings.read_fun_facts is False

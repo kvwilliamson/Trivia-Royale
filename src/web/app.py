@@ -44,6 +44,7 @@ class ConfigUpdateRequest(BaseModel):
     tts_model: Optional[str] = None
     read_fun_facts: Optional[bool] = None
     final_reveal_timing: Optional[Literal["before_wager", "after_wager"]] = None
+    display_mode: Optional[Literal["standard", "tv_maximized"]] = None
     default_timer_seconds: Optional[int] = Field(default=None, ge=0, le=120)
     image_model: Optional[str] = None
     mascot_theme: Optional[str] = None

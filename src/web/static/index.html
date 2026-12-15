@@ -46,6 +46,11 @@
           <span class="hud-btn-text">SFX</span>
         </button>
 
+        <button id="btn-display-mode" class="hud-icon-btn" title="Display Mode: Standard (click to toggle TV Maximized)">
+          <span id="display-mode-icon">💻</span>
+          <span id="display-mode-label" class="hud-btn-text">Standard</span>
+        </button>
+
         <button id="btn-fullscreen" class="hud-icon-btn" title="Toggle Fullscreen (F)">
           <span>⛶</span>
         </button>
@@ -169,23 +174,23 @@
                     <span id="roster-bank-count" class="roster-count-pill">0</span>
                   </div>
                   <div class="roster-section-actions">
-                    <button type="button" id="btn-roster-manage-bank" class="btn btn-xs btn-ghost" title="Remove players from the saved bank">🗑 Manage</button>
+                    <button type="button" id="btn-roster-manage-bank" class="btn btn-xs btn-ghost" title="Remove players from the saved bank">Manage</button>
                   </div>
                 </div>
 
                 <div id="roster-bank-pills" class="roster-bank-pills"></div>
               </div>
 
-              <!-- Playing Tonight Strip (appears once >= 1 player is staged) -->
+              <!-- Playing Strip (appears once >= 1 player is staged) -->
               <div id="step1-staged-section" class="roster-section roster-staged-section hidden">
                 <div class="roster-section-header">
                   <div class="roster-section-title-row">
-                    <h3>Playing Tonight</h3>
+                    <h3 id="step1-staged-heading">Playing Tonight</h3>
                     <span id="roster-staged-count" class="roster-count-pill roster-count-pill-gold">0</span>
                   </div>
                   <div class="roster-section-actions">
-                    <button type="button" id="btn-roster-save-current" class="btn btn-xs btn-gold hidden" title="Save tonight's players as a reusable group">💾 Save Group</button>
-                    <button type="button" id="btn-roster-clear-staged" class="btn btn-xs btn-ghost roster-danger-btn hidden" title="Clear tonight's players">Clear All</button>
+                    <button type="button" id="btn-roster-save-current" class="btn btn-xs btn-gold hidden" title="Save current players as a reusable group">💾 Save Group</button>
+                    <button type="button" id="btn-roster-clear-staged" class="btn btn-xs btn-ghost roster-danger-btn hidden" title="Clear current players">Clear All</button>
                   </div>
                 </div>
                 <div id="roster-staged-pills" class="roster-staged-pills"></div>
@@ -969,6 +974,14 @@
                 <select id="cfg-final-reveal-timing" class="text-input">
                   <option value="before_wager">Before Wagers (Default)</option>
                   <option value="after_wager">After Wagers (Mystery Mode)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="cfg-display-mode">Display / Screen Mode</label>
+                <select id="cfg-display-mode" class="text-input">
+                  <option value="standard">💻 Standard (Current Resolution)</option>
+                  <option value="tv_maximized">📺 TV / Cast Maximized (Auto-Fit Screen)</option>
                 </select>
               </div>
 

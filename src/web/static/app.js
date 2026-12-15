@@ -2301,17 +2301,18 @@
     const plural = activeSpecials.length > 1;
     const curveballPhrase = plural ? "are the curveballs" : "is the curveball";
 
+    const tod = getTimeOfDay();
     let intro = "";
     if (hasStandard && hasMc) {
-      intro = `Listen up everybody — this is not your grandmother's trivia! Tonight we're mixing things up with special question formats. You already know Standard Q and A, and Multiple Choice is self-explanatory — so here ${curveballPhrase}.`;
+      intro = `Listen up everybody — this is not your grandmother's trivia! ${tod.adverbCap} we're mixing things up with special question formats. You already know Standard Q and A, and Multiple Choice is self-explanatory — so here ${curveballPhrase}.`;
     } else if (hasStandard) {
-      intro = `Listen up everybody — this is not your grandmother's trivia! Tonight we're mixing things up with special question formats. You already know Standard Q and A — so here ${curveballPhrase}.`;
+      intro = `Listen up everybody — this is not your grandmother's trivia! ${tod.adverbCap} we're mixing things up with special question formats. You already know Standard Q and A — so here ${curveballPhrase}.`;
     } else if (hasMc) {
-      intro = `Listen up everybody — this is not your grandmother's trivia! Tonight we're mixing things up with special question formats. Multiple Choice is self-explanatory — so here ${curveballPhrase}.`;
+      intro = `Listen up everybody — this is not your grandmother's trivia! ${tod.adverbCap} we're mixing things up with special question formats. Multiple Choice is self-explanatory — so here ${curveballPhrase}.`;
     } else {
       intro = plural
-        ? "Listen up everybody — this is not your grandmother's trivia! Tonight we're playing with special question formats."
-        : "Listen up everybody — this is not your grandmother's trivia! Tonight we're playing a special question format.";
+        ? `Listen up everybody — this is not your grandmother's trivia! ${tod.adverbCap} we're playing with special question formats.`
+        : `Listen up everybody — this is not your grandmother's trivia! ${tod.adverbCap} we're playing a special question format.`;
     }
 
     const parts = [intro];
@@ -2997,8 +2998,9 @@
       waitingTitle.textContent = "🎙️ Category Draft";
       const waitingSub = document.createElement("div");
       waitingSub.className = "draft-waiting-sub";
+      const tod = getTimeOfDay();
       const catWord = maxPicks === 1 ? "category" : "categories";
-      waitingSub.textContent = `Each ${teamMode ? "team" : "player"} picks up to ${maxPicks} ${catWord} for tonight's shared pool…`;
+      waitingSub.textContent = `Each ${teamMode ? "team" : "player"} picks up to ${maxPicks} ${catWord} for ${tod.possessiveLower} shared pool…`;
       waitingInner.appendChild(waitingTitle);
       waitingInner.appendChild(waitingSub);
       waitingCard.appendChild(waitingInner);
@@ -3015,11 +3017,12 @@
       const header = document.createElement("div");
       header.className = "draft-summary-header";
 
+      const tod = getTimeOfDay();
       const titleGroup = document.createElement("div");
       titleGroup.className = "draft-summary-title-group";
       const titleEl = document.createElement("div");
       titleEl.className = "draft-summary-title";
-      titleEl.textContent = "Tonight's Categories";
+      titleEl.textContent = `${tod.possessiveTitle} Categories`;
       const subEl = document.createElement("div");
       subEl.className = "draft-summary-sub";
       subEl.textContent = `All ${totalPicks} locked in — click any ${teamMode ? "team" : "player"} above to edit`;
@@ -3048,12 +3051,13 @@
       const announceBtn = document.createElement("button");
       announceBtn.type = "button";
       announceBtn.className = "draft-announce-btn";
-      announceBtn.textContent = "🔊 Announce Tonight's Categories";
+      announceBtn.textContent = `🔊 Announce ${tod.possessiveTitle} Categories`;
       announceBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         audio.playSfx("button_click");
         if (!allSelected.length) return;
-        audio.speak(`Tonight's categories are: ${formatSpokenList(allSelected)}.`);
+        const spokenTod = getTimeOfDay();
+        audio.speak(`${spokenTod.possessiveCap} categories are: ${formatSpokenList(allSelected)}.`);
       });
 
       header.appendChild(titleGroup);
@@ -4391,10 +4395,11 @@
       `;
     }
 
+    const broadcastTod = getTimeOfDay();
     preview.classList.toggle("is-offline", isOfflineMode);
     preview.innerHTML = `
       <div class="broadcast-header">
-        <h3 class="broadcast-title">Tonight's Broadcast</h3>
+        <h3 class="broadcast-title">${escapeHtml(broadcastTod.possessiveTitle)} Broadcast</h3>
         <div class="broadcast-header-pills">
           <span class="broadcast-status-pill">
             <span class="broadcast-dot" aria-hidden="true"></span>
@@ -4578,13 +4583,15 @@
     if (pickerEl) pickerEl.classList.toggle("hidden", !pickPhase);
     if (stageEl) stageEl.classList.toggle("hidden", pickPhase);
     if (navEl) navEl.classList.toggle("hidden", pickPhase);
+    const step1Tod = getTimeOfDay();
     if (titleEl) {
       titleEl.textContent = pickPhase
-        ? "Who's Playing Tonight?"
+        ? `Who's Playing ${step1Tod.title}?`
         : isTeamMode()
         ? "Teams"
         : "Players";
     }
+    syncTimeOfDayCopy(step1Tod);
     if (teamCountBar) {
       teamCountBar.classList.toggle("hidden", pickPhase || !isTeamMode());
     }
@@ -5634,7 +5641,7 @@
     const manageBtn = $("btn-roster-manage-bank");
     if (manageBtn) {
       manageBtn.classList.toggle("active", rosterModalManageMode);
-      manageBtn.textContent = rosterModalManageMode ? "✓ Done Managing" : "🗑 Manage";
+      manageBtn.textContent = rosterModalManageMode ? "✓ Done Managing" : "Manage";
       manageBtn.disabled = bank.length === 0;
     }
 
@@ -10898,8 +10905,9 @@
         category: fq.category,
         difficulty: fq.difficulty || "Hard",
       });
+      const finalTod = getTimeOfDay();
       const setupLine =
-        "Eyes up, everyone—it's time for the Final Question Round! Let's reveal tonight's final category.";
+        `Eyes up, everyone—it's time for the Final Question Round! Let's reveal ${finalTod.possessiveLower} final category.`;
       audio.prefetchTts(setupLine);
       audio.prefetchTts(wagerIntroLine);
 
@@ -12086,6 +12094,117 @@
     state.confettiId = requestAnimationFrame(tick);
   }
 
+  // --- Time-of-Day Copy & Display Mode ---
+  function getTimeOfDay(now = new Date()) {
+    if (window.HostBanter?.getTimeOfDayInfo) {
+      return window.HostBanter.getTimeOfDayInfo(now);
+    }
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 12) {
+      return {
+        period: "morning",
+        title: "This Morning",
+        possessiveTitle: "This Morning's",
+        possessiveCap: "This morning's",
+        possessiveLower: "this morning's",
+        adverbCap: "This morning",
+        adverbLower: "this morning",
+      };
+    }
+    if (hour >= 12 && hour < 17) {
+      return {
+        period: "day",
+        title: "Today",
+        possessiveTitle: "Today's",
+        possessiveCap: "Today's",
+        possessiveLower: "today's",
+        adverbCap: "Today",
+        adverbLower: "today",
+      };
+    }
+    return {
+      period: "night",
+      title: "Tonight",
+      possessiveTitle: "Tonight's",
+      possessiveCap: "Tonight's",
+      possessiveLower: "tonight's",
+      adverbCap: "Tonight",
+      adverbLower: "tonight",
+    };
+  }
+
+  function syncTimeOfDayCopy(tod = getTimeOfDay()) {
+    const stagedHeading = $("step1-staged-heading");
+    if (stagedHeading) {
+      stagedHeading.textContent = `Playing ${tod.title}`;
+    }
+  }
+
+  function getDisplayMode() {
+    const mode = state.config?.settings?.display_mode;
+    return mode === "tv_maximized" ? "tv_maximized" : "standard";
+  }
+
+  function computeTvZoom() {
+    const vw = window.innerWidth || 1360;
+    const vh = window.innerHeight || 820;
+    const raw = Math.min(vw / 1360, vh / 820);
+    return Math.round(Math.max(0.78, Math.min(1.55, raw)) * 100) / 100;
+  }
+
+  function applyDisplayMode(mode = getDisplayMode()) {
+    const isTv = mode === "tv_maximized";
+    const root = document.documentElement;
+    if (isTv) {
+      const zoom = computeTvZoom();
+      root.style.setProperty("--tv-zoom", String(zoom));
+      root.classList.add("display-mode-tv");
+    } else {
+      root.classList.remove("display-mode-tv");
+      root.style.removeProperty("--tv-zoom");
+    }
+
+    const hudBtn = $("btn-display-mode");
+    const hudIcon = $("display-mode-icon");
+    const hudLabel = $("display-mode-label");
+    if (hudBtn) {
+      hudBtn.classList.toggle("is-tv-mode", isTv);
+      hudBtn.title = isTv
+        ? "Display Mode: TV / Cast Maximized (click to return to Standard)"
+        : "Display Mode: Standard (click to switch to TV / Cast Maximized)";
+    }
+    if (hudIcon) hudIcon.textContent = isTv ? "📺" : "💻";
+    if (hudLabel) hudLabel.textContent = isTv ? "TV Fit" : "Standard";
+  }
+
+  async function toggleDisplayMode() {
+    const nextMode = getDisplayMode() === "tv_maximized" ? "standard" : "tv_maximized";
+    audio.playSfx("button_click");
+    if (state.config?.settings) {
+      state.config.settings.display_mode = nextMode;
+    }
+    if ($("cfg-display-mode")) {
+      $("cfg-display-mode").value = nextMode;
+    }
+    applyDisplayMode(nextMode);
+    showToast(
+      nextMode === "tv_maximized"
+        ? "📺 TV / Cast Maximized enabled — auto-fitting screen"
+        : "💻 Standard display mode restored",
+      2600
+    );
+    try {
+      const updated = await apiJson("/api/config", {
+        method: "POST",
+        body: JSON.stringify({ display_mode: nextMode }),
+      });
+      state.config = updated;
+      applyDisplayMode(updated.settings.display_mode);
+    } catch (err) {
+      showToast(`Could not save display mode: ${err.message}`);
+    }
+  }
+
   // --- Settings Modal ---
   function populateModelSelects(geminiList, mistralList) {
     const gSel = $("cfg-gemini-model");
@@ -12313,6 +12432,10 @@
     const revealTimingSel = $("cfg-final-reveal-timing");
     if (revealTimingSel) {
       revealTimingSel.value = cfg.settings.final_reveal_timing || "before_wager";
+    }
+    const displayModeSel = $("cfg-display-mode");
+    if (displayModeSel) {
+      displayModeSel.value = getDisplayMode();
     }
     $("cfg-gemini-key").value = "";
     $("cfg-mistral-key").value = "";
@@ -12549,6 +12672,7 @@
       use_search_grounding: $("cfg-grounding").checked,
       read_fun_facts: $("cfg-read-facts").checked,
       final_reveal_timing: $("cfg-final-reveal-timing")?.value,
+      display_mode: $("cfg-display-mode")?.value || getDisplayMode(),
       enable_team_icons: $("cfg-team-icons").checked,
       mascot_theme: $("cfg-mascot-theme")?.value,
       host_personality: $("cfg-host-personality")?.value,
@@ -12579,6 +12703,7 @@
       scheduleFormatBriefingPrefetch(0);
       state.setup.useSearchGrounding = updated.settings.use_search_grounding;
       state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
+      applyDisplayMode(updated.settings.display_mode || "standard");
       updateZeroTokenUi();
       if (prevZeroToken !== Boolean(updated.settings.zero_token_mode)) {
         showToast(
@@ -12665,6 +12790,8 @@
       $("sfx-icon").textContent = muted ? "🔕" : "🔊";
       $("btn-sfx-toggle").classList.toggle("muted-off", muted);
     });
+
+    $("btn-display-mode")?.addEventListener("click", toggleDisplayMode);
 
     $("btn-fullscreen").addEventListener("click", () => {
       if (!document.fullscreenElement) {
@@ -13402,8 +13529,9 @@
         }
       }
       const quip = hostLine("randomFillQuips");
+      const fillTod = getTimeOfDay();
       const poolOutro =
-        teamSummaries.length > 1 ? " All shuffled into tonight's shared pool." : "";
+        teamSummaries.length > 1 ? ` All shuffled into ${fillTod.possessiveLower} shared pool.` : "";
       audio.speak(
         teamSummaries.length ? `${quip} ${teamSummaries.join(". ")}.${poolOutro}` : quip
       );
@@ -13848,6 +13976,8 @@
         pill.classList.toggle("active", Number(pill.dataset.timer) === state.setup.timerSeconds);
       });
 
+      applyDisplayMode(cfg.settings.display_mode || "standard");
+      syncTimeOfDayCopy();
       syncFormatDeckUi();
       renderTeamInputs();
       renderCategories();
@@ -13855,6 +13985,15 @@
     } catch (err) {
       showToast(`Startup warning: ${err.message}`);
     }
+
+    let tvResizeTimer = null;
+    const refreshTvZoom = () => {
+      if (getDisplayMode() !== "tv_maximized") return;
+      clearTimeout(tvResizeTimer);
+      tvResizeTimer = setTimeout(() => applyDisplayMode("tv_maximized"), 80);
+    };
+    window.addEventListener("resize", refreshTvZoom);
+    document.addEventListener("fullscreenchange", refreshTvZoom);
 
     window.addEventListener("storage", (e) => {
       if (e.key === "trivia_royale_sfx_picks" && e.newValue) {

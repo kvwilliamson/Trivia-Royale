@@ -48,6 +48,27 @@ html, body {
   -ms-overflow-style: none;
 }
 
+html.display-mode-tv {
+  zoom: var(--tv-zoom, 1);
+}
+
+html.display-mode-tv body,
+html.display-mode-tv .screen {
+  min-height: calc(100vh / var(--tv-zoom, 1));
+}
+
+html.display-mode-tv .setup-container {
+  max-width: none;
+  width: min(96%, 1600px);
+}
+
+.hud-icon-btn.is-tv-mode {
+  border-color: rgba(251, 191, 36, 0.72);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fef3c7;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+}
+
 .hidden {
   display: none !important;
 }
