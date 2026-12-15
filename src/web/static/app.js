@@ -9358,6 +9358,51 @@
       : "before_wager";
   }
 
+  function lockFinalRevealBarWidth(barEl, goldEl, catEl, diffEl, candidates = []) {
+    if (!barEl) return;
+    barEl.style.minWidth = "";
+    const origGoldText = goldEl ? goldEl.textContent : "";
+    const origCatText = catEl ? catEl.textContent : "";
+    const origDiffText = diffEl ? diffEl.textContent : "";
+    const origBarDisplay = barEl.style.display;
+    const origBarVisibility = barEl.style.visibility;
+    const origBarTransition = barEl.style.transition;
+    const hadHiddenClass = barEl.classList.contains("hidden");
+
+    barEl.style.transition = "none";
+    if (hadHiddenClass) barEl.classList.remove("hidden");
+    if (getComputedStyle(barEl).display === "none") {
+      barEl.style.display = "inline-flex";
+    }
+    barEl.style.visibility = "hidden";
+
+    let maxWidth = 0;
+    const list = candidates.length
+      ? candidates
+      : [{ cat: origCatText, diff: origDiffText }];
+
+    for (const item of list) {
+      if (catEl && item.cat !== undefined) catEl.textContent = item.cat;
+      if (diffEl && item.diff !== undefined) diffEl.textContent = item.diff;
+      const w = Math.ceil(barEl.getBoundingClientRect().width);
+      if (w > maxWidth) maxWidth = w;
+    }
+
+    if (goldEl && origGoldText !== null) goldEl.textContent = origGoldText;
+    if (catEl) catEl.textContent = origCatText;
+    if (diffEl) diffEl.textContent = origDiffText;
+
+    if (hadHiddenClass) barEl.classList.add("hidden");
+    barEl.style.display = origBarDisplay;
+    barEl.style.visibility = origBarVisibility;
+    void barEl.offsetWidth;
+    barEl.style.transition = origBarTransition;
+
+    if (maxWidth > 0) {
+      barEl.style.minWidth = `${maxWidth}px`;
+    }
+  }
+
   function startFinalBadgeReveal(actualCategory = "", actualDifficulty = "", options = {}) {
     clearBadgeStagger();
     const goldEl =
@@ -9366,6 +9411,11 @@
         : document.querySelector("#screen-final-stage .badge-gold");
     const catEl = options.catEl || $("final-badge-cat");
     const diffEl = options.diffEl || $("final-badge-diff");
+    const barEl =
+      options.barEl ||
+      goldEl?.closest(".wager-final-reveal-bar") ||
+      catEl?.closest(".wager-final-reveal-bar") ||
+      null;
     const finalCat = actualCategory || catEl?.textContent || "";
     const finalDiff = actualDifficulty || diffEl?.textContent || "";
 
@@ -9382,6 +9432,21 @@
       if (catEl && finalCat) catEl.textContent = finalCat;
       if (diffEl && finalDiff) diffEl.textContent = finalDiff;
     };
+
+    const widthCandidates = [
+      { cat: finalCat, diff: finalDiff },
+      ...buildSlotCategoryDecoys(finalCat, FINAL_SLOT_CAT_OFFSETS_MS.length).map((c) => ({
+        cat: c,
+        diff: finalDiff,
+      })),
+      ...buildSlotDifficultyDecoys(finalDiff, FINAL_SLOT_DIFF_OFFSETS_MS.length).map((d) => ({
+        cat: finalCat,
+        diff: d,
+      })),
+      ...SLOT_FALLBACK_CATEGORIES.map((c) => ({ cat: c, diff: "Medium" })),
+      ...SLOT_DIFFICULTY_LEVELS.map((d) => ({ cat: finalCat, diff: d })),
+    ];
+    lockFinalRevealBarWidth(barEl, goldEl, catEl, diffEl, widthCandidates);
 
     const stagedEls = [catEl, diffEl].filter(Boolean);
     stagedEls.forEach((el) => el.classList.add("badge-staged-hidden"));
@@ -9405,6 +9470,7 @@
         if (settled) return;
         settled = true;
         badgeRestoreActuals = null;
+        if (barEl) barEl.style.minWidth = "";
         resolve();
       };
       badgeStaggerResolvers.push(done);

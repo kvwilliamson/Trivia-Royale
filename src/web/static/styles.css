@@ -6097,6 +6097,7 @@ html.display-mode-tv .setup-container {
 .wager-final-reveal-bar .q-badge {
   font-size: 1.78rem;
   padding: 11px 24px;
+  flex-shrink: 0;
 }
 
 #screen-final-wagers.final-topic-revealing .wager-final-reveal-bar {
