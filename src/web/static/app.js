@@ -1210,12 +1210,15 @@
     const uEnd = dir === 1 ? 0.818 : 0.132;
 
     const walk1Dur = 4.5;
+    const danceDur = cameo.withDance ? 3.2 : 0;
     const pauseDur = 3.8;
     const walk2Dur = 4.5;
     const t = cameo.t;
 
     let u;
     let isWalking = false;
+    let isDancing = false;
+    let danceT = 0;
     let stridePhase = 0;
     let puffFactor = 0; // 0 = arm relaxed, 1 = cigar at mouth
     let emberGlow = 0.42;
@@ -1229,9 +1232,13 @@
       u = uStart + (uPause - uStart) * eased;
       isWalking = true;
       stridePhase = t * 4.8;
-    } else if (t < walk1Dur + pauseDur) {
+    } else if (danceDur > 0 && t < walk1Dur + danceDur) {
       u = uPause;
-      const pt = (t - walk1Dur) / pauseDur;
+      isDancing = true;
+      danceT = t - walk1Dur;
+    } else if (t < walk1Dur + danceDur + pauseDur) {
+      u = uPause;
+      const pt = (t - walk1Dur - danceDur) / pauseDur;
       if (pt < 0.14) {
         // Brief beat looking around
         headTilt = 0.05 * Math.sin((pt / 0.14) * Math.PI);
@@ -1255,25 +1262,30 @@
         flickAmt = Math.sin(((pt - 0.74) / 0.16) * Math.PI * 2);
       }
     } else {
-      const p = Math.min(1, (t - walk1Dur - pauseDur) / walk2Dur);
+      const p = Math.min(1, (t - walk1Dur - danceDur - pauseDur) / walk2Dur);
       const eased = p < 0.12 ? 0.12 * (1 - Math.cos((p / 0.12) * (Math.PI / 2))) : p;
       u = uPause + (uEnd - uPause) * eased;
       isWalking = true;
-      stridePhase = (walk1Dur + (t - walk1Dur - pauseDur)) * 4.8;
+      stridePhase = (walk1Dur + (t - walk1Dur - danceDur - pauseDur)) * 4.8;
     }
 
     const cx = toX(u);
     const walkSin = isWalking ? Math.sin(stridePhase) : 0;
     const walkCos = isWalking ? Math.cos(stridePhase) : 0;
-    const bob = isWalking ? Math.abs(walkSin) * h * 0.024 : Math.sin(t * 2.0) * h * 0.005;
+    const danceBounce = isDancing ? Math.abs(Math.sin(danceT * 8.6)) * h * 0.032 : 0;
+    const bob = isWalking
+      ? Math.abs(walkSin) * h * 0.024
+      : isDancing
+      ? danceBounce
+      : Math.sin(t * 2.0) * h * 0.005;
     const torsoLean = isWalking ? 0.045 + walkCos * 0.015 : 0.02 + puffFactor * 0.025;
 
     // Grounded soft floor shadow under his ape feet
-    drawCameoShadow(ctx, cx, feetY + h * 0.006, h * 0.26, h * 0.044, 0.58);
+    drawCameoShadow(ctx, cx, feetY + h * 0.006, h * (isDancing ? 0.30 : 0.26), h * 0.044, 0.58);
 
     // Render full articulated figure as one unified opaque silhouette on an offscreen canvas
     const padX = Math.ceil(h * 0.65);
-    const padTop = Math.ceil(h * 1.25);
+    const padTop = Math.ceil(h * 1.38);
     const padBot = Math.ceil(h * 0.18);
     const bufW = Math.max(4, Math.ceil((padX * 2) * dpr));
     const bufH = Math.max(4, Math.ceil((padTop + padBot) * dpr));
@@ -1289,6 +1301,212 @@
     // Uniform solid silhouette fill across all overlapping body parts (zero internal seams)
     const suitColor = "#0b1120";
     g.fillStyle = suitColor;
+
+    if (isDancing) {
+      const dp = danceT / danceDur;
+      const armRaise =
+        dp < 0.16
+          ? Math.sin((dp / 0.16) * (Math.PI / 2))
+          : dp > 0.84
+          ? Math.cos(((dp - 0.84) / 0.16) * (Math.PI / 2))
+          : 1;
+      const sway = Math.sin(danceT * 8.6) * h * 0.036;
+      const hipShift = -sway * 0.45;
+      const headRock = Math.sin(danceT * 8.6) * 0.12;
+      const waveL = Math.sin(danceT * 10.5) * h * 0.048 * armRaise;
+      const waveR = Math.sin(danceT * 10.5 + Math.PI) * h * 0.048 * armRaise;
+      const stepL = Math.max(0, Math.sin(danceT * 8.6)) * h * 0.038;
+      const stepR = Math.max(0, -Math.sin(danceT * 8.6)) * h * 0.038;
+
+      const fHipY = -h * 0.42;
+      const fShY = -h * 0.745;
+
+      // Front-facing legs with celebratory knee-bend & alternating foot stomps
+      const lHipX = hipShift - h * 0.088;
+      const rHipX = hipShift + h * 0.088;
+      const lKneeX = lHipX - h * 0.032;
+      const lKneeY = -h * 0.215 - stepL * 0.45;
+      const rKneeX = rHipX + h * 0.032;
+      const rKneeY = -h * 0.215 - stepR * 0.45;
+      const lFootX = lHipX - h * 0.042;
+      const lFootY = -h * 0.028 - stepL;
+      const rFootX = rHipX + h * 0.042;
+      const rFootY = -h * 0.028 - stepR;
+
+      drawCameoLimb(g, lHipX, fHipY, lKneeX, lKneeY, h * 0.15, h * 0.12);
+      drawCameoLimb(g, lKneeX, lKneeY, lFootX, lFootY, h * 0.12, h * 0.092);
+      g.beginPath();
+      g.ellipse(lFootX - h * 0.015, lFootY + h * 0.016, h * 0.068, h * 0.030, -0.08, 0, Math.PI * 2);
+      g.fill();
+
+      drawCameoLimb(g, rHipX, fHipY, rKneeX, rKneeY, h * 0.15, h * 0.12);
+      drawCameoLimb(g, rKneeX, rKneeY, rFootX, rFootY, h * 0.12, h * 0.092);
+      g.beginPath();
+      g.ellipse(rFootX + h * 0.015, rFootY + h * 0.016, h * 0.068, h * 0.030, 0.08, 0, Math.PI * 2);
+      g.fill();
+
+      // Broad front-facing barrel-chest gorilla torso
+      g.beginPath();
+      g.moveTo(hipShift - h * 0.15, fHipY + h * 0.02);
+      g.bezierCurveTo(
+        sway - h * 0.22,
+        -h * 0.56,
+        sway - h * 0.23,
+        -h * 0.76,
+        sway - h * 0.11,
+        -h * 0.845
+      );
+      g.quadraticCurveTo(sway, -h * 0.875, sway + h * 0.11, -h * 0.845);
+      g.bezierCurveTo(
+        sway + h * 0.23,
+        -h * 0.76,
+        sway + h * 0.22,
+        -h * 0.56,
+        hipShift + h * 0.15,
+        fHipY + h * 0.02
+      );
+      g.quadraticCurveTo(hipShift, fHipY + h * 0.065, hipShift - h * 0.15, fHipY + h * 0.02);
+      g.closePath();
+      g.fill();
+
+      // Both arms raised high in the air, waving/pumping to the beat
+      const lShX = sway - h * 0.165;
+      const rShX = sway + h * 0.165;
+      const lElbX = lShX - h * (0.065 + 0.075 * armRaise) + waveL * 0.35;
+      const lElbY = fShY + h * (0.21 - 0.35 * armRaise) - waveL * 0.22;
+      const lHandX = lShX - h * (0.085 + 0.035 * armRaise) + waveL;
+      const lHandY = fShY + h * (0.41 - 0.76 * armRaise) - Math.abs(waveL) * 0.35;
+
+      const rElbX = rShX + h * (0.065 + 0.075 * armRaise) + waveR * 0.35;
+      const rElbY = fShY + h * (0.21 - 0.35 * armRaise) - waveR * 0.22;
+      const rHandX = rShX + h * (0.085 + 0.035 * armRaise) + waveR;
+      const rHandY = fShY + h * (0.41 - 0.76 * armRaise) - Math.abs(waveR) * 0.35;
+
+      drawCameoLimb(g, lShX, fShY, lElbX, lElbY, h * 0.132, h * 0.112);
+      drawCameoLimb(g, lElbX, lElbY, lHandX, lHandY, h * 0.112, h * 0.086);
+      g.beginPath();
+      g.ellipse(lHandX, lHandY - h * 0.008, h * 0.044, h * 0.038, -0.25, 0, Math.PI * 2);
+      g.fill();
+
+      drawCameoLimb(g, rShX, fShY, rElbX, rElbY, h * 0.132, h * 0.112);
+      drawCameoLimb(g, rElbX, rElbY, rHandX, rHandY, h * 0.112, h * 0.086);
+      g.beginPath();
+      g.ellipse(rHandX, rHandY - h * 0.008, h * 0.044, h * 0.038, 0.25, 0, Math.PI * 2);
+      g.fill();
+
+      // Front-facing sculpted gorilla mask head
+      g.save();
+      g.translate(sway, -h * 0.875);
+      g.rotate(headRock);
+      g.beginPath();
+      // Rounded sagittal crest + wide cheekbones + heavy jaw
+      g.moveTo(-h * 0.082, h * 0.052);
+      g.bezierCurveTo(-h * 0.112, h * 0.005, -h * 0.108, -h * 0.078, -h * 0.056, -h * 0.112);
+      g.quadraticCurveTo(0, -h * 0.142, h * 0.056, -h * 0.112);
+      g.bezierCurveTo(h * 0.108, -h * 0.078, h * 0.112, h * 0.005, h * 0.082, h * 0.052);
+      g.quadraticCurveTo(0, h * 0.088, -h * 0.082, h * 0.052);
+      g.closePath();
+      g.fill();
+      // Gorilla ears
+      g.beginPath();
+      g.ellipse(-h * 0.102, -h * 0.025, h * 0.022, h * 0.028, -0.15, 0, Math.PI * 2);
+      g.ellipse(h * 0.102, -h * 0.025, h * 0.022, h * 0.028, 0.15, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+
+      // Front-facing studio highlights clipped inside silhouette
+      g.save();
+      g.globalCompositeOperation = "source-atop";
+
+      const chestGrad = g.createRadialGradient(sway, -h * 0.66, h * 0.01, sway, -h * 0.66, h * 0.17);
+      chestGrad.addColorStop(0, "rgba(74, 114, 172, 0.34)");
+      chestGrad.addColorStop(0.6, "rgba(42, 68, 112, 0.14)");
+      chestGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+      g.fillStyle = chestGrad;
+      g.beginPath();
+      g.arc(sway, -h * 0.66, h * 0.17, 0, Math.PI * 2);
+      g.fill();
+
+      g.save();
+      g.translate(sway, -h * 0.875);
+      g.rotate(headRock);
+
+      // Brow ridge & muzzle sheen
+      const browGrad = g.createRadialGradient(0, -h * 0.055, h * 0.004, 0, -h * 0.052, h * 0.075);
+      browGrad.addColorStop(0, "rgba(132, 198, 252, 0.34)");
+      browGrad.addColorStop(0.6, "rgba(68, 110, 166, 0.14)");
+      browGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+      g.fillStyle = browGrad;
+      g.beginPath();
+      g.arc(0, -h * 0.052, h * 0.075, 0, Math.PI * 2);
+      g.fill();
+
+      const muzzleGrad = g.createRadialGradient(0, h * 0.018, h * 0.004, 0, h * 0.018, h * 0.058);
+      muzzleGrad.addColorStop(0, "rgba(92, 138, 196, 0.30)");
+      muzzleGrad.addColorStop(1, "rgba(20, 32, 58, 0)");
+      g.fillStyle = muzzleGrad;
+      g.beginPath();
+      g.arc(0, h * 0.018, h * 0.058, 0, Math.PI * 2);
+      g.fill();
+
+      // Two front-facing eye glints so he clearly reads as looking straight at the camera
+      g.fillStyle = "rgba(182, 226, 255, 0.46)";
+      g.beginPath();
+      g.ellipse(-h * 0.032, -h * 0.038, h * 0.009, h * 0.006, 0, 0, Math.PI * 2);
+      g.ellipse(h * 0.032, -h * 0.038, h * 0.009, h * 0.006, 0, 0, Math.PI * 2);
+      g.fill();
+
+      // Overhead skull rim light
+      g.strokeStyle = "rgba(142, 214, 255, 0.44)";
+      g.lineWidth = Math.max(1.2, h * 0.011);
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(-h * 0.072, -h * 0.088);
+      g.quadraticCurveTo(0, -h * 0.138, h * 0.072, -h * 0.088);
+      g.stroke();
+
+      g.restore();
+      g.restore();
+
+      // Lit stogie cigar still gripped in his raised right hand while dancing
+      const dcAngle = -0.35 + Math.sin(danceT * 10.5) * 0.25;
+      const dcLen = h * 0.095;
+      const dcStartX = rHandX + h * 0.018;
+      const dcStartY = rHandY - h * 0.01;
+      const dcTipX = dcStartX + Math.cos(dcAngle) * dcLen;
+      const dcTipY = dcStartY + Math.sin(dcAngle) * dcLen;
+
+      g.strokeStyle = "#3d2212";
+      g.lineWidth = Math.max(2.6, h * 0.020);
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(dcStartX, dcStartY);
+      g.lineTo(dcTipX, dcTipY);
+      g.stroke();
+
+      const dEmberR = Math.max(2.4, h * 0.022);
+      const dEmberGrad = g.createRadialGradient(dcTipX, dcTipY, 0, dcTipX, dcTipY, dEmberR * 3.5);
+      dEmberGrad.addColorStop(0, "rgba(255, 248, 205, 0.92)");
+      dEmberGrad.addColorStop(0.28, "rgba(255, 118, 28, 0.65)");
+      dEmberGrad.addColorStop(1, "rgba(255, 50, 0, 0)");
+      g.fillStyle = dEmberGrad;
+      g.beginPath();
+      g.arc(dcTipX, dcTipY, dEmberR * 3.5, 0, Math.PI * 2);
+      g.fill();
+
+      g.restore();
+
+      ctx.save();
+      ctx.translate(cx, feetY - bob);
+      ctx.scale(dir, 1);
+      ctx.shadowColor = "rgba(96, 198, 255, 0.34)";
+      ctx.shadowBlur = Math.max(3, h * 0.022);
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = -1;
+      ctx.drawImage(buf, -padX, -padTop, padX * 2, padTop + padBot);
+      ctx.restore();
+      return;
+    }
 
     const hipX = -h * 0.025;
     const hipY = -h * 0.43;
@@ -1632,7 +1850,7 @@
     g.fill();
 
     // Falling glowing ash spark during the flick beat
-    const flickStartT = walk1Dur + pauseDur * 0.78;
+    const flickStartT = walk1Dur + danceDur + pauseDur * 0.78;
     if (t > flickStartT && t < flickStartT + 0.85) {
       const fa = (t - flickStartT) / 0.85;
       const fx = cTipX + fa * h * 0.025;
@@ -1673,7 +1891,7 @@
     ctx.restore();
 
     // World-anchored exhale smoke plume + lazy rings so smoke lingers in place as he walks away
-    const smokeStartT = walk1Dur + pauseDur * 0.54;
+    const smokeStartT = walk1Dur + danceDur + pauseDur * 0.54;
     if (t > smokeStartT && t < smokeStartT + 3.8) {
       const exhaleElapsed = t - smokeStartT;
       const pauseBaseX = toX(uPause);
@@ -13267,6 +13485,21 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     const palette = ["#fbbf24", "#38bdf8", "#e879f9", "#22c55e", "#f97316", "#ffffff"];
+
+    // Offscreen layer + heightmap so fallen confetti collects naturally along the bottom edge
+    const BIN_W = 14;
+    const pileCanvas = document.createElement("canvas");
+    let pileCtx = null;
+    let pileHeights = [];
+    const resetPile = () => {
+      pileCanvas.width = canvas.width;
+      pileCanvas.height = canvas.height;
+      pileCtx = pileCanvas.getContext("2d");
+      if (pileCtx) pileCtx.clearRect(0, 0, pileCanvas.width, pileCanvas.height);
+      pileHeights = new Array(Math.max(1, Math.ceil(canvas.width / BIN_W))).fill(0);
+    };
+    resetPile();
+
     const pieces = Array.from({ length: 130 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * -canvas.height,
@@ -13289,15 +13522,42 @@
       if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
+        resetPile();
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(pileCanvas, 0, 0);
+
+      const maxPileH = Math.min(72, canvas.height * 0.09);
       for (const p of pieces) {
         p.x += p.vx;
         p.y += p.vy;
         p.rot += p.vrot;
-        if (p.y > canvas.height + 20) {
-          p.y = -20;
+        if (p.x < -12) p.x = canvas.width + 12;
+        if (p.x > canvas.width + 12) p.x = -12;
+
+        const bin = Math.max(0, Math.min(pileHeights.length - 1, Math.floor(p.x / BIN_W)));
+        const floorY = canvas.height - pileHeights[bin] - p.h * 0.4;
+        if (p.y >= floorY) {
+          if (pileCtx && pileHeights[bin] < maxPileH) {
+            // Stamp settled piece onto the bottom pile with a gentle resting tilt
+            const restRot = ((p.rot % Math.PI) - Math.PI / 2) * 0.35;
+            pileCtx.save();
+            pileCtx.translate(p.x, floorY);
+            pileCtx.rotate(restRot);
+            pileCtx.fillStyle = p.color;
+            pileCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            pileCtx.restore();
+
+            const lift = 0.55 + Math.random() * 0.65;
+            pileHeights[bin] = Math.min(maxPileH, pileHeights[bin] + lift);
+            if (bin > 0) pileHeights[bin - 1] = Math.min(maxPileH, pileHeights[bin - 1] + lift * 0.25);
+            if (bin < pileHeights.length - 1) {
+              pileHeights[bin + 1] = Math.min(maxPileH, pileHeights[bin + 1] + lift * 0.25);
+            }
+          }
+          p.y = -15 - Math.random() * 45;
           p.x = Math.random() * canvas.width;
+          continue;
         }
         ctx.save();
         ctx.translate(p.x, p.y);
@@ -13337,7 +13597,7 @@
 
     const CAMEO_TIMING = {
       intervalSec: 30.0,
-      durationSec: 12.8,
+      durationSec: 16.0,
     };
     let cameoWalkDir = 1;
     let activeCameo = null;
@@ -13375,6 +13635,7 @@
               duration: CAMEO_TIMING.durationSec,
               t: 0,
               dir: cameoWalkDir,
+              withDance: true,
             };
             cameoWalkDir *= -1;
           }
