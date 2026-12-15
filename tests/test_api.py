@@ -792,9 +792,13 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert "playful:" not in show_opener_block
         assert "classic:" not in show_opener_block
 
+        assert "Show Deck" not in app_js
+        assert "Pacing" not in app_js
+
         css = client.get("/static/styles.css").text
         assert ".step5-prep-box" in css
         assert ".broadcast-roster-grid" in css
         assert "#setup-step-6 .wizard-nav" in css
+        assert "min-height: 540px;" in css
         cameo_block = css.split(".winner-stage-cameo {", 1)[1].split("}", 1)[0]
         assert "z-index: 5;" in cameo_block

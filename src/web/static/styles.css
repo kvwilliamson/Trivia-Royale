@@ -2778,24 +2778,32 @@ html.display-mode-tv .setup-container {
 
 /* --- STEP 6: BROADCAST PREVIEW & LAUNCH --- */
 .broadcast-preview-wrap {
-  max-width: 1320px;
+  width: 100%;
+  max-width: 1680px;
   margin: 0 auto;
 }
 
 .broadcast-preview-card {
-  padding: 28px 32px 30px;
-  gap: 22px;
+  min-height: 540px;
+  padding: 36px 40px 40px;
+  gap: 28px;
 }
 
 .broadcast-preview-card .broadcast-title {
-  font-size: 1.65rem;
+  font-size: 2.3rem;
 }
 
 .broadcast-roster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
   gap: 18px;
   width: 100%;
+}
+
+@media (min-width: 1280px) {
+  .broadcast-roster-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 .broadcast-team-card {
@@ -2803,8 +2811,8 @@ html.display-mode-tv .setup-container {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
-  padding: 18px 16px;
+  gap: 14px;
+  padding: 24px 18px;
   border-radius: 16px;
   background: rgba(10, 16, 40, 0.65);
   border: 1px solid color-mix(in srgb, var(--team-accent, var(--gold)) 42%, rgba(255, 255, 255, 0.1));
@@ -2812,12 +2820,12 @@ html.display-mode-tv .setup-container {
 }
 
 .broadcast-team-card .matchup-avatar {
-  width: 112px;
-  height: 112px;
+  width: 128px;
+  height: 128px;
 }
 
 .broadcast-team-name {
-  font-size: 1.32rem;
+  font-size: 1.85rem;
   font-weight: 900;
   color: var(--team-accent, #f8fafc);
   line-height: 1.18;
@@ -2828,13 +2836,13 @@ html.display-mode-tv .setup-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .broadcast-member-pill {
-  padding: 4px 11px;
+  padding: 6px 14px;
   border-radius: 999px;
-  font-size: 0.92rem;
+  font-size: 1.3rem;
   font-weight: 700;
   color: #e2e8f0;
   background: rgba(255, 255, 255, 0.08);
@@ -2842,10 +2850,11 @@ html.display-mode-tv .setup-container {
 }
 
 .broadcast-summary-meta {
-  font-size: 1.18rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: #e2e8f0;
   text-align: center;
+  margin-top: 8px;
 }
 
 .broadcast-summary-meta span {
@@ -2855,7 +2864,7 @@ html.display-mode-tv .setup-container {
 .broadcast-detail-grid {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
-  gap: 16px;
+  gap: 20px;
 }
 
 @media (max-width: 960px) {
@@ -2865,23 +2874,23 @@ html.display-mode-tv .setup-container {
 }
 
 .broadcast-detail-box {
-  padding: 18px 20px;
+  padding: 24px 26px;
   border-radius: 16px;
   background: rgba(4, 8, 22, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .broadcast-detail-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .broadcast-detail-label {
-  font-size: 0.82rem;
+  font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2891,15 +2900,15 @@ html.display-mode-tv .setup-container {
 .broadcast-pill-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 12px;
 }
 
 .broadcast-cat-pill {
   display: inline-flex;
   align-items: center;
-  padding: 7px 15px;
+  padding: 10px 20px;
   border-radius: 999px;
-  font-size: 1rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: #f8fafc;
   background: color-mix(in srgb, var(--pill-accent, var(--gold)) 16%, rgba(8, 13, 32, 0.86));
@@ -2910,10 +2919,10 @@ html.display-mode-tv .setup-container {
 .broadcast-fmt-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 13px;
+  gap: 9px;
+  padding: 9px 18px;
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: 1.32rem;
   font-weight: 800;
   color: #f1f5f9;
   background: color-mix(in srgb, var(--pill-accent, #38bdf8) 14%, rgba(8, 13, 32, 0.82));
@@ -2921,8 +2930,8 @@ html.display-mode-tv .setup-container {
 }
 
 .broadcast-fmt-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--pill-accent, #38bdf8);
   box-shadow: 0 0 6px var(--pill-accent, #38bdf8);
@@ -2931,14 +2940,34 @@ html.display-mode-tv .setup-container {
 .broadcast-diff-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
+  gap: 8px;
+  padding: 9px 18px;
   border-radius: 999px;
-  font-size: 0.96rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: #fef08a;
   background: rgba(251, 191, 36, 0.14);
   border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+/* Keep step pills, Offline Studio / Zero-Token Bank badges, and primary action buttons unchanged */
+.setup-stepper .step-tab {
+  font-size: 1.02rem;
+}
+
+.setup-stepper .step-num {
+  font-size: 0.9rem;
+}
+
+.broadcast-preview-card .broadcast-status-pill,
+.broadcast-preview-card .broadcast-engine-pill {
+  font-size: 0.82rem;
+}
+
+#btn-step4-next,
+#btn-step6-prev,
+#btn-launch-game {
+  font-size: inherit;
 }
 
 @media (max-width: 820px) {
