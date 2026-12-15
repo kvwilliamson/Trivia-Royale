@@ -2888,10 +2888,14 @@
     if (state.setup.step !== 3) return;
     syncTeamPicksArray();
     const board = $("team-draft-board");
+    const announceNavBtn = $("btn-announce-cats");
     if (!board) return;
     board.innerHTML = "";
     const n = state.setup.numTeams;
-    if (n <= 0) return;
+    if (n <= 0) {
+      if (announceNavBtn) announceNavBtn.classList.add("hidden");
+      return;
+    }
 
     const maxPicks = getMaxPicksPerTeam();
     const offlineOnly = isEffectiveOfflineBank();
@@ -2912,6 +2916,12 @@
     const showSummary = Boolean(
       spotlightRevealed && allTeamsComplete && state.setup.draftSummaryVisible
     );
+
+    if (announceNavBtn) {
+      const btnTod = getTimeOfDay();
+      announceNavBtn.textContent = `🔊 Announce ${btnTod.possessiveTitle} Categories`;
+      announceNavBtn.classList.toggle("hidden", !showSummary);
+    }
 
     const spotlightKey = !spotlightRevealed
       ? "pending"
@@ -3036,7 +3046,6 @@
       titleGroup.appendChild(titleEl);
       titleGroup.appendChild(subEl);
 
-      const allSelected = [];
       const pillsWrap = document.createElement("div");
       pillsWrap.className = "draft-summary-pills";
       for (let idx = 0; idx < n; idx++) {
@@ -3045,7 +3054,6 @@
           (state.setup.teamNames[idx] || "").trim() ||
           (teamMode ? `Team ${idx + 1}` : `Player ${idx + 1}`);
         for (const cat of teamPicks) {
-          allSelected.push(cat);
           const catPill = document.createElement("span");
           catPill.className = "draft-summary-pill";
           catPill.style.setProperty("--team-accent", getTeamAccent(idx));
@@ -3055,20 +3063,7 @@
         }
       }
 
-      const announceBtn = document.createElement("button");
-      announceBtn.type = "button";
-      announceBtn.className = "draft-announce-btn";
-      announceBtn.textContent = `🔊 Announce ${tod.possessiveTitle} Categories`;
-      announceBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        audio.playSfx("button_click");
-        if (!allSelected.length) return;
-        const spokenTod = getTimeOfDay();
-        audio.speak(`${spokenTod.possessiveCap} categories are: ${formatSpokenList(allSelected)}.`);
-      });
-
       header.appendChild(titleGroup);
-      header.appendChild(announceBtn);
       summaryCard.appendChild(header);
       summaryCard.appendChild(pillsWrap);
       board.appendChild(summaryCard);
@@ -13828,8 +13823,97 @@
     $("btn-random-team-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-random-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-clear-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+    $("btn-announce-cats")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-step3-prev")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
     $("btn-step3-next")?.addEventListener("mousedown", () => suppressDraftBlurBriefly());
+
+    const CATEGORIES_STUDY_QUIPS = [
+      "Time to study up on these categories — phones down, brains on!",
+      "Time to cram! You have roughly twelve seconds to become an expert in all of these.",
+      "Study up, teams — once the clock starts, Wikipedia is strictly off-limits!",
+      "Quick, dust off those brain cells — it's time to study up on these categories!",
+      "Memorize this board! Bonus points for looking confident even if you're panicking.",
+      "Hope you brushed up on these — no peeking under the table!",
+    ];
+    let lastCategoryStudyQuipIdx = -1;
+
+    function closeCategoriesAnnounceOverlay() {
+      $("overlay-categories-announce")?.classList.add("hidden");
+    }
+
+    function openCategoriesAnnounceOverlay() {
+      const overlay = $("overlay-categories-announce");
+      const card = $("categories-announce-card");
+      const titleEl = $("categories-announce-title");
+      const pillsWrap = $("categories-announce-pills");
+      const quipEl = $("categories-announce-quip");
+      if (!overlay || !pillsWrap) return;
+
+      const n = state.setup.numTeams;
+      const teamMode = isTeamMode();
+      const selectedEntries = [];
+      for (let idx = 0; idx < n; idx++) {
+        const teamPicks = state.setup.teamPicks[idx] || [];
+        const ownerName =
+          (state.setup.teamNames[idx] || "").trim() ||
+          (teamMode ? `Team ${idx + 1}` : `Player ${idx + 1}`);
+        const accent = getTeamAccent(idx);
+        for (const cat of teamPicks) {
+          selectedEntries.push({ cat, accent, ownerName });
+        }
+      }
+      if (!selectedEntries.length) return;
+
+      const tod = getTimeOfDay();
+      if (titleEl) {
+        titleEl.textContent = `${tod.possessiveTitle} Categories`;
+      }
+
+      pillsWrap.innerHTML = "";
+      selectedEntries.forEach((entry, i) => {
+        const pill = document.createElement("span");
+        pill.className = "categories-announce-pill";
+        pill.style.setProperty("--team-accent", entry.accent);
+        pill.style.setProperty("--pill-idx", String(i));
+        pill.textContent = entry.cat;
+        pill.title = `${entry.cat} — picked by ${entry.ownerName}`;
+        pillsWrap.appendChild(pill);
+      });
+
+      let quipIdx = Math.floor(Math.random() * CATEGORIES_STUDY_QUIPS.length);
+      if (CATEGORIES_STUDY_QUIPS.length > 1 && quipIdx === lastCategoryStudyQuipIdx) {
+        quipIdx = (quipIdx + 1) % CATEGORIES_STUDY_QUIPS.length;
+      }
+      lastCategoryStudyQuipIdx = quipIdx;
+      const quip = CATEGORIES_STUDY_QUIPS[quipIdx];
+      if (quipEl) {
+        quipEl.textContent = quip;
+      }
+
+      overlay.classList.remove("hidden");
+      if (card) {
+        card.classList.remove("intro-enter");
+        void card.offsetWidth;
+        card.classList.add("intro-enter");
+      }
+
+      const names = selectedEntries.map((e) => e.cat);
+      audio.speak(`${tod.possessiveCap} categories are: ${formatSpokenList(names)}. ${quip}`);
+    }
+
+    $("btn-announce-cats")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      openCategoriesAnnounceOverlay();
+    });
+    $("btn-categories-announce-close")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      closeCategoriesAnnounceOverlay();
+    });
+    $("overlay-categories-announce")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) {
+        closeCategoriesAnnounceOverlay();
+      }
+    });
 
     $("btn-random-team-cats")?.addEventListener("click", () => {
       audio.playSfx("button_click");
@@ -13899,6 +13983,7 @@
 
     $("btn-clear-cats").addEventListener("click", () => {
       audio.playSfx("button_click");
+      closeCategoriesAnnounceOverlay();
       cancelPendingDraftIntro();
       cancelPendingDraftAdvance();
       state.setup.draftSpotlightRevealed = true;
@@ -13917,10 +14002,12 @@
 
     $("btn-step3-prev").addEventListener("click", () => {
       audio.playSfx("button_click");
+      closeCategoriesAnnounceOverlay();
       setWizardStep(2);
     });
     $("btn-step3-next").addEventListener("click", () => {
       audio.playSfx("button_click");
+      closeCategoriesAnnounceOverlay();
       setWizardStep(4);
     });
 
@@ -14132,6 +14219,12 @@
       if (state.teamIntroActive) {
         if (e.key === "Escape") {
           stopTeamIntroductions();
+        }
+        return;
+      }
+      if (!$("overlay-categories-announce")?.classList.contains("hidden")) {
+        if (e.key === "Escape") {
+          closeCategoriesAnnounceOverlay();
         }
         return;
       }

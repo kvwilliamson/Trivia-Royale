@@ -449,7 +449,12 @@
           <div class="wizard-nav">
             <button type="button" id="btn-step3-prev" class="btn btn-ghost">← Back: Gameplay</button>
             <button type="button" id="btn-clear-cats" class="btn btn-ghost">Clear All</button>
-            <button type="button" id="btn-step3-next" class="btn btn-primary btn-lg">Next: Difficulty →</button>
+            <div class="wizard-nav-actions">
+              <button type="button" id="btn-announce-cats" class="draft-announce-btn hidden" title="Display and announce the locked-in categories">
+                🔊 Announce Tonight's Categories
+              </button>
+              <button type="button" id="btn-step3-next" class="btn btn-primary btn-lg">Next: Difficulty →</button>
+            </div>
           </div>
         </div>
 
@@ -760,6 +765,19 @@
         </div>
         <h2 id="team-intro-name" class="team-intro-name">Team Name</h2>
         <div id="team-intro-roster" class="team-intro-roster hidden"></div>
+      </div>
+    </div>
+
+    <div id="overlay-categories-announce" class="fullscreen-overlay categories-announce-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="categories-announce-title" aria-live="polite">
+      <div id="categories-announce-card" class="categories-announce-card">
+        <div class="categories-announce-kicker">🎙️ OFFICIAL CATEGORY LINEUP</div>
+        <h2 id="categories-announce-title" class="categories-announce-title">Tonight's Categories</h2>
+        <div id="categories-announce-pills" class="categories-announce-pills"></div>
+        <p id="categories-announce-quip" class="categories-announce-quip"></p>
+        <div class="categories-announce-actions">
+          <button type="button" id="btn-categories-announce-close" class="btn btn-gold btn-lg">Got It — Let's Play!</button>
+        </div>
+        <div class="categories-announce-hint">Click outside or press ESC to close</div>
       </div>
     </div>
 
