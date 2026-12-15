@@ -6905,6 +6905,15 @@ html.display-mode-tv .setup-container {
   z-index: 5;
 }
 
+.winner-stage-cameo-fg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 25;
+}
+
 .winner-container {
   position: relative;
   z-index: 12;

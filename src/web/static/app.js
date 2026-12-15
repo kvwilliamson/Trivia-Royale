@@ -1275,23 +1275,48 @@
     }
 
     const cx = toX(u);
-    const walkSin = isWalking ? Math.sin(stridePhase) : 0;
-    const walkCos = isWalking ? Math.cos(stridePhase) : 0;
+    const sweepStroke = isWalking ? Math.sin(stridePhase * 1.4) : 0;
+    const walkSin = isWalking ? Math.sin(stridePhase) * 0.65 : 0;
+    const walkCos = isWalking ? Math.cos(stridePhase) * 0.65 : 0;
     const danceBounce = isDancing ? Math.abs(Math.sin(danceT * 8.6)) * h * 0.032 : 0;
     const bob = isWalking
-      ? Math.abs(walkSin) * h * 0.024
+      ? Math.abs(walkSin) * h * 0.018
       : isDancing
       ? danceBounce
       : Math.sin(t * 2.0) * h * 0.005;
-    const torsoLean = isWalking ? 0.045 + walkCos * 0.015 : 0.02 + puffFactor * 0.025;
+    const torsoLean = isWalking ? 0.075 + sweepStroke * 0.025 : 0.02 + puffFactor * 0.025;
+    const cigaretteInMouth = isWalking || (isCenterBeat && !centerCigaretteInHand);
+
+    // Gathered confetti pile pushed along ahead of the broom during movement
+    const pileProgress = Math.max(0, Math.min(1, u / 0.88));
+    const pileX = cx + dir * h * 0.25;
+    const pileRadiusX = h * (0.06 + 0.14 * pileProgress);
+    const pileHeight = h * (0.012 + 0.052 * pileProgress);
+    if (pileProgress > 0.02) {
+      const pileColors = ["#fbbf24", "#38bdf8", "#f472b6", "#34d399", "#f87171", "#c084fc"];
+      const scrapCount = Math.min(34, Math.max(6, Math.round(6 + pileProgress * 28)));
+      for (let i = 0; i < scrapCount; i++) {
+        const frac = i / Math.max(1, scrapCount - 1);
+        const angleSpread = (frac - 0.5) * Math.PI * 0.92;
+        const sx = pileX + Math.sin(angleSpread) * pileRadiusX * (0.35 + 0.65 * ((i * 7) % 11) / 10);
+        const arch = Math.cos(angleSpread * 0.85);
+        const sy = feetY + h * 0.024 - arch * pileHeight * (0.35 + 0.65 * ((i * 13) % 9) / 8);
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(((i * 37) % 180) * (Math.PI / 180));
+        ctx.fillStyle = pileColors[i % pileColors.length];
+        ctx.fillRect(-h * 0.012, -h * 0.006, h * 0.024, h * 0.012);
+        ctx.restore();
+      }
+    }
 
     // Grounded soft floor shadow under his ape feet
     drawCameoShadow(ctx, cx, feetY + h * 0.006, h * (isDancing ? 0.30 : 0.26), h * 0.044, 0.58);
 
     // Render full articulated figure as one unified opaque silhouette on an offscreen canvas
-    const padX = Math.ceil(h * 0.65);
+    const padX = Math.ceil(h * 0.72);
     const padTop = Math.ceil(h * 1.38);
-    const padBot = Math.ceil(h * 0.18);
+    const padBot = Math.ceil(h * 0.20);
     const bufW = Math.max(4, Math.ceil((padX * 2) * dpr));
     const bufH = Math.max(4, Math.ceil((padTop + padBot) * dpr));
     const buf = getGorillaScratchCanvas(bufW, bufH);
@@ -1404,7 +1429,6 @@
       g.translate(sway, -h * 0.875);
       g.rotate(headRock);
       g.beginPath();
-      // Rounded sagittal crest + wide cheekbones + heavy jaw
       g.moveTo(-h * 0.082, h * 0.052);
       g.bezierCurveTo(-h * 0.112, h * 0.005, -h * 0.108, -h * 0.078, -h * 0.056, -h * 0.112);
       g.quadraticCurveTo(0, -h * 0.142, h * 0.056, -h * 0.112);
@@ -1412,7 +1436,6 @@
       g.quadraticCurveTo(0, h * 0.088, -h * 0.082, h * 0.052);
       g.closePath();
       g.fill();
-      // Gorilla ears
       g.beginPath();
       g.ellipse(-h * 0.102, -h * 0.025, h * 0.022, h * 0.028, -0.15, 0, Math.PI * 2);
       g.ellipse(h * 0.102, -h * 0.025, h * 0.022, h * 0.028, 0.15, 0, Math.PI * 2);
@@ -1436,7 +1459,6 @@
       g.translate(sway, -h * 0.875);
       g.rotate(headRock);
 
-      // Brow ridge & muzzle sheen
       const browGrad = g.createRadialGradient(0, -h * 0.055, h * 0.004, 0, -h * 0.052, h * 0.075);
       browGrad.addColorStop(0, "rgba(132, 198, 252, 0.34)");
       browGrad.addColorStop(0.6, "rgba(68, 110, 166, 0.14)");
@@ -1454,14 +1476,12 @@
       g.arc(0, h * 0.018, h * 0.058, 0, Math.PI * 2);
       g.fill();
 
-      // Two front-facing eye glints so he clearly reads as looking straight at the camera
       g.fillStyle = "rgba(182, 226, 255, 0.46)";
       g.beginPath();
       g.ellipse(-h * 0.032, -h * 0.038, h * 0.009, h * 0.006, 0, 0, Math.PI * 2);
       g.ellipse(h * 0.032, -h * 0.038, h * 0.009, h * 0.006, 0, 0, Math.PI * 2);
       g.fill();
 
-      // Overhead skull rim light
       g.strokeStyle = "rgba(142, 214, 255, 0.44)";
       g.lineWidth = Math.max(1.2, h * 0.011);
       g.lineCap = "round";
@@ -1472,32 +1492,6 @@
 
       g.restore();
       g.restore();
-
-      // Lit stogie cigar still gripped in his raised right hand while dancing
-      const dcAngle = -0.35 + Math.sin(danceT * 10.5) * 0.25;
-      const dcLen = h * 0.095;
-      const dcStartX = rHandX + h * 0.018;
-      const dcStartY = rHandY - h * 0.01;
-      const dcTipX = dcStartX + Math.cos(dcAngle) * dcLen;
-      const dcTipY = dcStartY + Math.sin(dcAngle) * dcLen;
-
-      g.strokeStyle = "#3d2212";
-      g.lineWidth = Math.max(2.6, h * 0.020);
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(dcStartX, dcStartY);
-      g.lineTo(dcTipX, dcTipY);
-      g.stroke();
-
-      const dEmberR = Math.max(2.4, h * 0.022);
-      const dEmberGrad = g.createRadialGradient(dcTipX, dcTipY, 0, dcTipX, dcTipY, dEmberR * 3.5);
-      dEmberGrad.addColorStop(0, "rgba(255, 248, 205, 0.92)");
-      dEmberGrad.addColorStop(0.28, "rgba(255, 118, 28, 0.65)");
-      dEmberGrad.addColorStop(1, "rgba(255, 50, 0, 0)");
-      g.fillStyle = dEmberGrad;
-      g.beginPath();
-      g.arc(dcTipX, dcTipY, dEmberR * 3.5, 0, Math.PI * 2);
-      g.fill();
 
       g.restore();
 
@@ -1806,49 +1800,76 @@
 
     g.restore();
 
-    // --- 7. STOGIE CIGAR (rich brown barrel, gold band, ash tip, glowing ember) ---
-    const cigarAngle = puffFactor > 0.45 ? -0.14 : 0.24 - flickAmt * 0.28;
-    const cigarLen = h * 0.098;
-    const cStartX = nearHandX + h * 0.022;
-    const cStartY = nearHandY - h * 0.006;
-    const cTipX = cStartX + Math.cos(cigarAngle) * cigarLen;
-    const cTipY = cStartY + Math.sin(cigarAngle) * cigarLen;
+    // --- 7. BROOM (pushed while walking; picked up as he exits) ---
+    if (isWalking) {
+      const broomTopX = nearHandX + h * 0.02;
+      const broomTopY = nearHandY + h * 0.01;
+      const broomBotX = broomTopX + h * (0.20 + sweepStroke * 0.055);
+      const broomBotY = h * 0.012;
+      g.strokeStyle = "#92400e";
+      g.lineWidth = Math.max(2.6, h * 0.018);
+      g.lineCap = "round";
+      g.beginPath();
+      g.moveTo(broomTopX, broomTopY);
+      g.lineTo(broomBotX, broomBotY);
+      g.stroke();
 
-    g.strokeStyle = "#3d2212";
-    g.lineWidth = Math.max(2.6, h * 0.020);
+      g.save();
+      g.translate(broomBotX, broomBotY);
+      g.rotate(0.42);
+      g.fillStyle = "#d97706";
+      g.beginPath();
+      g.roundRect(-h * 0.022, -h * 0.014, h * 0.044, h * 0.028, h * 0.005);
+      g.fill();
+      g.fillStyle = "#f59e0b";
+      for (let b = -3; b <= 3; b++) {
+        g.fillRect(b * h * 0.011 - h * 0.004, h * 0.012, h * 0.008, h * 0.042);
+      }
+      g.restore();
+    }
+
+    // --- 8. GLOWING CIGARETTE (in mouth while walking; moved to hand to blow smoke at center) ---
+    const headBaseX = shX + h * 0.046;
+    const headBaseY = -h * 0.862;
+    const cosH = Math.cos(headTilt);
+    const sinH = Math.sin(headTilt);
+    const localMouthX = h * 0.102;
+    const localMouthY = h * 0.032;
+    const mouthX = headBaseX + localMouthX * cosH - localMouthY * sinH;
+    const mouthY = headBaseY + localMouthX * sinH + localMouthY * cosH;
+
+    const cigAngle = cigaretteInMouth
+      ? headTilt - 0.18
+      : -0.22 - flickAmt * 0.25;
+    const cigLen = h * 0.072;
+    const cStartX = cigaretteInMouth ? mouthX : nearHandX + h * 0.016;
+    const cStartY = cigaretteInMouth ? mouthY : nearHandY - h * 0.004;
+    const cTipX = cStartX + Math.cos(cigAngle) * cigLen;
+    const cTipY = cStartY + Math.sin(cigAngle) * cigLen;
+
+    g.strokeStyle = "#f8fafc";
+    g.lineWidth = Math.max(2.2, h * 0.015);
     g.lineCap = "round";
     g.beginPath();
     g.moveTo(cStartX, cStartY);
     g.lineTo(cTipX, cTipY);
     g.stroke();
 
-    const bandX1 = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.28);
-    const bandY1 = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.28);
-    const bandX2 = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.40);
-    const bandY2 = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.40);
-    g.strokeStyle = "rgba(245, 198, 72, 0.85)";
-    g.lineWidth = Math.max(2.8, h * 0.021);
-    g.lineCap = "butt";
+    const filterX = cStartX + Math.cos(cigAngle) * (cigLen * 0.25);
+    const filterY = cStartY + Math.sin(cigAngle) * (cigLen * 0.25);
+    g.strokeStyle = "#d97706";
+    g.lineWidth = Math.max(2.4, h * 0.016);
     g.beginPath();
-    g.moveTo(bandX1, bandY1);
-    g.lineTo(bandX2, bandY2);
+    g.moveTo(cStartX, cStartY);
+    g.lineTo(filterX, filterY);
     g.stroke();
 
-    const ashX = cStartX + Math.cos(cigarAngle) * (cigarLen * 0.86);
-    const ashY = cStartY + Math.sin(cigarAngle) * (cigarLen * 0.86);
-    g.strokeStyle = "rgba(160, 165, 175, 0.85)";
-    g.lineWidth = Math.max(2.4, h * 0.019);
-    g.beginPath();
-    g.moveTo(ashX, ashY);
-    g.lineTo(cTipX, cTipY);
-    g.stroke();
-
-    const emberR = Math.max(2.6, h * (0.018 + 0.015 * emberGlow));
+    const emberR = Math.max(2.4, h * (0.016 + 0.016 * emberGlow));
     const emberGrad = g.createRadialGradient(cTipX, cTipY, 0, cTipX, cTipY, emberR * 3.8);
-    emberGrad.addColorStop(0, `rgba(255, 248, 205, ${(0.88 + 0.12 * emberGlow).toFixed(3)})`);
-    emberGrad.addColorStop(0.24, `rgba(255, 118, 28, ${(0.82 * emberGlow + 0.18).toFixed(3)})`);
-    emberGrad.addColorStop(0.55, `rgba(255, 68, 12, ${(0.38 * emberGlow).toFixed(3)})`);
-    emberGrad.addColorStop(1, "rgba(255, 50, 0, 0)");
+    emberGrad.addColorStop(0, `rgba(255, 250, 210, ${(0.92 + 0.08 * emberGlow).toFixed(3)})`);
+    emberGrad.addColorStop(0.26, `rgba(255, 115, 25, ${(0.85 * emberGlow + 0.15).toFixed(3)})`);
+    emberGrad.addColorStop(0.58, `rgba(255, 55, 10, ${(0.42 * emberGlow).toFixed(3)})`);
+    emberGrad.addColorStop(1, "rgba(255, 45, 0, 0)");
     g.fillStyle = emberGrad;
     g.beginPath();
     g.arc(cTipX, cTipY, emberR * 3.8, 0, Math.PI * 2);
@@ -13740,10 +13761,12 @@
       cancelAnimationFrame(winnerCameoFx.rafId);
       winnerCameoFx.rafId = null;
     }
-    const c = $("winner-stage-cameo");
-    if (c) {
-      const ctx = c.getContext("2d");
-      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    for (const id of ["winner-stage-cameo", "winner-stage-cameo-fg"]) {
+      const c = $(id);
+      if (c) {
+        const ctx = c.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+      }
     }
   }
 
@@ -13752,8 +13775,13 @@
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    const canvas = $("winner-stage-cameo");
+    const bgCanvas = $("winner-stage-cameo");
+    const canvas = $("winner-stage-cameo-fg") || bgCanvas;
     if (!canvas) return;
+    if (bgCanvas && canvas !== bgCanvas) {
+      const bgCtx = bgCanvas.getContext("2d");
+      if (bgCtx) bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+    }
 
     const CAMEO_TIMING = {
       intervalSec: 30.0,
@@ -13761,7 +13789,7 @@
     };
     let cameoWalkDir = 1;
     let activeCameo = null;
-    let nextCameoIn = CAMEO_TIMING.intervalSec;
+    let nextCameoIn = 0.0;
     let lastTs = 0;
 
     const frame = (ts) => {
