@@ -9951,7 +9951,9 @@
     isExact,
     pointsByTeam = null,
     turnOwnerIdx = null,
-    basePoints = null
+    basePoints = null,
+    answerText = "",
+    closestEvaluation = null
   ) {
     clearClosestWinnerSpotlight();
     const validIndices = (Array.isArray(teamIndices) ? teamIndices : []).filter(
@@ -10022,10 +10024,30 @@
         textWrap.appendChild(membersEl);
       }
 
+      const evalEntry = (closestEvaluation?.entries || []).find(
+        (e) => Number(e.team_idx) === Number(teamIdx)
+      );
+      if (answerText || evalEntry) {
+        const detailEl = document.createElement("div");
+        detailEl.className = "turn-spotlight-guess-detail";
+        const parts = [];
+        if (answerText) parts.push(`Answer: ${answerText}`);
+        if (evalEntry) {
+          const unitSuffix = closestEvaluation?.unit ? ` ${closestEvaluation.unit}` : "";
+          const distText =
+            evalEntry.is_exact || evalEntry.distance === 0
+              ? "Exact!"
+              : `Off by ${evalEntry.distance}`;
+          parts.push(`Guessed ${evalEntry.guess}${unitSuffix} (${distText})`);
+        }
+        detailEl.textContent = parts.join(" • ");
+        textWrap.appendChild(detailEl);
+      }
+
       body.appendChild(textWrap);
 
       const scoreCol = document.createElement("div");
-      scoreCol.className = "turn-spotlight-score-col";
+      scoreCol.className = "turn-spotlight-score-col closest-points-reveal";
 
       if (teamDelta > 0) {
         const roundPtsEl = document.createElement("div");
@@ -10111,6 +10133,8 @@
     pointsByTeam = null,
     turnOwnerIdx = null,
     basePoints = null,
+    answerText = "",
+    closestEvaluation = null,
     isExact = false,
     skipTease = false,
     reactionSpeech = "",
@@ -10157,7 +10181,9 @@
       isExact,
       pointsByTeam,
       turnOwnerIdx,
-      basePoints
+      basePoints,
+      answerText,
+      closestEvaluation
     );
     if (!handle) return;
     const shownAt = Date.now();
@@ -10367,48 +10393,50 @@
         }
       }
 
-      const exactClosestWinIndices =
+      const closestAutoWinIndices =
         q?.question_type === "closest_guess" &&
         state.autoScored?.isCorrect &&
-        state.autoScored?.exactMatch &&
         updated.closest_evaluation?.winner_indices?.length
           ? updated.closest_evaluation.winner_indices
           : null;
 
-      if (exactClosestWinIndices) {
-        const exactWinNames = exactClosestWinIndices
+      if (closestAutoWinIndices) {
+        const isExactWin = Boolean(state.autoScored.exactMatch);
+        const cgWinNames = closestAutoWinIndices
           .map((idx) => updated.teams?.[idx]?.name)
           .filter(Boolean);
-        const exactTeamName = exactWinNames.length
-          ? formatSpokenList(exactWinNames)
+        const cgTeamName = cgWinNames.length
+          ? formatSpokenList(cgWinNames)
           : updated.teams?.[updated.current_team_idx]?.name || "";
-        const exactStreakCount = Math.max(
+        const cgStreakCount = Math.max(
           3,
-          ...exactClosestWinIndices.map(
+          ...closestAutoWinIndices.map(
             (idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0
           )
         );
-        const exactReaction = buildScoreReactionSpeech({
+        const cgReaction = buildScoreReactionSpeech({
           isCorrect: true,
-          teamName: exactTeamName,
+          teamName: cgTeamName,
           pointsDelta: state.autoScored.pointsDelta,
           question: q,
           streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
-          streakCount: exactStreakCount,
-          exactMatch: true,
+          streakCount: cgStreakCount,
+          exactMatch: isExactWin,
         });
-        const exactCardSpeech = `${q.answer}! ${exactReaction}`;
+        const cgCardSpeech = `${q.answer}! ${cgReaction}`;
 
-        // 1. Keep scoreboard & comparison table hidden while horn + tease + winning team card play out
+        // 1. Keep scoreboard & comparison table hidden while winner card plays out
         await runClosestWinnerSpotlight({
-          teamIndices: exactClosestWinIndices,
+          teamIndices: closestAutoWinIndices,
           teams: updated.teams,
           pointsDelta: state.autoScored.pointsDelta,
           pointsByTeam: state.autoScored.pointsByTeam,
           turnOwnerIdx: state.autoScored.turnOwnerIdx,
           basePoints: q.current_points || 10,
-          isExact: true,
-          reactionSpeech: exactCardSpeech,
+          answerText: q.answer || "",
+          closestEvaluation: updated.closest_evaluation,
+          isExact: isExactWin,
+          reactionSpeech: cgCardSpeech,
           isActive: () =>
             Boolean(
               state.scoreTransitionEpoch === revealEpoch &&
@@ -10426,7 +10454,7 @@
           isCorrect: state.autoScored.isCorrect,
           pointsDelta: state.autoScored.pointsDelta,
           pointsByTeam: state.autoScored.pointsByTeam,
-          targetTeamIndices: exactClosestWinIndices,
+          targetTeamIndices: closestAutoWinIndices,
           prevScores,
           originPoint,
           originByTeamIdx,

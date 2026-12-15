@@ -4465,6 +4465,35 @@ html.display-mode-tv .setup-container {
   color: #fef08a;
 }
 
+.turn-spotlight-guess-detail {
+  margin-top: 4px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #bae6fd;
+  line-height: 1.3;
+}
+
+.turn-spotlight-card.closest-exact-card .turn-spotlight-guess-detail {
+  color: #fef08a;
+}
+
+.turn-spotlight-score-col.closest-points-reveal {
+  opacity: 0;
+  transform: scale(0.84);
+  animation: closestPointsPopIn 0.38s cubic-bezier(0.2, 1.3, 0.35, 1) 0.45s forwards;
+}
+
+@keyframes closestPointsPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.84) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .closest-spotlight-stack {
   display: flex;
   flex-wrap: wrap;
