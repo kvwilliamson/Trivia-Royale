@@ -7462,13 +7462,17 @@
       state.showOpenerTimers.forEach((id) => clearTimeout(id));
       state.showOpenerTimers = [];
     }
+    if (state.showOpenerCleanup) {
+      state.showOpenerCleanup();
+      state.showOpenerCleanup = null;
+    }
     const overlay = $("overlay-show-opener");
     if (overlay) {
       overlay.classList.add("hidden");
       overlay.classList.remove("opener-active");
     }
     $("show-opener-host")?.classList.remove("visible");
-    $("show-opener-tagline")?.classList.remove("visible");
+    $("btn-show-opener-begin")?.classList.remove("visible");
   }
 
   function cancelRoundBanner() {
@@ -10810,7 +10814,7 @@
     const overlay = $("overlay-show-opener");
     const titleEl = $("show-opener-title");
     const hostEl = $("show-opener-host");
-    const taglineEl = $("show-opener-tagline");
+    const beginBtn = $("btn-show-opener-begin");
     if (!overlay || !titleEl) {
       onComplete();
       return;
@@ -10830,7 +10834,7 @@
       .join("");
 
     hostEl?.classList.remove("visible");
-    taglineEl?.classList.remove("visible");
+    beginBtn?.classList.remove("visible");
     overlay.classList.remove("opener-active");
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
@@ -10841,25 +10845,48 @@
     const finish = () => {
       if (finished || state.showOpenerEpoch !== myEpoch) return;
       finished = true;
+      if (state.showOpenerCleanup) {
+        state.showOpenerCleanup();
+        state.showOpenerCleanup = null;
+      }
       overlay.classList.add("hidden");
       overlay.classList.remove("opener-active");
       onComplete();
     };
 
-    // Reveal host nameplate right after letters slam in (~850ms)
+    const handleBeginClick = () => {
+      audio.playSfx("button_click");
+      audio.stopTts();
+      finish();
+    };
+
+    if (beginBtn) {
+      beginBtn.addEventListener("click", handleBeginClick);
+      state.showOpenerCleanup = () => {
+        beginBtn.removeEventListener("click", handleBeginClick);
+      };
+    }
+
+    const revealBeginButton = () => {
+      if (state.showOpenerEpoch !== myEpoch || finished) return;
+      if (beginBtn) {
+        beginBtn.classList.add("visible");
+        beginBtn.focus?.();
+      } else {
+        finish();
+      }
+    };
+
+    // Reveal host nameplate right after letters slam in (~850ms), then wait for host click
     schedule(() => {
       hostEl?.classList.add("visible");
       if (audio.voiceEngine === "off") {
-        schedule(() => {
-          taglineEl?.classList.add("visible");
-          schedule(finish, 950);
-        }, 1150);
+        schedule(revealBeginButton, 950);
       } else {
         audio.speak(hostLine("showOpener"), {
           onDone: () => {
             if (state.showOpenerEpoch !== myEpoch) return;
-            taglineEl?.classList.add("visible");
-            schedule(finish, 650);
+            revealBeginButton();
           },
         });
       }
@@ -14500,6 +14527,13 @@
       }
 
       if (!$("overlay-show-opener")?.classList.contains("hidden")) {
+        if (e.key === "Enter" || e.key === " ") {
+          const beginBtn = $("btn-show-opener-begin");
+          if (beginBtn?.classList.contains("visible")) {
+            e.preventDefault();
+            beginBtn.click();
+          }
+        }
         return;
       }
 
