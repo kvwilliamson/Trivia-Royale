@@ -7472,7 +7472,6 @@
       overlay.classList.remove("opener-active");
     }
     $("show-opener-host")?.classList.remove("visible");
-    $("btn-show-opener-begin")?.classList.remove("visible");
   }
 
   function cancelRoundBanner() {
@@ -10912,7 +10911,6 @@
     const overlay = $("overlay-show-opener");
     const titleEl = $("show-opener-title");
     const hostEl = $("show-opener-host");
-    const beginBtn = $("btn-show-opener-begin");
     if (!overlay || !titleEl) {
       onComplete();
       return;
@@ -10932,7 +10930,6 @@
       .join("");
 
     hostEl?.classList.remove("visible");
-    beginBtn?.classList.remove("visible");
     overlay.classList.remove("opener-active");
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
@@ -10943,48 +10940,21 @@
     const finish = () => {
       if (finished || state.showOpenerEpoch !== myEpoch) return;
       finished = true;
-      if (state.showOpenerCleanup) {
-        state.showOpenerCleanup();
-        state.showOpenerCleanup = null;
-      }
       overlay.classList.add("hidden");
       overlay.classList.remove("opener-active");
       onComplete();
     };
 
-    const handleBeginClick = () => {
-      audio.playSfx("button_click");
-      audio.stopTts();
-      finish();
-    };
-
-    if (beginBtn) {
-      beginBtn.addEventListener("click", handleBeginClick);
-      state.showOpenerCleanup = () => {
-        beginBtn.removeEventListener("click", handleBeginClick);
-      };
-    }
-
-    const revealBeginButton = () => {
-      if (state.showOpenerEpoch !== myEpoch || finished) return;
-      if (beginBtn) {
-        beginBtn.classList.add("visible");
-        beginBtn.focus?.();
-      } else {
-        finish();
-      }
-    };
-
-    // Reveal host nameplate right after letters slam in (~850ms), then wait for host click
+    // Reveal host nameplate right after letters slam in (~850ms), then auto-advance after 3s
     schedule(() => {
       hostEl?.classList.add("visible");
       if (audio.voiceEngine === "off") {
-        schedule(revealBeginButton, 950);
+        schedule(finish, 3000);
       } else {
         audio.speak(hostLine("showOpener"), {
           onDone: () => {
             if (state.showOpenerEpoch !== myEpoch) return;
-            revealBeginButton();
+            schedule(finish, 3000);
           },
         });
       }
@@ -14625,13 +14595,6 @@
       }
 
       if (!$("overlay-show-opener")?.classList.contains("hidden")) {
-        if (e.key === "Enter" || e.key === " ") {
-          const beginBtn = $("btn-show-opener-begin");
-          if (beginBtn?.classList.contains("visible")) {
-            e.preventDefault();
-            beginBtn.click();
-          }
-        }
         return;
       }
 
