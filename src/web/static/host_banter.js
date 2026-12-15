@@ -657,40 +657,40 @@
 
     closestGuessIntros: {
       upbeat: [
-        "Listen up everybody! It's a head-to-head closest guess showdown for {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Alright everybody, listen up! Head-to-head closest guess time for {teams}—keep your numbers secret, and give them one at a time to the host when you're ready.",
-        "Heads up everyone! Step up for a head-to-head closest guess, {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Attention everybody! Huddle up quietly for a head-to-head closest guess, {teams}, and give your answers one at a time to the host when you're ready.",
-        "Listen up everybody! Big head-to-head closest guess round for {teams}—keep your guesses secret, and give them one at a time to the host when you're ready.",
-        "Hey everybody, eyes on the board! It's a head-to-head closest guess for {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Alright everyone, listen up! Head-to-head closest guess—whisper your guesses, {teams}, and give them one at a time to the host when you're ready.",
-        "Listen up everybody! Closest to the pin wins in this head-to-head for {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Heads up everybody! Head-to-head closest guess time—lock in those estimates, {teams}, keep it quiet, and give your answers one at a time to the host when you're ready.",
-        "Attention everyone! Battle time—head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to the host when you're ready.",
+        "Listen up everybody! It's a head-to-head closest guess showdown for {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Alright everybody, listen up! Head-to-head closest guess time for {teams}—keep your numbers secret, and give them one at a time to {operator} when you're ready.",
+        "Heads up everyone! Step up for a head-to-head closest guess, {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Attention everybody! Huddle up quietly for a head-to-head closest guess, {teams}, and give your answers one at a time to {operator} when you're ready.",
+        "Listen up everybody! Big head-to-head closest guess round for {teams}—keep your guesses secret, and give them one at a time to {operator} when you're ready.",
+        "Hey everybody, eyes on the board! It's a head-to-head closest guess for {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Alright everyone, listen up! Head-to-head closest guess—whisper your guesses, {teams}, and give them one at a time to {operator} when you're ready.",
+        "Listen up everybody! Closest to the pin wins in this head-to-head for {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Heads up everybody! Head-to-head closest guess time—lock in those estimates, {teams}, keep it quiet, and give your answers one at a time to {operator} when you're ready.",
+        "Attention everyone! Battle time—head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to {operator} when you're ready.",
       ],
       funny: [
-        "Listen up everybody! Head-to-head closest guess for {teams}—no shouting out numbers! Keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Alright everybody, zip your lips and listen up! Head-to-head closest guess for {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Heads up everyone! Head-to-head closest guess—time for some friendly ballpark magic! Huddle up, {teams}, keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Listen up everybody! Eyes on your own cards for a head-to-head closest guess, {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Attention everybody! No blurting out—it's a head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Hey everyone, listen up! Wild guess head-to-head showdown for {teams}—keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Listen up everybody! Guard your numbers like state secrets—head-to-head closest guess for {teams}! Give your answers one at a time to the host when you're ready.",
-        "Alright everyone, whisper like spies! Head-to-head closest guess for {teams}—give your answers one at a time to the host when you're ready.",
-        "Heads up everybody! Break out your best ballpark instincts—head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to the host when you're ready.",
-        "Listen up everyone! Put away the sneaky calculators—it's a head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to the host when you're ready.",
+        "Listen up everybody! Head-to-head closest guess for {teams}—no shouting out numbers! Keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Alright everybody, zip your lips and listen up! Head-to-head closest guess for {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Heads up everyone! Head-to-head closest guess—time for some friendly ballpark magic! Huddle up, {teams}, keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Listen up everybody! Eyes on your own cards for a head-to-head closest guess, {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Attention everybody! No blurting out—it's a head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Hey everyone, listen up! Wild guess head-to-head showdown for {teams}—keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Listen up everybody! Guard your numbers like state secrets—head-to-head closest guess for {teams}! Give your answers one at a time to {operator} when you're ready.",
+        "Alright everyone, whisper like spies! Head-to-head closest guess for {teams}—give your answers one at a time to {operator} when you're ready.",
+        "Heads up everybody! Break out your best ballpark instincts—head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to {operator} when you're ready.",
+        "Listen up everyone! Put away the sneaky calculators—it's a head-to-head closest guess for {teams}! Keep your answers secret, and give them one at a time to {operator} when you're ready.",
       ],
       stern: [
-        "Attention everybody. Head-to-head closest guess. Silence for {teams} while you decide, and give your answers one at a time to the host when you are ready.",
-        "Listen up everyone. Head-to-head closest guess for {teams}. Keep your answers strictly secret, and give them one at a time to the host when you are ready.",
-        "Attention all teams. Head-to-head closest guess. Compete in silence, {teams}—do not speak your answers aloud, and give them one at a time to the host when you are ready.",
-        "Listen up everybody. Precision head-to-head round for {teams}. Keep your answers secret, and give them one at a time to the host when you are ready.",
-        "Attention everyone. Head-to-head closest guess. Consult quietly, {teams}, and give your answers one at a time to the host when you are ready.",
-        "Listen up all teams. Head-to-head closest guess. Guard your numbers, {teams}, and give them one at a time to the host when you are ready.",
-        "Attention everybody. Head-to-head closest guess for {teams}. Keep your answers secret, and give them one at a time to the host when you are ready.",
-        "Listen up everyone. Head-to-head closest guess. No blurting out, {teams}, and give your answers one at a time to the host when you are ready.",
-        "Attention all teams. Precision matters now in this head-to-head closest guess for {teams}. Keep your answers secret, and give them one at a time to the host when you are ready.",
-        "Listen up everybody. Head-to-head closest guess. Lock in privately, {teams}, and give your answers one at a time to the host when you are ready.",
+        "Attention everybody. Head-to-head closest guess. Silence for {teams} while you decide, and give your answers one at a time to {operator} when you are ready.",
+        "Listen up everyone. Head-to-head closest guess for {teams}. Keep your answers strictly secret, and give them one at a time to {operator} when you are ready.",
+        "Attention all teams. Head-to-head closest guess. Compete in silence, {teams}—do not speak your answers aloud, and give them one at a time to {operator} when you are ready.",
+        "Listen up everybody. Precision head-to-head round for {teams}. Keep your answers secret, and give them one at a time to {operator} when you are ready.",
+        "Attention everyone. Head-to-head closest guess. Consult quietly, {teams}, and give your answers one at a time to {operator} when you are ready.",
+        "Listen up all teams. Head-to-head closest guess. Guard your numbers, {teams}, and give them one at a time to {operator} when you are ready.",
+        "Attention everybody. Head-to-head closest guess for {teams}. Keep your answers secret, and give them one at a time to {operator} when you are ready.",
+        "Listen up everyone. Head-to-head closest guess. No blurting out, {teams}, and give your answers one at a time to {operator} when you are ready.",
+        "Attention all teams. Precision matters now in this head-to-head closest guess for {teams}. Keep your answers secret, and give them one at a time to {operator} when you are ready.",
+        "Listen up everybody. Head-to-head closest guess. Lock in privately, {teams}, and give your answers one at a time to {operator} when you are ready.",
       ],
     },
 
@@ -1432,40 +1432,40 @@
 
     finalRuleIntros: {
       upbeat: [
-        "This is a head-to-head final showdown! Consult quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Head-to-head finale rules! Keep your answer secret, write it down, and show it to the host when everyone's finished or when asked.",
-        "Final showdown time! Talk it over quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Everyone competes on the Final Question! Write your answer down quietly and show it to the host when everyone's finished or when asked.",
-        "Head-to-head for the crown! Keep your voices low, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Final Question rules: no blurting out! Write your answer down and show it to the host when everyone's finished or when asked.",
-        "Here's how the finale works: confer quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Head-to-head finale! Discuss quietly, write down your one answer, and show it to the host when everyone's finished or when asked.",
-        "All teams play the Final Question! Write your answer down quietly and show it to the host when everyone's finished or when asked.",
-        "Final showdown! Consult quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
+        "This is a head-to-head final showdown! Consult quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Head-to-head finale rules! Keep your answer secret, write it down, and show it to {operator} when everyone's finished or when asked.",
+        "Final showdown time! Talk it over quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Everyone competes on the Final Question! Write your answer down quietly and show it to {operator} when everyone's finished or when asked.",
+        "Head-to-head for the crown! Keep your voices low, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Final Question rules: no blurting out! Write your answer down and show it to {operator} when everyone's finished or when asked.",
+        "Here's how the finale works: confer quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Head-to-head finale! Discuss quietly, write down your one answer, and show it to {operator} when everyone's finished or when asked.",
+        "All teams play the Final Question! Write your answer down quietly and show it to {operator} when everyone's finished or when asked.",
+        "Final showdown! Consult quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
       ],
       funny: [
-        "This is a head-to-head final showdown. Keep your brilliant ideas under wraps, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Final showdown rules: huddle like secret agents, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Head-to-head finale! Whisper quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Final Question time! Debate quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Head-to-head for all the glory! Don't give away free hints—write your answer down and show it to the host when everyone's finished or when asked.",
-        "Finale rules: whisper mode engaged! Write down one answer and show it to the host when everyone's finished or when asked.",
-        "This is a head-to-head final showdown. Guard your answer like the Wi-Fi password, write it down, and show it to the host when everyone's finished or when asked.",
-        "No blurting out! Consult quietly, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Head-to-head finale! Keep it hush-hush, write your answer down, and show it to the host when everyone's finished or when asked.",
-        "Final Question! Don't spill the beans—write your answer down and show it to the host when everyone's finished or when asked.",
+        "This is a head-to-head final showdown. Keep your brilliant ideas under wraps, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Final showdown rules: huddle like secret agents, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Head-to-head finale! Whisper quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Final Question time! Debate quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Head-to-head for all the glory! Don't give away free hints—write your answer down and show it to {operator} when everyone's finished or when asked.",
+        "Finale rules: whisper mode engaged! Write down one answer and show it to {operator} when everyone's finished or when asked.",
+        "This is a head-to-head final showdown. Guard your answer like the Wi-Fi password, write it down, and show it to {operator} when everyone's finished or when asked.",
+        "No blurting out! Consult quietly, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Head-to-head finale! Keep it hush-hush, write your answer down, and show it to {operator} when everyone's finished or when asked.",
+        "Final Question! Don't spill the beans—write your answer down and show it to {operator} when everyone's finished or when asked.",
       ],
       stern: [
-        "This is a head-to-head final showdown. Consult quietly, write your answer down, and show it to the host when everyone is finished or when asked.",
-        "Final round rules. Confer quietly, write your answer down, and show it to the host when everyone is finished or when asked.",
-        "Head-to-head finale. Agree quietly on one answer, write it down, and show it to the host when everyone is finished or when asked.",
-        "All teams compete now. Keep discussions quiet, write your answer down, and show it to the host when everyone is finished or when asked.",
-        "Final showdown. Consult quietly, write your answer down, and show it to the host when everyone is finished or when asked.",
-        "Head-to-head final question. Write your answer down quietly and show it to the host when everyone is finished or when asked.",
-        "Strict finale rules. Huddle quietly, write your answer down, and show it to the host when everyone is finished or when asked.",
-        "Final question protocol: confer quietly, write your answer down, and show it to the host when everyone is finished or when asked.",
-        "Head-to-head for the title. Write your answer down quietly and show it to the host when everyone is finished or when asked.",
-        "Final showdown begins. Consult quietly, write your answer down, and show it to the host when everyone is finished or when asked.",
+        "This is a head-to-head final showdown. Consult quietly, write your answer down, and show it to {operator} when everyone is finished or when asked.",
+        "Final round rules. Confer quietly, write your answer down, and show it to {operator} when everyone is finished or when asked.",
+        "Head-to-head finale. Agree quietly on one answer, write it down, and show it to {operator} when everyone is finished or when asked.",
+        "All teams compete now. Keep discussions quiet, write your answer down, and show it to {operator} when everyone is finished or when asked.",
+        "Final showdown. Consult quietly, write your answer down, and show it to {operator} when everyone is finished or when asked.",
+        "Head-to-head final question. Write your answer down quietly and show it to {operator} when everyone is finished or when asked.",
+        "Strict finale rules. Huddle quietly, write your answer down, and show it to {operator} when everyone is finished or when asked.",
+        "Final question protocol: confer quietly, write your answer down, and show it to {operator} when everyone is finished or when asked.",
+        "Head-to-head for the title. Write your answer down quietly and show it to {operator} when everyone is finished or when asked.",
+        "Final showdown begins. Consult quietly, write your answer down, and show it to {operator} when everyone is finished or when asked.",
       ],
     },
 
@@ -1811,6 +1811,19 @@
     return MOODS.flatMap((m) => group[m] || []);
   }
 
+  const LAPTOP_OPERATOR_ALIASES = [
+    "the poor sap holding the laptop",
+    "the person I suckered into holding the laptop",
+    "the brave soul stuck holding the laptop",
+    "the poor soul trapped behind the laptop",
+    "the unpaid intern",
+  ];
+
+  function pickLaptopOperator() {
+    const idx = drawFromBag("laptopOperator", LAPTOP_OPERATOR_ALIASES.length);
+    return LAPTOP_OPERATOR_ALIASES[idx];
+  }
+
   function pick(category, vars = {}, personality = "funny") {
     if (category === "step1Welcomes") {
       return pickStep1Welcome(personality);
@@ -1821,6 +1834,9 @@
     const idx = drawFromBag(memKey, pool.length);
     let line = pool[idx];
     const resolvedVars = { maxPicks: 3, maxPicksWord: "three", ...(vars || {}) };
+    if (line.includes("{operator}") && !("operator" in resolvedVars)) {
+      resolvedVars.operator = pickLaptopOperator();
+    }
     for (const [k, v] of Object.entries(resolvedVars)) {
       line = line.replaceAll(`{${k}}`, String(v));
     }
@@ -1880,6 +1896,7 @@
     SCRIPTS,
     getTimeOfDayInfo,
     adaptTimeOfDay,
+    pickLaptopOperator,
     pick,
     pickScoreReaction,
   };

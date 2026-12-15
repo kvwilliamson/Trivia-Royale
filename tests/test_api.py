@@ -805,6 +805,9 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert 'id="step1-show-preview"' not in html
         assert 'class="diff-card" data-diff="Medium"' in html
         assert 'class="diff-card active" data-diff="Medium"' not in html
+        assert 'id="btn-random-cats"' in html
+        assert "🎲 Roll All" in html
+        assert 'id="btn-step3-next" class="btn btn-primary btn-lg" disabled' in html
 
         app_js = client.get("/static/app.js").text
         assert "enterStep5GetQuestions" in app_js
@@ -818,6 +821,9 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert "clearWizardNextStrobe" in app_js
         assert "activateWizardNextStrobe" in app_js
         assert "state.setup.difficulties.size === 0" in app_js
+        assert "syncStep3NextButton" in app_js
+        assert "ROSTER_CONTINUE_STROBE_DELAY_MS" in app_js
+        assert "scheduleRosterContinueStrobe" in app_js
 
         banter_js = client.get("/static/host_banter.js").text
         assert "step6BroadcastIntros" in banter_js
@@ -836,6 +842,7 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         css = client.get("/static/styles.css").text
         assert ".step5-prep-box" in css
         assert ".btn.wizard-next-strobe" in css
+        assert ".wizard-nav-mid" in css
         assert ".broadcast-roster-grid" in css
         assert "#setup-step-6 .wizard-nav" in css
         assert "min-height: 540px;" in css
@@ -877,8 +884,35 @@ def test_winner_cameo_sequence_and_loop_anchors(tmp_path: Path):
         )
         assert winner_fn is not None
         winner_body = winner_fn.group(0)
-        assert "intervalSec: 30.0" in winner_body
+        assert "initialDelaySec: 10.0" in winner_body
+        assert "nextCameoIn = CAMEO_TIMING.initialDelaySec" in winner_body
+        assert "intervalSec: 23.0" in winner_body
+        assert "durationSec: 25.0" in winner_body
+        assert "walkDurSec: 9.0" in winner_body
         assert "withDance: true" in winner_body
         assert "withBroom: true" in winner_body
         assert "cameoWalkDir *= -1" in winner_body
         assert "!state.plaqueCeremonyActive" in winner_body
+
+        # Front-facing dancing gorilla suit includes bare chest/pectorals & gorilla nostrils/brow
+        assert "pecGlow" in cameo_body
+        assert "Two unmistakable dark oval gorilla nostrils" in cameo_body
+
+        # Gender-neutral laptop operator phrases replace "to the host" in Closest Guess & Finale
+        banter_js = client.get("/static/host_banter.js").text
+        for phrase in (
+            "the poor sap holding the laptop",
+            "the person I suckered into holding the laptop",
+            "the brave soul stuck holding the laptop",
+            "the poor soul trapped behind the laptop",
+            "the unpaid intern",
+        ):
+            assert phrase in banter_js
+        assert "pickLaptopOperator" in banter_js
+        assert "to {operator}" in banter_js
+        assert "to the host" not in banter_js
+        assert "the guy with the laptop" not in banter_js
+
+        assert "pickLaptopOperator" in app_js
+        assert "to the host" not in app_js
+        assert "the guy with the laptop" not in app_js

@@ -701,6 +701,14 @@ html.display-mode-tv .setup-container {
   margin: 0 auto;
 }
 
+.wizard-nav-mid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .wizard-nav-actions {
   display: inline-flex;
   align-items: center;
