@@ -9951,7 +9951,8 @@
     pointsDelta,
     isExact,
     pointsByTeam = null,
-    turnOwnerIdx = null
+    turnOwnerIdx = null,
+    basePoints = null
   ) {
     clearClosestWinnerSpotlight();
     const validIndices = (Array.isArray(teamIndices) ? teamIndices : []).filter(
@@ -10028,16 +10029,32 @@
       scoreCol.className = "turn-spotlight-score-col";
 
       if (teamDelta > 0) {
-        const deltaEl = document.createElement("div");
-        deltaEl.className = "turn-spotlight-delta";
-        deltaEl.textContent = `+${teamDelta} PTS`;
-        scoreCol.appendChild(deltaEl);
-      }
+        const roundPtsEl = document.createElement("div");
+        roundPtsEl.className = "turn-spotlight-score";
+        roundPtsEl.textContent = `+${teamDelta} PTS`;
+        scoreCol.appendChild(roundPtsEl);
 
-      const scoreEl = document.createElement("div");
-      scoreEl.className = "turn-spotlight-score";
-      scoreEl.textContent = String(team.score);
-      scoreCol.appendChild(scoreEl);
+        const baseVal =
+          typeof basePoints === "number" && basePoints > 0 ? basePoints : null;
+        const halfBonus = baseVal ? Math.round(baseVal * 0.5) : 0;
+        const breakdownParts = [];
+        if (baseVal && teamDelta > baseVal) {
+          breakdownParts.push(`+${baseVal} base`);
+          if (isExact && halfBonus > 0) breakdownParts.push(`+${halfBonus} exact`);
+          if (isTurnOwner && halfBonus > 0) breakdownParts.push(`+${halfBonus} turn`);
+          const accounted =
+            baseVal + (isExact ? halfBonus : 0) + (isTurnOwner ? halfBonus : 0);
+          if (teamDelta > accounted) {
+            breakdownParts.push(`+${teamDelta - accounted} bonus`);
+          }
+        }
+        if (breakdownParts.length > 0) {
+          const breakdownEl = document.createElement("div");
+          breakdownEl.className = "turn-spotlight-breakdown";
+          breakdownEl.textContent = breakdownParts.join(" • ");
+          scoreCol.appendChild(breakdownEl);
+        }
+      }
 
       body.appendChild(scoreCol);
 
@@ -10094,6 +10111,7 @@
     pointsDelta,
     pointsByTeam = null,
     turnOwnerIdx = null,
+    basePoints = null,
     isExact = false,
     skipTease = false,
     reactionSpeech = "",
@@ -10114,10 +10132,8 @@
         if (!isVoiceOff && teaseSpeech) {
           audio.prefetchTts(teaseSpeech);
         }
-        // Ring the game-show buzzer + exact-match chime before announcing the exact match
-        await audio.playSfxAndWait("wrong", { gain: 1.35, gapMs: 80 });
-        if (!stillValid()) return;
-        await audio.playSfxAndWait("closest_exact_bell", { gain: 1.15, gapMs: 120 });
+        // Play the dramatic Head-to-Head horn before announcing the exact match
+        await audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 180 });
         if (!stillValid()) return;
         if (!isVoiceOff && teaseSpeech) {
           await new Promise((resolve) => {
@@ -10141,7 +10157,8 @@
       pointsDelta,
       isExact,
       pointsByTeam,
-      turnOwnerIdx
+      turnOwnerIdx,
+      basePoints
     );
     if (!handle) return;
     const shownAt = Date.now();
@@ -10383,13 +10400,14 @@
         });
         const exactCardSpeech = `${q.answer}! ${exactReaction}`;
 
-        // 1. Keep scoreboard & comparison table hidden while buzzer + tease + winning team card play out
+        // 1. Keep scoreboard & comparison table hidden while horn + tease + winning team card play out
         await runClosestWinnerSpotlight({
           teamIndices: exactClosestWinIndices,
           teams: updated.teams,
           pointsDelta: state.autoScored.pointsDelta,
           pointsByTeam: state.autoScored.pointsByTeam,
           turnOwnerIdx: state.autoScored.turnOwnerIdx,
+          basePoints: q.current_points || 10,
           isExact: true,
           reactionSpeech: exactCardSpeech,
           isActive: () =>
@@ -10515,6 +10533,7 @@
                 pointsDelta: state.autoScored.pointsDelta,
                 pointsByTeam: state.autoScored.pointsByTeam,
                 turnOwnerIdx: state.autoScored.turnOwnerIdx,
+                basePoints: q.current_points || 10,
                 isExact: isExactClosest,
                 reactionSpeech: reaction,
                 isActive: () =>
@@ -10751,6 +10770,7 @@
           pointsDelta: fb.points_delta || 0,
           pointsByTeam: fb.points_by_team || {},
           turnOwnerIdx: scoringTeamIdx,
+          basePoints: scoredQuestion?.current_points || 10,
           isExact: isExactClosest,
           reactionSpeech: reaction,
           isActive: () => state.scoreTransitionEpoch === myEpoch,

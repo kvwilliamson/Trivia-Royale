@@ -4453,6 +4453,18 @@ html.display-mode-tv .setup-container {
   color: #bbf7d0;
 }
 
+.turn-spotlight-breakdown {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: rgba(226, 232, 240, 0.9);
+  white-space: nowrap;
+}
+
+.turn-spotlight-card.closest-exact-card .turn-spotlight-breakdown {
+  color: #fef08a;
+}
+
 .closest-spotlight-stack {
   display: flex;
   flex-wrap: wrap;
