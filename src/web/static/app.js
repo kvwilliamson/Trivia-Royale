@@ -2135,6 +2135,7 @@
     streakMilestone = false,
     streakCount = 3,
     challengeWon = false,
+    exactMatch = false,
   }) {
     if (window.HostBanter && typeof window.HostBanter.pickScoreReaction === "function") {
       return window.HostBanter.pickScoreReaction({
@@ -2145,11 +2146,15 @@
         streakMilestone,
         streakCount,
         challengeWon,
+        exactMatch,
         personality: getHostPersonality(),
       });
     }
     if (isCorrect && challengeWon) {
       return `I stand corrected, ${teamName}! Awarding ${pointsDelta} points.`;
+    }
+    if (isCorrect && exactMatch) {
+      return `Exact match by ${teamName}! Awarding ${pointsDelta} points!`;
     }
     return isCorrect ? `Correct, ${teamName}!` : `Incorrect, ${teamName}.`;
   }
@@ -9064,6 +9069,7 @@
       setScoringActionsLocked(false);
       state.autoAdvancePaused = false;
       state.challengeOverturnClosest = false;
+      state.closestExactManual = false;
       state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
       $("google-item-picker")?.classList.add("hidden");
       $("google-recheck-bar")?.classList.add("hidden");
@@ -9103,6 +9109,7 @@
         state.timedOutReveal = false;
         state.pickedMcIndex = null;
         state.closestWinnerPicks = new Set();
+        state.closestExactManual = false;
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
         state.blitzChallengeIndices = new Set();
@@ -9169,6 +9176,7 @@
         preActions.classList.add("hidden");
 
         const clearTurnSpotlight = () => {
+          clearClosestWinnerSpotlight();
           const existing = document.getElementById("turn-spotlight-overlay");
           if (existing) existing.remove();
         };
@@ -9578,7 +9586,9 @@
           autoBadge.classList.toggle("correct", Boolean(state.autoScored.isCorrect));
           autoBadge.classList.toggle("wrong", !state.autoScored.isCorrect);
           if (q.question_type === "closest_guess" && state.autoScored.isCorrect && state.autoScored.winnerLabel) {
-            autoBadge.textContent = `🏆 ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts)`;
+            autoBadge.textContent = state.autoScored.exactMatch
+              ? `🎯 EXACT MATCH! ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts • 150%)`
+              : `🏆 ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts)`;
           } else {
             autoBadge.textContent = state.autoScored.isCorrect
               ? `✓ Correct! (+${state.autoScored.pointsDelta} pts)`
@@ -9588,13 +9598,20 @@
         if (q.question_type === "closest_guess" && gs.closest_evaluation?.entries?.length) {
           evalEl.classList.remove("hidden");
           evalEl.innerHTML = gs.closest_evaluation.entries
-            .map(
-              (e) =>
-                `<div class="closest-eval-row ${e.is_winner ? "winner-row" : ""}">
-                  <span>${e.is_winner ? "🏆 " : ""}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
-                  <span>Off by ${e.distance}</span>
-                </div>`
-            )
+            .map((e) => {
+              const isExact = Boolean(e.is_exact || e.distance === 0);
+              const rowClass = isExact
+                ? "winner-row exact-row"
+                : e.is_winner
+                ? "winner-row"
+                : "";
+              const icon = isExact ? "🎯 " : e.is_winner ? "🏆 " : "";
+              const distLabel = isExact ? "EXACT MATCH! (+50%)" : `Off by ${e.distance}`;
+              return `<div class="closest-eval-row ${rowClass}">
+                  <span>${icon}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
+                  <span>${distLabel}</span>
+                </div>`;
+            })
             .join("");
         } else {
           evalEl.classList.add("hidden");
@@ -9623,13 +9640,20 @@
                 .join("");
           } else {
             evalEl.innerHTML = gs.closest_evaluation.entries
-              .map(
-                (e) =>
-                  `<div class="closest-eval-row ${e.is_winner ? "winner-row" : ""}">
-                    <span>${e.is_winner ? "🏆 " : ""}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
-                    <span>Off by ${e.distance}</span>
-                  </div>`
-              )
+              .map((e) => {
+                const isExact = Boolean(e.is_exact || e.distance === 0);
+                const rowClass = isExact
+                  ? "winner-row exact-row"
+                  : e.is_winner
+                  ? "winner-row"
+                  : "";
+                const icon = isExact ? "🎯 " : e.is_winner ? "🏆 " : "";
+                const distLabel = isExact ? "EXACT MATCH! (+50%)" : `Off by ${e.distance}`;
+                return `<div class="closest-eval-row ${rowClass}">
+                    <span>${icon}${escapeHtml(e.team_name)}: ${e.guess}${q.unit ? ` ${escapeHtml(q.unit)}` : ""}</span>
+                    <span>${distLabel}</span>
+                  </div>`;
+              })
               .join("");
             state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
           }
@@ -9637,15 +9661,31 @@
           evalEl.classList.add("hidden");
         }
 
+        const exactToggleBtn = $("btn-closest-exact-toggle");
+        if (exactToggleBtn) {
+          exactToggleBtn.classList.toggle("hidden", Boolean(state.challengeOverturnClosest));
+          exactToggleBtn.classList.toggle("selected", Boolean(state.closestExactManual));
+        }
+
         if ($("btn-closest-confirm")) {
-          const cgPts = state.challengeOverturnClosest
-            ? Math.round((q.current_points || 10) * 1.5)
-            : q.current_points;
+          const isExactManual = !state.challengeOverturnClosest && Boolean(state.closestExactManual);
+          const cgPts =
+            state.challengeOverturnClosest || isExactManual
+              ? Math.round((q.current_points || 10) * 1.5)
+              : q.current_points;
           $("btn-closest-confirm").textContent = state.challengeOverturnClosest
             ? `⚖️ I Stand Corrected (+${cgPts})`
+            : isExactManual
+            ? `🎯 Award Exact Match (+${cgPts})`
             : `✓ Award Selected (+${cgPts})`;
-          $("btn-closest-confirm").classList.toggle("btn-gold", Boolean(state.challengeOverturnClosest));
-          $("btn-closest-confirm").classList.toggle("btn-success", !state.challengeOverturnClosest);
+          $("btn-closest-confirm").classList.toggle(
+            "btn-gold",
+            Boolean(state.challengeOverturnClosest || isExactManual)
+          );
+          $("btn-closest-confirm").classList.toggle(
+            "btn-success",
+            !(state.challengeOverturnClosest || isExactManual)
+          );
         }
         const picksContainer = $("closest-winner-buttons");
         picksContainer.innerHTML = "";
@@ -9866,8 +9906,224 @@
     handleRevealAnswer({ autoMcIdx: idx, originEl: tileEl });
   }
 
+  let closestWinnerSpotlightToken = 0;
+
+  function clearClosestWinnerSpotlight() {
+    closestWinnerSpotlightToken += 1;
+    const existing = document.getElementById("closest-winner-spotlight-overlay");
+    if (existing) existing.remove();
+  }
+
+  function showClosestWinnerSpotlight(teamIndices, teams, pointsDelta, isExact) {
+    clearClosestWinnerSpotlight();
+    const validIndices = (Array.isArray(teamIndices) ? teamIndices : []).filter(
+      (idx) => teams && teams[idx]
+    );
+    if (!validIndices.length) return null;
+
+    const overlay = document.createElement("div");
+    overlay.id = "closest-winner-spotlight-overlay";
+    overlay.className =
+      "turn-spotlight-overlay " +
+      (isExact ? "closest-exact-overlay" : "closest-win-overlay");
+
+    const stack = document.createElement("div");
+    stack.className =
+      "closest-spotlight-stack" + (validIndices.length > 1 ? " is-multi" : "");
+
+    const cards = [];
+    validIndices.forEach((teamIdx) => {
+      const team = teams[teamIdx];
+      const card = document.createElement("div");
+      card.className =
+        "turn-spotlight-card " +
+        (isExact ? "closest-exact-card" : "closest-win-card");
+      card.style.setProperty("--team-accent", getTeamAccent(teamIdx));
+
+      const badge = document.createElement("div");
+      badge.className = "turn-spotlight-badge";
+      badge.textContent = isExact
+        ? "🎯 EXACT MATCH! • 150% BONUS"
+        : "🏆 CLOSEST GUESS WINNER";
+
+      const body = document.createElement("div");
+      body.className = "turn-spotlight-body";
+
+      const avatar = document.createElement("img");
+      avatar.className = "turn-spotlight-avatar";
+      avatar.alt = team.name;
+      avatar.src = getTeamIconUrl(team.name, false);
+      body.appendChild(avatar);
+
+      const textWrap = document.createElement("div");
+      textWrap.className = "turn-spotlight-text";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "turn-spotlight-name";
+      nameEl.textContent = team.name;
+      textWrap.appendChild(nameEl);
+
+      const members = Array.isArray(team.members)
+        ? team.members.map((m) => (m || "").trim()).filter(Boolean)
+        : [];
+      if (members.length > 0) {
+        const membersEl = document.createElement("div");
+        membersEl.className = "turn-spotlight-members";
+        membersEl.textContent = members.join(" • ");
+        textWrap.appendChild(membersEl);
+      }
+
+      body.appendChild(textWrap);
+
+      const scoreCol = document.createElement("div");
+      scoreCol.className = "turn-spotlight-score-col";
+
+      if (pointsDelta > 0) {
+        const deltaEl = document.createElement("div");
+        deltaEl.className = "turn-spotlight-delta";
+        deltaEl.textContent = `+${pointsDelta} PTS`;
+        scoreCol.appendChild(deltaEl);
+      }
+
+      const scoreEl = document.createElement("div");
+      scoreEl.className = "turn-spotlight-score";
+      scoreEl.textContent = String(team.score);
+      scoreCol.appendChild(scoreEl);
+
+      body.appendChild(scoreCol);
+
+      card.appendChild(badge);
+      card.appendChild(body);
+      stack.appendChild(card);
+      cards.push({ card, teamIdx });
+    });
+
+    overlay.appendChild(stack);
+    document.body.appendChild(overlay);
+    return { overlay, cards };
+  }
+
+  function collapseClosestWinnerSpotlight(handle) {
+    return new Promise((resolve) => {
+      if (!handle || !handle.overlay || !handle.overlay.isConnected) {
+        resolve();
+        return;
+      }
+      const { overlay, cards } = handle;
+      let animatedAny = false;
+      overlay.classList.add("collapsing");
+      cards.forEach(({ card, teamIdx }) => {
+        const target = document.querySelector(
+          `#scoreboard-bar .team-podium[data-team-idx="${teamIdx}"]`
+        );
+        if (target && typeof card.getBoundingClientRect === "function") {
+          const fromRect = card.getBoundingClientRect();
+          const toRect = target.getBoundingClientRect();
+          const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+          const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+          const scale = Math.max(
+            0.28,
+            Math.min(0.6, toRect.width / Math.max(1, fromRect.width))
+          );
+          card.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+          card.style.opacity = "0";
+          animatedAny = true;
+        } else {
+          card.style.opacity = "0";
+        }
+      });
+      setTimeout(() => {
+        if (overlay.isConnected) overlay.remove();
+        resolve();
+      }, animatedAny ? 420 : 220);
+    });
+  }
+
+  async function runClosestWinnerSpotlight({
+    teamIndices,
+    teams,
+    pointsDelta,
+    isExact = false,
+    reactionSpeech = "",
+    isActive = () => true,
+  }) {
+    if (!Array.isArray(teamIndices) || !teamIndices.length || !isActive()) return;
+    const myToken = ++closestWinnerSpotlightToken;
+    const stillValid = () => closestWinnerSpotlightToken === myToken && isActive();
+    const isVoiceOff = audio.voiceEngine === "off";
+
+    if (reactionSpeech && !isVoiceOff) {
+      audio.prefetchTts(reactionSpeech);
+    }
+
+    if (isExact) {
+      const teaseSpeech = hostLine("scoreClosestExactTease");
+      if (!isVoiceOff && teaseSpeech) {
+        await new Promise((resolve) => {
+          audio.speak(teaseSpeech, { onDone: resolve });
+        });
+        if (!stillValid()) return;
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      if (!stillValid()) return;
+      audio.playSfx("achievement", { gain: 1.85 });
+    } else {
+      audio.playSfx("correct", { gain: 0.9 });
+    }
+
+    const handle = showClosestWinnerSpotlight(teamIndices, teams, pointsDelta, isExact);
+    if (!handle) return;
+    const shownAt = Date.now();
+    const holdMs = 3000;
+
+    await new Promise((resolve) => {
+      let done = false;
+      let holdTimer = null;
+      let speechFinished = isVoiceOff || !reactionSpeech;
+
+      const finish = async () => {
+        if (done) return;
+        done = true;
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+        await collapseClosestWinnerSpotlight(handle);
+        resolve();
+      };
+
+      handle.overlay.addEventListener("click", () => {
+        if (!speechFinished) {
+          audio.stopTts();
+        }
+        finish();
+      });
+
+      if (!isVoiceOff && reactionSpeech) {
+        audio.speak(reactionSpeech, {
+          onDone: () => {
+            speechFinished = true;
+            if (done) return;
+            if (!stillValid()) {
+              finish();
+              return;
+            }
+            const elapsed = Date.now() - shownAt;
+            const remaining = Math.max(700, holdMs - elapsed);
+            holdTimer = setTimeout(finish, remaining);
+          },
+        });
+      } else {
+        holdTimer = setTimeout(finish, holdMs);
+      }
+    });
+  }
+
   function advanceAfterAutoScore() {
     clearAutoAdvanceTimer();
+    clearClosestWinnerSpotlight();
     const pending = state.autoScored;
     if (!pending || !pending.res) return;
     state.autoScored = null;
@@ -10001,6 +10257,7 @@
         state.autoScored = {
           isCorrect: Boolean(fb.is_correct),
           pointsDelta: fb.points_delta || 0,
+          exactMatch: Boolean(fb.exact_match),
           winnerLabel: autoWinNames.length ? formatSpokenList(autoWinNames) : "",
           mascotName: scoringTeamName,
           res: scoreRes,
@@ -10081,6 +10338,11 @@
             3,
             ...winIndices.map((idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0)
           );
+          const isClosestWin =
+            q.question_type === "closest_guess" &&
+            state.autoScored.isCorrect &&
+            winIndices.length > 0;
+          const isExactClosest = isClosestWin && Boolean(state.autoScored.exactMatch);
           const reaction = buildScoreReactionSpeech({
             isCorrect: state.autoScored.isCorrect,
             teamName,
@@ -10088,18 +10350,40 @@
             question: q,
             streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
             streakCount,
+            exactMatch: isExactClosest,
           });
           // Pre-fetch reaction while SFX finishes so voice starts cleanly after the ding/buzzer
           audio.prefetchTts(speech);
           audio.prefetchTts(reaction);
           await revealSfxPromise;
           if (!state.autoScored) return;
-          audio.speak(speech, {
-            onDone: () => {
-              if (!state.autoScored || state.autoAdvancePaused) return;
+
+          const runAutoReaction = () => {
+            if (!state.autoScored || state.autoAdvancePaused) return;
+            if (isClosestWin) {
+              runClosestWinnerSpotlight({
+                teamIndices: winIndices,
+                teams: updated.teams,
+                pointsDelta: state.autoScored.pointsDelta,
+                isExact: isExactClosest,
+                reactionSpeech: reaction,
+                isActive: () =>
+                  Boolean(state.autoScored && state.game?.question?.id === q.id),
+              });
+            } else {
               audio.speak(reaction);
-            },
-          });
+            }
+          };
+
+          if (audio.voiceEngine === "off") {
+            if (isClosestWin) {
+              setTimeout(runAutoReaction, 600);
+            }
+          } else {
+            audio.speak(speech, {
+              onDone: runAutoReaction,
+            });
+          }
         } else {
           // Always speak the exact pre-warmed answer+fact string for zero-delay playback
           audio.speak(speech);
@@ -10128,12 +10412,14 @@
       return;
     }
     const challengeWon = Boolean(opts?.challengeWon);
+    const exactMatchOpt = Boolean(opts?.exactMatch);
     const blitzChallengeHits =
       typeof opts?.blitzChallengeHits === "number" ? opts.blitzChallengeHits : 0;
     state.scoringInProgress = true;
     setScoringActionsLocked(true);
     state.timedOutReveal = false;
     state.challengeOverturnClosest = false;
+    state.closestExactManual = false;
     state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
     $("google-item-picker")?.classList.add("hidden");
     $("google-recheck-bar")?.classList.add("hidden");
@@ -10195,6 +10481,7 @@
         winner_indices: winnerIndices,
         challenge_won: challengeWon,
         blitz_challenge_hits: blitzChallengeHits,
+        exact_match: exactMatchOpt,
       };
       if (typeof blitzHits === "number") {
         scoreBody.blitz_hits = blitzHits;
@@ -10291,6 +10578,9 @@
         3,
         ...streakIndices.map((idx) => res.state?.teams?.[idx]?.streak || 0)
       );
+      const isClosestWin =
+        isHeadToHead && Boolean(fb.is_correct) && targetTeamIndices.length > 0;
+      const isExactClosest = isClosestWin && Boolean(fb.exact_match);
       const reaction = buildScoreReactionSpeech({
         isCorrect: Boolean(fb.is_correct),
         teamName: scoringTeamName,
@@ -10299,9 +10589,23 @@
         streakMilestone: Boolean(fb.streak_milestone),
         streakCount,
         challengeWon: Boolean(fb.challenge_won || hasChallengeWin),
+        exactMatch: isExactClosest,
       });
 
-      if (audio.voiceEngine === "off") {
+      if (isClosestWin) {
+        await sfxPromise;
+        if (state.scoreTransitionEpoch !== myEpoch) return;
+        await runClosestWinnerSpotlight({
+          teamIndices: targetTeamIndices,
+          teams: state.game.teams,
+          pointsDelta: fb.points_delta || 0,
+          isExact: isExactClosest,
+          reactionSpeech: reaction,
+          isActive: () => state.scoreTransitionEpoch === myEpoch,
+        });
+        if (state.scoreTransitionEpoch !== myEpoch) return;
+        proceed();
+      } else if (audio.voiceEngine === "off") {
         await sfxPromise;
         if (state.scoreTransitionEpoch !== myEpoch) return;
         setTimeout(proceed, minDisplayMs);
@@ -10334,6 +10638,7 @@
         state.timedOutReveal = false;
         state.autoAdvancePaused = false;
         state.challengeOverturnClosest = false;
+        state.closestExactManual = false;
         state.pickedMcIndex = null;
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
@@ -10342,6 +10647,7 @@
         $("google-item-picker")?.classList.add("hidden");
         $("google-recheck-bar")?.classList.add("hidden");
         clearAutoAdvanceTimer();
+        clearClosestWinnerSpotlight();
         cancelRoundBanner();
         clearBadgeStagger();
         cancelMcSequence();
@@ -13721,6 +14027,11 @@
     $("btn-google-check-closest").addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget));
     $("btn-google-again")?.addEventListener("click", (e) => handleGoogleCheckClick(e.currentTarget, true));
 
+    $("btn-closest-exact-toggle")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      state.closestExactManual = !state.closestExactManual;
+      if (state.game) applyGameState(state.game);
+    });
     $("btn-closest-confirm").addEventListener("click", (e) => {
       const picks = Array.from(state.closestWinnerPicks);
       if (picks.length === 0) {
@@ -13729,6 +14040,7 @@
       }
       handleScore(true, picks, e.currentTarget, null, {
         challengeWon: Boolean(state.challengeOverturnClosest),
+        exactMatch: !state.challengeOverturnClosest && Boolean(state.closestExactManual),
       });
     });
     $("btn-closest-none").addEventListener("click", (e) => handleScore(false, [], e.currentTarget));

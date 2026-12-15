@@ -811,6 +811,7 @@ class GameSession:
                     raw_entries.append((dist, idx, guess_val))
                 raw_entries.sort(key=lambda item: item[0])
                 min_dist = raw_entries[0][0]
+                exact_match = abs(min_dist) < 1e-6
                 winners = [idx for dist, idx, _ in raw_entries if abs(dist - min_dist) < 1e-6]
                 entries = [
                     {
@@ -819,6 +820,7 @@ class GameSession:
                         "guess": guess_val,
                         "distance": round(dist, 4),
                         "is_winner": idx in winners,
+                        "is_exact": abs(dist) < 1e-6,
                     }
                     for dist, idx, guess_val in raw_entries
                 ]
@@ -827,6 +829,8 @@ class GameSession:
                     "unit": q.unit,
                     "entries": entries,
                     "winner_indices": winners,
+                    "exact_match": exact_match,
+                    "exact_winner_indices": winners if exact_match else [],
                 }
 
         self.revealed = True
@@ -840,6 +844,7 @@ class GameSession:
         blitz_hits: Optional[int] = None,
         challenge_won: bool = False,
         blitz_challenge_hits: int = 0,
+        exact_match: bool = False,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Apply scoring for the revealed question and advance to the next turn."""
         async with self._state_lock:
@@ -872,6 +877,7 @@ class GameSession:
             streak_milestone = False
             is_correct_feedback = correct
             challenge_applied = False
+            exact_match_applied = False
 
             resolved_winners_out: list[int] = []
             if q.question_type == "closest_guess":
@@ -893,8 +899,22 @@ class GameSession:
                 if resolved_winners:
                     base_points = self.current_question_points()
                     challenge_applied = bool(challenge_won)
+                    eval_exact_winners = (
+                        set(self.closest_evaluation.get("exact_winner_indices", []))
+                        if self.closest_evaluation and not challenge_applied
+                        else set()
+                    )
+                    exact_match_applied = bool(
+                        exact_match
+                        or (
+                            eval_exact_winners
+                            and all(idx in eval_exact_winners for idx in resolved_winners)
+                        )
+                    )
                     points_awarded = (
-                        int(base_points * 1.5 + 0.5) if challenge_applied else base_points
+                        int(base_points * 1.5 + 0.5)
+                        if (challenge_applied or exact_match_applied)
+                        else base_points
                     )
                     for idx in all_team_indices:
                         team = self.teams[idx]
@@ -994,6 +1014,7 @@ class GameSession:
                 "is_correct": is_correct_feedback,
                 "points_delta": points_awarded,
                 "challenge_won": challenge_applied,
+                "exact_match": exact_match_applied,
                 "streak_milestone": streak_milestone,
                 "winner_indices": resolved_winners_out,
                 "round_changed": round_changed,

@@ -429,6 +429,137 @@ def test_head_to_head_winner_scoring_and_15_percent_cap(tmp_path: Path):
         assert fb["points_delta"] == 15
         assert state["teams"][0]["score"] == 0   # Kelly gets 0
         assert state["teams"][1]["score"] == 15  # Sam gets 15
+        assert fb["exact_match"] is False
+
+    asyncio.run(scenario())
+
+
+def test_closest_guess_exact_match_150_percent_bonus(tmp_path: Path):
+    class ClosestOnlyGenerator:
+        def __init__(self):
+            self.last_meta = {"provider": "offline", "model_used": "offline", "grounded": False}
+            self.seq = 0
+            self._planned = [
+                TriviaQuestion(
+                    question_type="closest_guess",
+                    category="Geography",
+                    difficulty="Easy",
+                    question="How many meters tall is the fictional Silver Spire in Zephyria?",
+                    answer="100",
+                    numeric_answer=100.0,
+                    unit="meters",
+                ),
+                TriviaQuestion(
+                    question_type="closest_guess",
+                    category="Geography",
+                    difficulty="Hard",
+                    question="How many islands make up the uncharted Coral Archipelago of Vaelor?",
+                    answer="250",
+                    numeric_answer=250.0,
+                    unit="islands",
+                ),
+                TriviaQuestion(
+                    question_type="closest_guess",
+                    category="Geography",
+                    difficulty="Medium",
+                    question="How many kilometers long is the frozen Boreal Canyon trench?",
+                    answer="500",
+                    numeric_answer=500.0,
+                    unit="km",
+                ),
+                TriviaQuestion(
+                    question_type="closest_guess",
+                    category="Geography",
+                    difficulty="Easy",
+                    question="How many stone bridges cross the winding River Oakhaven?",
+                    answer="42",
+                    numeric_answer=42.0,
+                    unit="bridges",
+                ),
+            ]
+
+        async def generate_batch(self, *, count, is_final=False, **_kwargs):
+            if is_final:
+                return [
+                    TriviaQuestion(
+                        question_type="standard",
+                        category="Science",
+                        difficulty="Medium",
+                        question="What is the capital city of the fictional realm of Aethelgard?",
+                        answer="Solstice",
+                        is_final=True,
+                    )
+                ], self.last_meta
+            out = []
+            while len(out) < count and self._planned:
+                out.append(self._planned.pop(0))
+            while len(out) < count:
+                self.seq += 1
+                n = self.seq
+                out.append(
+                    TriviaQuestion(
+                        question_type="closest_guess",
+                        category="Geography",
+                        difficulty="Medium",
+                        question=f"How many lighthouse steps climb Peak {n * 17 + 3}?",
+                        answer=f"{600 + n * 37}",
+                        numeric_answer=float(600 + n * 37),
+                        unit="steps",
+                    )
+                )
+            return out, self.last_meta
+
+    async def scenario():
+        hist = QuestionHistory(history_file=tmp_path / "hist_cg_exact.json")
+        session = GameSession(ClosestOnlyGenerator(), hist)  # type: ignore[arg-type]
+        await session.start(
+            num_rounds=2,
+            team_names=["Alpha", "Beta"],
+            categories=["Geography"],
+            difficulties=["Easy", "Medium", "Hard"],
+            format_mode="custom",
+            allowed_formats=["closest_guess"],
+        )
+        if session._prefetch_task:
+            await session._prefetch_task
+
+        # 1. Exact numeric match on Easy (base 10 -> 150% = 15)
+        rev1 = session.reveal_answer(guesses={0: 100, 1: 95})
+        assert rev1["closest_evaluation"]["exact_match"] is True
+        assert rev1["closest_evaluation"]["exact_winner_indices"] == [0]
+        assert rev1["closest_evaluation"]["entries"][0]["is_exact"] is True
+        assert rev1["closest_evaluation"]["entries"][1]["is_exact"] is False
+        st1, fb1 = await session.score_question(correct=True, winner_indices=[0])
+        assert fb1["exact_match"] is True
+        assert fb1["points_delta"] == 15
+        assert st1["teams"][0]["score"] == 15
+        assert st1["teams"][1]["score"] == 0
+
+        # 2. Exact numeric tie on Hard (base 20 -> 150% = 30 to both teams)
+        rev2 = session.reveal_answer(guesses={0: 250, 1: 250})
+        assert rev2["closest_evaluation"]["exact_match"] is True
+        assert sorted(rev2["closest_evaluation"]["exact_winner_indices"]) == [0, 1]
+        st2, fb2 = await session.score_question(correct=True, winner_indices=[0, 1])
+        assert fb2["exact_match"] is True
+        assert fb2["points_delta"] == 30
+        assert st2["teams"][0]["score"] == 45
+        assert st2["teams"][1]["score"] == 30
+
+        # 3. Non-exact closest guess on Medium (base 15 -> standard 15)
+        rev3 = session.reveal_answer(guesses={0: 480, 1: 505})
+        assert rev3["closest_evaluation"]["exact_match"] is False
+        assert rev3["closest_evaluation"]["exact_winner_indices"] == []
+        st3, fb3 = await session.score_question(correct=True, winner_indices=[1])
+        assert fb3["exact_match"] is False
+        assert fb3["points_delta"] == 15
+        assert st3["teams"][1]["score"] == 45
+
+        # 4. Verbal exact match on Easy (base 10 -> 150% = 15)
+        session.reveal_answer()
+        st4, fb4 = await session.score_question(correct=True, winner_indices=[0], exact_match=True)
+        assert fb4["exact_match"] is True
+        assert fb4["points_delta"] == 15
+        assert st4["teams"][0]["score"] == 60
 
     asyncio.run(scenario())
 

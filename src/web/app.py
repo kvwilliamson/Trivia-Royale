@@ -142,6 +142,7 @@ class ScoreRequest(BaseModel):
     blitz_hits: Optional[int] = None
     challenge_won: bool = False
     blitz_challenge_hits: int = 0
+    exact_match: bool = False
 
 
 class BlitzGradeRequest(BaseModel):
@@ -688,6 +689,7 @@ def create_app(
                 blitz_hits=req.blitz_hits,
                 challenge_won=req.challenge_won,
                 blitz_challenge_hits=req.blitz_challenge_hits,
+                exact_match=req.exact_match,
             )
             _prewarm_current_answer_tts()
             return {"state": state, "feedback": feedback}

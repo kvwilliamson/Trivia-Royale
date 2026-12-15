@@ -1029,6 +1029,54 @@
       ],
     },
 
+    scoreClosestExactTease: {
+      upbeat: [
+        "Hold everything! Wait a second... somebody actually got it EXACTLY right!",
+        "Stop the show! Unbelievable—someone nailed the exact number!",
+        "Whoa, hold on! Check the board—somebody hit the exact answer right on the nose!",
+        "Wait a minute! We have a dead-on exact match!",
+        "No way! Somebody actually guessed the exact right number!",
+      ],
+      funny: [
+        "Hold everything! Check under the table for a time machine—somebody got it EXACTLY right!",
+        "Stop the presses! Either we have a psychic in the room or somebody nailed the exact number!",
+        "Wait a second—my jaw just hit the floor! Someone got it EXACTLY right!",
+        "Whoa, freeze frame! Somebody just guessed the exact answer down to the digit!",
+        "Are you kidding me?! Somebody actually hit the exact number right on the nose!",
+      ],
+      stern: [
+        "Hold everything. Verification complete—someone matched the exact answer.",
+        "Attention. We have an exact match on the board.",
+        "Remarkable. One entry hit the exact figure.",
+        "Pause the round. Someone nailed the exact number.",
+        "Stop and look at the numbers. Somebody got it exactly right.",
+      ],
+    },
+
+    scoreClosestExactWin: {
+      upbeat: [
+        "Incredible! {team} nailed it on the nose for a 150 percent bonus—{pts} points!",
+        "Pure perfection from {team}! Exact match bonus unlocked—{pts} points!",
+        "Dead-on bullseye by {team}! That earns the 150 percent exact-match bonus—{pts} points!",
+        "Take a bow, {team}! Exact answer—a massive {pts} points on the board!",
+        "Unbelievable precision! {team} hits the exact number for {pts} points!",
+      ],
+      funny: [
+        "Bow down to {team}! Exact match magic—that's a 150 percent bonus for {pts} points!",
+        "{team} just broke the trivia matrix! Exact answer, {pts} glorious points!",
+        "Give {team} a trophy right now! Exact hit on the nose for {pts} points!",
+        "Somebody check {team} for a hidden encyclopedia! Exact match—{pts} points!",
+        "Not even off by one! {team} cashes in the 150 percent exact bonus for {pts} points!",
+      ],
+      stern: [
+        "Exact precision by {team}. 150 percent bonus awarded—{pts} points.",
+        "{team} matched the target exactly. {pts} points on the board.",
+        "Zero margin of error from {team}. Awarding the 150 percent bonus: {pts} points.",
+        "Flawless answer by {team}. Exact match bonus: {pts} points.",
+        "{team} hit the exact figure. {pts} points awarded.",
+      ],
+    },
+
     scoreClosestWin: {
       upbeat: [
         "Closest to the pin! {team} takes {pts} points!",
@@ -1716,6 +1764,7 @@
     streakMilestone = false,
     streakCount = 3,
     challengeWon = false,
+    exactMatch = false,
     personality = "funny",
   }) {
     const team = teamName || "Team";
@@ -1729,6 +1778,8 @@
     if (isCorrect) {
       if (challengeWon) {
         category = "scoreChallengeWon";
+      } else if (qType === "closest_guess" && exactMatch) {
+        category = "scoreClosestExactWin";
       } else if (qType === "three_clue" && diff === "Hard" && cluesUsed === 1) {
         category = "scoreHardOneClue";
       } else if (streakMilestone) {
