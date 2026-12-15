@@ -2437,6 +2437,8 @@
       const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
       state.pendingStep1Welcome = null;
       audio.speak(welcome);
+    } else if (stepNum === 2) {
+      audio.speak(hostLine("step2GameplayIntros"));
     } else if (stepNum === 3) {
       syncTeamPicksArray();
       const maxPicks = getMaxPicksPerTeam();

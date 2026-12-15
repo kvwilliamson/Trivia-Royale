@@ -305,9 +305,6 @@
                     <span id="format-custom-badge" class="format-custom-badge hidden">Custom</span>
                   </div>
                   <div class="format-head-actions">
-                    <button type="button" id="btn-explain-formats" class="format-explain-btn" title="Have the announcer explain the checked special formats">
-                      🎙️ Explain Formats
-                    </button>
                     <div id="format-preset-switch" class="format-preset-switch" role="group" aria-label="Format Preset">
                       <button type="button" class="format-preset-btn active" data-preset="mixed">All Mixed</button>
                       <button type="button" class="format-preset-btn" data-preset="classic">Classic</button>
@@ -428,7 +425,12 @@
 
           <div class="wizard-nav">
             <button type="button" id="btn-step2-prev" class="btn btn-ghost">← Back: Players</button>
-            <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
+            <div class="wizard-nav-actions">
+              <button type="button" id="btn-explain-formats" class="format-explain-btn" title="Have the announcer explain the checked special formats">
+                🎙️ Explain Formats
+              </button>
+              <button type="button" id="btn-step2-next" class="btn btn-primary btn-lg">Next: Choose Categories →</button>
+            </div>
           </div>
         </div>
 

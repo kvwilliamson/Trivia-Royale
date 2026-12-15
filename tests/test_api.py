@@ -755,6 +755,7 @@ def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
         banter_js = client.get("/static/host_banter.js").text
         assert "getTimeOfDayInfo" in banter_js
         assert "adaptTimeOfDay" in banter_js
+        assert "step2GameplayIntros" in banter_js
 
         css = client.get("/static/styles.css").text
         assert "html.display-mode-tv" in css

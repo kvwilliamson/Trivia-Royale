@@ -84,6 +84,24 @@
       ],
     },
 
+    step2GameplayIntros: {
+      upbeat: [
+        "Quick setup check: pick your number of rounds and choose which question formats you want in the mix!",
+        "Let's dial in the game! Set how many rounds you'd like to play and select your question formats.",
+        "Almost ready to roll—choose your round count and pick your favorite question formats!",
+      ],
+      funny: [
+        "Time to set the house rules: pick how many rounds you can survive and which question formats we're throwing at you.",
+        "Quick pit stop—choose your number of rounds and pick your question formats before we draft categories.",
+        "Let's build the show: set your rounds and toggle whichever question formats look like the most trouble.",
+      ],
+      stern: [
+        "Configure the match: select the number of rounds and choose your question formats.",
+        "Set your round count and select the question formats for this match.",
+        "Before we draft categories, confirm the number of rounds and your question formats.",
+      ],
+    },
+
     step2Openers: {
       upbeat: [
         "Welcome, {teams}! Pick up to {maxPicksWord} categories each—they all go into one shared pool for everyone!",
