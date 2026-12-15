@@ -98,7 +98,11 @@
           <div class="step-connector"></div>
           <button class="step-tab" data-step="3"><span class="step-num">3</span> Categories</button>
           <div class="step-connector"></div>
-          <button class="step-tab" data-step="4"><span class="step-num">4</span> Difficulty &amp; Launch</button>
+          <button class="step-tab" data-step="4"><span class="step-num">4</span> Difficulty</button>
+          <div class="step-connector"></div>
+          <button class="step-tab" data-step="5"><span class="step-num">5</span> Get Questions</button>
+          <div class="step-connector"></div>
+          <button class="step-tab step-locked" data-step="6"><span class="step-num">6</span> Broadcast</button>
         </div>
 
         <!-- Step 1: Players -->
@@ -260,7 +264,7 @@
           </div>
         </div>
 
-        <!-- Step 2: Gameplay & Tonight's Broadcast -->
+        <!-- Step 2: Gameplay -->
         <div id="setup-step-2" class="wizard-step">
           <div class="gameplay-grid">
             <div class="rules-cards-stack">
@@ -417,10 +421,6 @@
                 </div>
               </div>
             </div>
-
-            <div class="broadcast-column">
-              <div id="step1-show-preview" class="rule-card broadcast-card"></div>
-            </div>
           </div>
 
           <div class="wizard-nav">
@@ -458,10 +458,10 @@
           </div>
         </div>
 
-        <!-- Step 4: Difficulty & Launch -->
+        <!-- Step 4: Difficulty -->
         <div id="setup-step-4" class="wizard-step">
           <div class="panel-card launch-panel">
-            <h2>Select Difficulty</h2>
+            <h2>Select Difficulties</h2>
             <p class="launch-subtitle">Pick one or more difficulty tiers for the round mix.</p>
 
             <div class="difficulty-grid" id="difficulty-cards">
@@ -495,6 +495,44 @@
 
           <div class="wizard-nav">
             <button type="button" id="btn-step4-prev" class="btn btn-ghost">← Back: Categories</button>
+            <button type="button" id="btn-step4-next" class="btn btn-primary btn-lg">Next: Get Questions →</button>
+          </div>
+        </div>
+
+        <!-- Step 5: Get Questions & Warm-Up -->
+        <div id="setup-step-5" class="wizard-step">
+          <div id="step5-prep-box" class="panel-card step5-prep-box">
+            <button type="button" id="btn-step5-skip" class="warmup-skip-link hidden" title="Skip warm-up and preview the broadcast">Skip ›</button>
+            <div id="step5-spinner" class="spinner-ring hidden"></div>
+            <div id="step5-eq" class="loading-eq hidden" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <h2 id="step5-title">Preparing Your Questions...</h2>
+            <p id="step5-subtitle" class="muted">While we're getting your questions prepared...</p>
+            <div id="step5-tidbit-card" class="loading-tidbit-card hidden">
+              <p id="step5-tidbit-q" class="loading-tidbit-q"></p>
+              <div id="step5-tidbit-timer" class="loading-tidbit-timer hidden" aria-hidden="true">
+                <div id="step5-tidbit-timer-fill" class="loading-tidbit-timer-fill"></div>
+              </div>
+              <p id="step5-tidbit-a" class="loading-tidbit-a hidden"></p>
+            </div>
+            <div id="step5-error" class="error-banner hidden"></div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" id="btn-step5-prev" class="btn btn-ghost">← Back: Difficulty</button>
+            <button type="button" id="btn-step5-next" class="btn btn-primary btn-lg hidden">Next: Broadcast →</button>
+          </div>
+        </div>
+
+        <!-- Step 6: Broadcast Preview & Launch -->
+        <div id="setup-step-6" class="wizard-step">
+          <div class="broadcast-preview-wrap">
+            <div id="broadcast-preview-card" class="rule-card broadcast-card broadcast-preview-card"></div>
+          </div>
+
+          <div class="wizard-nav">
+            <button type="button" id="btn-step6-prev" class="btn btn-ghost">← Back: Get Questions</button>
             <button type="button" id="btn-launch-game" class="btn btn-gold btn-xl">🚀 Launch Trivia Royale</button>
           </div>
         </div>

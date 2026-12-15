@@ -760,3 +760,32 @@ def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
         css = client.get("/static/styles.css").text
         assert "html.display-mode-tv" in css
         assert ".step1-guide-banner" in css
+
+
+def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        html = client.get("/").text
+        assert 'data-step="4"><span class="step-num">4</span> Difficulty</button>' in html
+        assert 'data-step="5"><span class="step-num">5</span> Get Questions</button>' in html
+        assert 'data-step="6"><span class="step-num">6</span> Broadcast</button>' in html
+        assert 'id="setup-step-5"' in html
+        assert 'id="setup-step-6"' in html
+        assert 'id="btn-step4-next"' in html
+        assert 'id="btn-step5-next"' in html
+        assert 'id="broadcast-preview-card"' in html
+        assert 'id="step1-show-preview"' not in html
+
+        app_js = client.get("/static/app.js").text
+        assert "enterStep5GetQuestions" in app_js
+        assert "launchPreparedGame" in app_js
+        assert "renderBroadcastPreview" in app_js
+        assert "step6BroadcastIntrosTeams" in app_js
+
+        banter_js = client.get("/static/host_banter.js").text
+        assert "step6BroadcastIntros" in banter_js
+        assert "step6BroadcastIntrosTeams" in banter_js
+        assert "team captain" in banter_js
+
+        css = client.get("/static/styles.css").text
+        assert ".step5-prep-box" in css
+        assert ".broadcast-roster-grid" in css

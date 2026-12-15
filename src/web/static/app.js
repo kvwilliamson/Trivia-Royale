@@ -798,6 +798,13 @@
       customCategories: [],
       useDefaultBank: false,
       difficulties: new Set(["Medium"]),
+      preparedGameState: null,
+      preparedConfigKey: "",
+      prepRunId: 0,
+      prepInFlight: false,
+      prepReady: false,
+      prepWarmupQuestion: "",
+      prepWarmupAnswer: "",
     },
     fallbackBannerDismissed: false,
     game: null,
@@ -2506,6 +2513,9 @@
       }
     } else if (stepNum === 4) {
       audio.speak(hostLine("step3Prompts"));
+    } else if (stepNum === 6) {
+      const pool = isTeamMode() ? "step6BroadcastIntrosTeams" : "step6BroadcastIntros";
+      audio.speak(hostLine(pool));
     }
   }
 
@@ -2594,6 +2604,10 @@
   }
 
   function setWizardStep(stepNum, { speakPrompt = true, fromStep1 = false } = {}) {
+    if (stepNum === 6 && !isPreparedGameValid()) {
+      showToast("Getting your questions ready first...", 2600);
+      stepNum = 5;
+    }
     const prevStep = state.setup.step;
     if (prevStep === 2 && stepNum !== 2) {
       stopFormatExplainer({ stopAudio: true });
@@ -2604,6 +2618,9 @@
       state.setup.draftSpotlightRevealed = true;
       flushUncommittedDraftInputs({ announce: false });
     }
+    if (prevStep === 5 && stepNum !== 5) {
+      cancelStep5Prep({ stopAudio: true });
+    }
     state.setup.step = stepNum;
     document.querySelectorAll(".step-tab").forEach((tab) => {
       tab.classList.toggle("active", Number(tab.dataset.step) === stepNum);
@@ -2611,6 +2628,7 @@
     document.querySelectorAll(".wizard-step").forEach((sec) => {
       sec.classList.toggle("active", sec.id === `setup-step-${stepNum}`);
     });
+    syncBroadcastStepAvailability();
     let deferDraftReveal = false;
     if (stepNum === 2) {
       renderStep1ShowPreview();
@@ -2632,9 +2650,14 @@
       renderTeamDraftBoard();
       updateCategoryDraftOfflineLock();
     } else if (stepNum === 4) {
+      $("setup-error")?.classList.add("hidden");
       renderLaunchSummary();
+    } else if (stepNum === 5) {
+      enterStep5GetQuestions();
+    } else if (stepNum === 6) {
+      renderBroadcastPreview();
     }
-    if (speakPrompt) {
+    if (speakPrompt && stepNum !== 5) {
       speakSetupStepPrompt(stepNum, {
         forceWelcome: fromStep1 || prevStep === 1 || prevStep === 2,
         deferReveal: deferDraftReveal,
@@ -4267,7 +4290,12 @@
   }
 
   function renderStep1ShowPreview() {
-    const preview = $("step1-show-preview");
+    syncBroadcastStepAvailability();
+    renderBroadcastPreview();
+  }
+
+  function renderBroadcastPreview() {
+    const preview = $("broadcast-preview-card");
     if (!preview) return;
     const s = state.setup;
     const activeCount = Math.max(1, s.numTeams || 0);
@@ -4295,40 +4323,6 @@
         ? "broadcast-engine-pill is-bank"
         : "broadcast-engine-pill";
 
-    const voiceId = audio.voiceEngine || cfg?.tts_engine || "gemini-kore";
-    const voiceSel = $("cfg-tts-engine");
-    const matchedVoiceOpt = voiceSel
-      ? Array.from(voiceSel.options).find((o) => o.value === voiceId)
-      : null;
-    const cfgVoice = (state.config?.tts_engines || []).find((e) => e.id === voiceId);
-    const rawVoiceText = matchedVoiceOpt?.text || cfgVoice?.label || voiceId;
-    const baseVoiceClean = rawVoiceText
-      .replace(/^[^\wA-Za-z]+/, "")
-      .replace(/\s*\([^)]*\)\s*$/, "")
-      .trim();
-    const shortVoiceName = baseVoiceClean.split(/\s+[—–-]\s+/)[0].trim() || baseVoiceClean;
-    const isGeminiVoice = voiceId.startsWith("gemini-");
-    const isCloudVoice = isGeminiVoice || voiceId === "edge-tts";
-
-    let hostVal = "";
-    if (voiceId === "off") {
-      hostVal = "🔇 Muted";
-    } else if (zeroToken && isCloudVoice) {
-      hostVal = "🖥️ Local Voice (Kokoro)";
-    } else if (isGeminiVoice) {
-      hostVal = `🎙️ Gemini AI • ${shortVoiceName}`;
-    } else {
-      hostVal = `🖥️ Local • ${shortVoiceName}`;
-    }
-
-    const personalityLabels = {
-      funny: "😏 Funny & Roasty",
-      wildcard: "🎭 Wildcard Chaos",
-      upbeat: "😄 Upbeat & Hype",
-      stern: "😤 Stern Quizmaster",
-    };
-    const personalityLabel = personalityLabels[getHostPersonality()] || "😏 Funny & Roasty";
-
     const formatDotColors = {
       standard: "#38bdf8",
       multiple_choice: "#a78bfa",
@@ -4344,12 +4338,60 @@
           `<span class="bchip-dot" style="background:${formatDotColors[fmt] || "#38bdf8"};color:${formatDotColors[fmt] || "#38bdf8"}"></span>`
       )
       .join("");
-    const clockSub = s.timerSeconds > 0 ? `${s.timerSeconds}s Shot-Clock` : "Untimed Play";
+    const formatPillsHtml = selectedFormats
+      .map((fmt) => {
+        const accent = formatDotColors[fmt] || "#38bdf8";
+        const label = QUESTION_FORMAT_LABELS[fmt] || fmt;
+        return `<span class="broadcast-fmt-pill" style="--pill-accent:${accent}"><span class="broadcast-fmt-dot" aria-hidden="true"></span>${escapeHtml(label)}</span>`;
+      })
+      .join("");
 
+    const diffOrder = ["Easy", "Medium", "Hard"];
+    const diffStars = { Easy: "⭐", Medium: "⭐⭐", Hard: "⭐⭐⭐" };
+    const selectedDiffs = diffOrder.filter((d) => s.difficulties.has(d));
+    const diffPillsHtml = (selectedDiffs.length ? selectedDiffs : ["Medium"])
+      .map(
+        (d) => `<span class="broadcast-diff-pill">${diffStars[d] || "⭐"} ${escapeHtml(d)}</span>`
+      )
+      .join("");
+
+    const offlineOnly = isEffectiveOfflineBank();
+    const catEntries = [];
+    const seenCats = new Set();
+    for (let t = 0; t < activeCount; t++) {
+      const picks = Array.isArray(s.teamPicks?.[t]) ? s.teamPicks[t] : [];
+      const accent = getTeamAccent(t);
+      for (const rawCat of picks) {
+        const clean = (rawCat || "").trim();
+        const low = clean.toLowerCase();
+        if (!clean || seenCats.has(low)) continue;
+        if (offlineOnly && !isBuiltInCategory(clean)) continue;
+        seenCats.add(low);
+        catEntries.push({ name: clean, accent });
+      }
+    }
+    const categoriesHtml = catEntries.length
+      ? catEntries
+          .map(
+            (c) =>
+              `<span class="broadcast-cat-pill" style="--pill-accent:${c.accent}">${escapeHtml(c.name)}</span>`
+          )
+          .join("")
+      : `<span class="broadcast-cat-pill" style="--pill-accent:#34d399">${
+          isOfflineMode ? "All 42 Built-In Categories" : "No Categories Drafted"
+        }</span>`;
+
+    const clockSub = s.timerSeconds > 0 ? `${s.timerSeconds}s Shot-Clock` : "Untimed Play";
+    const teamMode = isTeamMode();
     const teams = Array.from({ length: activeCount }, (_, i) => {
       const name = getSetupTeamDisplayName(i);
+      const members =
+        teamMode && Array.isArray(s.teamMembers?.[i])
+          ? s.teamMembers[i].filter(Boolean)
+          : [];
       return {
         name,
+        members,
         accent: getTeamAccent(i),
         hasMascot: hasAssignedMascot(i),
         src: hasAssignedMascot(i) ? getTeamIconUrl(name, false) : "",
@@ -4361,41 +4403,29 @@
         ? `<img class="matchup-avatar" src="${escapeHtml(t.src)}" data-team-avatar="${escapeHtml(t.name)}" alt="${escapeHtml(t.name)}" title="${escapeHtml(t.name)}" style="--team-accent:${t.accent}" />`
         : `<span class="matchup-avatar matchup-avatar-blank" title="${escapeHtml(t.name)}" style="--team-accent:${t.accent}">${escapeHtml((t.name[0] || "?").toUpperCase())}</span>`;
 
-    let matchupHtml = "";
-    if (teams.length === 1) {
-      const t = teams[0];
-      matchupHtml = `
-        <div class="matchup-solo">
-          ${renderPreviewAvatar(t)}
-          <div class="matchup-solo-meta">
-            <div class="matchup-name">${escapeHtml(t.name)}</div>
-            <div class="matchup-sub">Solo Run • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"}</div>
+    const unitWord = teamMode
+      ? teams.length === 1
+        ? "Team"
+        : "Teams"
+      : teams.length === 1
+        ? "Player"
+        : "Players";
+    const rosterCardsHtml = teams
+      .map((t) => {
+        const membersHtml = t.members.length
+          ? `<div class="broadcast-team-members">${t.members
+              .map((m) => `<span class="broadcast-member-pill">${escapeHtml(m)}</span>`)
+              .join("")}</div>`
+          : "";
+        return `
+          <div class="broadcast-team-card" style="--team-accent:${t.accent}">
+            ${renderPreviewAvatar(t)}
+            <div class="broadcast-team-name">${escapeHtml(t.name)}</div>
+            ${membersHtml}
           </div>
-        </div>
-      `;
-    } else if (teams.length === 2) {
-      const [t0, t1] = teams;
-      matchupHtml = `
-        <div class="matchup-side">
-          ${renderPreviewAvatar(t0)}
-          <div class="matchup-name" title="${escapeHtml(t0.name)}">${escapeHtml(t0.name)}</div>
-        </div>
-        <span class="matchup-vs">VS</span>
-        <div class="matchup-side right">
-          ${renderPreviewAvatar(t1)}
-          <div class="matchup-name" title="${escapeHtml(t1.name)}">${escapeHtml(t1.name)}</div>
-        </div>
-      `;
-    } else {
-      const avatarsHtml = teams.map((t) => renderPreviewAvatar(t)).join("");
-      const unitWord = isTeamMode() ? "Teams" : "Players";
-      matchupHtml = `
-        <div class="matchup-multi">
-          <div class="matchup-avatar-row">${avatarsHtml}</div>
-          <div class="matchup-multi-meta"><span>${teams.length} ${unitWord}</span> • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"} • Grand Finale</div>
-        </div>
-      `;
-    }
+        `;
+      })
+      .join("");
 
     const broadcastTod = getTimeOfDay();
     preview.classList.toggle("is-offline", isOfflineMode);
@@ -4414,7 +4444,29 @@
       </div>
 
       <div class="broadcast-matchup">
-        ${matchupHtml}
+        <div class="matchup-multi">
+          <div class="broadcast-roster-grid">${rosterCardsHtml}</div>
+          <div class="broadcast-summary-meta"><span>${teams.length} ${unitWord}</span> • ${s.numRounds} ${s.numRounds === 1 ? "Round" : "Rounds"} • Grand Finale</div>
+        </div>
+      </div>
+
+      <div class="broadcast-detail-grid">
+        <div class="broadcast-detail-box">
+          <span class="broadcast-detail-label">${escapeHtml(broadcastTod.possessiveTitle)} Categories (${catEntries.length || (isOfflineMode ? "42" : "0")})</span>
+          <div class="broadcast-pill-list">${categoriesHtml}</div>
+        </div>
+
+        <div class="broadcast-detail-stack">
+          <div class="broadcast-detail-box">
+            <span class="broadcast-detail-label">Question Formats</span>
+            <div class="broadcast-pill-list">${formatPillsHtml}</div>
+          </div>
+
+          <div class="broadcast-detail-box">
+            <span class="broadcast-detail-label">Difficulty</span>
+            <div class="broadcast-pill-list">${diffPillsHtml}</div>
+          </div>
+        </div>
       </div>
 
       <div class="broadcast-chips">
@@ -4432,15 +4484,6 @@
           <span class="bchip-val">~${estMinutes} min</span>
           <span class="bchip-sub">${escapeHtml(clockSub)}</span>
         </div>
-
-        <button type="button" class="broadcast-chip broadcast-chip-wide clickable" data-open-settings="voice" title="Change announcer voice or host personality">
-          <span class="bchip-label">Host &amp; Vibe</span>
-          <span class="bchip-val bchip-val-host">${escapeHtml(hostVal)}</span>
-          <span class="bchip-sub bchip-host-row">
-            <span>${escapeHtml(personalityLabel)}</span>
-            <span class="bchip-settings-hint">⚙️ Change</span>
-          </span>
-        </button>
       </div>
     `;
   }
@@ -6865,7 +6908,552 @@
     }
   }
 
+  function getSetupConfigKey() {
+    const s = state.setup;
+    const effectiveCount = Math.max(1, s.numTeams || 0);
+    const teamNames = Array.from({ length: effectiveCount }, (_, i) => getSetupTeamDisplayName(i));
+    const teamMembers = teamNames.map((_, idx) =>
+      Array.isArray(s.teamMembers?.[idx]) ? s.teamMembers[idx].filter(Boolean) : []
+    );
+    const cfg = state.config?.settings;
+    const zeroToken = isZeroTokenMode();
+    const effectiveOfflineBank = isEffectiveOfflineBank();
+    return JSON.stringify({
+      playMode: s.playMode,
+      numRounds: s.numRounds,
+      teamNames,
+      teamMembers,
+      categories: getSelectedCategories(),
+      difficulties: Array.from(s.difficulties).sort(),
+      formatMode: s.formatMode,
+      allowedFormats: getSelectedFormats().slice().sort(),
+      timerSeconds: s.timerSeconds,
+      effectiveOfflineBank,
+      zeroToken,
+      useSearchGrounding: zeroToken ? false : s.useSearchGrounding,
+      provider: cfg?.primary_provider || "gemini",
+      model:
+        cfg?.primary_provider === "mistral"
+          ? cfg?.mistral_model || ""
+          : cfg?.gemini_model || "",
+    });
+  }
+
+  function isPreparedGameValid() {
+    return Boolean(
+      state.setup.preparedGameState &&
+        state.setup.preparedConfigKey &&
+        state.setup.preparedConfigKey === getSetupConfigKey()
+    );
+  }
+
+  function syncBroadcastStepAvailability() {
+    const tab6 = document.querySelector('.step-tab[data-step="6"]');
+    if (tab6) {
+      tab6.classList.toggle("step-locked", !isPreparedGameValid());
+    }
+  }
+
+  function invalidatePreparedGame() {
+    state.setup.preparedGameState = null;
+    state.setup.preparedConfigKey = "";
+    state.setup.prepReady = false;
+    state.setup.prepWarmupQuestion = "";
+    state.setup.prepWarmupAnswer = "";
+    syncBroadcastStepAvailability();
+  }
+
+  let step5StatusIntervalId = null;
+  let step5WarmupBeatTimer = null;
+  let step5RevealReadyTimer = null;
+  let step5ResolveWarmupBeat = null;
+  let step5SkipHandler = null;
+
+  function cancelStep5Prep({ stopAudio = false } = {}) {
+    state.setup.prepRunId = (state.setup.prepRunId || 0) + 1;
+    state.setup.prepInFlight = false;
+    if (step5StatusIntervalId) {
+      clearInterval(step5StatusIntervalId);
+      step5StatusIntervalId = null;
+    }
+    if (step5WarmupBeatTimer) {
+      clearTimeout(step5WarmupBeatTimer);
+      step5WarmupBeatTimer = null;
+    }
+    if (step5RevealReadyTimer) {
+      clearTimeout(step5RevealReadyTimer);
+      step5RevealReadyTimer = null;
+    }
+    if (step5ResolveWarmupBeat) {
+      step5ResolveWarmupBeat();
+      step5ResolveWarmupBeat = null;
+    }
+    const skipBtn = $("btn-step5-skip");
+    if (skipBtn && step5SkipHandler) {
+      skipBtn.removeEventListener("click", step5SkipHandler);
+      step5SkipHandler = null;
+    }
+    if (stopAudio) {
+      audio.stopTts();
+      audio.stopMusic();
+    }
+  }
+
+  async function enterStep5GetQuestions() {
+    const prepBox = $("step5-prep-box");
+    const spinner = $("step5-spinner");
+    const eq = $("step5-eq");
+    const titleEl = $("step5-title");
+    const subtitleEl = $("step5-subtitle");
+    const tidbitCard = $("step5-tidbit-card");
+    const tidbitQ = $("step5-tidbit-q");
+    const tidbitTimer = $("step5-tidbit-timer");
+    const tidbitTimerFill = $("step5-tidbit-timer-fill");
+    const tidbitA = $("step5-tidbit-a");
+    const skipBtn = $("btn-step5-skip");
+    const nextBtn = $("btn-step5-next");
+    const errorEl = $("step5-error");
+
+    if (errorEl) errorEl.classList.add("hidden");
+
+    // If questions are already prepared for the exact current setup, show Ready state without re-calling API
+    if (isPreparedGameValid()) {
+      cancelStep5Prep({ stopAudio: false });
+      if (prepBox) prepBox.classList.add("ready");
+      if (spinner) spinner.classList.add("hidden");
+      if (eq) eq.classList.add("hidden");
+      if (tidbitTimer) tidbitTimer.classList.add("hidden");
+      if (skipBtn) skipBtn.classList.add("hidden");
+      if (titleEl) titleEl.textContent = "Questions Ready!";
+      if (subtitleEl) {
+        subtitleEl.textContent = "Your questions are locked and loaded. Continue to preview the broadcast!";
+      }
+      if (state.setup.prepWarmupQuestion && tidbitCard && tidbitQ && tidbitA) {
+        tidbitQ.textContent = state.setup.prepWarmupQuestion;
+        tidbitA.textContent = state.setup.prepWarmupAnswer ? `Answer: ${state.setup.prepWarmupAnswer}` : "";
+        tidbitCard.classList.remove("hidden");
+        tidbitA.classList.toggle("hidden", !state.setup.prepWarmupAnswer);
+      } else if (tidbitCard) {
+        tidbitCard.classList.add("hidden");
+      }
+      if (nextBtn) nextBtn.classList.remove("hidden");
+      syncBroadcastStepAvailability();
+      return;
+    }
+
+    cancelStep5Prep({ stopAudio: true });
+    const myRunId = state.setup.prepRunId;
+    const isStale = () => state.setup.prepRunId !== myRunId || state.setup.step !== 5;
+
+    state.setup.preparedGameState = null;
+    state.setup.preparedConfigKey = "";
+    state.setup.prepReady = false;
+    state.setup.prepWarmupQuestion = "";
+    state.setup.prepWarmupAnswer = "";
+    syncBroadcastStepAvailability();
+
+    const effectiveCount = Math.max(1, state.setup.numTeams || 0);
+    if (state.setup.numTeams === 0) {
+      state.setup.numTeams = effectiveCount;
+    }
+    const teamNames = Array.from({ length: effectiveCount }, (_, i) => getSetupTeamDisplayName(i));
+    const teamMembers = teamNames.map((_, idx) =>
+      Array.isArray(state.setup.teamMembers?.[idx])
+        ? state.setup.teamMembers[idx].filter(Boolean)
+        : []
+    );
+    const categories = getSelectedCategories();
+    const difficulties = Array.from(state.setup.difficulties);
+    const zeroToken = isZeroTokenMode();
+    const effectiveOfflineBank = isEffectiveOfflineBank();
+
+    if (!effectiveOfflineBank && categories.length === 0) {
+      const msg = "Please draft at least one category in Step 3 or enable the Offline Default Bank.";
+      if (prepBox) prepBox.classList.remove("ready");
+      if (spinner) spinner.classList.add("hidden");
+      if (eq) eq.classList.add("hidden");
+      if (tidbitCard) tidbitCard.classList.add("hidden");
+      if (skipBtn) skipBtn.classList.add("hidden");
+      if (nextBtn) nextBtn.classList.add("hidden");
+      if (titleEl) titleEl.textContent = "Categories Needed";
+      if (subtitleEl) subtitleEl.textContent = "";
+      if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove("hidden");
+      }
+      showToast(msg, 4000);
+      return;
+    }
+
+    const configKeyAtStart = getSetupConfigKey();
+    state.setup.prepInFlight = true;
+    triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
+
+    if (prepBox) prepBox.classList.remove("ready");
+    if (tidbitCard) tidbitCard.classList.add("hidden");
+    if (tidbitTimer) tidbitTimer.classList.add("hidden");
+    if (tidbitA) tidbitA.classList.add("hidden");
+    if (nextBtn) nextBtn.classList.add("hidden");
+    if (skipBtn) skipBtn.classList.add("hidden");
+
+    const activeProvider = state.config?.settings?.primary_provider || "gemini";
+    const activeModel =
+      activeProvider === "mistral"
+        ? state.config?.settings?.mistral_model
+        : state.config?.settings?.gemini_model;
+
+    if (!effectiveOfflineBank) {
+      if (spinner) spinner.classList.remove("hidden");
+      if (eq) eq.classList.remove("hidden");
+      if (titleEl) titleEl.textContent = "Getting Your Questions Ready...";
+      const statusPool = [
+        `Connecting to ${activeProvider.toUpperCase()} (${activeModel || ""})${
+          state.setup.useSearchGrounding ? " with Google Search Grounding" : ""
+        }...`,
+        "While we're getting your questions prepared...",
+        "Consulting the trivia vault...",
+        "Fact-checking answers...",
+        "Warming up the buzzers...",
+      ];
+      let statusIdx = 0;
+      if (subtitleEl) subtitleEl.textContent = statusPool[0];
+      step5StatusIntervalId = setInterval(() => {
+        if (isStale()) return;
+        statusIdx = (statusIdx + 1) % statusPool.length;
+        if (subtitleEl) subtitleEl.textContent = statusPool[statusIdx];
+      }, 2600);
+    } else {
+      if (spinner) spinner.classList.add("hidden");
+      if (eq) eq.classList.add("hidden");
+      if (titleEl) titleEl.textContent = "🔥 How About a Quick Warm-Up?";
+      if (subtitleEl) subtitleEl.textContent = "While we're getting your questions prepared...";
+    }
+
+    let gameReady = false;
+    let skippedToNext = false;
+    let warmupAnswer = "";
+    let warmupSpeechPromise = null;
+    let gameState = null;
+
+    const runStep5ThinkingBar = (durationMs) => {
+      if (!tidbitTimer || !tidbitTimerFill) return;
+      tidbitTimer.classList.remove("hidden");
+      tidbitTimerFill.style.transition = "none";
+      tidbitTimerFill.style.transform = "scaleX(1)";
+      void tidbitTimerFill.offsetWidth;
+      tidbitTimerFill.style.transition = `transform ${durationMs}ms linear`;
+      tidbitTimerFill.style.transform = "scaleX(0)";
+    };
+
+    const markStep5ReadyUi = () => {
+      if (isStale() || skippedToNext) return;
+      state.setup.prepReady = true;
+      if (prepBox) prepBox.classList.add("ready");
+      if (spinner) spinner.classList.add("hidden");
+      if (eq) eq.classList.add("hidden");
+      if (tidbitTimer) tidbitTimer.classList.add("hidden");
+      if (skipBtn) skipBtn.classList.add("hidden");
+      if (titleEl) titleEl.textContent = "Questions Ready!";
+      if (subtitleEl) {
+        subtitleEl.textContent = "Your questions are locked and loaded. Continue to preview the broadcast!";
+      }
+      if (nextBtn) nextBtn.classList.remove("hidden");
+      syncBroadcastStepAvailability();
+    };
+
+    const startWarmupDisplayAndSpeech = (tidbit, { isOffline = false } = {}) => {
+      if (isStale() || skippedToNext || !tidbit || !tidbit.question || !tidbit.answer) {
+        return;
+      }
+      warmupAnswer = tidbit.answer;
+      state.setup.prepWarmupQuestion = tidbit.question;
+      state.setup.prepWarmupAnswer = tidbit.answer;
+      if (tidbitQ) tidbitQ.textContent = tidbit.question;
+      if (tidbitA) tidbitA.textContent = `Answer: ${tidbit.answer}`;
+      if (tidbitCard) tidbitCard.classList.remove("hidden");
+
+      if (isOffline) {
+        if (titleEl) titleEl.textContent = "🔥 How About a Quick Warm-Up?";
+        if (subtitleEl) subtitleEl.textContent = "While we're getting your questions prepared...";
+        if (skipBtn) skipBtn.classList.remove("hidden");
+      }
+
+      const leadIn = `While we're getting your questions prepared, how about a quick warm-up? ${tidbit.question}`;
+      if (audio.voiceEngine !== "off") {
+        warmupSpeechPromise = audio.speak(leadIn, {
+          onDone: () => {
+            if (!isStale() && !isOffline && !gameReady && !skippedToNext) {
+              audio.playThinkingTheme();
+            }
+          },
+        });
+      } else if (!isOffline && !gameReady) {
+        audio.playThinkingTheme();
+      }
+    };
+
+    const tidbitPromise = apiJson(
+      `/api/trivia-tidbit${effectiveOfflineBank ? "?offline=true" : ""}`
+    ).catch(() => null);
+
+    if (!effectiveOfflineBank) {
+      tidbitPromise.then((tidbit) => {
+        if (isStale()) return;
+        if (!gameReady && tidbit) {
+          startWarmupDisplayAndSpeech(tidbit, { isOffline: false });
+        } else if (!gameReady && !skippedToNext) {
+          audio.playThinkingTheme();
+        }
+      });
+    }
+
+    const makeStartGamePromise = () =>
+      apiJson("/api/game/start", {
+        method: "POST",
+        body: JSON.stringify({
+          num_rounds: state.setup.numRounds,
+          team_names: teamNames,
+          team_members: teamMembers,
+          categories,
+          difficulties,
+          format_mode: state.setup.formatMode,
+          allowed_formats: getSelectedFormats(),
+          timer_seconds: state.setup.timerSeconds,
+          use_default_bank: effectiveOfflineBank,
+          use_search_grounding: zeroToken ? false : state.setup.useSearchGrounding,
+        }),
+      });
+
+    try {
+      let startGamePromise = null;
+
+      const storePreparedState = (gs) => {
+        gameState = gs;
+        gameReady = true;
+        state.setup.preparedGameState = gs;
+        state.setup.preparedConfigKey = configKeyAtStart;
+        state.setup.prepInFlight = false;
+        syncBroadcastStepAvailability();
+        if (!effectiveOfflineBank && gs?.prefetch?.active_provider === "default") {
+          showToast(
+            "⚠️ AI keys rejected or unreachable — playing with Offline Bank. Update keys in ⚙️ Settings.",
+            5000
+          );
+        }
+        startPrefetchPolling();
+      };
+
+      step5SkipHandler = async () => {
+        if (skippedToNext || isStale()) return;
+        skippedToNext = true;
+        audio.stopTts();
+        audio.stopMusic();
+        audio.playSfx("button_click");
+        if (step5WarmupBeatTimer) {
+          clearTimeout(step5WarmupBeatTimer);
+          step5WarmupBeatTimer = null;
+        }
+        if (step5RevealReadyTimer) {
+          clearTimeout(step5RevealReadyTimer);
+          step5RevealReadyTimer = null;
+        }
+        if (step5ResolveWarmupBeat) {
+          step5ResolveWarmupBeat();
+          step5ResolveWarmupBeat = null;
+        }
+        try {
+          if (!gameState && startGamePromise) {
+            const gs = await startGamePromise;
+            if (!isStale()) storePreparedState(gs);
+          }
+          if (!isStale() && isPreparedGameValid()) {
+            setWizardStep(6);
+          }
+        } catch (err) {
+          if (!isStale()) {
+            state.setup.prepInFlight = false;
+            const msg = `Could not prepare questions: ${err.message}`;
+            if (errorEl) {
+              errorEl.textContent = msg;
+              errorEl.classList.remove("hidden");
+            }
+            showToast(msg, 4500);
+          }
+        }
+      };
+      if (skipBtn) skipBtn.addEventListener("click", step5SkipHandler);
+
+      if (effectiveOfflineBank) {
+        const offlineTidbit = await tidbitPromise;
+        if (isStale()) return;
+
+        startGamePromise = makeStartGamePromise();
+        startGamePromise.then(
+          (gs) => {
+            if (!isStale()) storePreparedState(gs);
+          },
+          () => {}
+        );
+
+        if (step5StatusIntervalId) {
+          clearInterval(step5StatusIntervalId);
+          step5StatusIntervalId = null;
+        }
+        audio.stopMusic();
+
+        if (offlineTidbit && offlineTidbit.question && offlineTidbit.answer) {
+          startWarmupDisplayAndSpeech(offlineTidbit, { isOffline: true });
+          const readyLine = `The warm-up answer was ${offlineTidbit.answer}. Your questions are ready!`;
+
+          if (warmupSpeechPromise) {
+            await warmupSpeechPromise;
+            if (isStale() || skippedToNext) return;
+          }
+          if (audio.voiceEngine !== "off") {
+            audio.prefetchTts(readyLine);
+          }
+          const beatMs = 5000;
+          runStep5ThinkingBar(beatMs);
+          await new Promise((res) => {
+            step5ResolveWarmupBeat = res;
+            step5WarmupBeatTimer = setTimeout(res, beatMs);
+          });
+          step5WarmupBeatTimer = null;
+          step5ResolveWarmupBeat = null;
+          if (isStale() || skippedToNext) return;
+
+          if (!gameState) {
+            const gs = await startGamePromise;
+            if (isStale() || skippedToNext) return;
+            storePreparedState(gs);
+          }
+
+          if (tidbitTimer) tidbitTimer.classList.add("hidden");
+
+          let revealed = false;
+          const revealAnswerAndReady = () => {
+            if (revealed || isStale() || skippedToNext) return;
+            revealed = true;
+            if (tidbitA && warmupAnswer) tidbitA.classList.remove("hidden");
+            step5RevealReadyTimer = setTimeout(() => {
+              step5RevealReadyTimer = null;
+              markStep5ReadyUi();
+            }, 450);
+          };
+
+          if (audio.voiceEngine !== "off") {
+            await audio.speak(readyLine, { onPlayStart: revealAnswerAndReady });
+            revealAnswerAndReady();
+          } else {
+            revealAnswerAndReady();
+          }
+        } else {
+          const gs = await startGamePromise;
+          if (isStale() || skippedToNext) return;
+          storePreparedState(gs);
+          markStep5ReadyUi();
+        }
+      } else {
+        startGamePromise = makeStartGamePromise();
+        const gs = await startGamePromise;
+        if (isStale()) return;
+        storePreparedState(gs);
+        if (step5StatusIntervalId) {
+          clearInterval(step5StatusIntervalId);
+          step5StatusIntervalId = null;
+        }
+        audio.stopMusic();
+        markStep5ReadyUi();
+
+        const readyLine = warmupAnswer
+          ? `The warm-up answer was ${warmupAnswer}. Your questions are ready!`
+          : "Your questions are locked and loaded! Continue to preview the broadcast.";
+        if (warmupSpeechPromise) {
+          await warmupSpeechPromise;
+          if (isStale() || skippedToNext) return;
+          if (audio.voiceEngine !== "off") {
+            audio.prefetchTts(readyLine);
+          }
+          await new Promise((res) => {
+            step5ResolveWarmupBeat = res;
+            step5WarmupBeatTimer = setTimeout(res, 1500);
+          });
+          step5WarmupBeatTimer = null;
+          step5ResolveWarmupBeat = null;
+          if (isStale() || skippedToNext) return;
+        }
+        let revealed = false;
+        const revealAnswer = () => {
+          if (revealed || isStale() || skippedToNext) return;
+          revealed = true;
+          if (tidbitA && warmupAnswer) tidbitA.classList.remove("hidden");
+        };
+        if (audio.voiceEngine !== "off") {
+          await audio.speak(readyLine, { onPlayStart: revealAnswer });
+          revealAnswer();
+        } else {
+          revealAnswer();
+        }
+      }
+    } catch (err) {
+      if (isStale()) return;
+      state.setup.prepInFlight = false;
+      if (step5StatusIntervalId) {
+        clearInterval(step5StatusIntervalId);
+        step5StatusIntervalId = null;
+      }
+      if (spinner) spinner.classList.add("hidden");
+      if (eq) eq.classList.add("hidden");
+      if (skipBtn) skipBtn.classList.add("hidden");
+      audio.stopTts();
+      audio.stopMusic();
+      const msg = `Could not prepare questions: ${err.message}`;
+      if (titleEl) titleEl.textContent = "Could Not Prepare Questions";
+      if (subtitleEl) subtitleEl.textContent = "";
+      if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove("hidden");
+      }
+      showToast(msg, 4500);
+    }
+  }
+
+  function launchPreparedGame() {
+    if (!isPreparedGameValid()) {
+      showToast("Settings changed — fetching updated questions...", 3000);
+      setWizardStep(5);
+      return;
+    }
+    const gameState = state.setup.preparedGameState;
+    state.setup.preparedGameState = null;
+    state.setup.preparedConfigKey = "";
+    state.setup.prepReady = false;
+    syncBroadcastStepAvailability();
+
+    state.fallbackBannerDismissed = false;
+    stopConfetti();
+    audio.stopTts();
+    audio.stopMusic();
+    state.lastQuestionIdSpoken = null;
+    state.timedOutReveal = false;
+    startPrefetchPolling();
+    const isFinalRegularRound1 = Boolean(gameState?.num_rounds === 1);
+    playShowOpener(() => {
+      showRoundBanner(
+        1,
+        () => {
+          applyGameState(gameState, { speakQuestion: true });
+        },
+        isFinalRegularRound1
+      );
+    });
+  }
+
   function renderLaunchSummary() {
+    syncBroadcastStepAvailability();
+    if (state.setup.step === 6) {
+      renderBroadcastPreview();
+    }
     const summaryEl = $("launch-summary");
     if (!summaryEl) return;
     const s = state.setup;
@@ -6948,6 +7536,7 @@
   }
 
   async function _launchGameImpl(overrideTeams = null) {
+    invalidatePreparedGame();
     $("setup-error").classList.add("hidden");
     state.fallbackBannerDismissed = false;
     stopConfetti();
@@ -13759,7 +14348,7 @@
       });
     });
 
-    $("step1-show-preview")?.addEventListener("click", (e) => {
+    $("broadcast-preview-card")?.addEventListener("click", (e) => {
       const trigger = e.target.closest("[data-open-settings]");
       if (!trigger) return;
       audio.playSfx("button_click");
@@ -14406,10 +14995,39 @@
       audio.playSfx("button_click");
       setWizardStep(3);
     });
+    $("btn-step4-next").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      const effectiveOfflineBank = isEffectiveOfflineBank();
+      const categories = getSelectedCategories();
+      if (!effectiveOfflineBank && categories.length === 0) {
+        const msg = "Please draft at least one category in Step 3 or enable the Offline Default Bank.";
+        $("setup-error").textContent = msg;
+        $("setup-error").classList.remove("hidden");
+        showToast(msg, 4000);
+        return;
+      }
+      $("setup-error")?.classList.add("hidden");
+      setWizardStep(5);
+    });
+
+    // Setup Step 5 (Get Questions & Warm-Up)
+    $("btn-step5-prev").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(4);
+    });
+    $("btn-step5-next").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(6);
+    });
+
+    // Setup Step 6 (Broadcast Preview & Launch)
+    $("btn-step6-prev").addEventListener("click", () => {
+      audio.playSfx("button_click");
+      setWizardStep(5);
+    });
     $("btn-launch-game").addEventListener("click", () => {
       audio.playSfx("button_click");
-      triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
-      launchGame();
+      launchPreparedGame();
     });
 
     // Gameplay Controls
@@ -14547,6 +15165,7 @@
       state.setup.activeDraftTeam = 0;
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
       state.game = null;
+      invalidatePreparedGame();
       updateUndoScoreButton();
       renderTeamInputs();
       renderCategories();
@@ -14558,6 +15177,7 @@
       cleanupActiveMatchUi();
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
       state.game = null;
+      invalidatePreparedGame();
       state.setup.teamCheckinSpoken = false;
       state.setup.pendingTeamCheckinLine = "";
       updateUndoScoreButton();
