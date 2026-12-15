@@ -7317,8 +7317,17 @@
       if (!effectiveOfflineBank && gameState.prefetch?.active_provider === "default") {
         showToast("⚠️ AI keys rejected or unreachable — playing with Offline Bank. Update keys in ⚙️ Settings.", 5000);
       }
-      applyGameState(gameState, { speakQuestion: true });
       startPrefetchPolling();
+      const isFinalRegularRound1 = Boolean(gameState?.num_rounds === 1);
+      playShowOpener(() => {
+        showRoundBanner(
+          1,
+          () => {
+            applyGameState(gameState, { speakQuestion: true });
+          },
+          isFinalRegularRound1
+        );
+      });
     } catch (err) {
       readyClicked = true;
       if (statusIntervalId) clearInterval(statusIntervalId);
@@ -7447,6 +7456,21 @@
     }
   }
 
+  function cancelShowOpener() {
+    state.showOpenerEpoch = (state.showOpenerEpoch || 0) + 1;
+    if (state.showOpenerTimers) {
+      state.showOpenerTimers.forEach((id) => clearTimeout(id));
+      state.showOpenerTimers = [];
+    }
+    const overlay = $("overlay-show-opener");
+    if (overlay) {
+      overlay.classList.add("hidden");
+      overlay.classList.remove("opener-active");
+    }
+    $("show-opener-host")?.classList.remove("visible");
+    $("show-opener-tagline")?.classList.remove("visible");
+  }
+
   function cancelRoundBanner() {
     state.roundBannerEpoch = (state.roundBannerEpoch || 0) + 1;
     if (state.roundBannerTimerId) {
@@ -7460,6 +7484,7 @@
     state.scoreTransitionEpoch = (state.scoreTransitionEpoch || 0) + 1;
     clearBadgeStagger();
     cancelMcSequence();
+    cancelShowOpener();
     cancelRoundBanner();
     clearAutoAdvanceTimer();
     stopTimer();
@@ -10836,6 +10861,78 @@
     overlay.classList.remove("hidden");
     clearTimeout(overlay._timer);
     overlay._timer = setTimeout(() => overlay.classList.add("hidden"), 950);
+  }
+
+  function playShowOpener(onComplete) {
+    cancelShowOpener();
+    const myEpoch = state.showOpenerEpoch;
+    state.showOpenerTimers = [];
+    const schedule = (fn, ms) => {
+      const id = setTimeout(() => {
+        if (state.showOpenerEpoch !== myEpoch) return;
+        fn();
+      }, ms);
+      state.showOpenerTimers.push(id);
+      return id;
+    };
+
+    const overlay = $("overlay-show-opener");
+    const titleEl = $("show-opener-title");
+    const hostEl = $("show-opener-host");
+    const taglineEl = $("show-opener-tagline");
+    if (!overlay || !titleEl) {
+      onComplete();
+      return;
+    }
+
+    // Build letter-by-letter TRIVIA / ROYALE spans
+    const words = ["TRIVIA", "ROYALE"];
+    let charIdx = 0;
+    titleEl.innerHTML = words
+      .map((word) => {
+        const letters = word
+          .split("")
+          .map((ch) => `<span class="opener-letter" style="--char-idx:${charIdx++}">${ch}</span>`)
+          .join("");
+        return `<span class="opener-word">${letters}</span>`;
+      })
+      .join("");
+
+    hostEl?.classList.remove("visible");
+    taglineEl?.classList.remove("visible");
+    overlay.classList.remove("opener-active");
+    overlay.classList.remove("hidden");
+    void overlay.offsetWidth;
+    overlay.classList.add("opener-active");
+    audio.playSfx("round_transition");
+
+    let finished = false;
+    const finish = () => {
+      if (finished || state.showOpenerEpoch !== myEpoch) return;
+      finished = true;
+      overlay.classList.add("hidden");
+      overlay.classList.remove("opener-active");
+      onComplete();
+    };
+
+    // Reveal host nameplate right after letters slam in (~850ms)
+    schedule(() => {
+      hostEl?.classList.add("visible");
+      if (audio.voiceEngine === "off") {
+        schedule(() => {
+          taglineEl?.classList.add("visible");
+          schedule(finish, 950);
+        }, 1150);
+      } else {
+        audio.speak(hostLine("showOpener"), {
+          onDone: () => {
+            if (state.showOpenerEpoch !== myEpoch) return;
+            taglineEl?.classList.add("visible");
+            schedule(finish, 650);
+          },
+        });
+      }
+    }, 850);
   }
 
   function showRoundBanner(roundNum, onComplete, isFinalRegular = false) {
@@ -14468,6 +14565,10 @@
       }
 
       if (!$("overlay-loading")?.classList.contains("hidden")) {
+        return;
+      }
+
+      if (!$("overlay-show-opener")?.classList.contains("hidden")) {
         return;
       }
 
