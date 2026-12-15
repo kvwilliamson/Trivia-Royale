@@ -2339,6 +2339,17 @@
         bellChime(ctx, bus, 3135.96, 0.07, 0.48, 0.07, true);
       },
     },
+    closest_exact_bell: {
+      durationMs: 920,
+      play(ctx, volume = 1.0) {
+        const bus = createStudioBus(ctx, 0.95, volume);
+        // Attention-grabbing rapid studio bell flourish + resonant chime
+        bellChime(ctx, bus, 1318.51, 0.0, 0.52, 0.34, true);
+        bellChime(ctx, bus, 1661.22, 0.11, 0.55, 0.36, true);
+        bellChime(ctx, bus, 1975.53, 0.22, 0.72, 0.4, true);
+        tubularBell(ctx, bus, 987.77, 0.22, 0.9, 0.32);
+      },
+    },
   };
 
   const CATEGORY_MAP = new Map();

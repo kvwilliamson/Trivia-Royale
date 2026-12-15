@@ -10039,6 +10039,7 @@
     teams,
     pointsDelta,
     isExact = false,
+    skipTease = false,
     reactionSpeech = "",
     isActive = () => true,
   }) {
@@ -10052,17 +10053,24 @@
     }
 
     if (isExact) {
-      const teaseSpeech = hostLine("scoreClosestExactTease");
-      if (!isVoiceOff && teaseSpeech) {
-        await new Promise((resolve) => {
-          audio.speak(teaseSpeech, { onDone: resolve });
-        });
+      if (!skipTease) {
+        const teaseSpeech = hostLine("scoreClosestExactTease");
+        if (!isVoiceOff && teaseSpeech) {
+          audio.prefetchTts(teaseSpeech);
+        }
+        await audio.playSfxAndWait("closest_exact_bell", { gain: 1.05, gapMs: 120 });
         if (!stillValid()) return;
-        await new Promise((resolve) => setTimeout(resolve, 1100));
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (!isVoiceOff && teaseSpeech) {
+          await new Promise((resolve) => {
+            audio.speak(teaseSpeech, { onDone: resolve });
+          });
+          if (!stillValid()) return;
+          await new Promise((resolve) => setTimeout(resolve, 650));
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 450));
+        }
+        if (!stillValid()) return;
       }
-      if (!stillValid()) return;
       audio.playSfx("achievement", { gain: 1.85 });
     } else {
       audio.playSfx("correct", { gain: 0.9 });
@@ -10174,6 +10182,7 @@
     const originPoint = getElementCenter(originEl);
     const prevScores = (state.game.teams || []).map((t) => t.score);
     const originByTeamIdx = {};
+    const revealEpoch = state.scoreTransitionEpoch || 0;
     state.timedOutReveal = timedOut;
     state.autoScored = null;
     if (autoMcIdx === null) {
@@ -10272,6 +10281,116 @@
             gapMs: 110,
           });
         }
+      }
+
+      const preRevealExactWinIndices =
+        q?.question_type === "closest_guess" &&
+        state.autoScored?.isCorrect &&
+        state.autoScored?.exactMatch &&
+        updated.closest_evaluation?.winner_indices?.length
+          ? updated.closest_evaluation.winner_indices
+          : null;
+
+      if (preRevealExactWinIndices) {
+        const exactWinNames = preRevealExactWinIndices
+          .map((idx) => updated.teams?.[idx]?.name)
+          .filter(Boolean);
+        const exactTeamName = exactWinNames.length
+          ? formatSpokenList(exactWinNames)
+          : updated.teams?.[updated.current_team_idx]?.name || "";
+        const exactStreakCount = Math.max(
+          3,
+          ...preRevealExactWinIndices.map(
+            (idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0
+          )
+        );
+        const exactTease = hostLine("scoreClosestExactTease");
+        const exactReaction = buildScoreReactionSpeech({
+          isCorrect: true,
+          teamName: exactTeamName,
+          pointsDelta: state.autoScored.pointsDelta,
+          question: q,
+          streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
+          streakCount: exactStreakCount,
+          exactMatch: true,
+        });
+        const exactCardSpeech = `${q.answer}! ${exactReaction}`;
+        if (audio.voiceEngine !== "off") {
+          if (exactTease) audio.prefetchTts(exactTease);
+          audio.prefetchTts(exactCardSpeech);
+        }
+
+        // 1. Attention-grabbing bell + "somebody got it exactly right!" BEFORE revealing the answer
+        await audio.playSfxAndWait("closest_exact_bell", { gain: 1.05, gapMs: 120 });
+        if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
+
+        if (audio.voiceEngine !== "off" && exactTease) {
+          await new Promise((resolve) => {
+            audio.speak(exactTease, { onDone: resolve });
+          });
+          if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
+          await new Promise((resolve) => setTimeout(resolve, 650));
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 450));
+        }
+        if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
+
+        // 2. Display the revealed exact-answer screen for ~1 second
+        applyGameState(updated);
+        const autoFb = state.autoScored.res?.feedback || {};
+        animateScoreToScoreboard({
+          isCorrect: state.autoScored.isCorrect,
+          pointsDelta: state.autoScored.pointsDelta,
+          targetTeamIndices: preRevealExactWinIndices,
+          prevScores,
+          originPoint,
+          originByTeamIdx,
+          onImpact: autoFb.streak_milestone
+            ? () =>
+                showVisualFeedback(
+                  true,
+                  state.autoScored?.pointsDelta || 0,
+                  true,
+                  state.autoScored?.mascotName || ""
+                )
+            : null,
+        });
+
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        if (
+          state.scoreTransitionEpoch !== revealEpoch ||
+          !state.autoScored ||
+          state.autoAdvancePaused ||
+          state.game?.question?.id !== q.id
+        ) {
+          return;
+        }
+
+        // 3. Display the winning team's card for 3 seconds with points awarded, then continue
+        await runClosestWinnerSpotlight({
+          teamIndices: preRevealExactWinIndices,
+          teams: updated.teams,
+          pointsDelta: state.autoScored.pointsDelta,
+          isExact: true,
+          skipTease: true,
+          reactionSpeech: exactCardSpeech,
+          isActive: () =>
+            Boolean(
+              state.scoreTransitionEpoch === revealEpoch &&
+                state.autoScored &&
+                !state.autoAdvancePaused &&
+                state.game?.question?.id === q.id
+            ),
+        });
+        if (
+          state.scoreTransitionEpoch === revealEpoch &&
+          state.autoScored &&
+          !state.autoAdvancePaused &&
+          state.game?.question?.id === q.id
+        ) {
+          advanceAfterAutoScore();
+        }
+        return;
       }
 
       applyGameState(updated);
