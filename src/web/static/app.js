@@ -7051,8 +7051,8 @@
       if (tidbitCard) tidbitCard.classList.remove("hidden");
 
       if (isOffline) {
-        $("loading-title").textContent = "Quick Warm-Up!";
-        $("loading-subtitle").textContent = "Shout out your answer before we kick off Round 1!";
+        $("loading-title").textContent = "🔥 How About a Quick Warm-Up?";
+        $("loading-subtitle").textContent = "";
         if (skipWarmupBtn) skipWarmupBtn.classList.remove("hidden");
         $("overlay-loading").classList.remove("hidden");
       }
