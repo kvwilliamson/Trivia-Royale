@@ -13846,7 +13846,6 @@
       const card = $("categories-announce-card");
       const titleEl = $("categories-announce-title");
       const pillsWrap = $("categories-announce-pills");
-      const quipEl = $("categories-announce-quip");
       if (!overlay || !pillsWrap) return;
 
       const n = state.setup.numTeams;
@@ -13886,9 +13885,6 @@
       }
       lastCategoryStudyQuipIdx = quipIdx;
       const quip = CATEGORIES_STUDY_QUIPS[quipIdx];
-      if (quipEl) {
-        quipEl.textContent = quip;
-      }
 
       overlay.classList.remove("hidden");
       if (card) {
