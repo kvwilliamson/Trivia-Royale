@@ -4692,23 +4692,6 @@
           </div>
         </div>
       </div>
-
-      <div class="broadcast-chips">
-        <div class="broadcast-chip">
-          <span class="bchip-label">Show Deck</span>
-          <span class="bchip-val">${totalQuestions} Qs</span>
-          <span class="bchip-sub">
-            <span class="bchip-dots" aria-hidden="true">${formatDotsHtml}</span>
-            <span>${regularQuestions} + Final</span>
-          </span>
-        </div>
-
-        <div class="broadcast-chip">
-          <span class="bchip-label">Pacing</span>
-          <span class="bchip-val">~${estMinutes} min</span>
-          <span class="bchip-sub">${escapeHtml(clockSub)}</span>
-        </div>
-      </div>
     `;
   }
 
