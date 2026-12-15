@@ -694,7 +694,7 @@
         <div id="final-wagers-grid" class="wagers-grid"></div>
 
         <div class="final-actions-center">
-          <button type="button" id="btn-toggle-wager-mask" class="btn btn-ghost btn-lg" title="Hide wager numbers on screen while teams decide">🙈 Hide Wagers</button>
+          <button type="button" id="btn-toggle-wager-mask" class="btn btn-ghost btn-lg" title="Show or hide wager numbers on screen">👁️ Show Wagers</button>
           <button id="btn-lock-wagers" class="btn btn-gold btn-xl finale-cta-strobe">🎬 Lock Wagers &amp; Reveal Final Question</button>
         </div>
       </div>
@@ -711,6 +711,17 @@
               <span class="q-badge badge-gold">🏆 FINAL QUESTION</span>
               <span id="final-badge-cat" class="q-badge badge-cat">Category</span>
               <span id="final-badge-diff" class="q-badge badge-diff">Hard</span>
+            </div>
+
+            <!-- SVG Final Countdown Timer -->
+            <div id="final-timer-widget" class="timer-widget hidden">
+              <button id="btn-final-timer-pause" class="timer-ring-btn" title="Pause / Resume Timer (P)">
+                <svg class="timer-svg" viewBox="0 0 64 64">
+                  <circle class="timer-bg" cx="32" cy="32" r="27"></circle>
+                  <circle id="final-timer-arc" class="timer-arc" cx="32" cy="32" r="27"></circle>
+                </svg>
+                <span id="final-timer-value" class="timer-value">60</span>
+              </button>
             </div>
           </div>
 

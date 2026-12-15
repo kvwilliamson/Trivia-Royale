@@ -6349,6 +6349,11 @@ html.display-mode-tv .setup-container {
   margin-bottom: 24px;
 }
 
+.final-wager-input.is-masked-input {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+
 .final-grading-grid.grading-teams-3-4 .final-grade-card {
   padding: 16px 20px;
 }

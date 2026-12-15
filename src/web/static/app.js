@@ -488,7 +488,7 @@
     }
 
     playWinnerTheme() {
-      return this.playMusic("/assets/audio/TriviaChampion.mp3", false, 0.42);
+      return this.playMusic("/assets/audio/TriviaChampion.mp3", true, 0.42);
     }
 
     toggleMusicMute() {
@@ -8326,6 +8326,7 @@
     clearClosestWinnerSpotlight();
     document.getElementById("turn-spotlight-overlay")?.remove();
     stopTimer();
+    stopFinalTimer();
     stopPrefetchPolling();
     stopTeamIntroductions();
     stopPlaqueCeremony({ mountResting: false });
@@ -8423,6 +8424,82 @@
     state.timerPausedByModal = false;
     state.blitzPausedByReveal = false;
     renderTimerRing();
+  }
+
+  // --- Final Question 60s Timer ---
+  function stopFinalTimer() {
+    if (state.finalTimer?.intervalId) {
+      clearInterval(state.finalTimer.intervalId);
+      state.finalTimer.intervalId = null;
+    }
+    if (state.finalTimer) {
+      state.finalTimer.paused = false;
+      state.finalTimer.remaining = 0;
+    }
+    const widget = $("final-timer-widget");
+    if (widget) widget.classList.add("hidden");
+  }
+
+  function renderFinalTimerRing() {
+    const ft = state.finalTimer;
+    const arc = $("final-timer-arc");
+    const val = $("final-timer-value");
+    if (!ft || !arc || !val) return;
+    const total = Math.max(1, ft.total || 60);
+    const remaining = Math.max(0, ft.remaining ?? 0);
+    const ratio = remaining / total;
+    arc.style.strokeDashoffset = String(TIMER_CIRCUMFERENCE * (1 - ratio));
+    arc.classList.toggle("warning", remaining <= 5);
+    val.textContent = ft.paused ? "❚❚" : String(remaining);
+  }
+
+  function startFinalTimer(seconds = 60) {
+    stopFinalTimer();
+    const widget = $("final-timer-widget");
+    if (!seconds || seconds <= 0) {
+      if (widget) widget.classList.add("hidden");
+      return;
+    }
+    if (widget) widget.classList.remove("hidden");
+    state.finalTimer = {
+      total: seconds,
+      remaining: seconds,
+      paused: false,
+      intervalId: null,
+    };
+    renderFinalTimerRing();
+
+    state.finalTimer.intervalId = setInterval(() => {
+      const ft = state.finalTimer;
+      if (!ft || !ft.intervalId) return;
+      if (ft.paused) return;
+      if (state.game?.phase !== "final_question" || state.game?.final_revealed) {
+        stopFinalTimer();
+        return;
+      }
+      if (ft.remaining <= 0) {
+        stopFinalTimer();
+        return;
+      }
+      ft.remaining -= 1;
+      renderFinalTimerRing();
+
+      if (ft.remaining >= 1 && ft.remaining <= 5) {
+        audio.playSfx("timer_warning");
+      }
+      if (ft.remaining === 0) {
+        stopFinalTimer();
+        audio.stopMusic();
+        audio.speak("It's time to get your answers to the host.");
+      }
+    }, 1000);
+  }
+
+  function toggleFinalTimerPause() {
+    const ft = state.finalTimer;
+    if (!ft || !ft.intervalId) return;
+    ft.paused = !ft.paused;
+    renderFinalTimerRing();
   }
 
   // --- Gameplay Rendering ---
@@ -12235,7 +12312,12 @@
     document.querySelectorAll(".wager-card").forEach((card) => {
       const inp = card.querySelector(".final-wager-input");
       if (inp && inp.type !== "hidden") {
-        inp.type = state.wagersMasked ? "password" : "number";
+        inp.type = "text";
+        inp.setAttribute("autocomplete", "off");
+        inp.setAttribute("data-lpignore", "true");
+        inp.setAttribute("data-1p-ignore", "true");
+        inp.setAttribute("data-form-type", "other");
+        inp.classList.toggle("is-masked-input", Boolean(state.wagersMasked));
       }
       const score = Number(card.dataset.teamScore || "0");
       syncWagerCardVisuals(card, score, inp?.value || "0");
@@ -12272,9 +12354,9 @@
   function renderFinalWagersScreen() {
     const gs = state.game;
     const revealBeforeWager = syncFinalWagersRevealUi(gs);
-    state.wagersMasked = false;
+    state.wagersMasked = true;
     const maskBtn = $("btn-toggle-wager-mask");
-    if (maskBtn) maskBtn.textContent = "🙈 Hide Wagers";
+    if (maskBtn) maskBtn.textContent = "👁️ Show Wagers";
     const grid = $("final-wagers-grid");
     grid.innerHTML = "";
     const wagerCount = (gs.teams || []).length;
@@ -12297,7 +12379,7 @@
             <button type="button" class="wager-quick wager-zero-btn" data-val="0">0</button>
             <label class="wager-input-row" title="Click to type wager (0–${maxWager} pts)">
               <span class="wager-input-eyebrow">WAGER</span>
-              <input type="number" inputmode="numeric" min="0" max="${maxWager}" value="" class="text-input final-wager-input" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" value="" class="text-input final-wager-input" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
             </label>
             <button type="button" class="wager-quick wager-allin" data-val="${maxWager}">All In</button>
           </div>
@@ -12533,6 +12615,7 @@
                 onDone: () => {
                   if (state.game?.phase === "final_question" && !state.game.final_revealed) {
                     audio.playThinkingTheme();
+                    startFinalTimer(60);
                   }
                 },
               });
@@ -12563,6 +12646,7 @@
         $("final-pre-reveal").classList.remove("hidden");
       }
     } else {
+      stopFinalTimer();
       $("final-pre-reveal").classList.add("hidden");
       $("final-reveal-panel").classList.remove("hidden");
       $("final-answer-text").textContent = fq.answer || "";
@@ -12680,6 +12764,8 @@
     return runSingleFlight(
       "crownWinner",
       async () => {
+        stopFinalTimer();
+        audio.stopMusic();
         audio.stopTts();
         audio.playSfx("achievement");
         try {
@@ -15473,6 +15559,10 @@
       });
     }
     $("btn-lock-wagers").addEventListener("click", handleLockWagers);
+    $("btn-final-timer-pause")?.addEventListener("click", () => {
+      audio.playSfx("button_click");
+      toggleFinalTimerPause();
+    });
     $("btn-final-reveal").addEventListener("click", handleFinalReveal);
     $("btn-final-replay").addEventListener("click", () => {
       const fq = state.game?.final_question;
