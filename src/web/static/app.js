@@ -800,6 +800,7 @@
       difficulties: new Set(["Medium"]),
       preparedGameState: null,
       preparedConfigKey: "",
+      prepConfigKeyInFlight: "",
       prepRunId: 0,
       prepInFlight: false,
       prepReady: false,
@@ -811,6 +812,10 @@
     pickedMcIndex: null,
     scoringInProgress: false,
     closestWinnerPicks: new Set(),
+    closestWinnerPicksQid: null,
+    closestExactManual: false,
+    closestSpotlightBusy: false,
+    dismissClosestWinnerSpotlight: null,
     blitzRecapQid: null,
     blitzRecapFlags: [],
     blitzChallengeIndices: new Set(),
@@ -4473,6 +4478,7 @@
     renderLaunchSummary();
     updateLlmSummaryPill();
     updateFallbackBanner();
+    handleSetupConfigChangedOnLateSteps();
   }
 
   async function handleZeroTokenPillClick() {
@@ -7175,10 +7181,25 @@
   function invalidatePreparedGame() {
     state.setup.preparedGameState = null;
     state.setup.preparedConfigKey = "";
+    state.setup.prepConfigKeyInFlight = "";
     state.setup.prepReady = false;
     state.setup.prepWarmupQuestion = "";
     state.setup.prepWarmupAnswer = "";
     syncBroadcastStepAvailability();
+  }
+
+  function handleSetupConfigChangedOnLateSteps() {
+    syncBroadcastStepAvailability();
+    if (state.setup.step === 5 && !isPreparedGameValid()) {
+      const sameInFlight =
+        state.setup.prepInFlight &&
+        state.setup.prepConfigKeyInFlight === getSetupConfigKey();
+      if (!sameInFlight) {
+        enterStep5GetQuestions();
+      }
+    } else if (state.setup.step === 6) {
+      renderBroadcastPreview();
+    }
   }
 
   let step5StatusIntervalId = null;
@@ -7190,6 +7211,7 @@
   function cancelStep5Prep({ stopAudio = false } = {}) {
     state.setup.prepRunId = (state.setup.prepRunId || 0) + 1;
     state.setup.prepInFlight = false;
+    state.setup.prepConfigKeyInFlight = "";
     if (step5StatusIntervalId) {
       clearInterval(step5StatusIntervalId);
       step5StatusIntervalId = null;
@@ -7259,6 +7281,14 @@
       return;
     }
 
+    if (
+      state.setup.prepInFlight &&
+      state.setup.prepConfigKeyInFlight &&
+      state.setup.prepConfigKeyInFlight === getSetupConfigKey()
+    ) {
+      return;
+    }
+
     cancelStep5Prep({ stopAudio: true });
     const myRunId = state.setup.prepRunId;
     const isStale = () => state.setup.prepRunId !== myRunId || state.setup.step !== 5;
@@ -7305,6 +7335,7 @@
 
     const configKeyAtStart = getSetupConfigKey();
     state.setup.prepInFlight = true;
+    state.setup.prepConfigKeyInFlight = configKeyAtStart;
     triggerTeamIconPrefetch(buildSetupTeamIconItems(), false);
 
     if (prepBox) prepBox.classList.remove("ready");
@@ -7451,6 +7482,7 @@
         state.setup.preparedGameState = gs;
         state.setup.preparedConfigKey = configKeyAtStart;
         state.setup.prepInFlight = false;
+        state.setup.prepConfigKeyInFlight = "";
         syncBroadcastStepAvailability();
         if (!effectiveOfflineBank && gs?.prefetch?.active_provider === "default") {
           showToast(
@@ -7490,6 +7522,7 @@
         } catch (err) {
           if (!isStale()) {
             state.setup.prepInFlight = false;
+            state.setup.prepConfigKeyInFlight = "";
             const msg = `Could not prepare questions: ${err.message}`;
             if (errorEl) {
               errorEl.textContent = msg;
@@ -7616,6 +7649,7 @@
     } catch (err) {
       if (isStale()) return;
       state.setup.prepInFlight = false;
+      state.setup.prepConfigKeyInFlight = "";
       if (step5StatusIntervalId) {
         clearInterval(step5StatusIntervalId);
         step5StatusIntervalId = null;
@@ -7637,6 +7671,15 @@
   }
 
   function launchPreparedGame() {
+    if (
+      !$("overlay-show-opener")?.classList.contains("hidden") ||
+      !$("overlay-round")?.classList.contains("hidden")
+    ) {
+      return;
+    }
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
     if (!isPreparedGameValid()) {
       showToast("Settings changed — fetching updated questions...", 3000);
       setWizardStep(5);
@@ -8297,10 +8340,13 @@
     cancelShowOpener();
     cancelRoundBanner();
     clearAutoAdvanceTimer();
+    clearClosestWinnerSpotlight();
+    document.getElementById("turn-spotlight-overlay")?.remove();
     stopTimer();
     stopPrefetchPolling();
     stopTeamIntroductions();
     stopPlaqueCeremony({ mountResting: false });
+    stopWinnerStageCameo();
     stopConfetti();
     audio.stopTts();
     audio.stopMusic();
@@ -8310,8 +8356,10 @@
     state.timedOutReveal = false;
     state.autoAdvancePaused = false;
     state.challengeOverturnClosest = false;
+    state.closestExactManual = false;
     state.pickedMcIndex = null;
     state.closestWinnerPicks = new Set();
+    state.closestWinnerPicksQid = null;
     state.blitzRecapQid = null;
     state.blitzRecapFlags = [];
     state.blitzChallengeIndices = new Set();
@@ -8497,16 +8545,25 @@
     });
   }
 
+  function getBodyCssZoom() {
+    const z = Number(document.body?.currentCSSZoom);
+    return Number.isFinite(z) && z > 0 ? z : 1;
+  }
+
   function getElementCenter(el) {
+    const zoom = getBodyCssZoom();
     if (el && typeof el.getBoundingClientRect === "function") {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 || rect.height > 0) {
-        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        return {
+          x: (rect.left + rect.width / 2) / zoom,
+          y: (rect.top + rect.height / 2) / zoom,
+        };
       }
     }
     return {
-      x: (window.innerWidth || 1280) / 2,
-      y: Math.round((window.innerHeight || 720) * 0.72),
+      x: (window.innerWidth || 1280) / (2 * zoom),
+      y: Math.round(((window.innerHeight || 720) * 0.72) / zoom),
     };
   }
 
@@ -9571,6 +9628,9 @@
 
     if (gameState.phase === "playing") {
       showScreen("screen-play");
+      if ((gameState.prefetch?.prefetching || !gameState.prefetch?.final_ready) && !state.prefetchPollId) {
+        startPrefetchPolling();
+      }
       renderPlayingScreen(speakQuestion);
       return;
     }
@@ -9905,6 +9965,7 @@
       state.autoAdvancePaused = false;
       state.challengeOverturnClosest = false;
       state.closestExactManual = false;
+      state.closestWinnerPicksQid = null;
       state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
       $("google-item-picker")?.classList.add("hidden");
       $("google-recheck-bar")?.classList.add("hidden");
@@ -9944,6 +10005,7 @@
         state.timedOutReveal = false;
         state.pickedMcIndex = null;
         state.closestWinnerPicks = new Set();
+        state.closestWinnerPicksQid = null;
         state.closestExactManual = false;
         state.blitzRecapQid = null;
         state.blitzRecapFlags = [];
@@ -10079,10 +10141,11 @@
               `#scoreboard-bar .team-podium[data-team-idx="${teamIdx}"]`
             );
             if (target && typeof card.getBoundingClientRect === "function") {
+              const zoom = getBodyCssZoom();
               const fromRect = card.getBoundingClientRect();
               const toRect = target.getBoundingClientRect();
-              const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
-              const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+              const dx = (toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2)) / zoom;
+              const dy = (toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2)) / zoom;
               const scale = Math.max(
                 0.28,
                 Math.min(0.6, toRect.width / Math.max(1, fromRect.width))
@@ -10201,11 +10264,14 @@
               onPlayStart: () => {
                 audio.prefetchTts(formatCallout);
               },
-              onDone: () => {
-                speechFinished = true;
-                if (done) return;
-                holdTimer = setTimeout(finishSpotlight, 1800);
-              },
+            }).then(() => {
+              speechFinished = true;
+              if (done) return;
+              if (!isTurnStillActive()) {
+                finishSpotlight();
+                return;
+              }
+              holdTimer = setTimeout(finishSpotlight, 1800);
             });
           });
 
@@ -10474,10 +10540,17 @@
                   </div>`;
               })
               .join("");
-            state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
+            if (state.closestWinnerPicksQid !== q.id) {
+              state.closestWinnerPicks = new Set(gs.closest_evaluation.winner_indices || []);
+              state.closestWinnerPicksQid = q.id;
+            }
           }
         } else {
           evalEl.classList.add("hidden");
+          if (state.closestWinnerPicksQid !== q.id) {
+            state.closestWinnerPicks = new Set();
+            state.closestWinnerPicksQid = q.id;
+          }
         }
 
         const exactToggleBtn = $("btn-closest-exact-toggle");
@@ -10747,6 +10820,8 @@
 
   function clearClosestWinnerSpotlight() {
     closestWinnerSpotlightToken += 1;
+    state.closestSpotlightBusy = false;
+    state.dismissClosestWinnerSpotlight = null;
     const existing = document.getElementById("closest-winner-spotlight-overlay");
     if (existing) existing.remove();
   }
@@ -10911,10 +10986,11 @@
           `#scoreboard-bar .team-podium[data-team-idx="${teamIdx}"]`
         );
         if (target && typeof card.getBoundingClientRect === "function") {
+          const zoom = getBodyCssZoom();
           const fromRect = card.getBoundingClientRect();
           const toRect = target.getBoundingClientRect();
-          const dx = toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
-          const dy = toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2);
+          const dx = (toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2)) / zoom;
+          const dy = (toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2)) / zoom;
           const scale = Math.max(
             0.28,
             Math.min(0.6, toRect.width / Math.max(1, fromRect.width))
@@ -10943,6 +11019,7 @@
     answerText = "",
     closestEvaluation = null,
     isExact = false,
+    isChallenge = false,
     skipTease = false,
     reactionSpeech = "",
     isActive = () => true,
@@ -10951,77 +11028,84 @@
     const myToken = ++closestWinnerSpotlightToken;
     const stillValid = () => closestWinnerSpotlightToken === myToken && isActive();
     const isVoiceOff = audio.voiceEngine === "off";
+    state.closestSpotlightBusy = true;
+    state.dismissClosestWinnerSpotlight = null;
 
-    if (reactionSpeech && !isVoiceOff) {
-      audio.prefetchTts(reactionSpeech);
-    }
-
-    if (isExact) {
-      if (!skipTease) {
-        const teaseSpeech = hostLine("scoreClosestExactTease");
-        if (!isVoiceOff && teaseSpeech) {
-          audio.prefetchTts(teaseSpeech);
-        }
-        // Play the dramatic Head-to-Head horn before announcing the exact match
-        await audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 180 });
-        if (!stillValid()) return;
-        if (!isVoiceOff && teaseSpeech) {
-          await new Promise((resolve) => {
-            audio.speak(teaseSpeech, { onDone: resolve });
-          });
-          if (!stillValid()) return;
-          await new Promise((resolve) => setTimeout(resolve, 400));
-        } else {
-          await new Promise((resolve) => setTimeout(resolve, 400));
-        }
-        if (!stillValid()) return;
+    try {
+      if (reactionSpeech && !isVoiceOff) {
+        audio.prefetchTts(reactionSpeech);
       }
-      audio.playSfx("achievement", { gain: 1.85 });
-    } else {
-      audio.playSfx("correct", { gain: 0.9 });
-    }
 
-    const handle = showClosestWinnerSpotlight(
-      teamIndices,
-      teams,
-      pointsDelta,
-      isExact,
-      pointsByTeam,
-      turnOwnerIdx,
-      basePoints,
-      answerText,
-      closestEvaluation
-    );
-    if (!handle) return;
-    const shownAt = Date.now();
-    const holdMs = 2000;
-
-    await new Promise((resolve) => {
-      let done = false;
-      let holdTimer = null;
-      let speechFinished = isVoiceOff || !reactionSpeech;
-
-      const finish = async () => {
-        if (done) return;
-        done = true;
-        if (holdTimer) {
-          clearTimeout(holdTimer);
-          holdTimer = null;
+      if (isExact) {
+        if (!skipTease) {
+          const teaseSpeech = hostLine("scoreClosestExactTease");
+          if (!isVoiceOff && teaseSpeech) {
+            audio.prefetchTts(teaseSpeech);
+          }
+          // Play the dramatic Head-to-Head horn before announcing the exact match
+          await audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 180 });
+          if (!stillValid()) return;
+          if (!isVoiceOff && teaseSpeech) {
+            await audio.speak(teaseSpeech);
+            if (!stillValid()) return;
+            await new Promise((resolve) => setTimeout(resolve, 400));
+          } else {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+          }
+          if (!stillValid()) return;
         }
-        await collapseClosestWinnerSpotlight(handle);
-        resolve();
-      };
+        audio.playSfx("achievement", { gain: 1.85 });
+      } else if (isChallenge) {
+        audio.playSfx("achievement", { gain: 1.85 });
+      } else {
+        audio.playSfx("correct", { gain: 0.9 });
+      }
 
-      handle.overlay.addEventListener("click", () => {
-        if (!speechFinished) {
-          audio.stopTts();
-        }
-        finish();
-      });
+      const handle = showClosestWinnerSpotlight(
+        teamIndices,
+        teams,
+        pointsDelta,
+        isExact,
+        pointsByTeam,
+        turnOwnerIdx,
+        basePoints,
+        answerText,
+        closestEvaluation
+      );
+      if (!handle) return;
+      const shownAt = Date.now();
+      const holdMs = 2000;
 
-      if (!isVoiceOff && reactionSpeech) {
-        audio.speak(reactionSpeech, {
-          onDone: () => {
+      await new Promise((resolve) => {
+        let done = false;
+        let holdTimer = null;
+        let speechFinished = isVoiceOff || !reactionSpeech;
+
+        const finish = async () => {
+          if (done) return;
+          done = true;
+          if (closestWinnerSpotlightToken === myToken) {
+            state.dismissClosestWinnerSpotlight = null;
+          }
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          await collapseClosestWinnerSpotlight(handle);
+          resolve();
+        };
+
+        const dismiss = () => {
+          if (!speechFinished) {
+            audio.stopTts();
+          }
+          finish();
+        };
+        state.dismissClosestWinnerSpotlight = dismiss;
+        handle.overlay.addEventListener("click", dismiss);
+
+        if (!isVoiceOff && reactionSpeech) {
+          audio.speak(reactionSpeech).then(() => {
             speechFinished = true;
             if (done) return;
             if (!stillValid()) {
@@ -11031,12 +11115,17 @@
             const elapsed = Date.now() - shownAt;
             const remaining = Math.max(2000, holdMs - elapsed);
             holdTimer = setTimeout(finish, remaining);
-          },
-        });
-      } else {
-        holdTimer = setTimeout(finish, holdMs);
+          });
+        } else {
+          holdTimer = setTimeout(finish, holdMs);
+        }
+      });
+    } finally {
+      if (closestWinnerSpotlightToken === myToken) {
+        state.closestSpotlightBusy = false;
+        state.dismissClosestWinnerSpotlight = null;
       }
-    });
+    }
   }
 
   function advanceAfterAutoScore() {
@@ -11338,11 +11427,6 @@
             3,
             ...winIndices.map((idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0)
           );
-          const isClosestWin =
-            q.question_type === "closest_guess" &&
-            state.autoScored.isCorrect &&
-            winIndices.length > 0;
-          const isExactClosest = isClosestWin && Boolean(state.autoScored.exactMatch);
           const reaction = buildScoreReactionSpeech({
             isCorrect: state.autoScored.isCorrect,
             teamName,
@@ -11350,7 +11434,6 @@
             question: q,
             streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
             streakCount,
-            exactMatch: isExactClosest,
           });
           // Pre-fetch reaction while SFX finishes so voice starts cleanly after the ding/buzzer
           audio.prefetchTts(speech);
@@ -11358,33 +11441,12 @@
           await revealSfxPromise;
           if (!state.autoScored) return;
 
-          const runAutoReaction = () => {
-            if (!state.autoScored || state.autoAdvancePaused) return;
-            if (isClosestWin) {
-              runClosestWinnerSpotlight({
-                teamIndices: winIndices,
-                teams: updated.teams,
-                pointsDelta: state.autoScored.pointsDelta,
-                pointsByTeam: state.autoScored.pointsByTeam,
-                turnOwnerIdx: state.autoScored.turnOwnerIdx,
-                basePoints: q.current_points || 10,
-                isExact: isExactClosest,
-                reactionSpeech: reaction,
-                isActive: () =>
-                  Boolean(state.autoScored && state.game?.question?.id === q.id),
-              });
-            } else {
-              audio.speak(reaction);
-            }
-          };
-
-          if (audio.voiceEngine === "off") {
-            if (isClosestWin) {
-              setTimeout(runAutoReaction, 600);
-            }
-          } else {
+          if (audio.voiceEngine !== "off") {
             audio.speak(speech, {
-              onDone: runAutoReaction,
+              onDone: () => {
+                if (!state.autoScored || state.autoAdvancePaused) return;
+                audio.speak(reaction);
+              },
             });
           }
         } else {
@@ -11415,7 +11477,7 @@
       return;
     }
     const challengeWon = Boolean(opts?.challengeWon);
-    const exactMatchOpt = Boolean(opts?.exactMatch);
+    const hasExplicitExact = typeof opts?.exactMatch === "boolean";
     const blitzChallengeHits =
       typeof opts?.blitzChallengeHits === "number" ? opts.blitzChallengeHits : 0;
     state.scoringInProgress = true;
@@ -11423,6 +11485,7 @@
     state.timedOutReveal = false;
     state.challengeOverturnClosest = false;
     state.closestExactManual = false;
+    state.closestWinnerPicksQid = null;
     state.googleChallenge = { questionId: null, armed: false, itemIdx: null };
     $("google-item-picker")?.classList.add("hidden");
     $("google-recheck-bar")?.classList.add("hidden");
@@ -11446,7 +11509,7 @@
     const isHeadToHead = scoredQuestion?.question_type === "closest_guess";
     const scoringTeamIdx = state.game.current_team_idx;
 
-    // Play positive ding or negative buzzer immediately on click (skipped for Head-to-Head)
+    // Play positive ding or negative buzzer immediately on click (deferred to spotlight for Head-to-Head wins)
     // and strictly before the host speaks the scoring reaction.
     const hasChallengeWin = challengeWon || blitzChallengeHits > 0;
     const immediateStreak =
@@ -11457,7 +11520,7 @@
         : "correct"
       : "wrong";
     const sfxPromise =
-      isHeadToHead && !hasChallengeWin
+      isHeadToHead && correct
         ? Promise.resolve()
         : audio.playSfxAndWait(sfxName, {
             gain: sfxName === "achievement" ? 1.85 : 1.05,
@@ -11484,8 +11547,10 @@
         winner_indices: winnerIndices,
         challenge_won: challengeWon,
         blitz_challenge_hits: blitzChallengeHits,
-        exact_match: exactMatchOpt,
       };
+      if (hasExplicitExact) {
+        scoreBody.exact_match = opts.exactMatch;
+      }
       if (typeof blitzHits === "number") {
         scoreBody.blitz_hits = blitzHits;
       }
@@ -11494,15 +11559,8 @@
         body: JSON.stringify(scoreBody),
       });
       const fb = res.feedback || {};
-      const scoredAt = Date.now();
+      let scoredAt = Date.now();
 
-      // Update scoreboard immediately on click & fly points up to the winning podium(s)
-      if (res.state?.teams) {
-        state.game.teams = res.state.teams;
-      }
-      state.game.can_undo_score = Boolean(res.state?.can_undo_score);
-      state.game.undo_summary = res.state?.undo_summary || null;
-      updateUndoScoreButton(true);
       const targetTeamIndices =
         Array.isArray(fb.winner_indices) && fb.winner_indices.length
           ? fb.winner_indices
@@ -11512,37 +11570,70 @@
           ? (state.game.teams || []).map((_, i) => i)
           : [scoringTeamIdx];
 
-      if (
-        isHeadToHead &&
-        Array.isArray(fb.winner_indices)
-      ) {
-        state.game.closest_evaluation = {
-          ...(state.game.closest_evaluation || {}),
-          winner_indices: fb.winner_indices,
-        };
-      }
-
-      animateScoreToScoreboard({
+      const streakIndices =
+        Array.isArray(winnerIndices) && winnerIndices.length
+          ? winnerIndices
+          : [scoringTeamIdx];
+      const streakCount = Math.max(
+        3,
+        ...streakIndices.map((idx) => res.state?.teams?.[idx]?.streak || 0)
+      );
+      const isClosestWin =
+        isHeadToHead && Boolean(fb.is_correct) && targetTeamIndices.length > 0;
+      const isExactClosest = isClosestWin && Boolean(fb.exact_match);
+      const reaction = buildScoreReactionSpeech({
         isCorrect: Boolean(fb.is_correct),
+        teamName: scoringTeamName,
         pointsDelta: fb.points_delta || 0,
-        targetTeamIndices,
-        prevScores,
-        originPoint,
-        onImpact: fb.streak_milestone
-          ? () => showVisualFeedback(true, fb.points_delta, true, mascotTeamName)
-          : null,
+        question: scoredQuestion,
+        streakMilestone: Boolean(fb.streak_milestone),
+        streakCount,
+        challengeWon: Boolean(fb.challenge_won || hasChallengeWin),
+        exactMatch: isExactClosest,
       });
 
-      if (hasChallengeWin && fb.is_correct) {
-        showToast(`⚖️ I stand corrected! +${fb.points_delta} pts awarded!`, 3400);
-      }
+      const applyScoredUiAndFly = () => {
+        if (res.state?.teams) {
+          state.game.teams = res.state.teams;
+        }
+        state.game.can_undo_score = Boolean(res.state?.can_undo_score);
+        state.game.undo_summary = res.state?.undo_summary || null;
+        updateUndoScoreButton(true);
 
-      // Visual X overlay on wrong answers (SFX already triggered immediately on click above)
-      if (!fb.is_correct) {
-        showVisualFeedback(false, 0, false, mascotTeamName);
-      }
+        if (isHeadToHead && Array.isArray(fb.winner_indices)) {
+          state.game.closest_evaluation = {
+            ...(state.game.closest_evaluation || {}),
+            winner_indices: fb.winner_indices,
+          };
+        }
 
-      const minDisplayMs = fb.is_correct && fb.points_delta > 0 ? 1800 : 750;
+        animateScoreToScoreboard({
+          isCorrect: Boolean(fb.is_correct),
+          pointsDelta: fb.points_delta || 0,
+          pointsByTeam: fb.points_by_team || null,
+          targetTeamIndices,
+          prevScores,
+          originPoint,
+          onImpact: fb.streak_milestone
+            ? () => showVisualFeedback(true, fb.points_delta, true, mascotTeamName)
+            : null,
+        });
+
+        if (hasChallengeWin && fb.is_correct) {
+          showToast(`⚖️ I stand corrected! +${fb.points_delta} pts awarded!`, 3400);
+        }
+
+        // Visual X overlay on wrong answers (SFX already triggered immediately on click above)
+        if (!fb.is_correct) {
+          showVisualFeedback(false, 0, false, mascotTeamName);
+        }
+      };
+
+      const minDisplayMs = isClosestWin
+        ? 1450
+        : fb.is_correct && fb.points_delta > 0
+        ? 1800
+        : 750;
       let advanced = false;
       const proceed = () => {
         if (advanced || state.scoreTransitionEpoch !== myEpoch) return;
@@ -11573,49 +11664,34 @@
         }
       };
 
-      const streakIndices =
-        Array.isArray(winnerIndices) && winnerIndices.length
-          ? winnerIndices
-          : [scoringTeamIdx];
-      const streakCount = Math.max(
-        3,
-        ...streakIndices.map((idx) => res.state?.teams?.[idx]?.streak || 0)
-      );
-      const isClosestWin =
-        isHeadToHead && Boolean(fb.is_correct) && targetTeamIndices.length > 0;
-      const isExactClosest = isClosestWin && Boolean(fb.exact_match);
-      const reaction = buildScoreReactionSpeech({
-        isCorrect: Boolean(fb.is_correct),
-        teamName: scoringTeamName,
-        pointsDelta: fb.points_delta || 0,
-        question: scoredQuestion,
-        streakMilestone: Boolean(fb.streak_milestone),
-        streakCount,
-        challengeWon: Boolean(fb.challenge_won || hasChallengeWin),
-        exactMatch: isExactClosest,
-      });
-
       if (isClosestWin) {
         await sfxPromise;
         if (state.scoreTransitionEpoch !== myEpoch) return;
         await runClosestWinnerSpotlight({
           teamIndices: targetTeamIndices,
-          teams: state.game.teams,
+          teams: res.state?.teams || state.game.teams,
           pointsDelta: fb.points_delta || 0,
           pointsByTeam: fb.points_by_team || {},
           turnOwnerIdx: scoringTeamIdx,
           basePoints: scoredQuestion?.current_points || 10,
+          answerText: scoredQuestion?.answer || "",
+          closestEvaluation: state.game.closest_evaluation,
           isExact: isExactClosest,
+          isChallenge: Boolean(fb.challenge_won || hasChallengeWin),
           reactionSpeech: reaction,
           isActive: () => state.scoreTransitionEpoch === myEpoch,
         });
         if (state.scoreTransitionEpoch !== myEpoch) return;
+        scoredAt = Date.now();
+        applyScoredUiAndFly();
         proceed();
       } else if (audio.voiceEngine === "off") {
+        applyScoredUiAndFly();
         await sfxPromise;
         if (state.scoreTransitionEpoch !== myEpoch) return;
         setTimeout(proceed, minDisplayMs);
       } else {
+        applyScoredUiAndFly();
         // Pre-fetch TTS while the ding/buzzer plays so speech begins crisply right after it ends
         audio.prefetchTts(reaction);
         await sfxPromise;
@@ -11665,6 +11741,13 @@
         try {
           const updated = await apiJson("/api/game/undo-score", { method: "POST" });
           state.lastQuestionIdSpoken = updated.question?.id || null;
+          if (updated.question?.question_type === "closest_guess") {
+            state.closestExactManual = Boolean(updated.closest_evaluation?.exact_match);
+            state.closestWinnerPicks = new Set(updated.closest_evaluation?.winner_indices || []);
+            state.closestWinnerPicksQid = updated.question.id;
+          } else {
+            state.closestWinnerPicksQid = null;
+          }
           applyGameState(updated, { speakQuestion: false });
           showToast("↩ Reverted last ruling — choose the new score below.", 3200);
         } catch (err) {
@@ -12052,6 +12135,7 @@
           if (q.question_type === "closest_guess") {
             state.challengeOverturnClosest = true;
             state.closestWinnerPicks = new Set();
+            state.closestWinnerPicksQid = q.id;
             audio.playSfx("button_click");
             renderPlayingScreen(false);
             showToast(
@@ -13304,10 +13388,11 @@
     const targetEl = $("champion-trophy-plaque-target");
     card.classList.remove("plaque-enter");
     if (targetEl) {
+      const zoom = getBodyCssZoom();
       const cardRect = card.getBoundingClientRect();
       const targetRect = targetEl.getBoundingClientRect();
-      const dx = targetRect.left + targetRect.width / 2 - (cardRect.left + cardRect.width / 2);
-      const dy = targetRect.top + targetRect.height / 2 - (cardRect.top + cardRect.height / 2);
+      const dx = (targetRect.left + targetRect.width / 2 - (cardRect.left + cardRect.width / 2)) / zoom;
+      const dy = (targetRect.top + targetRect.height / 2 - (cardRect.top + cardRect.height / 2)) / zoom;
       const scale = Math.max(
         0.15,
         Math.min(0.45, targetRect.width / Math.max(cardRect.width, 1))
@@ -13482,8 +13567,13 @@
   function launchConfetti() {
     const canvas = $("confetti-canvas");
     const ctx = canvas.getContext("2d");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const getSize = () => ({
+      w: Math.max(1, canvas.clientWidth || window.innerWidth),
+      h: Math.max(1, canvas.clientHeight || window.innerHeight),
+    });
+    const initSize = getSize();
+    canvas.width = initSize.w;
+    canvas.height = initSize.h;
     const palette = ["#fbbf24", "#38bdf8", "#e879f9", "#22c55e", "#f97316", "#ffffff"];
 
     // Offscreen layer + heightmap so fallen confetti collects naturally along the bottom edge
@@ -13519,9 +13609,10 @@
         state.confettiId = null;
         return;
       }
-      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+      const curSize = getSize();
+      if (canvas.width !== curSize.w || canvas.height !== curSize.h) {
+        canvas.width = curSize.w;
+        canvas.height = curSize.h;
         resetPile();
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -14273,6 +14364,7 @@
       state.setup.mascotTheme = updated.settings.mascot_theme || "vintage_pub";
       applyDisplayMode(updated.settings.display_mode || "standard");
       updateZeroTokenUi();
+      handleSetupConfigChangedOnLateSteps();
       if (prevZeroToken !== Boolean(updated.settings.zero_token_mode)) {
         showToast(
           updated.settings.zero_token_mode
@@ -14337,8 +14429,10 @@
         if (!confirm("Return to setup and end the current match?")) return;
       }
       cleanupActiveMatchUi();
+      cancelStep5Prep({ stopAudio: true });
       await apiJson("/api/game/reset", { method: "POST" }).catch(() => {});
       state.game = null;
+      invalidatePreparedGame();
       updateUndoScoreButton();
       showScreen("screen-setup");
       setWizardStep(1);
@@ -15051,7 +15145,11 @@
     let lastCategoryStudyQuipIdx = -1;
 
     function closeCategoriesAnnounceOverlay() {
-      $("overlay-categories-announce")?.classList.add("hidden");
+      const overlay = $("overlay-categories-announce");
+      if (overlay && !overlay.classList.contains("hidden")) {
+        overlay.classList.add("hidden");
+        audio.stopTts();
+      }
     }
 
     function openCategoriesAnnounceOverlay() {
@@ -15207,6 +15305,7 @@
       renderCategories();
       renderStep1ShowPreview();
       renderLaunchSummary();
+      handleSetupConfigChangedOnLateSteps();
     });
 
     $("btn-step3-prev").addEventListener("click", () => {
@@ -15365,7 +15464,7 @@
       }
       handleScore(true, picks, e.currentTarget, null, {
         challengeWon: Boolean(state.challengeOverturnClosest),
-        exactMatch: !state.challengeOverturnClosest && Boolean(state.closestExactManual),
+        exactMatch: state.challengeOverturnClosest ? false : Boolean(state.closestExactManual),
       });
     });
     $("btn-closest-none").addEventListener("click", (e) => handleScore(false, [], e.currentTarget));
@@ -15504,10 +15603,23 @@
       }
 
       if (!$("overlay-show-opener")?.classList.contains("hidden")) {
+        if (e.key === "Enter" || e.key === " ") e.preventDefault();
         return;
       }
 
       if (!$("overlay-round")?.classList.contains("hidden")) {
+        if (e.key === "Enter" || e.key === " ") e.preventDefault();
+        return;
+      }
+
+      if (state.closestSpotlightBusy) {
+        if (
+          (e.key === "Enter" || e.key === " ") &&
+          typeof state.dismissClosestWinnerSpotlight === "function"
+        ) {
+          e.preventDefault();
+          state.dismissClosestWinnerSpotlight();
+        }
         return;
       }
 

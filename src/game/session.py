@@ -844,7 +844,7 @@ class GameSession:
         blitz_hits: Optional[int] = None,
         challenge_won: bool = False,
         blitz_challenge_hits: int = 0,
-        exact_match: bool = False,
+        exact_match: Optional[bool] = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Apply scoring for the revealed question and advance to the next turn."""
         async with self._state_lock:
@@ -904,13 +904,13 @@ class GameSession:
                         if self.closest_evaluation and not challenge_applied
                         else set()
                     )
-                    exact_match_applied = bool(
-                        exact_match
-                        or (
+                    if exact_match is None:
+                        exact_match_applied = bool(
                             eval_exact_winners
                             and all(idx in eval_exact_winners for idx in resolved_winners)
                         )
-                    )
+                    else:
+                        exact_match_applied = bool(exact_match and not challenge_applied)
                     half_bonus = int(base_points * 0.5 + 0.5)
                     exact_or_challenge_bonus = (
                         half_bonus if (challenge_applied or exact_match_applied) else 0

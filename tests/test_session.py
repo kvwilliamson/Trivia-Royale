@@ -538,6 +538,35 @@ def test_closest_guess_exact_match_150_percent_bonus(tmp_path: Path):
         assert st1["teams"][0]["score"] == 20
         assert st1["teams"][1]["score"] == 0
 
+        # 1b. Undo numeric exact match -> explicit exact_match=False overrides eval_exact_winners
+        undone1 = session.undo_last_score()
+        assert undone1["teams"][0]["score"] == 0
+        assert undone1["closest_evaluation"]["exact_match"] is True
+        st1_no_exact, fb1_no_exact = await session.score_question(
+            correct=True, winner_indices=[0], exact_match=False
+        )
+        assert fb1_no_exact["exact_match"] is False
+        assert fb1_no_exact["turn_owner_bonus_applied"] is True
+        assert fb1_no_exact["points_delta"] == 15
+        assert st1_no_exact["teams"][0]["score"] == 15
+
+        # 1c. Undo again -> challenge_won=True on turn owner stacks challenge + turn owner (no exact)
+        session.undo_last_score()
+        st1_chal, fb1_chal = await session.score_question(
+            correct=True, winner_indices=[0], challenge_won=True
+        )
+        assert fb1_chal["challenge_won"] is True
+        assert fb1_chal["exact_match"] is False
+        assert fb1_chal["turn_owner_bonus_applied"] is True
+        assert fb1_chal["points_delta"] == 20
+        assert st1_chal["teams"][0]["score"] == 20
+
+        # 1d. Undo and restore exact_match=None automatic scoring before Turn 2
+        session.undo_last_score()
+        st1, fb1 = await session.score_question(correct=True, winner_indices=[0])
+        assert fb1["exact_match"] is True
+        assert st1["teams"][0]["score"] == 20
+
         # 2. Exact numeric tie on Hard (turn owner is team 1 -> gets 20 + 10 + 10 = 40; team 0 gets 20 + 10 = 30)
         rev2 = session.reveal_answer(guesses={0: 250, 1: 250})
         assert rev2["closest_evaluation"]["exact_match"] is True

@@ -701,13 +701,13 @@
         "It's showtime! Welcome to Trivia Royale! I'm your host, Sterling Buzzworth—let's see who's got the brainpower tonight. Ready to begin?",
         "Cue the spotlights—welcome to Trivia Royale! I'm Sterling Buzzworth, and the scoreboard is wide open. Ready to begin?",
       ],
-      playful: [
+      funny: [
         "Ladies, gentlemen, and brave defenders of useless knowledge—welcome to Trivia Royale! I'm your host, Sterling Buzzworth. Ready to begin?",
         "Welcome to Trivia Royale, where friendships are tested and bragging rights live forever! I'm Sterling Buzzworth—ready to begin?",
         "Put down the snacks and sharpen those instincts—welcome to Trivia Royale! I'm your host, Sterling Buzzworth. Ready to begin?",
         "Live from the studio that spares no expense on dramatic lighting—welcome to Trivia Royale! I'm Sterling Buzzworth. Ready to begin?",
       ],
-      classic: [
+      stern: [
         "Welcome to Trivia Royale. I am your host, Sterling Buzzworth. The stage is set and the questions await. Are you ready to begin?",
         "Good evening and welcome to Trivia Royale. I'm Sterling Buzzworth. Let the contest of wits commence. Ready to begin?",
         "Welcome to Trivia Royale. I am your host, Sterling Buzzworth. Focus your minds—are you ready to begin?",
@@ -1737,6 +1737,8 @@
         possessiveLower: "this morning's",
         adverbCap: "This morning",
         adverbLower: "this morning",
+        greetingCap: "Good morning",
+        greetingLower: "good morning",
       };
     }
     if (hour >= 12 && hour < 17) {
@@ -1748,6 +1750,8 @@
         possessiveLower: "today's",
         adverbCap: "Today",
         adverbLower: "today",
+        greetingCap: "Good afternoon",
+        greetingLower: "good afternoon",
       };
     }
     return {
@@ -1758,6 +1762,8 @@
       possessiveLower: "tonight's",
       adverbCap: "Tonight",
       adverbLower: "tonight",
+      greetingCap: "Good evening",
+      greetingLower: "good evening",
     };
   }
 
@@ -1769,7 +1775,9 @@
       .replace(/\bTonight['’]s\b/g, tod.possessiveCap)
       .replace(/\btonight['’]s\b/g, tod.possessiveLower)
       .replace(/\bTonight\b/g, tod.adverbCap)
-      .replace(/\btonight\b/g, tod.adverbLower);
+      .replace(/\btonight\b/g, tod.adverbLower)
+      .replace(/\bGood evening\b/g, tod.greetingCap)
+      .replace(/\bgood evening\b/g, tod.greetingLower);
   }
 
   function resolveMood(personality) {

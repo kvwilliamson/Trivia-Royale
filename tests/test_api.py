@@ -785,7 +785,16 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert "step6BroadcastIntros" in banter_js
         assert "step6BroadcastIntrosTeams" in banter_js
         assert "team captain" in banter_js
+        show_opener_block = banter_js.split("showOpener:", 1)[1].split("roundTransitions:", 1)[0]
+        assert "upbeat:" in show_opener_block
+        assert "funny:" in show_opener_block
+        assert "stern:" in show_opener_block
+        assert "playful:" not in show_opener_block
+        assert "classic:" not in show_opener_block
 
         css = client.get("/static/styles.css").text
         assert ".step5-prep-box" in css
         assert ".broadcast-roster-grid" in css
+        assert "#setup-step-6 .wizard-nav" in css
+        cameo_block = css.split(".winner-stage-cameo {", 1)[1].split("}", 1)[0]
+        assert "z-index: 5;" in cameo_block
