@@ -680,7 +680,7 @@ html.display-mode-tv .setup-container {
   flex-wrap: wrap;
 }
 
-#setup-step-2 .wizard-nav .format-explain-btn {
+.wizard-nav .format-explain-btn {
   padding: 13px 22px;
   border-radius: 14px;
   font-size: 1.02rem;

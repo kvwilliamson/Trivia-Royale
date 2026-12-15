@@ -2919,7 +2919,7 @@
 
     if (announceNavBtn) {
       const btnTod = getTimeOfDay();
-      announceNavBtn.textContent = `🔊 Announce ${btnTod.possessiveTitle} Categories`;
+      announceNavBtn.textContent = `🎙️ Announce ${btnTod.possessiveTitle} Categories`;
       announceNavBtn.classList.toggle("hidden", !showSummary);
     }
 
@@ -4456,7 +4456,7 @@
     }
     const introBtn = $("btn-introduce-teams");
     if (introBtn) {
-      introBtn.textContent = teamMode ? "🎬 Introduce Teams" : "🎬 Introduce Players";
+      introBtn.textContent = teamMode ? "🎙️ Introduce Teams" : "🎙️ Introduce Players";
     }
     syncStep1GuidedProgression();
   }
