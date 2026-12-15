@@ -1590,19 +1590,157 @@ html.display-mode-tv .setup-container {
 }
 
 .team-deal-bar.step1-count-highlight {
-  border-color: rgba(251, 191, 36, 0.52);
-  background: rgba(251, 191, 36, 0.06);
-  box-shadow: 0 0 18px rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.85);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.08));
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(255, 251, 235, 0.18);
+}
+
+@keyframes step1SpotlightGold {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.72), 0 0 18px rgba(251, 191, 36, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.95), 0 0 32px rgba(251, 191, 36, 0.85);
+  }
+}
+
+@keyframes step1SpotlightPurple {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(217, 70, 239, 0.75), 0 0 18px rgba(192, 38, 211, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(240, 171, 252, 0.95), 0 0 34px rgba(217, 70, 239, 0.9);
+  }
+}
+
+@keyframes step1SpotlightReady {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.7), 0 0 18px rgba(56, 189, 248, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(125, 211, 252, 0.95), 0 0 32px rgba(56, 189, 248, 0.82);
+  }
 }
 
 .step1-guide-pulse {
-  animation: glowPulse 3s ease-in-out infinite;
+  animation: glowPulse 2.2s ease-in-out infinite;
 }
 
-.btn-ghost.step1-guide-pulse {
-  border-color: rgba(251, 191, 36, 0.65);
-  background: rgba(251, 191, 36, 0.12);
+.btn.step1-guide-active-gold {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  border-color: #fde68a;
+  color: #111827;
+  font-weight: 800;
+  animation: step1SpotlightGold 1.65s ease-in-out infinite;
+}
+
+.btn.step1-guide-active-gold:hover {
+  background: linear-gradient(135deg, #fcd34d, #fbbf24);
+  color: #090d16;
+}
+
+.btn.step1-guide-active-purple {
+  background: linear-gradient(135deg, #c026d3, #9333ea);
+  border-color: #f0abfc;
+  color: #ffffff;
+  font-weight: 800;
+  animation: step1SpotlightPurple 1.65s ease-in-out infinite;
+}
+
+.btn.step1-guide-active-purple:hover {
+  background: linear-gradient(135deg, #d946ef, #a855f7);
+}
+
+.btn.step1-guide-active-ready {
+  animation: step1SpotlightReady 1.75s ease-in-out infinite;
+}
+
+.btn.step1-nav-subdued {
+  opacity: 0.48;
+  filter: saturate(0.55);
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.btn.step1-nav-subdued:hover {
+  opacity: 0.92;
+  filter: saturate(1);
+}
+
+.step1-guide-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 14px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(30, 41, 59, 0.82));
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.26), 0 0 18px rgba(251, 191, 36, 0.16);
   color: #fffbeb;
+  font-size: 1.05rem;
+  line-height: 1.38;
+  animation: fadeIn 0.2s ease;
+}
+
+.step1-guide-banner[data-tone="purple"] {
+  background: linear-gradient(135deg, rgba(192, 38, 211, 0.2), rgba(30, 41, 59, 0.84));
+  border-color: rgba(232, 121, 249, 0.78);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28), 0 0 20px rgba(217, 70, 239, 0.2);
+}
+
+.step1-guide-step-pill {
+  flex-shrink: 0;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.step1-guide-banner[data-tone="purple"] .step1-guide-step-pill {
+  background: #e879f9;
+  color: #1e0929;
+}
+
+.step1-guide-text strong {
+  color: #fde68a;
+  font-weight: 800;
+}
+
+.step1-guide-banner[data-tone="purple"] .step1-guide-text strong {
+  color: #f5d0fe;
+}
+
+/* Stage 2: Highlight unnamed team inputs and per-row dice buttons */
+.team-input-row.step1-row-needs-name .team-name-input {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(251, 191, 36, 0.08);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22), 0 0 16px rgba(251, 191, 36, 0.2);
+}
+
+.team-input-row.step1-row-needs-name .team-reroll-name-btn {
+  border-color: rgba(251, 191, 36, 0.9);
+  background: rgba(251, 191, 36, 0.22);
+  animation: step1SpotlightGold 1.65s ease-in-out infinite;
+}
+
+/* Stage 3: Highlight missing mascot circles, reroll badges, and studio buttons */
+.team-input-row.step1-row-needs-mascot .team-avatar-blank {
+  border-style: solid;
+  border-color: rgba(232, 121, 249, 0.95);
+  background: rgba(192, 38, 211, 0.2);
+  color: #fdf4ff;
+  animation: step1SpotlightPurple 1.65s ease-in-out infinite;
+}
+
+.team-input-row.step1-row-needs-mascot .team-pick-mascot-btn,
+.team-input-row.step1-row-needs-mascot .avatar-reroll-badge {
+  border-color: rgba(232, 121, 249, 0.92);
+  background: rgba(192, 38, 211, 0.26);
+  animation: step1SpotlightPurple 1.65s ease-in-out infinite;
 }
 
 .team-count-left {
@@ -1782,10 +1920,18 @@ html.display-mode-tv .setup-container {
 
 @media (prefers-reduced-motion: reduce) {
   .pulse-glow,
-  .step1-guide-pulse {
+  .step1-guide-pulse,
+  .btn.step1-guide-active-gold,
+  .btn.step1-guide-active-purple,
+  .btn.step1-guide-active-ready,
+  .team-input-row.step1-row-needs-name .team-reroll-name-btn,
+  .team-input-row.step1-row-needs-mascot .team-avatar-blank,
+  .team-input-row.step1-row-needs-mascot .team-pick-mascot-btn,
+  .team-input-row.step1-row-needs-mascot .avatar-reroll-badge {
     animation: none;
     box-shadow: 0 0 22px rgba(251, 191, 36, 0.55);
   }
+  .step1-guide-banner,
   .step1-team-checkin-banner {
     animation: none;
   }

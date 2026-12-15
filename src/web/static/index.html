@@ -109,7 +109,7 @@
               <div class="toolbar-actions">
                 <button type="button" id="btn-draft-players" class="btn btn-sm btn-ghost hidden" title="Edit players or switch between solo and teams">👥 Edit Players</button>
                 <button type="button" id="btn-fun-names" class="btn btn-sm btn-ghost hidden" title="Generate fun team names">🎲 Fun Names</button>
-                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-secondary hidden" title="Assign or shuffle mascot icons">🎭 Shuffle Mascots</button>
+                <button type="button" id="btn-generate-icons" class="btn btn-sm btn-ghost hidden" title="Assign or shuffle mascot icons">🎭 Shuffle Mascots</button>
               </div>
             </div>
 
@@ -230,6 +230,11 @@
                   <button type="button" id="btn-randomize-teams" class="btn btn-sm btn-gold hidden">🎲 Randomize</button>
                   <button type="button" id="btn-reshuffle-all-teams" class="btn btn-sm btn-ghost hidden" title="Shuffle every player across all teams">🔄 Reshuffle All</button>
                 </div>
+              </div>
+
+              <div id="step1-guide-banner" class="step1-guide-banner hidden" role="status" aria-live="polite">
+                <span id="step1-guide-step-pill" class="step1-guide-step-pill">STEP 1 OF 3</span>
+                <span id="step1-guide-text" class="step1-guide-text"></span>
               </div>
 
               <div id="step1-team-checkin-banner" class="step1-team-checkin-banner hidden" role="status" aria-live="polite">

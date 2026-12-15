@@ -4830,7 +4830,7 @@
 
       const input = document.createElement("input");
       input.type = "text";
-      input.className = "text-input";
+      input.className = "text-input team-name-input";
       input.value = state.setup.teamNames[i] || defaultLabel;
       input.placeholder = `${defaultLabel} Name`;
 
@@ -4980,7 +4980,7 @@
 
       const pickMascotBtn = document.createElement("button");
       pickMascotBtn.type = "button";
-      pickMascotBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
+      pickMascotBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn team-pick-mascot-btn";
       pickMascotBtn.textContent = "🖼️";
       pickMascotBtn.title = "Open Mascot Studio";
       pickMascotBtn.dataset.tooltip = "Mascot Studio";
@@ -4993,7 +4993,7 @@
       if (teamMode) {
         const rerollNameBtn = document.createElement("button");
         rerollNameBtn.type = "button";
-        rerollNameBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn";
+        rerollNameBtn.className = "btn btn-sm btn-ghost reroll-icon-btn team-icon-action-btn team-reroll-name-btn";
         rerollNameBtn.textContent = "🎲";
         rerollNameBtn.title = "Shuffle fun team name & mascot";
         rerollNameBtn.dataset.tooltip = "Shuffle name & mascot";
@@ -6135,6 +6135,7 @@
   }
 
   function syncStep1GuidedProgression() {
+    const stageArea = $("step1-stage-area");
     const countBar = document.querySelector("#setup-step-1 .team-count-bar");
     const fillOrderBtn = $("btn-fill-order-teams");
     const randBtn = $("btn-randomize-teams");
@@ -6142,32 +6143,38 @@
     const mascotBtn = $("btn-generate-icons");
     const introBtn = $("btn-introduce-teams");
     const nextBtn = $("btn-step1-next");
+    const guideBanner = $("step1-guide-banner");
+    const guideStepPill = $("step1-guide-step-pill");
+    const guideText = $("step1-guide-text");
     const checkinBanner = $("step1-team-checkin-banner");
 
     const setCue = (el, cls, active) => {
       if (el) el.classList.toggle(cls, Boolean(active));
     };
 
+    const pickPhase = isRosterPickPhase();
     const teamMode = isTeamMode();
     const teamCount = Math.max(0, Number(state.setup.numTeams) || 0);
     const benchCount = (state.setup.unassignedPlayers || []).length;
     const assignedCount = getAssignedPlayerCount();
 
+    const rowHasCustomName = Array.from({ length: teamCount }, (_, idx) => {
+      const val = (state.setup.teamNames[idx] || "").trim();
+      return Boolean(val) && !/^team\s*\d+$/i.test(val);
+    });
+    const rowHasMascot = Array.from({ length: teamCount }, (_, idx) =>
+      hasAssignedMascot(idx)
+    );
+
     let stage = "none";
-    if (teamMode && teamCount > 0) {
+    if (!pickPhase && teamMode && teamCount > 0) {
       if (benchCount > 0) {
         stage = "deal";
       } else if (assignedCount > 0) {
-        const hasCustomName = Array.from({ length: teamCount }, (_, idx) => {
-          const val = (state.setup.teamNames[idx] || "").trim();
-          return Boolean(val) && !/^team\s*\d+$/i.test(val);
-        }).some(Boolean);
+        const allCustomNames = rowHasCustomName.every(Boolean);
+        const allMascotsAssigned = rowHasMascot.every(Boolean);
 
-        const allMascotsAssigned = Array.from({ length: teamCount }, (_, idx) =>
-          hasAssignedMascot(idx)
-        ).every(Boolean);
-
-        if (!hasCustomName) {
+        if (!allCustomNames && !allMascotsAssigned) {
           stage = "names";
         } else if (!allMascotsAssigned) {
           stage = "mascots";
@@ -6181,13 +6188,58 @@
       }
     }
 
+    if (stageArea) {
+      stageArea.dataset.guideStage = stage;
+    }
+
+    document.querySelectorAll("#team-names-list .team-input-row").forEach((row) => {
+      const idx = Number(row.dataset.teamIdx);
+      const needsName = stage === "names" && !rowHasCustomName[idx];
+      const needsMascot = stage === "mascots" && !rowHasMascot[idx];
+      row.classList.toggle("step1-row-needs-name", needsName);
+      row.classList.toggle("step1-row-needs-mascot", needsMascot);
+    });
+
+    const isInProgress = stage === "deal" || stage === "names" || stage === "mascots";
+
     setCue(countBar, "step1-count-highlight", stage === "deal");
-    setCue(fillOrderBtn, "step1-guide-pulse", stage === "deal");
-    setCue(randBtn, "step1-guide-pulse", stage === "deal");
-    setCue(funNamesBtn, "step1-guide-pulse", stage === "names");
-    setCue(mascotBtn, "step1-guide-pulse", stage === "mascots");
-    setCue(introBtn, "step1-guide-pulse", stage === "checkin_intro");
-    setCue(nextBtn, "step1-guide-pulse", stage === "ready_next");
+    setCue(fillOrderBtn, "step1-guide-active-gold", stage === "deal");
+    setCue(randBtn, "step1-guide-active-gold", stage === "deal");
+    if (randBtn) {
+      randBtn.classList.toggle("btn-gold", stage === "deal");
+      randBtn.classList.toggle("btn-ghost", stage !== "deal");
+    }
+
+    setCue(funNamesBtn, "step1-guide-active-gold", stage === "names");
+    setCue(mascotBtn, "step1-guide-active-purple", stage === "mascots");
+
+    setCue(introBtn, "step1-guide-active-ready", stage === "checkin_intro");
+    setCue(nextBtn, "step1-guide-active-ready", stage === "checkin_intro" || stage === "ready_next");
+    setCue(nextBtn, "step1-nav-subdued", isInProgress);
+
+    if (guideBanner && guideStepPill && guideText) {
+      if (stage === "deal") {
+        guideBanner.dataset.tone = "gold";
+        guideStepPill.textContent = "STEP 1 OF 3";
+        guideText.innerHTML =
+          `Confirm team count (<strong>${teamCount}</strong> selected), then click <strong>Fill in Order</strong> or <strong>Randomize</strong> — or click/drag players into teams.`;
+        guideBanner.classList.remove("hidden");
+      } else if (stage === "names") {
+        guideBanner.dataset.tone = "gold";
+        guideStepPill.textContent = "STEP 2 OF 3";
+        guideText.innerHTML =
+          `Name your teams — click <strong>🎲 Fun Names</strong> for all at once, type in any box, or roll <strong>🎲</strong> next to a team.`;
+        guideBanner.classList.remove("hidden");
+      } else if (stage === "mascots") {
+        guideBanner.dataset.tone = "purple";
+        guideStepPill.textContent = "STEP 3 OF 3";
+        guideText.innerHTML =
+          `Pick team mascots — click <strong>🎭 Shuffle Mascots</strong> for everyone, or tap <strong>＋ Mascot</strong> / <strong>🖼️</strong> on any row.`;
+        guideBanner.classList.remove("hidden");
+      } else {
+        guideBanner.classList.add("hidden");
+      }
+    }
 
     if (checkinBanner) {
       checkinBanner.classList.toggle("hidden", stage !== "checkin_intro");

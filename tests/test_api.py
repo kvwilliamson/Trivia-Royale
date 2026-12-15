@@ -740,12 +740,16 @@ def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
         assert 'id="cfg-display-mode"' in html
         assert 'id="btn-display-mode"' in html
         assert 'id="step1-staged-heading"' in html
+        assert 'id="step1-guide-banner"' in html
         assert ">Manage</button>" in html
         assert "🗑 Manage" not in html
 
         app_js = client.get("/static/app.js").text
         assert "getTimeOfDay" in app_js
         assert "applyDisplayMode" in app_js
+        assert "step1-guide-active-gold" in app_js
+        assert "step1-guide-active-purple" in app_js
+        assert "step1-guide-active-ready" in app_js
         assert "🗑 Manage" not in app_js
 
         banter_js = client.get("/static/host_banter.js").text
@@ -754,3 +758,4 @@ def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
 
         css = client.get("/static/styles.css").text
         assert "html.display-mode-tv" in css
+        assert ".step1-guide-banner" in css
