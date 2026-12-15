@@ -797,7 +797,7 @@
       draftSpotlightRevealed: true,
       customCategories: [],
       useDefaultBank: false,
-      difficulties: new Set(["Medium"]),
+      difficulties: new Set(),
       preparedGameState: null,
       preparedConfigKey: "",
       prepConfigKeyInFlight: "",
@@ -1210,18 +1210,21 @@
     const h = drawH * 0.256; // Person-in-gorilla-suit height proportional to stage podiums
     const feetY = toY(0.772);
     const dir = cameo.dir; // 1 = left->right, -1 = right->left
+    const hasBroom = Boolean(cameo.withBroom);
     const uStart = dir === 1 ? 0.132 : 0.818;
     const uPause = dir === 1 ? 0.494 : 0.506;
     const uEnd = dir === 1 ? 0.818 : 0.132;
 
     const walk1Dur = 4.5;
-    const danceDur = cameo.withDance ? 3.2 : 0;
     const pauseDur = 3.8;
+    const danceDur = cameo.withDance ? 3.2 : 0;
     const walk2Dur = 4.5;
     const t = cameo.t;
 
     let u;
     let isWalking = false;
+    let isCenterBeat = false;
+    let centerCigaretteInHand = false;
     let isDancing = false;
     let danceT = 0;
     let stridePhase = 0;
@@ -1237,47 +1240,56 @@
       u = uStart + (uPause - uStart) * eased;
       isWalking = true;
       stridePhase = t * 4.8;
-    } else if (danceDur > 0 && t < walk1Dur + danceDur) {
+    } else if (t < walk1Dur + pauseDur) {
       u = uPause;
-      isDancing = true;
-      danceT = t - walk1Dur;
-    } else if (t < walk1Dur + danceDur + pauseDur) {
-      u = uPause;
-      const pt = (t - walk1Dur - danceDur) / pauseDur;
+      isCenterBeat = true;
+      const pt = (t - walk1Dur) / pauseDur;
       if (pt < 0.14) {
-        // Brief beat looking around
+        // Brief beat looking around with cigarette still clenched
         headTilt = 0.05 * Math.sin((pt / 0.14) * Math.PI);
+        centerCigaretteInHand = false;
       } else if (pt < 0.32) {
-        // Raise stogie to muzzle
-        puffFactor = Math.sin(((pt - 0.14) / 0.18) * (Math.PI / 2));
+        // Raise hand to muzzle and take cigarette into fingers
+        const liftP = (pt - 0.14) / 0.18;
+        puffFactor = Math.sin(liftP * (Math.PI / 2));
+        centerCigaretteInHand = liftP > 0.72;
       } else if (pt < 0.56) {
         // Deep dramatic drag — bright ember flare
         puffFactor = 1;
+        centerCigaretteInHand = true;
         const drag = Math.sin(((pt - 0.32) / 0.24) * Math.PI);
         emberGlow = 0.45 + 0.55 * drag;
         headTilt = -0.07 * drag;
       } else if (pt < 0.74) {
-        // Lower cigar & tilt head back to exhale smoke rings
+        // Lower cigarette & tilt head back to exhale smoke rings
         puffFactor = Math.cos(((pt - 0.56) / 0.18) * (Math.PI / 2));
+        centerCigaretteInHand = true;
         emberGlow = 0.62 - 0.15 * ((pt - 0.56) / 0.18);
         headTilt = -0.11 * Math.sin(((pt - 0.56) / 0.18) * Math.PI);
       } else if (pt < 0.90) {
-        // Casual wrist flick to ash the cigar
+        // Casual wrist flick to ash the cigarette
         puffFactor = 0.12 * Math.sin(((pt - 0.74) / 0.16) * Math.PI);
+        centerCigaretteInHand = true;
         flickAmt = Math.sin(((pt - 0.74) / 0.16) * Math.PI * 2);
+      } else {
+        centerCigaretteInHand = true;
       }
+    } else if (danceDur > 0 && t < walk1Dur + pauseDur + danceDur) {
+      u = uPause;
+      isDancing = true;
+      danceT = t - walk1Dur - pauseDur;
     } else {
-      const p = Math.min(1, (t - walk1Dur - danceDur - pauseDur) / walk2Dur);
+      const exitElapsed = t - walk1Dur - pauseDur - danceDur;
+      const p = Math.min(1, exitElapsed / walk2Dur);
       const eased = p < 0.12 ? 0.12 * (1 - Math.cos((p / 0.12) * (Math.PI / 2))) : p;
       u = uPause + (uEnd - uPause) * eased;
       isWalking = true;
-      stridePhase = (walk1Dur + (t - walk1Dur - danceDur - pauseDur)) * 4.8;
+      stridePhase = (walk1Dur + exitElapsed) * 4.8;
     }
 
     const cx = toX(u);
-    const sweepStroke = isWalking ? Math.sin(stridePhase * 1.4) : 0;
+    const sweepStroke = hasBroom && isWalking ? Math.sin(stridePhase * 1.4) : 0;
     const walkSin = isWalking ? Math.sin(stridePhase) * 0.65 : 0;
-    const walkCos = isWalking ? Math.cos(stridePhase) * 0.65 : 0;
     const danceBounce = isDancing ? Math.abs(Math.sin(danceT * 8.6)) * h * 0.032 : 0;
     const bob = isWalking
       ? Math.abs(walkSin) * h * 0.018
@@ -1287,27 +1299,157 @@
     const torsoLean = isWalking ? 0.075 + sweepStroke * 0.025 : 0.02 + puffFactor * 0.025;
     const cigaretteInMouth = isWalking || (isCenterBeat && !centerCigaretteInHand);
 
-    // Gathered confetti pile pushed along ahead of the broom during movement
-    const pileProgress = Math.max(0, Math.min(1, u / 0.88));
-    const pileX = cx + dir * h * 0.25;
-    const pileRadiusX = h * (0.06 + 0.14 * pileProgress);
-    const pileHeight = h * (0.012 + 0.052 * pileProgress);
-    if (pileProgress > 0.02) {
-      const pileColors = ["#fbbf24", "#38bdf8", "#f472b6", "#34d399", "#f87171", "#c084fc"];
-      const scrapCount = Math.min(34, Math.max(6, Math.round(6 + pileProgress * 28)));
-      for (let i = 0; i < scrapCount; i++) {
-        const frac = i / Math.max(1, scrapCount - 1);
-        const angleSpread = (frac - 0.5) * Math.PI * 0.92;
-        const sx = pileX + Math.sin(angleSpread) * pileRadiusX * (0.35 + 0.65 * ((i * 7) % 11) / 10);
-        const arch = Math.cos(angleSpread * 0.85);
-        const sy = feetY + h * 0.024 - arch * pileHeight * (0.35 + 0.65 * ((i * 13) % 9) / 8);
+    const drawPushBroom = (targetCtx, topX, topY, botX, botY, headAngle = 0.42) => {
+      targetCtx.save();
+      targetCtx.strokeStyle = "#92400e";
+      targetCtx.lineWidth = Math.max(2.6, h * 0.018);
+      targetCtx.lineCap = "round";
+      targetCtx.beginPath();
+      targetCtx.moveTo(topX, topY);
+      targetCtx.lineTo(botX, botY);
+      targetCtx.stroke();
+
+      targetCtx.translate(botX, botY);
+      targetCtx.rotate(headAngle);
+      targetCtx.fillStyle = "#d97706";
+      targetCtx.beginPath();
+      targetCtx.roundRect(-h * 0.024, -h * 0.014, h * 0.048, h * 0.028, h * 0.005);
+      targetCtx.fill();
+      targetCtx.fillStyle = "#f59e0b";
+      for (let b = -3; b <= 3; b++) {
+        targetCtx.fillRect(b * h * 0.012 - h * 0.004, h * 0.012, h * 0.008, h * 0.042);
+      }
+      targetCtx.restore();
+    };
+
+    const drawExhaleSmoke = () => {
+      const smokeStartT = walk1Dur + pauseDur * 0.54;
+      if (t <= smokeStartT || t >= smokeStartT + 3.8) return;
+      const exhaleElapsed = t - smokeStartT;
+      const pauseBaseX = toX(uPause);
+      const mouthOriginX = pauseBaseX + dir * (h * 0.185);
+      const mouthOriginY = feetY - h * 0.855;
+
+      ctx.save();
+      for (let r = 0; r < 2; r++) {
+        const age = exhaleElapsed - r * 0.36;
+        if (age <= 0 || age > 2.4) continue;
+        const life = age / 2.4;
+        const rx = mouthOriginX + dir * (age * h * 0.085 + Math.sin(age * 2.5 + r) * h * 0.018);
+        const ry = mouthOriginY - age * h * 0.135;
+        const ringRad = h * (0.018 + life * 0.048);
+        const alpha = (1 - life) * 0.38;
         ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(((i * 37) % 180) * (Math.PI / 180));
-        ctx.fillStyle = pileColors[i % pileColors.length];
-        ctx.fillRect(-h * 0.012, -h * 0.006, h * 0.024, h * 0.012);
+        ctx.translate(rx, ry);
+        ctx.rotate(dir * (-0.22 + life * 0.3));
+        ctx.scale(1, 0.55);
+        ctx.strokeStyle = `rgba(210, 228, 248, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.2, h * (0.014 - life * 0.007));
+        ctx.beginPath();
+        ctx.arc(0, 0, ringRad, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       }
+      for (let i = 0; i < 6; i++) {
+        const age = exhaleElapsed - i * 0.15;
+        if (age <= 0 || age > 2.6) continue;
+        const life = age / 2.6;
+        const sx = mouthOriginX + dir * (age * h * 0.068 + Math.sin(age * 3.1 + i) * h * 0.028);
+        const sy = mouthOriginY - age * h * 0.145;
+        const sr = h * (0.022 + life * 0.082);
+        const sa = (1 - life) * 0.32;
+        const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        sg.addColorStop(0, `rgba(210, 228, 248, ${sa.toFixed(3)})`);
+        sg.addColorStop(1, "rgba(180, 205, 235, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    // Gathered confetti pile swept & accumulated from the winner stage floor
+    if (hasBroom) {
+      const broomWorldX = cx + dir * (h * 0.26 + sweepStroke * h * 0.045);
+      if (isWalking && winnerConfettiFloor.sweep) {
+        const collected = winnerConfettiFloor.sweep(cameo.lastBroomX, broomWorldX, dir, h * 0.16);
+        cameo.sweptVolume = (cameo.sweptVolume || 0) + collected;
+        cameo.lastBroomX = broomWorldX;
+      } else {
+        cameo.lastBroomX = null;
+      }
+
+      const travelProgress = Math.max(0, Math.min(1, (u - uStart) / (uEnd - uStart)));
+      const pileFill = Math.min(
+        1.35,
+        Math.max(0.08, travelProgress * 0.95 + Math.min(0.65, (cameo.sweptVolume || 0) / 140))
+      );
+      const targetScraps = Math.min(88, Math.max(10, Math.round(10 + pileFill * 58)));
+      const pileColors = ["#fbbf24", "#38bdf8", "#f472b6", "#34d399", "#f87171", "#c084fc"];
+      if (!Array.isArray(cameo.pileScraps)) cameo.pileScraps = [];
+      while (cameo.pileScraps.length < targetScraps) {
+        cameo.pileScraps.push({
+          nx: Math.random() * 2 - 1,
+          ny: Math.random(),
+          w: 0.018 + Math.random() * 0.016,
+          h: 0.009 + Math.random() * 0.009,
+          rot: Math.random() * Math.PI,
+          color: pileColors[cameo.pileScraps.length % pileColors.length],
+          tumblePhase: Math.random() * Math.PI * 2,
+        });
+      }
+
+      const pileX = isWalking ? broomWorldX + dir * h * 0.075 : toX(uPause) + dir * h * 0.30;
+      const pileBaseY = feetY + h * 0.018;
+      const pileRadiusX = h * (0.08 + 0.14 * Math.min(1.2, pileFill));
+      const pileHeight = h * (0.022 + 0.068 * Math.min(1.2, pileFill));
+
+      drawCameoShadow(ctx, pileX, pileBaseY + h * 0.006, pileRadiusX * 1.05, h * 0.026, 0.36);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.32)";
+      ctx.beginPath();
+      ctx.ellipse(
+        pileX,
+        pileBaseY - pileHeight * 0.14,
+        pileRadiusX * 0.88,
+        pileHeight * 0.56,
+        0,
+        Math.PI,
+        Math.PI * 2
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      for (let i = 0; i < cameo.pileScraps.length; i++) {
+        const s = cameo.pileScraps[i];
+        const sx = pileX + s.nx * pileRadiusX * 0.92;
+        const domeEnv = Math.max(0.08, 1 - s.nx * s.nx);
+        const tumble = isWalking ? Math.sin(t * 9 + s.tumblePhase) * h * 0.008 * s.ny : 0;
+        const sy = pileBaseY - s.ny * pileHeight * domeEnv - tumble;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(s.rot + (isWalking ? Math.sin(t * 7 + s.tumblePhase) * 0.22 : 0));
+        ctx.fillStyle = s.color;
+        ctx.fillRect(-h * s.w * 0.5, -h * s.h * 0.5, h * s.w, h * s.h);
+        ctx.restore();
+      }
+
+      if (isWalking && sweepStroke > -0.2) {
+        for (let k = 0; k < 5; k++) {
+          const kp = ((t * 3.4 + k * 0.21) % 1);
+          const kx = broomWorldX + dir * (h * 0.02 + kp * h * 0.10);
+          const ky = pileBaseY - Math.sin(kp * Math.PI) * h * 0.055 - k * h * 0.004;
+          ctx.save();
+          ctx.translate(kx, ky);
+          ctx.rotate(kp * Math.PI * 2 + k);
+          ctx.fillStyle = pileColors[(k + 2) % pileColors.length];
+          ctx.fillRect(-h * 0.009, -h * 0.005, h * 0.018, h * 0.010);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
 
     // Grounded soft floor shadow under his ape feet
@@ -1495,6 +1637,12 @@
 
       g.restore();
 
+      if (hasBroom) {
+        const restBotX = toX(uPause) + dir * h * 0.21;
+        const restBotY = feetY + h * 0.012;
+        drawPushBroom(ctx, restBotX - dir * h * 0.055, feetY - h * 0.54, restBotX, restBotY, dir * 0.24);
+      }
+
       ctx.save();
       ctx.translate(cx, feetY - bob);
       ctx.scale(dir, 1);
@@ -1504,6 +1652,7 @@
       ctx.shadowOffsetY = -1;
       ctx.drawImage(buf, -padX, -padTop, padX * 2, padTop + padBot);
       ctx.restore();
+      drawExhaleSmoke();
       return;
     }
 
@@ -1529,11 +1678,22 @@
     g.closePath();
     g.fill();
 
-    // --- 2. FAR ARM (long padded gorilla arm swinging behind) ---
-    const farElbX = shX - walkSin * h * 0.085 + h * 0.045;
-    const farElbY = -h * 0.535;
-    const farHandX = shX - walkSin * h * 0.145 + h * 0.075;
-    const farHandY = -h * 0.325 + Math.abs(walkSin) * h * 0.012;
+    const broomHandleTopX = shX + h * 0.065 + sweepStroke * h * 0.018;
+    const broomHandleTopY = -h * 0.52;
+    const broomHeadBotX = h * 0.26 + sweepStroke * h * 0.045;
+    const broomHeadBotY = h * 0.012;
+
+    // --- 2. FAR ARM (grips upper broom handle when sweeping, otherwise swings behind) ---
+    const farElbX = hasBroom && isWalking ? shX + h * 0.052 : shX - walkSin * h * 0.085 + h * 0.045;
+    const farElbY = hasBroom && isWalking ? -h * 0.545 : -h * 0.535;
+    const farHandX =
+      hasBroom && isWalking
+        ? broomHandleTopX + (broomHeadBotX - broomHandleTopX) * 0.22
+        : shX - walkSin * h * 0.145 + h * 0.075;
+    const farHandY =
+      hasBroom && isWalking
+        ? broomHandleTopY + (broomHeadBotY - broomHandleTopY) * 0.22
+        : -h * 0.325 + Math.abs(walkSin) * h * 0.012;
     drawCameoLimb(g, shX + h * 0.015, shY + h * 0.015, farElbX, farElbY, h * 0.128, h * 0.112);
     drawCameoLimb(g, farElbX, farElbY, farHandX, farHandY, h * 0.112, h * 0.086);
     g.beginPath();
@@ -1617,11 +1777,17 @@
     g.closePath();
     g.fill();
 
-    // --- 6. NEAR ARM (swings with heavy gorilla swagger, raises stogie to mouth, flicks ash) ---
-    const relaxElbX = shX + walkSin * h * 0.085 + h * 0.012;
-    const relaxElbY = -h * 0.535;
-    const relaxHandX = shX + walkSin * h * 0.145 + h * 0.052 + flickAmt * h * 0.018;
-    const relaxHandY = -h * 0.325 + Math.abs(walkSin) * h * 0.012 - flickAmt * h * 0.014;
+    // --- 6. NEAR ARM (grips lower broom handle when sweeping, or raises cigarette & flicks ash) ---
+    const relaxElbX = hasBroom && isWalking ? shX + h * 0.078 : shX + walkSin * h * 0.085 + h * 0.012;
+    const relaxElbY = hasBroom && isWalking ? -h * 0.505 : -h * 0.535;
+    const relaxHandX =
+      hasBroom && isWalking
+        ? broomHandleTopX + (broomHeadBotX - broomHandleTopX) * 0.42
+        : shX + walkSin * h * 0.145 + h * 0.052 + flickAmt * h * 0.018;
+    const relaxHandY =
+      hasBroom && isWalking
+        ? broomHandleTopY + (broomHeadBotY - broomHandleTopY) * 0.42
+        : -h * 0.325 + Math.abs(walkSin) * h * 0.012 - flickAmt * h * 0.014;
 
     const puffElbX = shX + h * 0.135;
     const puffElbY = -h * 0.635;
@@ -1800,32 +1966,9 @@
 
     g.restore();
 
-    // --- 7. BROOM (pushed while walking; picked up as he exits) ---
-    if (isWalking) {
-      const broomTopX = nearHandX + h * 0.02;
-      const broomTopY = nearHandY + h * 0.01;
-      const broomBotX = broomTopX + h * (0.20 + sweepStroke * 0.055);
-      const broomBotY = h * 0.012;
-      g.strokeStyle = "#92400e";
-      g.lineWidth = Math.max(2.6, h * 0.018);
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(broomTopX, broomTopY);
-      g.lineTo(broomBotX, broomBotY);
-      g.stroke();
-
-      g.save();
-      g.translate(broomBotX, broomBotY);
-      g.rotate(0.42);
-      g.fillStyle = "#d97706";
-      g.beginPath();
-      g.roundRect(-h * 0.022, -h * 0.014, h * 0.044, h * 0.028, h * 0.005);
-      g.fill();
-      g.fillStyle = "#f59e0b";
-      for (let b = -3; b <= 3; b++) {
-        g.fillRect(b * h * 0.011 - h * 0.004, h * 0.012, h * 0.008, h * 0.042);
-      }
-      g.restore();
+    // --- 7. BROOM (pushed while walking; resting beside him during center puff beat) ---
+    if (hasBroom && isWalking) {
+      drawPushBroom(g, broomHandleTopX, broomHandleTopY, broomHeadBotX, broomHeadBotY, 0.42);
     }
 
     // --- 8. GLOWING CIGARETTE (in mouth while walking; moved to hand to blow smoke at center) ---
@@ -1876,7 +2019,7 @@
     g.fill();
 
     // Falling glowing ash spark during the flick beat
-    const flickStartT = walk1Dur + danceDur + pauseDur * 0.78;
+    const flickStartT = walk1Dur + pauseDur * 0.78;
     if (t > flickStartT && t < flickStartT + 0.85) {
       const fa = (t - flickStartT) / 0.85;
       const fx = cTipX + fa * h * 0.025;
@@ -1905,6 +2048,12 @@
 
     g.restore();
 
+    if (hasBroom && !isWalking) {
+      const restBotX = toX(uPause) + dir * h * 0.21;
+      const restBotY = feetY + h * 0.012;
+      drawPushBroom(ctx, restBotX - dir * h * 0.055, feetY - h * 0.54, restBotX, restBotY, dir * 0.24);
+    }
+
     // Composite the unified solid gorilla silhouette with a subtle cool stage-backlight halo
     ctx.save();
     ctx.translate(cx, feetY - bob);
@@ -1916,52 +2065,8 @@
     ctx.drawImage(buf, -padX, -padTop, padX * 2, padTop + padBot);
     ctx.restore();
 
-    // World-anchored exhale smoke plume + lazy rings so smoke lingers in place as he walks away
-    const smokeStartT = walk1Dur + danceDur + pauseDur * 0.54;
-    if (t > smokeStartT && t < smokeStartT + 3.8) {
-      const exhaleElapsed = t - smokeStartT;
-      const pauseBaseX = toX(uPause);
-      const mouthOriginX = pauseBaseX + dir * (h * 0.185);
-      const mouthOriginY = feetY - h * 0.855;
-
-      ctx.save();
-      for (let r = 0; r < 2; r++) {
-        const age = exhaleElapsed - r * 0.36;
-        if (age <= 0 || age > 2.4) continue;
-        const life = age / 2.4;
-        const rx = mouthOriginX + dir * (age * h * 0.085 + Math.sin(age * 2.5 + r) * h * 0.018);
-        const ry = mouthOriginY - age * h * 0.135;
-        const ringRad = h * (0.018 + life * 0.048);
-        const alpha = (1 - life) * 0.38;
-        ctx.save();
-        ctx.translate(rx, ry);
-        ctx.rotate(dir * (-0.22 + life * 0.3));
-        ctx.scale(1, 0.55);
-        ctx.strokeStyle = `rgba(210, 228, 248, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = Math.max(1.2, h * (0.014 - life * 0.007));
-        ctx.beginPath();
-        ctx.arc(0, 0, ringRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      for (let i = 0; i < 6; i++) {
-        const age = exhaleElapsed - i * 0.15;
-        if (age <= 0 || age > 2.6) continue;
-        const life = age / 2.6;
-        const sx = mouthOriginX + dir * (age * h * 0.068 + Math.sin(age * 3.1 + i) * h * 0.028);
-        const sy = mouthOriginY - age * h * 0.145;
-        const sr = h * (0.022 + life * 0.082);
-        const sa = (1 - life) * 0.32;
-        const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
-        sg.addColorStop(0, `rgba(210, 228, 248, ${sa.toFixed(3)})`);
-        sg.addColorStop(1, "rgba(180, 205, 235, 0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
+    // World-anchored exhale smoke plume + lazy rings so smoke lingers in place as he turns & exits
+    drawExhaleSmoke();
   }
 
   function drawIntroSparkle(ctx, x, y, radius, alpha) {
@@ -2688,13 +2793,62 @@
     draftIntroToken += 1;
   }
 
+  const WIZARD_NEXT_STROBE_DELAY_MS = 2500;
+  const WIZARD_NEXT_BTN_IDS = {
+    2: "btn-step2-next",
+    3: "btn-step3-next",
+    4: "btn-step4-next",
+    5: "btn-step5-next",
+  };
+  let wizardNextStrobeTimer = null;
+  let wizardNextStrobeToken = 0;
+
+  function clearWizardNextStrobe(stepNum = null) {
+    wizardNextStrobeToken += 1;
+    if (wizardNextStrobeTimer) {
+      clearTimeout(wizardNextStrobeTimer);
+      wizardNextStrobeTimer = null;
+    }
+    const targetIds =
+      stepNum && WIZARD_NEXT_BTN_IDS[stepNum]
+        ? [WIZARD_NEXT_BTN_IDS[stepNum]]
+        : Object.values(WIZARD_NEXT_BTN_IDS);
+    targetIds.forEach((id) => {
+      $(id)?.classList.remove("wizard-next-strobe");
+    });
+  }
+
+  function activateWizardNextStrobe(stepNum) {
+    if (state.setup.step !== stepNum) return;
+    const btn = $(WIZARD_NEXT_BTN_IDS[stepNum]);
+    if (!btn || btn.classList.contains("hidden")) return;
+    btn.classList.add("wizard-next-strobe");
+  }
+
+  function scheduleWizardNextStrobe(stepNum, delayMs = WIZARD_NEXT_STROBE_DELAY_MS) {
+    clearWizardNextStrobe(stepNum);
+    const myToken = wizardNextStrobeToken;
+    wizardNextStrobeTimer = setTimeout(() => {
+      wizardNextStrobeTimer = null;
+      if (myToken !== wizardNextStrobeToken || state.setup.step !== stepNum) return;
+      activateWizardNextStrobe(stepNum);
+    }, delayMs);
+  }
+
   function speakSetupStepPrompt(stepNum, { forceWelcome = false, deferReveal = false } = {}) {
     if (stepNum === 1) {
       const welcome = state.pendingStep1Welcome || hostLine("step1Welcomes");
       state.pendingStep1Welcome = null;
       audio.speak(welcome);
     } else if (stepNum === 2) {
-      audio.speak(hostLine("step2GameplayIntros"));
+      const myStrobeToken = wizardNextStrobeToken;
+      audio.speak(hostLine("step2GameplayIntros"), {
+        onDone: () => {
+          if (state.setup.step === 2 && myStrobeToken === wizardNextStrobeToken) {
+            scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
+          }
+        },
+      });
     } else if (stepNum === 3) {
       syncTeamPicksArray();
       const maxPicks = getMaxPicksPerTeam();
@@ -2787,6 +2941,8 @@
 
   function speakCategorySelection(spokenText, prevTeamIdx) {
     cancelPendingDraftAdvance();
+    clearWizardNextStrobe(3);
+    const myStrobeToken = wizardNextStrobeToken;
     const raw = (spokenText || "").trim();
     if (!raw) return;
     // Ensure terminal punctuation so short 1-word typed categories always synthesize cleanly
@@ -2832,6 +2988,9 @@
       audio.speak(cleanSpoken, {
         onDone: () => {
           if (state.setup.step !== 3) return;
+          if (myStrobeToken === wizardNextStrobeToken) {
+            scheduleWizardNextStrobe(3, WIZARD_NEXT_STROBE_DELAY_MS);
+          }
           cancelPendingDraftAdvance();
           state._draftAdvanceTimer = setTimeout(() => {
             state._draftAdvanceTimer = null;
@@ -2843,7 +3002,17 @@
         },
       });
     } else {
-      audio.speak(cleanSpoken);
+      audio.speak(cleanSpoken, {
+        onDone: () => {
+          if (
+            state.setup.step === 3 &&
+            getSelectedCategories().length > 0 &&
+            myStrobeToken === wizardNextStrobeToken
+          ) {
+            scheduleWizardNextStrobe(3, WIZARD_NEXT_STROBE_DELAY_MS);
+          }
+        },
+      });
     }
   }
 
@@ -2853,6 +3022,7 @@
       stepNum = 5;
     }
     const prevStep = state.setup.step;
+    clearWizardNextStrobe();
     if (prevStep === 2 && stepNum !== 2) {
       stopFormatExplainer({ stopAudio: true });
     }
@@ -2895,6 +3065,9 @@
       updateCategoryDraftOfflineLock();
     } else if (stepNum === 4) {
       $("setup-error")?.classList.add("hidden");
+      document.querySelectorAll("#difficulty-cards .diff-card").forEach((c) => {
+        c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
+      });
       renderLaunchSummary();
     } else if (stepNum === 5) {
       enterStep5GetQuestions();
@@ -7281,6 +7454,7 @@
         tidbitCard.classList.add("hidden");
       }
       if (nextBtn) nextBtn.classList.remove("hidden");
+      activateWizardNextStrobe(5);
       syncBroadcastStepAvailability();
       return;
     }
@@ -7328,6 +7502,23 @@
       if (skipBtn) skipBtn.classList.add("hidden");
       if (nextBtn) nextBtn.classList.add("hidden");
       if (titleEl) titleEl.textContent = "Categories Needed";
+      if (subtitleEl) subtitleEl.textContent = "";
+      if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove("hidden");
+      }
+      showToast(msg, 4000);
+      return;
+    }
+    if (difficulties.length === 0) {
+      const msg = "Please select at least one difficulty tier (or Balanced Mix) in Step 4.";
+      if (prepBox) prepBox.classList.remove("ready");
+      if (spinner) spinner.classList.add("hidden");
+      if (eq) eq.classList.add("hidden");
+      if (tidbitCard) tidbitCard.classList.add("hidden");
+      if (skipBtn) skipBtn.classList.add("hidden");
+      if (nextBtn) nextBtn.classList.add("hidden");
+      if (titleEl) titleEl.textContent = "Difficulty Needed";
       if (subtitleEl) subtitleEl.textContent = "";
       if (errorEl) {
         errorEl.textContent = msg;
@@ -7398,7 +7589,7 @@
       tidbitTimerFill.style.transform = "scaleX(0)";
     };
 
-    const markStep5ReadyUi = () => {
+    const markStep5ReadyUi = ({ revealNext = true, strobeNext = false } = {}) => {
       if (isStale() || skippedToNext) return;
       state.setup.prepReady = true;
       if (prepBox) prepBox.classList.add("ready");
@@ -7410,7 +7601,14 @@
       if (subtitleEl) {
         subtitleEl.textContent = "Your questions are locked and loaded. Continue to preview the broadcast!";
       }
-      if (nextBtn) nextBtn.classList.remove("hidden");
+      if (nextBtn) {
+        nextBtn.classList.toggle("hidden", !revealNext);
+        if (revealNext && strobeNext) {
+          activateWizardNextStrobe(5);
+        } else {
+          nextBtn.classList.remove("wizard-next-strobe");
+        }
+      }
       syncBroadcastStepAvailability();
     };
 
@@ -7586,27 +7784,24 @@
           if (tidbitTimer) tidbitTimer.classList.add("hidden");
 
           let revealed = false;
-          const revealAnswerAndReady = () => {
+          const revealAnswer = () => {
             if (revealed || isStale() || skippedToNext) return;
             revealed = true;
             if (tidbitA && warmupAnswer) tidbitA.classList.remove("hidden");
-            step5RevealReadyTimer = setTimeout(() => {
-              step5RevealReadyTimer = null;
-              markStep5ReadyUi();
-            }, 450);
           };
 
           if (audio.voiceEngine !== "off") {
-            await audio.speak(readyLine, { onPlayStart: revealAnswerAndReady });
-            revealAnswerAndReady();
-          } else {
-            revealAnswerAndReady();
+            await audio.speak(readyLine, { onPlayStart: revealAnswer });
+          }
+          revealAnswer();
+          if (!isStale() && !skippedToNext) {
+            markStep5ReadyUi({ revealNext: true, strobeNext: true });
           }
         } else {
           const gs = await startGamePromise;
           if (isStale() || skippedToNext) return;
           storePreparedState(gs);
-          markStep5ReadyUi();
+          markStep5ReadyUi({ revealNext: true, strobeNext: true });
         }
       } else {
         startGamePromise = makeStartGamePromise();
@@ -7618,7 +7813,7 @@
           step5StatusIntervalId = null;
         }
         audio.stopMusic();
-        markStep5ReadyUi();
+        markStep5ReadyUi({ revealNext: false, strobeNext: false });
 
         const readyLine = warmupAnswer
           ? `The warm-up answer was ${warmupAnswer}. Your questions are ready!`
@@ -7645,9 +7840,10 @@
         };
         if (audio.voiceEngine !== "off") {
           await audio.speak(readyLine, { onPlayStart: revealAnswer });
-          revealAnswer();
-        } else {
-          revealAnswer();
+        }
+        revealAnswer();
+        if (!isStale() && !skippedToNext) {
+          markStep5ReadyUi({ revealNext: true, strobeNext: true });
         }
       }
     } catch (err) {
@@ -7826,6 +8022,13 @@
 
     if (!effectiveOfflineBank && categories.length === 0) {
       const msg = "Please draft at least one category in Step 3 or enable the Offline Default Bank.";
+      $("setup-error").textContent = msg;
+      $("setup-error").classList.remove("hidden");
+      showToast(msg, 4000);
+      return;
+    }
+    if (difficulties.length === 0) {
+      const msg = "Please select at least one difficulty tier (or Balanced Mix) first.";
       $("setup-error").textContent = msg;
       $("setup-error").classList.remove("hidden");
       showToast(msg, 4000);
@@ -12356,6 +12559,11 @@
       consoleEl.classList.toggle("is-all-in", !state.wagersMasked && isAllIn);
     }
 
+    const inp = card?.querySelector(".final-wager-input");
+    if (inp && inp.type !== "hidden") {
+      inp.classList.toggle("is-masked-input", Boolean(state.wagersMasked));
+    }
+
     const slider = card?.querySelector(".wager-slider");
     if (slider) {
       slider.value = String(val);
@@ -12466,7 +12674,7 @@
             <button type="button" class="wager-quick wager-zero-btn" data-val="0">0</button>
             <label class="wager-input-row" title="Click to type wager (0–${maxWager} pts)">
               <span class="wager-input-eyebrow">WAGER</span>
-              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" value="" class="text-input final-wager-input" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
+              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" value="" class="text-input final-wager-input${state.wagersMasked ? " is-masked-input" : ""}" data-team-idx="${idx}" aria-label="${escapeHtml(team.name)} wager" />
             </label>
             <button type="button" class="wager-quick wager-allin" data-val="${maxWager}">All In</button>
           </div>
@@ -12540,6 +12748,7 @@
       }
       grid.appendChild(card);
     });
+    applyWagerMaskState();
 
     const sortedTeams = [...(gs.teams || [])].sort((a, b) => b.score - a.score);
     let standings = "";
@@ -13758,10 +13967,54 @@
       vrot: (Math.random() - 0.5) * 0.14,
     }));
 
+    winnerConfettiFloor.sweep = (prevX, currX, dir, sweepRadius = 48) => {
+      if (!pileHeights.length) return 0;
+      const hasPrev = typeof prevX === "number" && Number.isFinite(prevX);
+      const minX = Math.max(
+        0,
+        hasPrev ? Math.min(prevX, currX) - sweepRadius * 0.35 : currX - sweepRadius
+      );
+      const maxX = Math.min(
+        canvas.width,
+        hasPrev ? Math.max(prevX, currX) + sweepRadius * 0.85 : currX + sweepRadius
+      );
+      if (maxX <= minX) return 0;
+      const startBin = Math.max(0, Math.floor(minX / BIN_W));
+      const endBin = Math.min(pileHeights.length - 1, Math.floor(maxX / BIN_W));
+      let collected = 0;
+      for (let b = startBin; b <= endBin; b++) {
+        if (pileHeights[b] > 0) {
+          collected += pileHeights[b];
+          pileHeights[b] = 0;
+        }
+      }
+      if (pileCtx && endBin >= startBin) {
+        const curMaxPileH = Math.min(72, canvas.height * 0.09);
+        const stripX = startBin * BIN_W;
+        const stripW = (endBin - startBin + 1) * BIN_W;
+        pileCtx.clearRect(
+          stripX,
+          Math.max(0, canvas.height - curMaxPileH - 20),
+          stripW,
+          curMaxPileH + 24
+        );
+      }
+      const curMaxPileH = Math.min(72, canvas.height * 0.09);
+      for (const p of pieces) {
+        if (p.y >= canvas.height - curMaxPileH - 55 && Math.abs(p.x - currX) <= sweepRadius * 1.4) {
+          p.x += dir * (4 + Math.random() * 6);
+          p.y -= 3 + Math.random() * 5;
+          p.vrot += dir * 0.08;
+        }
+      }
+      return collected;
+    };
+
     cancelAnimationFrame(state.confettiId);
     const tick = () => {
       if (!$("screen-winner").classList.contains("active")) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        winnerConfettiFloor.sweep = null;
         state.confettiId = null;
         return;
       }
@@ -13774,7 +14027,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(pileCanvas, 0, 0);
 
-      const maxPileH = Math.min(72, canvas.height * 0.09);
+      const curMaxPileH = Math.min(72, canvas.height * 0.09);
       for (const p of pieces) {
         p.x += p.vx;
         p.y += p.vy;
@@ -13785,7 +14038,7 @@
         const bin = Math.max(0, Math.min(pileHeights.length - 1, Math.floor(p.x / BIN_W)));
         const floorY = canvas.height - pileHeights[bin] - p.h * 0.4;
         if (p.y >= floorY) {
-          if (pileCtx && pileHeights[bin] < maxPileH) {
+          if (pileCtx && pileHeights[bin] < curMaxPileH) {
             // Stamp settled piece onto the bottom pile with a gentle resting tilt
             const restRot = ((p.rot % Math.PI) - Math.PI / 2) * 0.35;
             pileCtx.save();
@@ -13796,10 +14049,10 @@
             pileCtx.restore();
 
             const lift = 0.55 + Math.random() * 0.65;
-            pileHeights[bin] = Math.min(maxPileH, pileHeights[bin] + lift);
-            if (bin > 0) pileHeights[bin - 1] = Math.min(maxPileH, pileHeights[bin - 1] + lift * 0.25);
+            pileHeights[bin] = Math.min(curMaxPileH, pileHeights[bin] + lift);
+            if (bin > 0) pileHeights[bin - 1] = Math.min(curMaxPileH, pileHeights[bin - 1] + lift * 0.25);
             if (bin < pileHeights.length - 1) {
-              pileHeights[bin + 1] = Math.min(maxPileH, pileHeights[bin + 1] + lift * 0.25);
+              pileHeights[bin + 1] = Math.min(curMaxPileH, pileHeights[bin + 1] + lift * 0.25);
             }
           }
           p.y = -15 - Math.random() * 45;
@@ -13820,6 +14073,9 @@
 
   const winnerCameoFx = {
     rafId: null,
+  };
+  const winnerConfettiFloor = {
+    sweep: null,
   };
 
   function stopWinnerStageCameo() {
@@ -13890,6 +14146,10 @@
               t: 0,
               dir: cameoWalkDir,
               withDance: true,
+              withBroom: true,
+              sweptVolume: 0,
+              lastBroomX: null,
+              pileScraps: [],
             };
             cameoWalkDir *= -1;
           }
@@ -14882,6 +15142,7 @@
         state.setup.numRounds = val;
         $("input-rounds").value = String(val);
         renderStep1ShowPreview();
+        scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
       });
     });
 
@@ -14892,6 +15153,7 @@
         p.classList.toggle("active", Number(p.dataset.rounds) === val);
       });
       renderStep1ShowPreview();
+      scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
     });
 
     document.querySelectorAll("#team-count-pills .choice-pill").forEach((pill) => {
@@ -15181,11 +15443,13 @@
         scheduleFormatBriefingPrefetch(150);
         renderStep1ShowPreview();
         renderLaunchSummary();
+        scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
       });
     });
 
     $("btn-explain-formats")?.addEventListener("click", () => {
       audio.playSfx("button_click");
+      clearWizardNextStrobe(2);
       playFormatBriefing();
     });
 
@@ -15194,6 +15458,7 @@
         const speakTrigger = e.target.closest(".format-tile-speak");
         if (speakTrigger) {
           e.stopPropagation();
+          clearWizardNextStrobe(2);
           playSingleFormatExplanation(speakTrigger.dataset.explainQtype);
           return;
         }
@@ -15214,12 +15479,14 @@
         scheduleFormatBriefingPrefetch(350);
         renderStep1ShowPreview();
         renderLaunchSummary();
+        scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
       });
 
       const qtype = tile.dataset.qtype;
       if (FORMAT_RULE_SCRIPTS[qtype]) {
         tile.addEventListener("contextmenu", (e) => {
           e.preventDefault();
+          clearWizardNextStrobe(2);
           playSingleFormatExplanation(qtype);
         });
       }
@@ -15232,6 +15499,7 @@
         pill.classList.add("active");
         state.setup.timerSeconds = Number(pill.dataset.timer);
         renderStep1ShowPreview();
+        scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
       });
     });
 
@@ -15368,7 +15636,15 @@
       }
 
       const names = selectedEntries.map((e) => e.cat);
-      audio.speak(`${tod.possessiveCap} categories are: ${formatSpokenList(names)}. ${quip}`);
+      clearWizardNextStrobe(3);
+      const myStrobeToken = wizardNextStrobeToken;
+      audio.speak(`${tod.possessiveCap} categories are: ${formatSpokenList(names)}. ${quip}`, {
+        onDone: () => {
+          if (state.setup.step === 3 && myStrobeToken === wizardNextStrobeToken) {
+            scheduleWizardNextStrobe(3, WIZARD_NEXT_STROBE_DELAY_MS);
+          }
+        },
+      });
     }
 
     $("btn-announce-cats")?.addEventListener("click", () => {
@@ -15446,13 +15722,27 @@
       const fillTod = getTimeOfDay();
       const poolOutro =
         teamSummaries.length > 1 ? ` All shuffled into ${fillTod.possessiveLower} shared pool.` : "";
+      clearWizardNextStrobe(3);
+      const myStrobeToken = wizardNextStrobeToken;
       audio.speak(
-        teamSummaries.length ? `${quip} ${teamSummaries.join(". ")}.${poolOutro}` : quip
+        teamSummaries.length ? `${quip} ${teamSummaries.join(". ")}.${poolOutro}` : quip,
+        {
+          onDone: () => {
+            if (
+              state.setup.step === 3 &&
+              getSelectedCategories().length > 0 &&
+              myStrobeToken === wizardNextStrobeToken
+            ) {
+              scheduleWizardNextStrobe(3, WIZARD_NEXT_STROBE_DELAY_MS);
+            }
+          },
+        }
       );
     });
 
     $("btn-clear-cats").addEventListener("click", () => {
       audio.playSfx("button_click");
+      clearWizardNextStrobe(3);
       closeCategoriesAnnounceOverlay();
       cancelPendingDraftIntro();
       cancelPendingDraftAdvance();
@@ -15497,8 +15787,10 @@
         document.querySelectorAll("#difficulty-cards .diff-card").forEach((c) => {
           c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
         });
+        $("setup-error")?.classList.add("hidden");
         renderLaunchSummary();
         speakDifficultySelection();
+        scheduleWizardNextStrobe(4, WIZARD_NEXT_STROBE_DELAY_MS);
       });
     });
 
@@ -15509,8 +15801,10 @@
         document.querySelectorAll("#difficulty-cards .diff-card").forEach((c) => {
           c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
         });
+        $("setup-error")?.classList.add("hidden");
         renderLaunchSummary();
         speakDifficultySelection();
+        scheduleWizardNextStrobe(4, WIZARD_NEXT_STROBE_DELAY_MS);
       });
     });
 
@@ -15520,6 +15814,13 @@
     });
     $("btn-step4-next").addEventListener("click", () => {
       audio.playSfx("button_click");
+      if (state.setup.difficulties.size === 0) {
+        const msg = "Please select at least one difficulty tier (or Balanced Mix) first.";
+        $("setup-error").textContent = msg;
+        $("setup-error").classList.remove("hidden");
+        showToast(msg, 4000);
+        return;
+      }
       const effectiveOfflineBank = isEffectiveOfflineBank();
       const categories = getSelectedCategories();
       if (!effectiveOfflineBank && categories.length === 0) {

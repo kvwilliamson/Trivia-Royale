@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 from fastapi.testclient import TestClient
 
@@ -705,17 +706,45 @@ def test_final_reveal_timing_config_roundtrip_and_ui_anchors(tmp_path: Path):
         assert 'id="wager-badge-cat"' in html
         assert 'id="wager-badge-diff"' in html
         assert 'id="final-wagers-subtitle"' in html
+        assert 'id="btn-toggle-wager-mask"' in html
 
         app_js = client.get("/static/app.js").text
         assert "getFinalRevealTiming" in app_js
         assert "syncFinalWagersRevealUi" in app_js
         assert "finalWagerIntrosRevealed" in app_js
 
+        sync_wager_block = re.search(
+            r"function syncWagerCardVisuals\([\s\S]*?\n  \}\n", app_js
+        )
+        assert sync_wager_block is not None
+        assert (
+            'inp.classList.toggle("is-masked-input", Boolean(state.wagersMasked))'
+            in sync_wager_block.group(0)
+        )
+
+        render_wagers_block = re.search(
+            r"function renderFinalWagersScreen\(\)[\s\S]*?\n  \}\n", app_js
+        )
+        assert render_wagers_block is not None
+        assert "state.wagersMasked = true;" in render_wagers_block.group(0)
+        assert "applyWagerMaskState();" in render_wagers_block.group(0)
+
         banter_js = client.get("/static/host_banter.js").text
         assert "finalWagerIntrosRevealed" in banter_js
 
         css = client.get("/static/styles.css").text
         assert ".wager-final-reveal-bar" in css
+        bar_rule = re.search(r"(?:^|\n)\.wager-final-reveal-bar\s*\{([^}]*)\}", css)
+        assert bar_rule is not None
+        assert "justify-content: flex-start;" in bar_rule.group(1)
+        assert "flex-wrap: nowrap;" in bar_rule.group(1)
+        mask_rule = re.search(
+            r"\.final-wager-input\.is-masked-input,\s*\.wager-console\.is-masked\s+\.final-wager-input\s*\{([^}]*)\}",
+            css,
+        )
+        assert mask_rule is not None
+        assert "-webkit-text-security: disc;" in mask_rule.group(1)
+        assert "text-security: disc;" in mask_rule.group(1)
 
 
 def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
@@ -774,12 +803,21 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert 'id="btn-step5-next"' in html
         assert 'id="broadcast-preview-card"' in html
         assert 'id="step1-show-preview"' not in html
+        assert 'class="diff-card" data-diff="Medium"' in html
+        assert 'class="diff-card active" data-diff="Medium"' not in html
 
         app_js = client.get("/static/app.js").text
         assert "enterStep5GetQuestions" in app_js
         assert "launchPreparedGame" in app_js
         assert "renderBroadcastPreview" in app_js
         assert "step6BroadcastIntrosTeams" in app_js
+        assert "difficulties: new Set()" in app_js
+        assert 'difficulties: new Set(["Medium"])' not in app_js
+        assert "WIZARD_NEXT_STROBE_DELAY_MS" in app_js
+        assert "scheduleWizardNextStrobe" in app_js
+        assert "clearWizardNextStrobe" in app_js
+        assert "activateWizardNextStrobe" in app_js
+        assert "state.setup.difficulties.size === 0" in app_js
 
         banter_js = client.get("/static/host_banter.js").text
         assert "step6BroadcastIntros" in banter_js
@@ -797,8 +835,50 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
 
         css = client.get("/static/styles.css").text
         assert ".step5-prep-box" in css
+        assert ".btn.wizard-next-strobe" in css
         assert ".broadcast-roster-grid" in css
         assert "#setup-step-6 .wizard-nav" in css
         assert "min-height: 540px;" in css
         cameo_block = css.split(".winner-stage-cameo {", 1)[1].split("}", 1)[0]
         assert "z-index: 5;" in cameo_block
+
+
+def test_winner_cameo_sequence_and_loop_anchors(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        app_js = client.get("/static/app.js").text
+
+        cameo_fn = re.search(
+            r"function drawGorillaCigarCameo\([\s\S]*?\n  \}\n\n  function drawIntroSparkle",
+            app_js,
+        )
+        assert cameo_fn is not None
+        cameo_body = cameo_fn.group(0)
+
+        # Undefined variables that previously threw ReferenceError are properly declared
+        assert "let isCenterBeat = false;" in cameo_body
+        assert "let centerCigaretteInHand = false;" in cameo_body
+        assert cameo_body.index("let isCenterBeat") < cameo_body.index("cigaretteInMouth")
+        assert cameo_body.index("let centerCigaretteInHand") < cameo_body.index("cigaretteInMouth")
+
+        # Beat order: sweep/walk1 -> center puff & smoke -> turn & dance -> exit/walk2
+        idx_walk1 = cameo_body.index("if (t < walk1Dur)")
+        idx_pause = cameo_body.index("else if (t < walk1Dur + pauseDur)")
+        idx_dance = cameo_body.index("else if (danceDur > 0 && t < walk1Dur + pauseDur + danceDur)")
+        assert idx_walk1 < idx_pause < idx_dance
+
+        # Confetti floor sweep bridge wired in both launchConfetti and drawGorillaCigarCameo
+        assert "winnerConfettiFloor.sweep" in cameo_body
+        assert "winnerConfettiFloor.sweep =" in app_js
+
+        # Winner cameo ~30s alternating loop gated by plaque ceremony
+        winner_fn = re.search(
+            r"function startWinnerStageCameo\(\)[\s\S]*?\n  \}\n\n  // --- Time-of-Day",
+            app_js,
+        )
+        assert winner_fn is not None
+        winner_body = winner_fn.group(0)
+        assert "intervalSec: 30.0" in winner_body
+        assert "withDance: true" in winner_body
+        assert "withBroom: true" in winner_body
+        assert "cameoWalkDir *= -1" in winner_body
+        assert "!state.plaqueCeremonyActive" in winner_body
