@@ -12370,6 +12370,7 @@
     }
 
     stopPlaqueCeremony({ mountResting: true });
+    startWinnerStageCameo();
   }
 
   function renderWinnerScreen() {
@@ -12473,12 +12474,14 @@
         });
       }
       heroWrap.classList.remove("hidden");
+      stopWinnerStageCameo();
       runPlaqueCeremony(plaqueData);
     } else if (heroWrap) {
       state.currentPlaqueData = null;
       stopPlaqueCeremony({ mountResting: false });
       heroWrap.innerHTML = "";
       heroWrap.classList.add("hidden");
+      startWinnerStageCameo();
     }
 
     const podium = $("winner-podium");
@@ -12566,6 +12569,96 @@
       state.confettiId = requestAnimationFrame(tick);
     };
     state.confettiId = requestAnimationFrame(tick);
+  }
+
+  const winnerCameoFx = {
+    rafId: null,
+  };
+
+  function stopWinnerStageCameo() {
+    if (winnerCameoFx.rafId) {
+      cancelAnimationFrame(winnerCameoFx.rafId);
+      winnerCameoFx.rafId = null;
+    }
+    const c = $("winner-stage-cameo");
+    if (c) {
+      const ctx = c.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    }
+  }
+
+  function startWinnerStageCameo() {
+    stopWinnerStageCameo();
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const canvas = $("winner-stage-cameo");
+    if (!canvas) return;
+
+    const CAMEO_TIMING = {
+      intervalSec: 30.0,
+      durationSec: 12.8,
+    };
+    let cameoWalkDir = 1;
+    let activeCameo = null;
+    let nextCameoIn = CAMEO_TIMING.intervalSec;
+    let lastTs = 0;
+
+    const frame = (ts) => {
+      if (!$("screen-winner")?.classList.contains("active")) {
+        stopWinnerStageCameo();
+        return;
+      }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.clientWidth || window.innerWidth;
+      const ch = canvas.clientHeight || window.innerHeight;
+      const targetW = Math.round(cw * dpr);
+      const targetH = Math.round(ch * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      if (!activeCameo) {
+        if (!state.plaqueCeremonyActive) {
+          nextCameoIn -= dt;
+          if (nextCameoIn <= 0) {
+            activeCameo = {
+              duration: CAMEO_TIMING.durationSec,
+              t: 0,
+              dir: cameoWalkDir,
+            };
+            cameoWalkDir *= -1;
+          }
+        }
+      }
+
+      if (activeCameo) {
+        activeCameo.t += dt;
+        if (activeCameo.t >= activeCameo.duration) {
+          activeCameo = null;
+          nextCameoIn = CAMEO_TIMING.intervalSec;
+        } else {
+          const drawH = Math.min(ch, Math.max(520, ch * 0.88));
+          const offscreenMargin = Math.max(90, drawH * 0.22);
+          const toX = (u) => -offscreenMargin + ((u - 0.132) / 0.686) * (cw + offscreenMargin * 2);
+          const toY = (v) => ch * 0.96 - (0.772 - v) * drawH;
+          drawGorillaCigarCameo(ctx, activeCameo, toX, toY, drawH, dpr);
+        }
+      }
+
+      winnerCameoFx.rafId = requestAnimationFrame(frame);
+    };
+
+    winnerCameoFx.rafId = requestAnimationFrame(frame);
   }
 
   // --- Time-of-Day Copy & Display Mode ---
