@@ -171,7 +171,7 @@ def test_full_game_session_spoiler_protection_scoring_and_final(tmp_path: Path):
         assert fb["points_delta"] == 10
         assert state["teams"][0]["score"] == 10
 
-        # Turn 2: closest_guess question (Medium = 15 pts) — Beta wins Head-to-Head!
+        # Turn 2: closest_guess question (Medium = 15 pts) — Beta (turn owner) wins Head-to-Head (+50% turn bonus = 23)!
         assert state["question"]["question_type"] == "closest_guess"
         assert "numeric_answer" not in state["question"]
 
@@ -180,8 +180,10 @@ def test_full_game_session_spoiler_protection_scoring_and_final(tmp_path: Path):
         assert eval_info["winner_indices"] == [1]  # 1968 is closer to 1969
         state, fb = await session.score_question(correct=True)
         assert fb["winner_indices"] == [1]
+        assert fb["turn_owner_bonus_applied"] is True
+        assert fb["points_delta"] == 23
         assert state["teams"][0]["score"] == 10  # Alpha did not win Head-to-Head
-        assert state["teams"][1]["score"] == 15  # Beta got all 15 Head-to-Head points
+        assert state["teams"][1]["score"] == 23  # Beta got 15 base + 8 turn-owner (+50%) bonus
 
         # Round 2 Turn 1 (Alpha): multiple choice -> skip!
         assert state["current_round"] == 2
@@ -197,7 +199,7 @@ def test_full_game_session_spoiler_protection_scoring_and_final(tmp_path: Path):
         assert "question" not in state["final_question"]
         assert "answer" not in state["final_question"]
 
-        # Submit wagers (clamped to max score: Alpha=10, Beta=15 out of 25)
+        # Submit wagers (clamped to max score: Alpha=10, Beta=15 out of 33)
         state = await session.submit_final_wagers({0: 999, 1: 15})
         assert state["phase"] == "final_question"
         assert state["teams"][0]["wager"] == 10  # Clamped to Alpha's score of 10
@@ -208,7 +210,7 @@ def test_full_game_session_spoiler_protection_scoring_and_final(tmp_path: Path):
         assert state["phase"] == "final_answer"
         assert state["final_question"]["answer"] == "Final Secret Answer"
 
-        # Alpha correct (+10 => 20), Beta wrong (-15 => 10)
+        # Alpha correct (+10 => 20), Beta wrong (-15 => 18)
         state = session.score_final_round({0: True, 1: False})
         assert state["phase"] == "winner"
         assert state["is_tie"] is False
@@ -523,7 +525,7 @@ def test_closest_guess_exact_match_150_percent_bonus(tmp_path: Path):
         if session._prefetch_task:
             await session._prefetch_task
 
-        # 1. Exact numeric match on Easy (base 10 -> 150% = 15)
+        # 1. Exact numeric match on Easy by turn owner (team 0): base 10 + 5 (exact) + 5 (turn owner) = 20
         rev1 = session.reveal_answer(guesses={0: 100, 1: 95})
         assert rev1["closest_evaluation"]["exact_match"] is True
         assert rev1["closest_evaluation"]["exact_winner_indices"] == [0]
@@ -531,35 +533,39 @@ def test_closest_guess_exact_match_150_percent_bonus(tmp_path: Path):
         assert rev1["closest_evaluation"]["entries"][1]["is_exact"] is False
         st1, fb1 = await session.score_question(correct=True, winner_indices=[0])
         assert fb1["exact_match"] is True
-        assert fb1["points_delta"] == 15
-        assert st1["teams"][0]["score"] == 15
+        assert fb1["turn_owner_bonus_applied"] is True
+        assert fb1["points_delta"] == 20
+        assert st1["teams"][0]["score"] == 20
         assert st1["teams"][1]["score"] == 0
 
-        # 2. Exact numeric tie on Hard (base 20 -> 150% = 30 to both teams)
+        # 2. Exact numeric tie on Hard (turn owner is team 1 -> gets 20 + 10 + 10 = 40; team 0 gets 20 + 10 = 30)
         rev2 = session.reveal_answer(guesses={0: 250, 1: 250})
         assert rev2["closest_evaluation"]["exact_match"] is True
         assert sorted(rev2["closest_evaluation"]["exact_winner_indices"]) == [0, 1]
         st2, fb2 = await session.score_question(correct=True, winner_indices=[0, 1])
         assert fb2["exact_match"] is True
-        assert fb2["points_delta"] == 30
-        assert st2["teams"][0]["score"] == 45
-        assert st2["teams"][1]["score"] == 30
+        assert fb2["points_by_team"] == {"0": 30, "1": 40}
+        assert fb2["points_delta"] == 40
+        assert st2["teams"][0]["score"] == 50
+        assert st2["teams"][1]["score"] == 40
 
-        # 3. Non-exact closest guess on Medium (base 15 -> standard 15)
+        # 3. Non-exact closest guess on Medium won by stealing team (team 1, turn owner is team 0 -> base 15)
         rev3 = session.reveal_answer(guesses={0: 480, 1: 505})
         assert rev3["closest_evaluation"]["exact_match"] is False
         assert rev3["closest_evaluation"]["exact_winner_indices"] == []
         st3, fb3 = await session.score_question(correct=True, winner_indices=[1])
         assert fb3["exact_match"] is False
+        assert fb3["turn_owner_bonus_applied"] is False
         assert fb3["points_delta"] == 15
-        assert st3["teams"][1]["score"] == 45
+        assert st3["teams"][1]["score"] == 55
 
-        # 4. Verbal exact match on Easy (base 10 -> 150% = 15)
+        # 4. Verbal exact match on Easy stolen by team 0 (turn owner is team 1 -> base 10 + 5 exact = 15)
         session.reveal_answer()
         st4, fb4 = await session.score_question(correct=True, winner_indices=[0], exact_match=True)
         assert fb4["exact_match"] is True
+        assert fb4["turn_owner_bonus_applied"] is False
         assert fb4["points_delta"] == 15
-        assert st4["teams"][0]["score"] == 60
+        assert st4["teams"][0]["score"] == 65
 
     asyncio.run(scenario())
 

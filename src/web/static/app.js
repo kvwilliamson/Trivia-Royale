@@ -9166,20 +9166,15 @@
           three_clue: "Three-clue question.",
           two_truths_lie: "Two truths and a lie. Spot the fake!",
           rapid_fire_blitz: "Rapid-fire blitz! Answer as many as you can before the clock runs out!",
+          closest_guess: hostLine("closestGuessIntros", { teams: teamsLabel }),
         };
         const formatCallout = formatSpokenMap[q.question_type] || "Standard question.";
         const introPool = isFirstTurn ? "firstTurnIntros" : "turnIntros";
-        const teamIntroSpeech = isHeadToHead
-          ? hostLine("closestGuessIntros", { teams: teamsLabel })
-          : hostLine(introPool, { team: activeTeamName });
-        const introHeadline = isHeadToHead
-          ? "🎙️ Head-to-head! Keep your answers secret!"
-          : isFirstTurn
+        const teamIntroSpeech = hostLine(introPool, { team: activeTeamName });
+        const introHeadline = isFirstTurn
           ? `🎙️ First up: ${activeTeamName}!`
           : `🎙️ ${activeTeamName}, you're up!`;
-        const introLabel = isHeadToHead
-          ? "Calling all teams..."
-          : `Calling ${activeTeamName}...`;
+        const introLabel = `Calling ${activeTeamName}...`;
 
         const showMc = !$("mc-choices-grid").classList.contains("hidden");
         const showTtl = Boolean($("ttl-choices-list") && !$("ttl-choices-list").classList.contains("hidden"));
@@ -9361,36 +9356,7 @@
             }
           };
 
-          if (isHeadToHead) {
-            const badgeRevealPromise = startStaggeredBadgeReveal(
-              q.id,
-              q.question_type,
-              q.category,
-              q.difficulty
-            );
-            if (qCard) {
-              qCard.classList.remove("head-to-head-alert-flash");
-              void qCard.offsetWidth;
-              qCard.classList.add("head-to-head-alert-flash");
-            }
-            audio.prefetchTts(teamIntroSpeech);
-            await Promise.all([
-              badgeRevealPromise,
-              audio.playSfxAndWait("head_to_head", { gain: 1.85, gapMs: 550 }),
-            ]);
-            if (!isTurnStillActive()) return;
-            audio.speak(teamIntroSpeech, {
-              onPlayStart: () => {
-                audio.prefetchTts(buildQuestionSpeechText(q));
-              },
-              onDone: () => {
-                setTimeout(startQuestionStage, 150);
-              },
-            });
-            return;
-          }
-
-          // 1. Show Team Spotlight first and announce who's up
+          // 1. Show Team Spotlight first and announce who's up (even on Closest Guess so players know whose turn slot is at stake)
           const spotlightHandle = showTurnSpotlight(gs.current_team_idx, isFirstTurn);
           await new Promise((resolve) => {
             let done = false;
@@ -9430,7 +9396,7 @@
 
           if (!isTurnStillActive()) return;
 
-          // 2. Reveal question type, category, and difficulty badges + format SFX
+          // 2. Spin the slot machine and land on question format, category, and difficulty + format SFX
           const formatSfxMap = {
             standard: "format_standard",
             multiple_choice: "format_mc",
@@ -9440,6 +9406,14 @@
             closest_guess: "head_to_head",
           };
           const cueName = formatSfxMap[q.question_type] || "format_standard";
+          if (isHeadToHead) {
+            $("question-text").textContent = "⚔️ Head-to-head! Keep your answers secret!";
+            if (qCard) {
+              qCard.classList.remove("head-to-head-alert-flash");
+              void qCard.offsetWidth;
+              qCard.classList.add("head-to-head-alert-flash");
+            }
+          }
           await startStaggeredBadgeReveal(
             q.id,
             q.question_type,
@@ -9449,7 +9423,7 @@
           );
           if (!isTurnStillActive()) return;
 
-          // 3. Speak format callout, then launch the question
+          // 3. Speak format callout (including Head-to-Head instructions), then launch the question
           audio.speak(formatCallout, {
             onPlayStart: () => {
               audio.prefetchTts(isBlitzIntro ? blitzBriefingSpeech : buildQuestionSpeechText(q));
@@ -9606,9 +9580,19 @@
           autoBadge.classList.toggle("correct", Boolean(state.autoScored.isCorrect));
           autoBadge.classList.toggle("wrong", !state.autoScored.isCorrect);
           if (q.question_type === "closest_guess" && state.autoScored.isCorrect && state.autoScored.winnerLabel) {
+            const winIndices = gs.closest_evaluation?.winner_indices || [];
+            const hasTurnOwnerBonus = winIndices.includes(gs.current_team_idx);
+            const bonusSuffix =
+              state.autoScored.exactMatch && hasTurnOwnerBonus
+                ? " • +50% Exact +50% Turn"
+                : state.autoScored.exactMatch
+                ? " • +50% Exact"
+                : hasTurnOwnerBonus
+                ? " • +50% Turn"
+                : "";
             autoBadge.textContent = state.autoScored.exactMatch
-              ? `🎯 EXACT MATCH! ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts • 150%)`
-              : `🏆 ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts)`;
+              ? `🎯 EXACT MATCH! ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts${bonusSuffix})`
+              : `🏆 ${state.autoScored.winnerLabel} (+${state.autoScored.pointsDelta} pts${bonusSuffix})`;
           } else {
             autoBadge.textContent = state.autoScored.isCorrect
               ? `✓ Correct! (+${state.autoScored.pointsDelta} pts)`
@@ -9689,10 +9673,13 @@
 
         if ($("btn-closest-confirm")) {
           const isExactManual = !state.challengeOverturnClosest && Boolean(state.closestExactManual);
+          const baseCg = q.current_points || 10;
+          const halfCg = Math.round(baseCg * 0.5);
+          const hasTurnOwnerPick = state.closestWinnerPicks.has(gs.current_team_idx);
           const cgPts =
-            state.challengeOverturnClosest || isExactManual
-              ? Math.round((q.current_points || 10) * 1.5)
-              : q.current_points;
+            baseCg +
+            (state.challengeOverturnClosest || isExactManual ? halfCg : 0) +
+            (hasTurnOwnerPick ? halfCg : 0);
           $("btn-closest-confirm").textContent = state.challengeOverturnClosest
             ? `⚖️ I Stand Corrected (+${cgPts})`
             : isExactManual
@@ -9722,6 +9709,21 @@
               state.closestWinnerPicks.add(idx);
             }
             btn.classList.toggle("selected", state.closestWinnerPicks.has(idx));
+            if ($("btn-closest-confirm")) {
+              const isExactManual = !state.challengeOverturnClosest && Boolean(state.closestExactManual);
+              const baseCg = q.current_points || 10;
+              const halfCg = Math.round(baseCg * 0.5);
+              const hasTurnOwnerPick = state.closestWinnerPicks.has(gs.current_team_idx);
+              const cgPts =
+                baseCg +
+                (state.challengeOverturnClosest || isExactManual ? halfCg : 0) +
+                (hasTurnOwnerPick ? halfCg : 0);
+              $("btn-closest-confirm").textContent = state.challengeOverturnClosest
+                ? `⚖️ I Stand Corrected (+${cgPts})`
+                : isExactManual
+                ? `🎯 Award Exact Match (+${cgPts})`
+                : `✓ Award Selected (+${cgPts})`;
+            }
           });
           picksContainer.appendChild(btn);
         });
@@ -9934,7 +9936,14 @@
     if (existing) existing.remove();
   }
 
-  function showClosestWinnerSpotlight(teamIndices, teams, pointsDelta, isExact) {
+  function showClosestWinnerSpotlight(
+    teamIndices,
+    teams,
+    pointsDelta,
+    isExact,
+    pointsByTeam = null,
+    turnOwnerIdx = null
+  ) {
     clearClosestWinnerSpotlight();
     const validIndices = (Array.isArray(teamIndices) ? teamIndices : []).filter(
       (idx) => teams && teams[idx]
@@ -9954,6 +9963,11 @@
     const cards = [];
     validIndices.forEach((teamIdx) => {
       const team = teams[teamIdx];
+      const teamDelta =
+        pointsByTeam && typeof pointsByTeam[String(teamIdx)] === "number"
+          ? pointsByTeam[String(teamIdx)]
+          : pointsDelta;
+      const isTurnOwner = typeof turnOwnerIdx === "number" && teamIdx === turnOwnerIdx;
       const card = document.createElement("div");
       card.className =
         "turn-spotlight-card " +
@@ -9962,9 +9976,15 @@
 
       const badge = document.createElement("div");
       badge.className = "turn-spotlight-badge";
-      badge.textContent = isExact
-        ? "🎯 EXACT MATCH! • 150% BONUS"
-        : "🏆 CLOSEST GUESS WINNER";
+      if (isExact && isTurnOwner) {
+        badge.textContent = "🎯 EXACT MATCH! • +50% EXACT +50% TURN BONUS";
+      } else if (isExact) {
+        badge.textContent = "🎯 EXACT MATCH! • +50% BONUS";
+      } else if (isTurnOwner) {
+        badge.textContent = "🏆 CLOSEST GUESS WINNER • +50% TURN BONUS";
+      } else {
+        badge.textContent = "🏆 CLOSEST GUESS WINNER";
+      }
 
       const body = document.createElement("div");
       body.className = "turn-spotlight-body";
@@ -9998,10 +10018,10 @@
       const scoreCol = document.createElement("div");
       scoreCol.className = "turn-spotlight-score-col";
 
-      if (pointsDelta > 0) {
+      if (teamDelta > 0) {
         const deltaEl = document.createElement("div");
         deltaEl.className = "turn-spotlight-delta";
-        deltaEl.textContent = `+${pointsDelta} PTS`;
+        deltaEl.textContent = `+${teamDelta} PTS`;
         scoreCol.appendChild(deltaEl);
       }
 
@@ -10063,6 +10083,8 @@
     teamIndices,
     teams,
     pointsDelta,
+    pointsByTeam = null,
+    turnOwnerIdx = null,
     isExact = false,
     skipTease = false,
     reactionSpeech = "",
@@ -10083,16 +10105,19 @@
         if (!isVoiceOff && teaseSpeech) {
           audio.prefetchTts(teaseSpeech);
         }
-        await audio.playSfxAndWait("closest_exact_bell", { gain: 1.05, gapMs: 120 });
+        // Ring the game-show buzzer + exact-match chime before announcing the exact match
+        await audio.playSfxAndWait("wrong", { gain: 1.35, gapMs: 80 });
+        if (!stillValid()) return;
+        await audio.playSfxAndWait("closest_exact_bell", { gain: 1.15, gapMs: 120 });
         if (!stillValid()) return;
         if (!isVoiceOff && teaseSpeech) {
           await new Promise((resolve) => {
             audio.speak(teaseSpeech, { onDone: resolve });
           });
           if (!stillValid()) return;
-          await new Promise((resolve) => setTimeout(resolve, 650));
+          await new Promise((resolve) => setTimeout(resolve, 400));
         } else {
-          await new Promise((resolve) => setTimeout(resolve, 450));
+          await new Promise((resolve) => setTimeout(resolve, 400));
         }
         if (!stillValid()) return;
       }
@@ -10101,10 +10126,17 @@
       audio.playSfx("correct", { gain: 0.9 });
     }
 
-    const handle = showClosestWinnerSpotlight(teamIndices, teams, pointsDelta, isExact);
+    const handle = showClosestWinnerSpotlight(
+      teamIndices,
+      teams,
+      pointsDelta,
+      isExact,
+      pointsByTeam,
+      turnOwnerIdx
+    );
     if (!handle) return;
     const shownAt = Date.now();
-    const holdMs = 3000;
+    const holdMs = 2000;
 
     await new Promise((resolve) => {
       let done = false;
@@ -10139,7 +10171,7 @@
               return;
             }
             const elapsed = Date.now() - shownAt;
-            const remaining = Math.max(700, holdMs - elapsed);
+            const remaining = Math.max(2000, holdMs - elapsed);
             holdTimer = setTimeout(finish, remaining);
           },
         });
@@ -10286,6 +10318,8 @@
         state.autoScored = {
           isCorrect: Boolean(fb.is_correct),
           pointsDelta: fb.points_delta || 0,
+          pointsByTeam: fb.points_by_team || {},
+          turnOwnerIdx: updated.current_team_idx,
           exactMatch: Boolean(fb.exact_match),
           winnerLabel: autoWinNames.length ? formatSpokenList(autoWinNames) : "",
           mascotName: scoringTeamName,
@@ -10306,116 +10340,6 @@
             gapMs: 110,
           });
         }
-      }
-
-      const preRevealExactWinIndices =
-        q?.question_type === "closest_guess" &&
-        state.autoScored?.isCorrect &&
-        state.autoScored?.exactMatch &&
-        updated.closest_evaluation?.winner_indices?.length
-          ? updated.closest_evaluation.winner_indices
-          : null;
-
-      if (preRevealExactWinIndices) {
-        const exactWinNames = preRevealExactWinIndices
-          .map((idx) => updated.teams?.[idx]?.name)
-          .filter(Boolean);
-        const exactTeamName = exactWinNames.length
-          ? formatSpokenList(exactWinNames)
-          : updated.teams?.[updated.current_team_idx]?.name || "";
-        const exactStreakCount = Math.max(
-          3,
-          ...preRevealExactWinIndices.map(
-            (idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0
-          )
-        );
-        const exactTease = hostLine("scoreClosestExactTease");
-        const exactReaction = buildScoreReactionSpeech({
-          isCorrect: true,
-          teamName: exactTeamName,
-          pointsDelta: state.autoScored.pointsDelta,
-          question: q,
-          streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
-          streakCount: exactStreakCount,
-          exactMatch: true,
-        });
-        const exactCardSpeech = `${q.answer}! ${exactReaction}`;
-        if (audio.voiceEngine !== "off") {
-          if (exactTease) audio.prefetchTts(exactTease);
-          audio.prefetchTts(exactCardSpeech);
-        }
-
-        // 1. Attention-grabbing bell + "somebody got it exactly right!" BEFORE revealing the answer
-        await audio.playSfxAndWait("closest_exact_bell", { gain: 1.05, gapMs: 120 });
-        if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
-
-        if (audio.voiceEngine !== "off" && exactTease) {
-          await new Promise((resolve) => {
-            audio.speak(exactTease, { onDone: resolve });
-          });
-          if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
-          await new Promise((resolve) => setTimeout(resolve, 650));
-        } else {
-          await new Promise((resolve) => setTimeout(resolve, 450));
-        }
-        if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
-
-        // 2. Display the revealed exact-answer screen for ~1 second
-        applyGameState(updated);
-        const autoFb = state.autoScored.res?.feedback || {};
-        animateScoreToScoreboard({
-          isCorrect: state.autoScored.isCorrect,
-          pointsDelta: state.autoScored.pointsDelta,
-          targetTeamIndices: preRevealExactWinIndices,
-          prevScores,
-          originPoint,
-          originByTeamIdx,
-          onImpact: autoFb.streak_milestone
-            ? () =>
-                showVisualFeedback(
-                  true,
-                  state.autoScored?.pointsDelta || 0,
-                  true,
-                  state.autoScored?.mascotName || ""
-                )
-            : null,
-        });
-
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        if (
-          state.scoreTransitionEpoch !== revealEpoch ||
-          !state.autoScored ||
-          state.autoAdvancePaused ||
-          state.game?.question?.id !== q.id
-        ) {
-          return;
-        }
-
-        // 3. Display the winning team's card for 3 seconds with points awarded, then continue
-        await runClosestWinnerSpotlight({
-          teamIndices: preRevealExactWinIndices,
-          teams: updated.teams,
-          pointsDelta: state.autoScored.pointsDelta,
-          isExact: true,
-          skipTease: true,
-          reactionSpeech: exactCardSpeech,
-          isActive: () =>
-            Boolean(
-              state.scoreTransitionEpoch === revealEpoch &&
-                state.autoScored &&
-                !state.autoAdvancePaused &&
-                state.game?.question?.id === q.id
-            ),
-        });
-        if (
-          state.scoreTransitionEpoch === revealEpoch &&
-          state.autoScored &&
-          !state.autoAdvancePaused &&
-          state.game?.question?.id === q.id
-        ) {
-          advanceAfterAutoScore();
-        }
-        return;
       }
 
       applyGameState(updated);
@@ -10504,6 +10428,8 @@
                 teamIndices: winIndices,
                 teams: updated.teams,
                 pointsDelta: state.autoScored.pointsDelta,
+                pointsByTeam: state.autoScored.pointsByTeam,
+                turnOwnerIdx: state.autoScored.turnOwnerIdx,
                 isExact: isExactClosest,
                 reactionSpeech: reaction,
                 isActive: () =>
@@ -10514,7 +10440,10 @@
             }
           };
 
-          if (audio.voiceEngine === "off") {
+          if (isExactClosest) {
+            // Exact match: ring buzzer + tease immediately, pop winning team's card & speak points, then drop back down to the comparison screen
+            runAutoReaction();
+          } else if (audio.voiceEngine === "off") {
             if (isClosestWin) {
               setTimeout(runAutoReaction, 600);
             }
@@ -10738,6 +10667,8 @@
           teamIndices: targetTeamIndices,
           teams: state.game.teams,
           pointsDelta: fb.points_delta || 0,
+          pointsByTeam: fb.points_by_team || {},
+          turnOwnerIdx: scoringTeamIdx,
           isExact: isExactClosest,
           reactionSpeech: reaction,
           isActive: () => state.scoreTransitionEpoch === myEpoch,

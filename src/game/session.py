@@ -911,16 +911,24 @@ class GameSession:
                             and all(idx in eval_exact_winners for idx in resolved_winners)
                         )
                     )
+                    half_bonus = int(base_points * 0.5 + 0.5)
+                    exact_or_challenge_bonus = (
+                        half_bonus if (challenge_applied or exact_match_applied) else 0
+                    )
+                    points_by_team: dict[int, int] = {}
+                    for idx in resolved_winners:
+                        turn_owner_bonus = half_bonus if idx == prev_team_idx else 0
+                        points_by_team[idx] = (
+                            base_points + exact_or_challenge_bonus + turn_owner_bonus
+                        )
                     points_awarded = (
-                        int(base_points * 1.5 + 0.5)
-                        if (challenge_applied or exact_match_applied)
-                        else base_points
+                        max(points_by_team.values()) if points_by_team else base_points
                     )
                     for idx in all_team_indices:
                         team = self.teams[idx]
                         team.attempted_count += 1
                         if idx in resolved_winners:
-                            team.score += points_awarded
+                            team.score += points_by_team[idx]
                             team.correct_count += 1
                             team.streak += 1
                             team.best_streak = max(team.best_streak, team.streak)
@@ -1013,6 +1021,15 @@ class GameSession:
             feedback = {
                 "is_correct": is_correct_feedback,
                 "points_delta": points_awarded,
+                "points_by_team": (
+                    {str(k): v for k, v in points_by_team.items()}
+                    if q.question_type == "closest_guess" and resolved_winners_out
+                    else {}
+                ),
+                "turn_owner_bonus_applied": bool(
+                    q.question_type == "closest_guess"
+                    and prev_team_idx in resolved_winners_out
+                ),
                 "challenge_won": challenge_applied,
                 "exact_match": exact_match_applied,
                 "streak_milestone": streak_milestone,

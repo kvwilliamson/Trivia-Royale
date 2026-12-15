@@ -1075,23 +1075,23 @@
 
     scoreClosestExactWin: {
       upbeat: [
-        "Incredible! {team} nailed it on the nose for a 150 percent bonus—{pts} points!",
+        "Incredible! {team} nailed it on the nose for {pts} points!",
         "Pure perfection from {team}! Exact match bonus unlocked—{pts} points!",
-        "Dead-on bullseye by {team}! That earns the 150 percent exact-match bonus—{pts} points!",
-        "Take a bow, {team}! Exact answer—a massive {pts} points on the board!",
+        "Dead-on bullseye by {team}! That earns a massive {pts} points!",
+        "Take a bow, {team}! Exact answer—{pts} points on the board!",
         "Unbelievable precision! {team} hits the exact number for {pts} points!",
       ],
       funny: [
-        "Bow down to {team}! Exact match magic—that's a 150 percent bonus for {pts} points!",
+        "Bow down to {team}! Exact match magic—that's {pts} points!",
         "{team} just broke the trivia matrix! Exact answer, {pts} glorious points!",
         "Give {team} a trophy right now! Exact hit on the nose for {pts} points!",
         "Somebody check {team} for a hidden encyclopedia! Exact match—{pts} points!",
-        "Not even off by one! {team} cashes in the 150 percent exact bonus for {pts} points!",
+        "Not even off by one! {team} cashes in the exact match bonus for {pts} points!",
       ],
       stern: [
-        "Exact precision by {team}. 150 percent bonus awarded—{pts} points.",
+        "Exact precision by {team}. {pts} points awarded.",
         "{team} matched the target exactly. {pts} points on the board.",
-        "Zero margin of error from {team}. Awarding the 150 percent bonus: {pts} points.",
+        "Zero margin of error from {team}. Awarding {pts} points.",
         "Flawless answer by {team}. Exact match bonus: {pts} points.",
         "{team} hit the exact figure. {pts} points awarded.",
       ],
