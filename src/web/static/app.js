@@ -7845,6 +7845,7 @@
   function animateScoreToScoreboard({
     isCorrect,
     pointsDelta,
+    pointsByTeam = null,
     targetTeamIndices = [],
     prevScores = [],
     originPoint = null,
@@ -7869,6 +7870,10 @@
         const newScore = state.game?.teams?.[teamIdx]?.score ?? 0;
         const oldScore =
           typeof prevScores[teamIdx] === "number" ? prevScores[teamIdx] : newScore;
+        const teamPointsDelta =
+          pointsByTeam && typeof pointsByTeam[String(teamIdx)] === "number"
+            ? pointsByTeam[String(teamIdx)]
+            : pointsDelta;
 
         if (!podium || !scoreEl) return;
 
@@ -7888,7 +7893,7 @@
 
         const flyer = document.createElement("div");
         flyer.className = "flying-points-hero";
-        flyer.textContent = `+${pointsDelta}`;
+        flyer.textContent = `+${teamPointsDelta}`;
         document.body.appendChild(flyer);
 
         const applyImpact = () => {
@@ -10346,6 +10351,81 @@
         }
       }
 
+      const exactClosestWinIndices =
+        q?.question_type === "closest_guess" &&
+        state.autoScored?.isCorrect &&
+        state.autoScored?.exactMatch &&
+        updated.closest_evaluation?.winner_indices?.length
+          ? updated.closest_evaluation.winner_indices
+          : null;
+
+      if (exactClosestWinIndices) {
+        const exactWinNames = exactClosestWinIndices
+          .map((idx) => updated.teams?.[idx]?.name)
+          .filter(Boolean);
+        const exactTeamName = exactWinNames.length
+          ? formatSpokenList(exactWinNames)
+          : updated.teams?.[updated.current_team_idx]?.name || "";
+        const exactStreakCount = Math.max(
+          3,
+          ...exactClosestWinIndices.map(
+            (idx) => state.autoScored.res?.state?.teams?.[idx]?.streak || 0
+          )
+        );
+        const exactReaction = buildScoreReactionSpeech({
+          isCorrect: true,
+          teamName: exactTeamName,
+          pointsDelta: state.autoScored.pointsDelta,
+          question: q,
+          streakMilestone: Boolean(state.autoScored.res?.feedback?.streak_milestone),
+          streakCount: exactStreakCount,
+          exactMatch: true,
+        });
+        const exactCardSpeech = `${q.answer}! ${exactReaction}`;
+
+        // 1. Keep scoreboard & comparison table hidden while buzzer + tease + winning team card play out
+        await runClosestWinnerSpotlight({
+          teamIndices: exactClosestWinIndices,
+          teams: updated.teams,
+          pointsDelta: state.autoScored.pointsDelta,
+          pointsByTeam: state.autoScored.pointsByTeam,
+          turnOwnerIdx: state.autoScored.turnOwnerIdx,
+          isExact: true,
+          reactionSpeech: exactCardSpeech,
+          isActive: () =>
+            Boolean(
+              state.scoreTransitionEpoch === revealEpoch &&
+                state.autoScored &&
+                !state.autoAdvancePaused &&
+                state.game?.question?.id === q.id
+            ),
+        });
+        if (state.scoreTransitionEpoch !== revealEpoch || !state.autoScored) return;
+
+        // 2. Now reveal the comparison screen and fly the awarded points up to the scoreboard
+        applyGameState(updated);
+        const autoFb = state.autoScored.res?.feedback || {};
+        animateScoreToScoreboard({
+          isCorrect: state.autoScored.isCorrect,
+          pointsDelta: state.autoScored.pointsDelta,
+          pointsByTeam: state.autoScored.pointsByTeam,
+          targetTeamIndices: exactClosestWinIndices,
+          prevScores,
+          originPoint,
+          originByTeamIdx,
+          onImpact: autoFb.streak_milestone
+            ? () =>
+                showVisualFeedback(
+                  true,
+                  state.autoScored?.pointsDelta || 0,
+                  true,
+                  state.autoScored?.mascotName || ""
+                )
+            : null,
+        });
+        return;
+      }
+
       applyGameState(updated);
       if (state.autoScored) {
         const autoTargets =
@@ -10357,6 +10437,7 @@
         animateScoreToScoreboard({
           isCorrect: state.autoScored.isCorrect,
           pointsDelta: state.autoScored.pointsDelta,
+          pointsByTeam: state.autoScored.pointsByTeam,
           targetTeamIndices: autoTargets,
           prevScores,
           originPoint,
@@ -10444,10 +10525,7 @@
             }
           };
 
-          if (isExactClosest) {
-            // Exact match: ring buzzer + tease immediately, pop winning team's card & speak points, then drop back down to the comparison screen
-            runAutoReaction();
-          } else if (audio.voiceEngine === "off") {
+          if (audio.voiceEngine === "off") {
             if (isClosestWin) {
               setTimeout(runAutoReaction, 600);
             }
