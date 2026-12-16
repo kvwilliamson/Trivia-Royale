@@ -829,6 +829,79 @@
           />
           <line class="opener-truss-bar" x1="455" y1="16" x2="1145" y2="16" filter="url(#opener-truss-glow)" />
         </svg>
+        <svg class="show-opener-floor" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="opener-floor-haze" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+              <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#040819" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="opener-floor-rim" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#5c4324" />
+              <stop offset="22%" stop-color="#b58d52" />
+              <stop offset="50%" stop-color="#ead29c" />
+              <stop offset="78%" stop-color="#b58d52" />
+              <stop offset="100%" stop-color="#5c4324" />
+            </linearGradient>
+            <linearGradient id="opener-floor-rim-soft" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#43301b" />
+              <stop offset="25%" stop-color="#967442" />
+              <stop offset="50%" stop-color="#c9ab73" />
+              <stop offset="75%" stop-color="#967442" />
+              <stop offset="100%" stop-color="#43301b" />
+            </linearGradient>
+            <linearGradient id="opener-floor-wall" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1c120d" />
+              <stop offset="24%" stop-color="#4e3522" />
+              <stop offset="50%" stop-color="#6b4a2e" />
+              <stop offset="76%" stop-color="#4e3522" />
+              <stop offset="100%" stop-color="#1c120d" />
+            </linearGradient>
+            <radialGradient id="opener-floor-outer-deck" cx="50%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#1c2748" />
+              <stop offset="65%" stop-color="#0d142c" />
+              <stop offset="100%" stop-color="#060a18" />
+            </radialGradient>
+            <radialGradient id="opener-floor-deck" cx="50%" cy="28%" r="65%">
+              <stop offset="0%" stop-color="#274b8c" />
+              <stop offset="48%" stop-color="#132452" />
+              <stop offset="100%" stop-color="#070e24" />
+            </radialGradient>
+            <radialGradient id="opener-floor-sheen" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.32" />
+              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.1" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Soft cyan/sapphire stage uplight wash behind the riser -->
+          <ellipse cx="800" cy="744" rx="640" ry="62" fill="url(#opener-floor-haze)" />
+
+          <!-- Outer tier (Step 3) -->
+          <ellipse cx="800" cy="876" rx="790" ry="102" fill="url(#opener-floor-wall)" />
+          <ellipse cx="800" cy="856" rx="790" ry="98" fill="url(#opener-floor-rim-soft)" />
+          <ellipse cx="800" cy="859" rx="774" ry="92" fill="url(#opener-floor-outer-deck)" />
+
+          <!-- Middle tier (Step 2) -->
+          <ellipse cx="800" cy="852" rx="642" ry="86" fill="rgba(2, 5, 16, 0.72)" />
+          <ellipse cx="800" cy="838" rx="630" ry="82" fill="url(#opener-floor-wall)" />
+          <ellipse cx="800" cy="818" rx="630" ry="79" fill="url(#opener-floor-rim-soft)" />
+          <ellipse cx="800" cy="821" rx="614" ry="73" fill="url(#opener-floor-outer-deck)" />
+
+          <!-- Inner top stage deck (Step 1) -->
+          <ellipse cx="800" cy="816" rx="486" ry="68" fill="rgba(2, 5, 16, 0.78)" />
+          <ellipse cx="800" cy="804" rx="474" ry="64" fill="url(#opener-floor-wall)" />
+          <ellipse cx="800" cy="788" rx="474" ry="62" fill="url(#opener-floor-rim)" />
+          <ellipse cx="800" cy="790" rx="458" ry="57" fill="url(#opener-floor-deck)" />
+          <ellipse cx="800" cy="791" rx="434" ry="51" fill="none" stroke="rgba(234, 210, 156, 0.34)" stroke-width="1.6" />
+          <ellipse cx="800" cy="778" rx="310" ry="38" fill="url(#opener-floor-sheen)" />
+          <path
+            d="M 418 756 A 466 60 0 0 1 1182 756"
+            fill="none"
+            stroke="rgba(186, 230, 253, 0.45)"
+            stroke-width="2"
+          />
+        </svg>
         <div class="show-opener-vignette"></div>
       </div>
       <div class="show-opener-flashes" aria-hidden="true">
