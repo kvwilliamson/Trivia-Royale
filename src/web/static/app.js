@@ -13854,16 +13854,30 @@
     teamGroups = [],
     score = 0,
     isTie = false,
-    isSinglePlayer = false,
+    isIndividualMode = false,
+    individualWinners = [],
     hidePlaqueInitially = false,
   }) {
     const baseTeam = (teamLabel || "CHAMPION").trim().toUpperCase();
     const cleanMembers = (members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
-    const soloPlayerName = cleanMembers[0] || baseTeam;
-    const rawTeam = isSinglePlayer ? "CHAMPION" : baseTeam;
-    const effectiveMembers = isSinglePlayer ? [soloPlayerName] : cleanMembers;
+    const cleanIndividualWinners = (individualWinners || [])
+      .map((w) => String(w || "").trim().toUpperCase())
+      .filter(Boolean);
+    const soloPlayerName = cleanIndividualWinners[0] || cleanMembers[0] || baseTeam;
+    const isIndividualSolo = Boolean(isIndividualMode && !isTie);
+    const isIndividualMultiWinner = Boolean(isIndividualMode && isTie && cleanIndividualWinners.length > 1);
+    const rawTeam = isIndividualMultiWinner
+      ? "CHAMPIONS"
+      : isIndividualSolo
+      ? "CHAMPION"
+      : baseTeam;
+    const effectiveMembers = isIndividualMultiWinner
+      ? cleanIndividualWinners
+      : isIndividualSolo
+      ? [soloPlayerName]
+      : cleanMembers;
     const populatedGroups = (teamGroups || [])
       .map((g) => ({
         teamName: String(g?.teamName || "").trim().toUpperCase(),
@@ -13872,7 +13886,7 @@
           .filter(Boolean),
       }))
       .filter((g) => g.members.length > 0);
-    const useTieColumns = Boolean(!isSinglePlayer && isTie && populatedGroups.length > 1);
+    const useTieColumns = Boolean(!isIndividualMode && isTie && populatedGroups.length > 1);
 
     // Safe inner engraving box inside the brass plate on champion_trophy.png (x: 345..655, y: 806..862)
     const maxSafeWidth = 304;
@@ -14005,17 +14019,32 @@
     }
 
     const year = new Date().getFullYear();
-    const isSinglePlayer = Boolean(plaqueData?.isSinglePlayer);
+    const isIndividualMode = Boolean(plaqueData?.isIndividualMode);
+    const isTie = Boolean(plaqueData?.isTie);
     const baseTeam = (plaqueData?.teamLabel || "CHAMPION").trim().toUpperCase();
     const rawMembers = (plaqueData?.members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
-    const rawTeam = isSinglePlayer ? "CHAMPION" : baseTeam;
-    const cleanMembers = isSinglePlayer ? [rawMembers[0] || baseTeam] : rawMembers;
+    const cleanIndividualWinners = (plaqueData?.individualWinners || [])
+      .map((w) => String(w || "").trim().toUpperCase())
+      .filter(Boolean);
+    const soloPlayerName = cleanIndividualWinners[0] || rawMembers[0] || baseTeam;
+    const isIndividualSolo = Boolean(isIndividualMode && !isTie);
+    const isIndividualMultiWinner = Boolean(isIndividualMode && isTie && cleanIndividualWinners.length > 1);
+    const rawTeam = isIndividualMultiWinner
+      ? "CHAMPIONS"
+      : isIndividualSolo
+      ? "CHAMPION"
+      : baseTeam;
+    const cleanMembers = isIndividualMultiWinner
+      ? cleanIndividualWinners
+      : isIndividualSolo
+      ? [soloPlayerName]
+      : rawMembers;
     const hasMembers = cleanMembers.length > 0;
     const displayTokens = hasMembers
       ? cleanMembers
-      : [`${plaqueData?.isTie ? "CO-CHAMPIONS" : "CHAMPION"} • ${plaqueData?.score ?? 0} PTS`];
+      : [`${isTie ? "CO-CHAMPIONS" : "CHAMPION"} • ${plaqueData?.score ?? 0} PTS`];
 
     yearEl.textContent = `TRIVIA ROYALE • ${year}`;
     yearEl.classList.toggle("etched", instant);
@@ -14652,16 +14681,18 @@
         : primaryChamp.name;
       const trophyTeamGroups = resolveChampionTeamGroups(champTeams, gs.teams);
       const trophyMembers = resolveChampionMembers(champTeams, gs.teams);
-      const isSinglePlayer = Boolean(
-        !isTie && Array.isArray(gs.teams) && gs.teams.length === 1
-      );
+      const isIndividualMode = !isTeamMode();
+      const individualWinners = isIndividualMode
+        ? champTeams.map((c) => String(c?.name || "").trim()).filter(Boolean)
+        : [];
       const plaqueData = {
         teamLabel: trophyTeamLabel,
         members: trophyMembers,
         teamGroups: trophyTeamGroups,
         score: primaryChamp.score,
         isTie,
-        isSinglePlayer,
+        isIndividualMode,
+        individualWinners,
       };
       state.currentPlaqueData = plaqueData;
       const trophyHtml = buildChampionTrophyHtml({
