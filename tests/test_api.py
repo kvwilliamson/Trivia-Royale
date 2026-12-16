@@ -76,6 +76,13 @@ def test_static_and_asset_routes(tmp_path: Path):
         banter_js_res = client.get("/static/host_banter.js")
         assert banter_js_res.status_code == 200
         assert "step2OpenersPostIntro" in banter_js_res.text
+        gorilla_js_res = client.get("/static/gorilla_cameo.js")
+        assert gorilla_js_res.status_code == 200
+        assert "window.TriviaGorillaCameo" in gorilla_js_res.text
+        gorilla_studio_res = client.get("/static/gorilla_studio.html")
+        assert gorilla_studio_res.status_code == 200
+        assert "Gorilla Cameo Studio" in gorilla_studio_res.text
+        assert "/static/gorilla_cameo.js" in gorilla_studio_res.text
         assert client.get("/assets/TriviaRoyalIcon(2).png").status_code == 200
         assert client.get("/assets/images/backgrounds/TriviaRoyaleScene(2).jpg").status_code == 200
         assert client.get("/assets/audio/TriviaRoyaleTheme(2).mp3").status_code == 200

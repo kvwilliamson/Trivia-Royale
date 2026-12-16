@@ -1207,6 +1207,11 @@
   }
 
   function drawGorillaCigarCameo(ctx, cameo, toX, toY, drawH, dpr) {
+    if (window.TriviaGorillaCameo?.drawGorillaCigarCameo) {
+      return window.TriviaGorillaCameo.drawGorillaCigarCameo(ctx, cameo, toX, toY, drawH, dpr, {
+        sweepFloor: winnerConfettiFloor.sweep,
+      });
+    }
     const h = drawH * 0.256; // Person-in-gorilla-suit height proportional to stage podiums
     const feetY = toY(0.772);
     const dir = cameo.dir; // 1 = left->right, -1 = right->left

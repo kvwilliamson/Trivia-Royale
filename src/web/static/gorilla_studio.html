@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia Royale — Gorilla Cameo Studio</title>
+  <style>
+    :root {
+      --bg: #070b18;
+      --panel: #0f172a;
+      --panel-2: #16213c;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #132247 0%, var(--bg) 62%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background: rgba(10, 15, 30, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      min-height: 0;
+    }
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 16px;
+      gap: 12px;
+    }
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 440px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 60% 45% at 50% 15%, rgba(56, 189, 248, 0.16), transparent 70%),
+        linear-gradient(180deg, #0b132b 0%, #091024 72%, #131c35 72.5%, #070b18 100%);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+    }
+    #studio-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(7, 11, 24, 0.78);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .hud-phase {
+      color: var(--gold);
+      font-weight: 800;
+    }
+    .transport {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scrubber-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #scrubber {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .time-readout {
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      min-width: 112px;
+      text-align: right;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    button:hover {
+      background: #1e2d52;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+    button.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+    }
+    button.btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #111827;
+      border-color: rgba(254, 240, 138, 0.7);
+    }
+    .sidebar {
+      border-left: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+    .slider-val {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+    }
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🦍 Gorilla Cameo Studio <span class="badge">Live Shared Renderer</span></h1>
+    <div class="header-actions">
+      <button type="button" id="btn-copy-params" class="btn-gold">📋 Copy Params</button>
+      <button type="button" id="btn-reset-params">↺ Reset Defaults</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="stage-col">
+      <div class="canvas-wrap">
+        <canvas id="studio-canvas"></canvas>
+        <div class="hud-pill">
+          <span id="hud-phase" class="hud-phase">Walk In</span>
+          <span id="hud-meta">t=0.00s · 1.0x</span>
+        </div>
+      </div>
+
+      <section class="transport">
+        <div class="scrubber-wrap">
+          <input id="scrubber" type="range" min="0" max="25" step="0.01" value="0" />
+          <div id="time-readout" class="time-readout">0.00s / 25.00s</div>
+        </div>
+
+        <div class="row">
+          <button type="button" id="btn-play" class="btn-gold">⏸ Pause</button>
+          <button type="button" id="btn-step-back">◀ -1f</button>
+          <button type="button" id="btn-step-fwd">+1f ▶</button>
+          <span style="width: 8px"></span>
+          <button type="button" class="speed-btn" data-speed="0.1">0.1x</button>
+          <button type="button" class="speed-btn" data-speed="0.25">0.25x</button>
+          <button type="button" class="speed-btn" data-speed="0.5">0.5x</button>
+          <button type="button" class="speed-btn active" data-speed="1">1x</button>
+          <button type="button" class="speed-btn" data-speed="2">2x</button>
+        </div>
+
+        <div class="row">
+          <button type="button" class="phase-btn active" data-phase="full">Full</button>
+          <button type="button" class="phase-btn" data-phase="walkIn">Walk In</button>
+          <button type="button" class="phase-btn" data-phase="puff">Puff &amp; Smoke</button>
+          <button type="button" class="phase-btn" data-phase="turnIn">Turn In</button>
+          <button type="button" class="phase-btn" data-phase="dance">Dance</button>
+          <button type="button" class="phase-btn" data-phase="turnOut">Turn Out</button>
+          <button type="button" class="phase-btn" data-phase="walkOut">Walk Out</button>
+          <label class="toggle" style="margin-left: auto">
+            <input type="checkbox" id="chk-loop-phase" checked />
+            Loop Phase
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>Scene &amp; Camera</h2>
+        <div class="row">
+          <button type="button" id="btn-mode-winner" class="active">🏆 Winner (Broom + Dance)</button>
+          <button type="button" id="btn-mode-intro">🎬 Intro</button>
+        </div>
+        <div class="row">
+          <button type="button" id="btn-dir-lr" class="active">L → R</button>
+          <button type="button" id="btn-dir-rl">R → L</button>
+        </div>
+        <div class="slider-field">
+          <div class="slider-head">
+            <span>Camera Zoom</span>
+            <span id="val-zoom" class="slider-val">1.35x</span>
+          </div>
+          <input id="sl-zoom" type="range" min="1.0" max="2.4" step="0.05" value="1.35" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Kinematics Tuning</h2>
+        <div class="slider-field">
+          <div class="slider-head">
+            <span>Stride Rate</span>
+            <span id="val-stride" class="slider-val">4.40</span>
+          </div>
+          <input id="sl-stride" type="range" min="2.0" max="7.5" step="0.1" value="4.4" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span>Head Bob Scale</span>
+            <span id="val-headbob" class="slider-val">1.00x</span>
+          </div>
+          <input id="sl-headbob" type="range" min="0.0" max="2.2" step="0.05" value="1.0" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span>Turn Duration (sec)</span>
+            <span id="val-turndur" class="slider-val">0.74s</span>
+          </div>
+          <input id="sl-turndur" type="range" min="0.25" max="1.40" step="0.02" value="0.74" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span>Dance Tempo</span>
+            <span id="val-dancetempo" class="slider-val">7.60</span>
+          </div>
+          <input id="sl-dancetempo" type="range" min="4.0" max="12.0" step="0.2" value="7.6" />
+        </div>
+
+        <div class="slider-field">
+          <div class="slider-head">
+            <span>Dance Bounce</span>
+            <span id="val-dancebounce" class="slider-val">1.00x</span>
+          </div>
+          <input id="sl-dancebounce" type="range" min="0.2" max="2.0" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div class="hint">
+        Shortcuts: <strong>Space</strong> Play/Pause · <strong>← / →</strong> Step 1 frame · <strong>1–6</strong> Jump phase.
+      </div>
+    </aside>
+  </div>
+
+  <script src="/static/gorilla_cameo.js"></script>
+  <script>
+    (() => {
+      const api = window.TriviaGorillaCameo;
+      const canvas = document.getElementById("studio-canvas");
+      const ctx = canvas.getContext("2d");
+      const scrubber = document.getElementById("scrubber");
+      const timeReadout = document.getElementById("time-readout");
+      const hudPhase = document.getElementById("hud-phase");
+      const hudMeta = document.getElementById("hud-meta");
+
+      const DEFAULTS = {
+        strideRate: 4.4,
+        headBobScale: 1.0,
+        turnDur: 0.74,
+        danceTempo: 7.6,
+        danceBounceScale: 1.0,
+        zoom: 1.35,
+      };
+
+      const studio = {
+        playing: true,
+        speed: 1.0,
+        mode: "winner",
+        dir: 1,
+        phase: "full",
+        loopPhase: true,
+        zoom: DEFAULTS.zoom,
+        tuning: {
+          strideRate: DEFAULTS.strideRate,
+          headBobScale: DEFAULTS.headBobScale,
+          turnDur: DEFAULTS.turnDur,
+          danceTempo: DEFAULTS.danceTempo,
+          danceBounceScale: DEFAULTS.danceBounceScale,
+        },
+        cameo: {
+          duration: 25.0,
+          walkDur: 9.0,
+          t: 0,
+          dir: 1,
+          withDance: true,
+          withBroom: true,
+          sweptVolume: 0,
+          lastBroomX: null,
+          pileScraps: [],
+        },
+      };
+
+      function syncCameoMode() {
+        const isWinner = studio.mode === "winner";
+        studio.cameo.walkDur = isWinner ? 9.0 : 4.5;
+        studio.cameo.withDance = isWinner;
+        studio.cameo.withBroom = isWinner;
+        studio.cameo.dir = studio.dir;
+        const bounds = api.getCameoPhaseBounds(studio.cameo, studio.tuning);
+        studio.cameo.duration = bounds.totalDur;
+        scrubber.max = bounds.totalDur.toFixed(2);
+        if (studio.cameo.t > bounds.totalDur) studio.cameo.t = 0;
+      }
+
+      function getPhaseRange(phaseName) {
+        const b = api.getCameoPhaseBounds(studio.cameo, studio.tuning);
+        if (phaseName === "full" || !b[phaseName]) return [0, b.totalDur];
+        return b[phaseName];
+      }
+
+      function describePhaseAt(t) {
+        const b = api.getCameoPhaseBounds(studio.cameo, studio.tuning);
+        if (t < b.walkIn[1]) return "Walk In";
+        if (t < b.puff[1]) return "Puff & Smoke";
+        if (b.danceDur > 0 && t < b.turnIn[1]) return "Turn In (2.5D Yaw)";
+        if (b.danceDur > 0 && t < b.dance[1]) return "Front Dance";
+        if (b.danceDur > 0 && t < b.turnOut[1]) return "Turn Out (2.5D Yaw)";
+        return "Walk Out";
+      }
+
+      function setPhase(phaseName) {
+        studio.phase = phaseName;
+        document.querySelectorAll(".phase-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.phase === phaseName);
+        });
+        const [start] = getPhaseRange(phaseName);
+        studio.cameo.t = start;
+      }
+
+      function syncSliders() {
+        document.getElementById("sl-zoom").value = studio.zoom;
+        document.getElementById("val-zoom").textContent = `${studio.zoom.toFixed(2)}x`;
+        document.getElementById("sl-stride").value = studio.tuning.strideRate;
+        document.getElementById("val-stride").textContent = studio.tuning.strideRate.toFixed(2);
+        document.getElementById("sl-headbob").value = studio.tuning.headBobScale;
+        document.getElementById("val-headbob").textContent = `${studio.tuning.headBobScale.toFixed(2)}x`;
+        document.getElementById("sl-turndur").value = studio.tuning.turnDur;
+        document.getElementById("val-turndur").textContent = `${studio.tuning.turnDur.toFixed(2)}s`;
+        document.getElementById("sl-dancetempo").value = studio.tuning.danceTempo;
+        document.getElementById("val-dancetempo").textContent = studio.tuning.danceTempo.toFixed(2);
+        document.getElementById("sl-dancebounce").value = studio.tuning.danceBounceScale;
+        document.getElementById("val-dancebounce").textContent = `${studio.tuning.danceBounceScale.toFixed(2)}x`;
+      }
+
+      document.getElementById("btn-play").addEventListener("click", (e) => {
+        studio.playing = !studio.playing;
+        e.currentTarget.textContent = studio.playing ? "⏸ Pause" : "▶ Play";
+      });
+      document.getElementById("btn-step-back").addEventListener("click", () => {
+        studio.playing = false;
+        document.getElementById("btn-play").textContent = "▶ Play";
+        studio.cameo.t = Math.max(0, studio.cameo.t - 1 / 60);
+      });
+      document.getElementById("btn-step-fwd").addEventListener("click", () => {
+        studio.playing = false;
+        document.getElementById("btn-play").textContent = "▶ Play";
+        studio.cameo.t = Math.min(studio.cameo.duration, studio.cameo.t + 1 / 60);
+      });
+      document.querySelectorAll(".speed-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          studio.speed = Number(btn.dataset.speed) || 1;
+          document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+      document.querySelectorAll(".phase-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setPhase(btn.dataset.phase));
+      });
+      document.getElementById("chk-loop-phase").addEventListener("change", (e) => {
+        studio.loopPhase = e.target.checked;
+      });
+      scrubber.addEventListener("input", () => {
+        studio.cameo.t = Number(scrubber.value) || 0;
+      });
+      document.getElementById("btn-mode-winner").addEventListener("click", () => {
+        studio.mode = "winner";
+        document.getElementById("btn-mode-winner").classList.add("active");
+        document.getElementById("btn-mode-intro").classList.remove("active");
+        syncCameoMode();
+      });
+      document.getElementById("btn-mode-intro").addEventListener("click", () => {
+        studio.mode = "intro";
+        document.getElementById("btn-mode-intro").classList.add("active");
+        document.getElementById("btn-mode-winner").classList.remove("active");
+        syncCameoMode();
+      });
+      document.getElementById("btn-dir-lr").addEventListener("click", () => {
+        studio.dir = 1;
+        document.getElementById("btn-dir-lr").classList.add("active");
+        document.getElementById("btn-dir-rl").classList.remove("active");
+        syncCameoMode();
+      });
+      document.getElementById("btn-dir-rl").addEventListener("click", () => {
+        studio.dir = -1;
+        document.getElementById("btn-dir-rl").classList.add("active");
+        document.getElementById("btn-dir-lr").classList.remove("active");
+        syncCameoMode();
+      });
+
+      const bindSlider = (id, setter) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          setter(Number(e.target.value));
+          syncSliders();
+        });
+      };
+      bindSlider("sl-zoom", (v) => (studio.zoom = v));
+      bindSlider("sl-stride", (v) => (studio.tuning.strideRate = v));
+      bindSlider("sl-headbob", (v) => (studio.tuning.headBobScale = v));
+      bindSlider("sl-turndur", (v) => (studio.tuning.turnDur = v));
+      bindSlider("sl-dancetempo", (v) => (studio.tuning.danceTempo = v));
+      bindSlider("sl-dancebounce", (v) => (studio.tuning.danceBounceScale = v));
+
+      document.getElementById("btn-reset-params").addEventListener("click", () => {
+        studio.zoom = DEFAULTS.zoom;
+        studio.tuning = {
+          strideRate: DEFAULTS.strideRate,
+          headBobScale: DEFAULTS.headBobScale,
+          turnDur: DEFAULTS.turnDur,
+          danceTempo: DEFAULTS.danceTempo,
+          danceBounceScale: DEFAULTS.danceBounceScale,
+        };
+        syncSliders();
+      });
+
+      document.getElementById("btn-copy-params").addEventListener("click", async (e) => {
+        const text = JSON.stringify(studio.tuning, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          const btn = e.currentTarget;
+          btn.textContent = "✓ Copied!";
+          setTimeout(() => (btn.textContent = "📋 Copy Params"), 1400);
+        } catch {
+          window.prompt("Copy tuning JSON:", text);
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          document.getElementById("btn-play").click();
+        } else if (e.code === "ArrowLeft") {
+          e.preventDefault();
+          document.getElementById("btn-step-back").click();
+        } else if (e.code === "ArrowRight") {
+          e.preventDefault();
+          document.getElementById("btn-step-fwd").click();
+        } else if (["1", "2", "3", "4", "5", "6"].includes(e.key)) {
+          const map = ["walkIn", "puff", "turnIn", "dance", "turnOut", "walkOut"];
+          setPhase(map[Number(e.key) - 1]);
+        }
+      });
+
+      syncCameoMode();
+      syncSliders();
+
+      let lastTs = 0;
+      function render(ts) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+
+        const [rangeStart, rangeEnd] = getPhaseRange(studio.phase);
+        if (studio.playing) {
+          studio.cameo.t += dt * studio.speed;
+          if (studio.loopPhase) {
+            if (studio.cameo.t >= rangeEnd) {
+              studio.cameo.t = rangeStart;
+              if (studio.phase === "full") {
+                studio.cameo.sweptVolume = 0;
+                studio.cameo.pileScraps = [];
+              }
+            }
+          } else if (studio.cameo.t >= studio.cameo.duration) {
+            studio.cameo.t = 0;
+            studio.cameo.sweptVolume = 0;
+            studio.cameo.pileScraps = [];
+          }
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.clientWidth || 900;
+        const ch = canvas.clientHeight || 520;
+        const tw = Math.round(cw * dpr);
+        const th = Math.round(ch * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+
+        const drawH = Math.min(ch, Math.max(460, ch * 0.92)) * studio.zoom;
+        const toX = (u) => cw * 0.5 + (u - 0.5) * (cw * 0.95) * studio.zoom;
+        const toY = (v) => ch * 0.84 - (0.772 - v) * drawH;
+
+        // Subtle studio floor horizon line
+        const floorY = toY(0.772) + 8;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, floorY);
+        ctx.lineTo(cw, floorY);
+        ctx.stroke();
+
+        api.drawGorillaCigarCameo(ctx, studio.cameo, toX, toY, drawH, dpr, {
+          tuning: studio.tuning,
+        });
+
+        scrubber.value = studio.cameo.t.toFixed(2);
+        timeReadout.textContent = `${studio.cameo.t.toFixed(2)}s / ${studio.cameo.duration.toFixed(2)}s`;
+        hudPhase.textContent = describePhaseAt(studio.cameo.t);
+        hudMeta.textContent = `t=${studio.cameo.t.toFixed(2)}s · ${studio.speed}x`;
+
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
