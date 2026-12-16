@@ -13456,50 +13456,71 @@
   }
 
   // --- Winner Finale & Confetti ---
+  function resolveChampionTeamGroups(champTeams, allGameTeams = []) {
+    return (champTeams || []).map((team) => {
+      const teamMembers = [];
+      const seen = new Set();
+      const pushClean = (list) => {
+        (list || []).forEach((raw) => {
+          const name = String(raw || "").trim();
+          if (!name) return;
+          const key = name.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          teamMembers.push(name);
+        });
+      };
+
+      if (Array.isArray(team?.members) && team.members.length > 0) {
+        pushClean(team.members);
+      } else {
+        // Fallback to client-side drafted roster (handles live reload without server restart)
+        const targetKey = String(team?.name || "").trim().toLowerCase();
+        let matchedSetup = false;
+        if (targetKey && Array.isArray(state.setup?.teamNames)) {
+          const setupIdx = state.setup.teamNames.findIndex(
+            (n) => String(n || "").trim().toLowerCase() === targetKey
+          );
+          if (setupIdx !== -1 && Array.isArray(state.setup.teamMembers?.[setupIdx])) {
+            pushClean(state.setup.teamMembers[setupIdx]);
+            matchedSetup = true;
+          }
+        }
+        if (!matchedSetup) {
+          const gameIdx = (allGameTeams || []).findIndex(
+            (t) => String(t?.name || "").trim().toLowerCase() === targetKey
+          );
+          if (gameIdx !== -1 && Array.isArray(state.setup.teamMembers?.[gameIdx])) {
+            pushClean(state.setup.teamMembers[gameIdx]);
+          }
+        }
+      }
+
+      return {
+        teamName: String(team?.name || "").trim(),
+        members: teamMembers,
+      };
+    });
+  }
+
   function resolveChampionMembers(champTeams, allGameTeams = []) {
     const out = [];
     const seen = new Set();
-    const pushClean = (list) => {
-      (list || []).forEach((raw) => {
-        const name = String(raw || "").trim();
-        if (!name) return;
+    resolveChampionTeamGroups(champTeams, allGameTeams).forEach((group) => {
+      group.members.forEach((name) => {
         const key = name.toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
         out.push(name);
       });
-    };
-
-    (champTeams || []).forEach((team) => {
-      if (Array.isArray(team?.members) && team.members.length > 0) {
-        pushClean(team.members);
-        return;
-      }
-      // Fallback to client-side drafted roster (handles live reload without server restart)
-      const targetKey = String(team?.name || "").trim().toLowerCase();
-      if (targetKey && Array.isArray(state.setup?.teamNames)) {
-        const setupIdx = state.setup.teamNames.findIndex(
-          (n) => String(n || "").trim().toLowerCase() === targetKey
-        );
-        if (setupIdx !== -1 && Array.isArray(state.setup.teamMembers?.[setupIdx])) {
-          pushClean(state.setup.teamMembers[setupIdx]);
-          return;
-        }
-      }
-      const gameIdx = (allGameTeams || []).findIndex(
-        (t) => String(t?.name || "").trim().toLowerCase() === targetKey
-      );
-      if (gameIdx !== -1 && Array.isArray(state.setup.teamMembers?.[gameIdx])) {
-        pushClean(state.setup.teamMembers[gameIdx]);
-      }
     });
-
     return out;
   }
 
   function buildChampionTrophyHtml({
     teamLabel,
     members = [],
+    teamGroups = [],
     score = 0,
     isTie = false,
     hidePlaqueInitially = false,
@@ -13508,52 +13529,104 @@
     const cleanMembers = (members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
+    const populatedGroups = (teamGroups || [])
+      .map((g) => ({
+        teamName: String(g?.teamName || "").trim().toUpperCase(),
+        members: (g?.members || [])
+          .map((m) => String(m || "").trim().toUpperCase())
+          .filter(Boolean),
+      }))
+      .filter((g) => g.members.length > 0);
+    const useTieColumns = Boolean(isTie && populatedGroups.length > 1);
 
     // Safe inner engraving box inside the brass plate on champion_trophy.png (x: 345..655, y: 806..862)
     const maxSafeWidth = 304;
-    let subLines = [];
-    if (cleanMembers.length > 0) {
-      const joined = cleanMembers.join(" • ");
-      if (joined.length <= 24 || cleanMembers.length <= 2) {
-        subLines = [joined];
-      } else {
-        const mid = Math.ceil(cleanMembers.length / 2);
-        subLines = [
-          cleanMembers.slice(0, mid).join(" • "),
-          cleanMembers.slice(mid).join(" • "),
+    const fontStack = "'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
+    const renderEngravedText = (text, y, size, weight, tracking, inkColor, x = 500) => `
+      <text x="${x}" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="#fff7d6" fill-opacity="0.6" transform="translate(0.9, 1.1)">${escapeHtml(text)}</text>
+      <text x="${x}" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="${inkColor}">${escapeHtml(text)}</text>
+    `;
+
+    let twoSubLines = false;
+    let subMarkup = "";
+
+    if (useTieColumns) {
+      const colLinesList = populatedGroups.map((g) => {
+        if (g.members.length <= 2) {
+          return [g.members.join(" • ")];
+        }
+        const mid = Math.ceil(g.members.length / 2);
+        return [
+          g.members.slice(0, mid).join(" • "),
+          g.members.slice(mid).join(" • "),
         ];
-      }
+      });
+      twoSubLines = colLinesList.some((lines) => lines.length > 1);
+      const colCount = colLinesList.length;
+      const colGap = 14;
+      const colWidth = (maxSafeWidth - colGap * (colCount - 1)) / colCount;
+      const longestColLine = Math.max(
+        ...colLinesList.flat().map((l) => l.length),
+        1
+      );
+      const subMaxFont = twoSubLines ? 12.2 : 14.5;
+      const subFontSize = Math.max(
+        7.8,
+        Math.min(subMaxFont, Number((colWidth / Math.max(longestColLine * 0.76, 1)).toFixed(1)))
+      );
+
+      subMarkup = colLinesList
+        .map((lines, cIdx) => {
+          const cx = Number(
+            (500 - maxSafeWidth / 2 + cIdx * (colWidth + colGap) + colWidth / 2).toFixed(1)
+          );
+          if (lines.length > 1) {
+            return (
+              renderEngravedText(lines[0], 844, subFontSize, 700, 0.8, "#2f1703", cx) +
+              renderEngravedText(lines[1], 858, subFontSize, 700, 0.8, "#2f1703", cx)
+            );
+          }
+          const singleY = twoSubLines ? 851 : 854;
+          return renderEngravedText(lines[0], singleY, subFontSize, 700, 0.9, "#2f1703", cx);
+        })
+        .join("");
     } else {
-      subLines = [`${isTie ? "CO-CHAMPIONS" : "CHAMPION"} • ${score} PTS`];
+      let subLines = [];
+      if (cleanMembers.length > 0) {
+        const joined = cleanMembers.join(" • ");
+        if (joined.length <= 24 || cleanMembers.length <= 2) {
+          subLines = [joined];
+        } else {
+          const mid = Math.ceil(cleanMembers.length / 2);
+          subLines = [
+            cleanMembers.slice(0, mid).join(" • "),
+            cleanMembers.slice(mid).join(" • "),
+          ];
+        }
+      } else {
+        subLines = [`${isTie ? "CO-CHAMPIONS" : "CHAMPION"} • ${score} PTS`];
+      }
+
+      twoSubLines = subLines.length > 1;
+      const longestSub = Math.max(...subLines.map((l) => l.length), 1);
+      const subMaxFont = twoSubLines ? 13.2 : 16.5;
+      const subFontSize = Math.max(
+        9.2,
+        Math.min(subMaxFont, Number((maxSafeWidth / Math.max(longestSub * 0.76, 1)).toFixed(1)))
+      );
+      subMarkup = twoSubLines
+        ? renderEngravedText(subLines[0], 844, subFontSize, 700, 1.1, "#2f1703") +
+          renderEngravedText(subLines[1], 858, subFontSize, 700, 1.1, "#2f1703")
+        : renderEngravedText(subLines[0], 854, subFontSize, 700, 1.3, "#2f1703");
     }
 
-    const twoSubLines = subLines.length > 1;
     const teamMaxFont = twoSubLines ? 23.5 : 28;
     const teamFontSize = Math.max(
       12.5,
       Math.min(teamMaxFont, Number((maxSafeWidth / Math.max(rawTeam.length * 0.80, 1)).toFixed(1)))
     );
-
-    const longestSub = Math.max(...subLines.map((l) => l.length), 1);
-    const subMaxFont = twoSubLines ? 13.2 : 16.5;
-    const subFontSize = Math.max(
-      9.2,
-      Math.min(subMaxFont, Number((maxSafeWidth / Math.max(longestSub * 0.76, 1)).toFixed(1)))
-    );
-
-    const fontStack = "'Copperplate', 'Palatino Linotype', 'Book Antiqua', Georgia, serif";
     const teamY = twoSubLines ? 823 : 828;
     const dividerY = twoSubLines ? 831 : 838;
-
-    const renderEngravedText = (text, y, size, weight, tracking, inkColor) => `
-      <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="#fff7d6" fill-opacity="0.6" transform="translate(0.9, 1.1)">${escapeHtml(text)}</text>
-      <text x="500" y="${y}" text-anchor="middle" font-family="${fontStack}" font-size="${size}" font-weight="${weight}" letter-spacing="${tracking}" fill="${inkColor}">${escapeHtml(text)}</text>
-    `;
-
-    const subMarkup = twoSubLines
-      ? renderEngravedText(subLines[0], 844, subFontSize, 700, 1.1, "#2f1703") +
-        renderEngravedText(subLines[1], 858, subFontSize, 700, 1.1, "#2f1703")
-      : renderEngravedText(subLines[0], 854, subFontSize, 700, 1.3, "#2f1703");
 
     return `
       <div
@@ -13630,16 +13703,34 @@
 
     dividerEl.classList.toggle("etched", instant);
 
+    const populatedGroups = (plaqueData?.teamGroups || [])
+      .map((g) => ({
+        teamName: String(g?.teamName || "").trim().toUpperCase(),
+        members: (g?.members || [])
+          .map((m) => String(m || "").trim().toUpperCase())
+          .filter(Boolean),
+      }))
+      .filter((g) => g.members.length > 0);
+    const useTieColumns = Boolean(plaqueData?.isTie && populatedGroups.length > 1);
+
     membersEl.innerHTML = "";
     membersEl.classList.toggle("many-members", cleanMembers.length >= 4);
+    membersEl.classList.toggle("tie-columns", useTieColumns);
+    membersEl.classList.toggle("tie-cols-3plus", useTieColumns && populatedGroups.length >= 3);
+    if (useTieColumns) {
+      membersEl.style.setProperty("--plaque-tie-cols", String(populatedGroups.length));
+    } else {
+      membersEl.style.removeProperty("--plaque-tie-cols");
+    }
+
     const memberGroups = [];
-    displayTokens.forEach((token, tIdx) => {
+    const appendMemberToken = (container, token, withLeadingSep) => {
       let sepEl = null;
-      if (hasMembers && tIdx > 0) {
+      if (withLeadingSep) {
         sepEl = document.createElement("span");
         sepEl.className = instant ? "plaque-member-sep etched" : "plaque-member-sep";
         sepEl.textContent = "•";
-        membersEl.appendChild(sepEl);
+        container.appendChild(sepEl);
       }
       const groupSpan = document.createElement("span");
       groupSpan.className = "plaque-member-token";
@@ -13656,9 +13747,30 @@
         }
         groupSpan.appendChild(span);
       }
-      membersEl.appendChild(groupSpan);
+      container.appendChild(groupSpan);
       memberGroups.push({ sepEl, chars });
-    });
+    };
+
+    if (useTieColumns) {
+      populatedGroups.forEach((group) => {
+        const colEl = document.createElement("div");
+        colEl.className = "plaque-member-team-col";
+        for (let i = 0; i < group.members.length; i += 2) {
+          const rowMembers = group.members.slice(i, i + 2);
+          const rowEl = document.createElement("div");
+          rowEl.className = "plaque-member-row";
+          rowMembers.forEach((memberName, mIdx) => {
+            appendMemberToken(rowEl, memberName, mIdx > 0);
+          });
+          colEl.appendChild(rowEl);
+        }
+        membersEl.appendChild(colEl);
+      });
+    } else {
+      displayTokens.forEach((token, tIdx) => {
+        appendMemberToken(membersEl, token, hasMembers && tIdx > 0);
+      });
+    }
 
     if (sheenEl) {
       sheenEl.classList.remove("sweep");
@@ -14200,10 +14312,12 @@
       const trophyTeamLabel = isTie
         ? champTeams.map((c) => c.name).join(" & ")
         : primaryChamp.name;
+      const trophyTeamGroups = resolveChampionTeamGroups(champTeams, gs.teams);
       const trophyMembers = resolveChampionMembers(champTeams, gs.teams);
       const plaqueData = {
         teamLabel: trophyTeamLabel,
         members: trophyMembers,
+        teamGroups: trophyTeamGroups,
         score: primaryChamp.score,
         isTie,
       };
