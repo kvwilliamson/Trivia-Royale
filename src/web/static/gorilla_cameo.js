@@ -476,28 +476,30 @@
       const fRFootX = fRHipX + h * 0.048 + stepR * 0.22;
       const fRFootY = -h * 0.028 - stepR;
 
-      const lHipX = (profHipX - h * 0.01) * cosT + fLHipX * sinT;
-      const lHipY = profHipY * cosT + fHipY * sinT;
-      const rHipX = (profHipX + h * 0.008) * cosT + fRHipX * sinT;
-      const rHipY = profHipY * cosT + fHipY * sinT;
+      const lHipX = lerp(profHipX - h * 0.01, fLHipX, turnYaw);
+      const lHipY = lerp(profHipY, fHipY, turnYaw);
+      const rHipX = lerp(profHipX + h * 0.008, fRHipX, turnYaw);
+      const rHipY = lerp(profHipY, fHipY, turnYaw);
 
-      const lKneeX = profLKnee.x * cosT + fLKneeX * sinT;
-      const lKneeY = profLKnee.y * cosT + fLKneeY * sinT - pivotLiftL * 0.5;
-      const rKneeX = profRKnee.x * cosT + fRKneeX * sinT;
-      const rKneeY = profRKnee.y * cosT + fRKneeY * sinT - pivotLiftR * 0.5;
+      const lKneeX = lerp(profLKnee.x, fLKneeX, turnYaw);
+      const lKneeY = lerp(profLKnee.y, fLKneeY, turnYaw) - pivotLiftL * 0.5;
+      const rKneeX = lerp(profRKnee.x, fRKneeX, turnYaw);
+      const rKneeY = lerp(profRKnee.y, fRKneeY, turnYaw) - pivotLiftR * 0.5;
 
-      const lFootX = profLFootX * cosT + fLFootX * sinT;
-      const lFootY = profFootY * cosT + fLFootY * sinT - pivotLiftL;
-      const rFootX = profRFootX * cosT + fRFootX * sinT;
-      const rFootY = profFootY * cosT + fRFootY * sinT - pivotLiftR;
+      const lFootX = lerp(profLFootX, fLFootX, turnYaw);
+      const lFootY = lerp(profFootY, fLFootY, turnYaw) - pivotLiftL;
+      const rFootX = lerp(profRFootX, fRFootX, turnYaw);
+      const rFootY = lerp(profFootY, fRFootY, turnYaw) - pivotLiftR;
 
       const drawRotatingFoot = (fx, fy, sideSign, stepLift, pivotLift) => {
-        const toeShift = cosT * h * 0.028 + sinT * (sideSign * h * 0.015);
-        const footRx = h * (0.075 * cosT + 0.068 * sinT);
-        const footRy = h * (0.027 * cosT + 0.030 * sinT);
-        const footRot =
-          cosT * (-pivotLift / h) * 3.0 +
-          sinT * (sideSign * (0.08 + (stepLift / h) * 3.8));
+        const toeShift = lerp(h * 0.028, sideSign * h * 0.015, turnYaw);
+        const footRx = h * lerp(0.075, 0.068, turnYaw);
+        const footRy = h * lerp(0.027, 0.030, turnYaw);
+        const footRot = lerp(
+          (-pivotLift / h) * 3.0,
+          sideSign * (0.08 + (stepLift / h) * 3.8),
+          turnYaw
+        );
         g.beginPath();
         g.ellipse(fx + toeShift, fy + h * 0.016, footRx, footRy, footRot, 0, Math.PI * 2);
         g.fill();
@@ -511,7 +513,7 @@
       drawCameoLimb(g, rKneeX, rKneeY, rFootX, rFootY, h * 0.125, h * 0.094);
       drawRotatingFoot(rFootX, rFootY, 1, stepR, pivotLiftR);
 
-      const tP = (px, py, fx, fy) => [px * cosT + fx * sinT, py * cosT + fy * sinT];
+      const tP = (px, py, fx, fy) => [lerp(px, fx, turnYaw), lerp(py, fy, turnYaw)];
       const [t0x, t0y] = tP(profHipX - h * 0.112, profHipY + h * 0.035, hipShift - h * 0.158, fHipY + h * 0.025);
       const [t1x, t1y] = tP(profHipX - h * 0.168, -h * 0.54, sway - h * 0.238, -h * 0.56);
       const [t2x, t2y] = tP(profShX - h * 0.195, -h * 0.72, sway - h * 0.245, -h * 0.765);
@@ -536,10 +538,10 @@
 
       const fLShX = sway - h * 0.175;
       const fRShX = sway + h * 0.175;
-      const lShX = (profShX + h * 0.015) * cosT + fLShX * sinT;
-      const lShY = (profShY + h * 0.015) * cosT + fLShY * sinT;
-      const rShX = (profShX - h * 0.015) * cosT + fRShX * sinT;
-      const rShY = (profShY + h * 0.015) * cosT + fRShY * sinT;
+      const lShX = lerp(profShX + h * 0.015, fLShX, turnYaw);
+      const lShY = lerp(profShY + h * 0.015, fLShY, turnYaw);
+      const rShX = lerp(profShX - h * 0.015, fRShX, turnYaw);
+      const rShY = lerp(profShY + h * 0.015, fRShY, turnYaw);
 
       const armSinL = Math.sin(beat) * armRaise;
       const armCosL = Math.cos(beat) * armRaise;
@@ -575,24 +577,24 @@
       const profLElb = solveCameoIk(profShX + h * 0.015, profShY + h * 0.015, profLHandX, profLHandY, h * 0.255, h * 0.235, 1);
       const profRElb = solveCameoIk(profShX - h * 0.015, profShY + h * 0.015, profRHandX, profRHandY, h * 0.255, h * 0.235, 1);
 
-      const lHandX = profLHandX * cosT + fLHandX * sinT;
-      const lHandY = profLHandY * cosT + fLHandY * sinT;
-      const lElbX = profLElb.x * cosT + fLElbX * sinT;
-      const lElbY = profLElb.y * cosT + fLElbY * sinT;
+      const lHandX = lerp(profLHandX, fLHandX, turnYaw);
+      const lHandY = lerp(profLHandY, fLHandY, turnYaw);
+      const lElbX = lerp(profLElb.x, fLElbX, turnYaw);
+      const lElbY = lerp(profLElb.y, fLElbY, turnYaw);
 
       const cigReturnLift =
         isTurningOut && turnOutP > 0.25 && turnOutP < 0.88
           ? Math.sin(((turnOutP - 0.25) / 0.63) * Math.PI)
           : 0;
       const turnCigInMouth = isTurningOut && turnOutP >= 0.62;
-      const baseRHandX = profRHandX * cosT + fRHandX * sinT;
-      const baseRHandY = profRHandY * cosT + fRHandY * sinT;
+      const baseRHandX = lerp(profRHandX, fRHandX, turnYaw);
+      const baseRHandY = lerp(profRHandY, fRHandY, turnYaw);
       const tuckTargetX = profShX + h * 0.165;
       const tuckTargetY = -h * 0.818;
       const rHandX = lerp(baseRHandX, tuckTargetX, cigReturnLift * 0.88);
       const rHandY = lerp(baseRHandY, tuckTargetY, cigReturnLift * 0.88);
-      const baseRElbX = profRElb.x * cosT + fRElbX * sinT;
-      const baseRElbY = profRElb.y * cosT + fRElbY * sinT;
+      const baseRElbX = lerp(profRElb.x, fRElbX, turnYaw);
+      const baseRElbY = lerp(profRElb.y, fRElbY, turnYaw);
       const tuckElb = solveCameoIk(rShX, rShY, rHandX, rHandY, h * 0.255, h * 0.235, 1);
       const rElbX = lerp(baseRElbX, tuckElb.x, cigReturnLift);
       const rElbY = lerp(baseRElbY, tuckElb.y, cigReturnLift);
@@ -609,11 +611,11 @@
       g.ellipse(rHandX, rHandY - h * 0.006, h * 0.046, h * 0.038, 0.22 - wristCosR * 0.16, 0, Math.PI * 2);
       g.fill();
 
-      const headCx = (profShX + h * 0.046) * cosT + headSwayX * sinT;
-      const headCy = (-h * 0.862 + headBobY) * cosT + (-h * 0.875 + danceHeadBobY) * sinT;
+      const headCx = lerp(profShX + h * 0.046, headSwayX, turnYaw);
+      const headCy = lerp(-h * 0.862 + headBobY, -h * 0.875 + danceHeadBobY, turnYaw);
       const curHeadRot = headRock * sinT + Math.sin(turnYaw * Math.PI) * (isTurningIn ? -0.04 : 0.04);
 
-      const hP = (px, py, fx, fy) => [h * (px * cosT + fx * sinT), h * (py * cosT + fy * sinT)];
+      const hP = (px, py, fx, fy) => [h * lerp(px, fx, turnYaw), h * lerp(py, fy, turnYaw)];
       const [h0x, h0y] = hP(-0.075, 0.055, -0.088, 0.055);
       const [h1x, h1y] = hP(-0.105, -0.010, -0.118, 0.008);
       const [h2x, h2y] = hP(-0.088, -0.105, -0.112, -0.072);
@@ -714,8 +716,8 @@
       }
 
       if (sinT > 0.08) {
-        const chestCenterX = sway * sinT + (profShX + h * 0.105) * cosT;
-        const chestHipShift = hipShift * sinT + (profHipX + h * 0.085) * cosT;
+        const chestCenterX = lerp(profShX + h * 0.105, sway, turnYaw);
+        const chestHipShift = lerp(profHipX + h * 0.085, hipShift, turnYaw);
         const chestScaleX = Math.max(0.22, sinT);
         const chestTopY = -h * 0.795;
 
@@ -957,10 +959,10 @@
 
       const dCigAngle = turnCigInMouth
         ? curHeadRot - 0.18
-        : -0.22 * cosT + (-0.34 + Math.sin(beat - 0.55) * 0.18 * grooveEnv) * sinT;
+        : lerp(-0.22, -0.34 + Math.sin(beat - 0.55) * 0.18 * grooveEnv, turnYaw);
       const dCigLen = h * 0.072;
-      const dCStartX = turnCigInMouth ? turnMouthX : rHandX + h * (0.016 * cosT + 0.014 * sinT);
-      const dCStartY = turnCigInMouth ? turnMouthY : rHandY - h * (0.004 * cosT + 0.010 * sinT);
+      const dCStartX = turnCigInMouth ? turnMouthX : rHandX + h * lerp(0.016, 0.014, turnYaw);
+      const dCStartY = turnCigInMouth ? turnMouthY : rHandY - h * lerp(0.004, 0.010, turnYaw);
       const dCTipX = dCStartX + Math.cos(dCigAngle) * dCigLen;
       const dCTipY = dCStartY + Math.sin(dCigAngle) * dCigLen;
 

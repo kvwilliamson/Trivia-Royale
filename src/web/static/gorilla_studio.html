@@ -299,6 +299,10 @@
           </div>
           <input id="sl-zoom" type="range" min="1.0" max="2.4" step="0.05" value="1.35" />
         </div>
+        <label class="toggle">
+          <input type="checkbox" id="chk-height-scale" checked />
+          Show Vertical Height Scale
+        </label>
       </div>
 
       <div class="card">
@@ -377,6 +381,7 @@
         dir: 1,
         phase: "full",
         loopPhase: true,
+        showHeightScale: true,
         zoom: DEFAULTS.zoom,
         tuning: {
           strideRate: DEFAULTS.strideRate,
@@ -475,6 +480,9 @@
       });
       document.getElementById("chk-loop-phase").addEventListener("change", (e) => {
         studio.loopPhase = e.target.checked;
+      });
+      document.getElementById("chk-height-scale").addEventListener("change", (e) => {
+        studio.showHeightScale = e.target.checked;
       });
       scrubber.addEventListener("input", () => {
         studio.cameo.t = Number(scrubber.value) || 0;
@@ -602,13 +610,40 @@
         const toY = (v) => ch * 0.84 - (0.772 - v) * drawH;
 
         // Subtle studio floor horizon line
-        const floorY = toY(0.772) + 8;
+        const feetY = toY(0.772);
+        const floorY = feetY + 8;
         ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(0, floorY);
         ctx.lineTo(cw, floorY);
         ctx.stroke();
+
+        // Optional vertical height reference scale behind the gorilla
+        if (studio.showHeightScale) {
+          const h = drawH * 0.256;
+          const guides = [
+            { label: "HEAD TOP (1.00h)", y: feetY - h * 1.00, color: "rgba(251, 191, 36, 0.45)" },
+            { label: "CHIN (0.80h)", y: feetY - h * 0.80, color: "rgba(56, 189, 248, 0.35)" },
+            { label: "SHOULDERS (0.75h)", y: feetY - h * 0.75, color: "rgba(148, 163, 184, 0.25)" },
+            { label: "HIPS (0.43h)", y: feetY - h * 0.43, color: "rgba(148, 163, 184, 0.22)" },
+            { label: "FLOOR (0.00h)", y: feetY, color: "rgba(148, 163, 184, 0.35)" },
+          ];
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+          for (const guide of guides) {
+            ctx.strokeStyle = guide.color;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, guide.y);
+            ctx.lineTo(cw, guide.y);
+            ctx.stroke();
+            ctx.fillStyle = guide.color;
+            ctx.fillText(guide.label, 12, guide.y - 4);
+          }
+          ctx.restore();
+        }
 
         api.drawGorillaCigarCameo(ctx, studio.cameo, toX, toY, drawH, dpr, {
           tuning: studio.tuning,
