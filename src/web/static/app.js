@@ -11586,7 +11586,7 @@
       const isTurnOwner = typeof turnOwnerIdx === "number" && teamIdx === turnOwnerIdx;
       const card = document.createElement("div");
       card.className =
-        "turn-spotlight-card " +
+        "turn-spotlight-card closest-spotlight-card " +
         (isExact ? "closest-exact-card" : "closest-win-card");
       card.style.setProperty("--team-accent", getTeamAccent(teamIdx));
 
@@ -11602,17 +11602,17 @@
         badge.textContent = "🏆 CLOSEST GUESS WINNER";
       }
 
-      const body = document.createElement("div");
-      body.className = "turn-spotlight-body";
+      const header = document.createElement("div");
+      header.className = "closest-card-header";
 
       const avatar = document.createElement("img");
       avatar.className = "turn-spotlight-avatar";
       avatar.alt = team.name;
       avatar.src = getTeamIconUrl(team.name, false);
-      body.appendChild(avatar);
+      header.appendChild(avatar);
 
       const textWrap = document.createElement("div");
-      textWrap.className = "turn-spotlight-text";
+      textWrap.className = "turn-spotlight-text closest-card-identity";
 
       const nameEl = document.createElement("div");
       nameEl.className = "turn-spotlight-name";
@@ -11629,27 +11629,7 @@
         textWrap.appendChild(membersEl);
       }
 
-      const evalEntry = (closestEvaluation?.entries || []).find(
-        (e) => Number(e.team_idx) === Number(teamIdx)
-      );
-      if (answerText || evalEntry) {
-        const detailEl = document.createElement("div");
-        detailEl.className = "turn-spotlight-guess-detail";
-        const parts = [];
-        if (answerText) parts.push(`Answer: ${answerText}`);
-        if (evalEntry) {
-          const unitSuffix = closestEvaluation?.unit ? ` ${closestEvaluation.unit}` : "";
-          const distText =
-            evalEntry.is_exact || evalEntry.distance === 0
-              ? "Exact!"
-              : `Off by ${evalEntry.distance}`;
-          parts.push(`Guessed ${evalEntry.guess}${unitSuffix} (${distText})`);
-        }
-        detailEl.textContent = parts.join(" • ");
-        textWrap.appendChild(detailEl);
-      }
-
-      body.appendChild(textWrap);
+      header.appendChild(textWrap);
 
       const scoreCol = document.createElement("div");
       scoreCol.className = "turn-spotlight-score-col closest-points-reveal";
@@ -11682,10 +11662,34 @@
         }
       }
 
-      body.appendChild(scoreCol);
+      let detailEl = null;
+      const evalEntry = (closestEvaluation?.entries || []).find(
+        (e) => Number(e.team_idx) === Number(teamIdx)
+      );
+      if (answerText || evalEntry) {
+        detailEl = document.createElement("div");
+        detailEl.className = "turn-spotlight-guess-detail";
+        const parts = [];
+        if (answerText) parts.push(`Answer: ${answerText}`);
+        if (evalEntry) {
+          const unitSuffix = closestEvaluation?.unit ? ` ${closestEvaluation.unit}` : "";
+          const distText =
+            evalEntry.is_exact || evalEntry.distance === 0
+              ? "Exact!"
+              : `Off by ${evalEntry.distance}`;
+          parts.push(`Guessed ${evalEntry.guess}${unitSuffix} (${distText})`);
+        }
+        detailEl.textContent = parts.join(" • ");
+      }
 
       card.appendChild(badge);
-      card.appendChild(body);
+      card.appendChild(header);
+      if (teamDelta > 0) {
+        card.appendChild(scoreCol);
+      }
+      if (detailEl) {
+        card.appendChild(detailEl);
+      }
       stack.appendChild(card);
       cards.push({ card, teamIdx });
     });

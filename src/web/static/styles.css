@@ -4768,15 +4768,98 @@ html.display-mode-tv .setup-container {
 .closest-spotlight-stack {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 22px;
+  max-width: 94%;
+}
+
+.closest-spotlight-card {
+  gap: 14px;
+}
+
+.closest-card-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.closest-spotlight-card .turn-spotlight-avatar {
+  width: 96px;
+  height: 96px;
+  border-width: 3px;
+}
+
+.closest-card-identity {
+  gap: 4px;
+}
+
+.closest-spotlight-card .turn-spotlight-name {
+  font-size: 2.35rem;
+  line-height: 1.08;
+}
+
+.closest-spotlight-card .turn-spotlight-members {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.86);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.closest-spotlight-card .turn-spotlight-score-col {
+  margin-left: 0;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  max-width: 94%;
+  text-align: center;
+  padding: 6px 0 4px;
+  gap: 4px;
+}
+
+.closest-spotlight-card .turn-spotlight-score {
+  margin-left: 0;
+  font-size: 3.5rem;
+}
+
+.closest-spotlight-card .turn-spotlight-guess-detail {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.98rem;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .closest-spotlight-stack.is-multi .turn-spotlight-card {
   width: min(560px, 86vw);
-  padding: 22px 28px;
+  padding: 20px 26px;
+}
+
+.closest-spotlight-stack.is-multi .closest-spotlight-card .turn-spotlight-avatar {
+  width: 84px;
+  height: 84px;
+}
+
+.closest-spotlight-stack.is-multi .closest-spotlight-card .turn-spotlight-name {
+  font-size: 2.05rem;
+}
+
+.closest-spotlight-stack.is-multi .closest-spotlight-card .turn-spotlight-members {
+  font-size: 0.92rem;
+}
+
+.closest-spotlight-stack.is-multi .closest-spotlight-card .turn-spotlight-score {
+  font-size: 3.25rem;
+}
+
+.closest-spotlight-stack.is-multi .closest-spotlight-card .turn-spotlight-guess-detail {
+  font-size: 0.9rem;
 }
 
 /* Closest Guess Winner — Calm / Standard Spotlight */
