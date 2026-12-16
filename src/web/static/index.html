@@ -804,6 +804,33 @@
     </div>
 
     <div id="overlay-show-opener" class="fullscreen-overlay show-opener-overlay hidden" aria-live="polite">
+      <div class="show-opener-backdrop" aria-hidden="true">
+        <div class="show-opener-stars"></div>
+        <div class="show-opener-beams">
+          <span class="opener-beam beam-tl"></span>
+          <span class="opener-beam beam-tr"></span>
+          <span class="opener-beam beam-bl"></span>
+          <span class="opener-beam beam-br"></span>
+        </div>
+        <svg class="show-opener-truss" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <defs>
+            <filter id="opener-truss-glow" x="-10%" y="-20%" width="120%" height="150%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <polyline
+            class="opener-truss-line"
+            points="0,335 90,335 280,108 425,108 492,20 1108,20 1175,108 1320,108 1510,335 1600,335"
+            filter="url(#opener-truss-glow)"
+          />
+          <line class="opener-truss-bar" x1="455" y1="16" x2="1145" y2="16" filter="url(#opener-truss-glow)" />
+        </svg>
+        <div class="show-opener-vignette"></div>
+      </div>
       <div class="show-opener-flashes" aria-hidden="true">
         <span class="opener-flash flash-1"></span>
         <span class="opener-flash flash-2"></span>

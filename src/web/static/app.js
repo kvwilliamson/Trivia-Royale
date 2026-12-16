@@ -13547,14 +13547,17 @@
       return;
     }
 
-    // Build letter-by-letter TRIVIA / ROYALE spans
+    // Build letter-by-letter TRIVIA / ROYALE spans (outer layer holds 3D extrusion, inner face holds metallic sheen)
     const words = ["TRIVIA", "ROYALE"];
     let charIdx = 0;
     titleEl.innerHTML = words
       .map((word) => {
         const letters = word
           .split("")
-          .map((ch) => `<span class="opener-letter" style="--char-idx:${charIdx++}">${ch}</span>`)
+          .map(
+            (ch) =>
+              `<span class="opener-letter" data-char="${ch}" style="--char-idx:${charIdx++}"><span class="opener-letter-face">${ch}</span></span>`
+          )
           .join("");
         return `<span class="opener-word">${letters}</span>`;
       })
@@ -13571,6 +13574,8 @@
 
     hostEl?.classList.remove("visible");
     if (hostNameEl) hostNameEl.textContent = "";
+    const showOpenerRef = new URLSearchParams(window.location.search).get("openerRef") === "1";
+    overlay.classList.toggle("opener-ref-overlay", showOpenerRef);
     overlay.classList.remove("opener-active");
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
