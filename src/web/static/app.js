@@ -816,10 +816,13 @@
       return blob;
     }
 
-    _findAudioActiveBounds(buffer, { trimStart = false, trimEnd = false, threshold = 0.006 } = {}) {
+    _findAudioActiveBounds(buffer, { trimStart = false, trimEnd = false, threshold = 0.0015 } = {}) {
       const sr = buffer.sampleRate || 24000;
       const len = buffer.length || 0;
       if (!len) return { startSec: 0, durationSec: 0 };
+      if (!trimStart && !trimEnd) {
+        return { startSec: 0, durationSec: buffer.duration || len / sr };
+      }
       const channels = [];
       for (let c = 0; c < buffer.numberOfChannels; c++) {
         channels.push(buffer.getChannelData(c));
@@ -838,7 +841,7 @@
           if (found !== -1) break;
         }
         if (found !== -1) {
-          firstIdx = Math.max(0, found - Math.floor(sr * 0.015));
+          firstIdx = Math.max(0, found - Math.floor(sr * 0.03));
         }
       }
       if (trimEnd) {
@@ -853,7 +856,7 @@
           if (found !== -1) break;
         }
         if (found !== -1) {
-          lastIdx = Math.min(len - 1, found + Math.floor(sr * 0.035));
+          lastIdx = Math.min(len - 1, found + Math.floor(sr * 0.07));
         }
       }
       const startSec = firstIdx / sr;
@@ -938,7 +941,7 @@
               if (controller.signal.aborted) return;
 
               usedWebAudio = true;
-              const startAt = ctx.currentTime + 0.03;
+              const startAt = ctx.currentTime + 0.06;
               let cursor = startAt;
               const scheduled = [];
 
@@ -13330,15 +13333,15 @@
         type: "tts",
         text: lead,
         trimEnd: true,
-        gapAfterMs: 0,
+        gapAfterMs: 220,
       });
       segments.push({
         type: "url",
         url: chosenHost.audioUrl,
         fallbackText: chosenHost.spokenName,
-        trimStart: true,
-        trimEnd: true,
-        gapAfterMs: outro ? 140 : 0,
+        trimStart: false,
+        trimEnd: false,
+        gapAfterMs: outro ? 280 : 0,
         onEnd: revealHostName,
       });
     } else {
@@ -13346,7 +13349,7 @@
         type: "tts",
         text: `${lead} ${chosenHost.spokenName}.`,
         trimEnd: true,
-        gapAfterMs: outro ? 140 : 0,
+        gapAfterMs: outro ? 240 : 0,
         onEnd: revealHostName,
       });
     }
