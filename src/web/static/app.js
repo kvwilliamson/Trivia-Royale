@@ -1216,8 +1216,8 @@
     const uEnd = dir === 1 ? 0.818 : 0.132;
 
     const walk1Dur = Number(cameo.walkDur) || 4.5;
-    const pauseDur = 3.8;
-    const danceDur = cameo.withDance ? 3.2 : 0;
+    const pauseDur = cameo.withDance ? 3.5 : 3.8;
+    const danceDur = cameo.withDance ? 3.5 : 0;
     const walk2Dur = Number(cameo.walkDur) || 4.5;
     const strideRate = cameo.walkDur ? 4.4 : 5.0;
     const t = cameo.t;
@@ -1333,14 +1333,23 @@
         ? (Math.sin(stridePhase) * 0.52 + Math.sin(stridePhase * 2 - 0.45) * 0.22) * walkBlend
         : 0;
     const danceBeatPhase = danceT * 7.6;
-    const danceDp = danceDur > 0 ? Math.max(0, Math.min(1, danceT / danceDur)) : 0;
-    const danceGrooveEnv = !isDancing
-      ? 0
-      : danceDp < 0.14
-      ? 0.5 - 0.5 * Math.cos((danceDp / 0.14) * Math.PI)
-      : danceDp > 0.86
-      ? 0.5 + 0.5 * Math.cos(((danceDp - 0.86) / 0.14) * Math.PI)
-      : 1;
+    const turnDur = danceDur > 0 ? Math.min(0.74, danceDur * 0.22) : 0;
+    let turnYaw = 0;
+    let turnInP = 1;
+    let turnOutP = 0;
+    if (isDancing && turnDur > 0) {
+      if (danceT < turnDur) {
+        turnInP = Math.max(0, Math.min(1, danceT / turnDur));
+        turnYaw = 0.5 - 0.5 * Math.cos(turnInP * Math.PI);
+      } else if (danceT > danceDur - turnDur) {
+        turnOutP = Math.max(0, Math.min(1, (danceT - (danceDur - turnDur)) / turnDur));
+        turnYaw = 0.5 + 0.5 * Math.cos(turnOutP * Math.PI);
+      } else {
+        turnYaw = 1;
+      }
+    }
+    const danceGrooveEnv = isDancing ? Math.pow(turnYaw, 1.35) : 0;
+    const idleBreath = Math.sin(t * 2.2) * h * 0.006;
     const danceBounce = isDancing
       ? (0.5 - 0.5 * Math.cos(danceBeatPhase * 2)) * h * 0.032 * danceGrooveEnv
       : 0;
@@ -1350,15 +1359,16 @@
     const bob = isWalking
       ? walkCycleBob * (hasBroom ? h * 0.024 : h * 0.032)
       : isDancing
-      ? danceBounce
-      : Math.sin(t * 2.2) * h * 0.006;
+      ? danceBounce + idleBreath * (1 - danceGrooveEnv)
+      : idleBreath;
     const headBobY = isWalking
       ? Math.sin(stridePhase * 2 - 0.65) * h * 0.024 * walkBlend
       : Math.sin(t * 2.2 - 0.4) * h * 0.006 - puffFactor * h * 0.008;
     const torsoLean = isWalking
-      ? hasBroom
-        ? 0.115 + sweepStroke * 0.034 + Math.sin(stridePhase * 2) * 0.014 * walkBlend
-        : 0.075 + Math.sin(stridePhase * 2) * 0.012 * walkBlend
+      ? 0.02 +
+        (hasBroom
+          ? 0.095 * walkBlend + sweepStroke * 0.034 + Math.sin(stridePhase * 2) * 0.014 * walkBlend
+          : 0.055 * walkBlend + Math.sin(stridePhase * 2) * 0.012 * walkBlend)
       : 0.02 + puffFactor * 0.025;
     const cigaretteInMouth = isWalking || (isCenterBeat && !centerCigaretteInHand);
 
@@ -1538,21 +1548,15 @@
     g.fillStyle = suitColor;
 
     if (isDancing) {
-      const dp = danceDp;
       const grooveEnv = danceGrooveEnv;
       const beat = danceBeatPhase;
-      const armRaise =
-        dp < 0.16
-          ? 0.5 - 0.5 * Math.cos((dp / 0.16) * Math.PI)
-          : dp > 0.84
-          ? 0.5 + 0.5 * Math.cos(((dp - 0.84) / 0.16) * Math.PI)
-          : 1;
-      const danceTurnScale =
-        dp < 0.08
-          ? 0.68 + 0.32 * Math.sin((dp / 0.08) * (Math.PI / 2))
-          : dp > 0.92
-          ? 0.68 + 0.32 * Math.cos(((dp - 0.92) / 0.08) * (Math.PI / 2))
-          : 1;
+      const yawRad = turnYaw * (Math.PI / 2);
+      const sinT = Math.sin(yawRad);
+      const cosT = Math.cos(yawRad);
+      const lerp = (a, b, f) => a + (b - a) * f;
+      const isTurningIn = danceT < turnDur;
+      const isTurningOut = danceT > danceDur - turnDur;
+      const armRaise = Math.pow(Math.max(0, Math.min(1, (turnYaw - 0.16) / 0.84)), 1.15);
 
       const bounceWave = 0.5 - 0.5 * Math.cos(beat * 2);
       const hipShift = -Math.sin(beat) * h * 0.034 * grooveEnv;
@@ -1564,80 +1568,117 @@
       const stepL = Math.pow(Math.max(0, Math.sin(beat)), 1.55) * h * 0.036 * grooveEnv;
       const stepR = Math.pow(Math.max(0, -Math.sin(beat)), 1.55) * h * 0.036 * grooveEnv;
 
+      // Realistic pivot step lift while rotating between profile and front-facing stance
+      const pivotLiftL = isTurningIn
+        ? Math.sin(turnInP * Math.PI) * h * 0.034
+        : isTurningOut
+        ? Math.sin(Math.min(1, turnOutP * 1.4) * Math.PI) * h * 0.018
+        : 0;
+      const pivotLiftR = isTurningOut
+        ? Math.sin(turnOutP * Math.PI) * h * 0.032
+        : isTurningIn
+        ? Math.sin(Math.min(1, turnInP * 1.35) * Math.PI) * h * 0.012
+        : 0;
+
+      // Profile standing reference coordinates (exact match at turnYaw = 0)
+      const profHipX = -h * 0.025;
+      const profHipY = -h * 0.43;
+      const profShX = h * 0.042 + 0.02 * h * 0.22;
+      const profShY = -h * 0.755;
+
+      // Front dance reference coordinates (exact match at turnYaw = 1)
       const fHipY = -h * 0.415 + kneeDip * 0.35;
       const fShY = -h * 0.74;
       const shBounce = Math.sin(beat * 2 - 0.2) * h * 0.014 * grooveEnv;
       const shRoll = Math.sin(beat) * h * 0.015 * grooveEnv;
-      const lShY = fShY + shBounce - shRoll;
-      const rShY = fShY + shBounce + shRoll;
+      const fLShY = fShY + shBounce - shRoll;
+      const fRShY = fShY + shBounce + shRoll;
 
-      // Front-facing furry legs with bouncy knee-dips & smooth alternating foot stomps
-      const lHipX = hipShift - h * 0.092;
-      const rHipX = hipShift + h * 0.092;
-      const lKneeX = lHipX - h * 0.036 - kneeDip * 0.78;
-      const lKneeY = -h * 0.21 + kneeDip * 0.45 - stepL * 0.5;
-      const rKneeX = rHipX + h * 0.036 + kneeDip * 0.78;
-      const rKneeY = -h * 0.21 + kneeDip * 0.45 - stepR * 0.5;
-      const lFootX = lHipX - h * 0.048 - stepL * 0.22;
-      const lFootY = -h * 0.028 - stepL;
-      const rFootX = rHipX + h * 0.048 + stepR * 0.22;
-      const rFootY = -h * 0.028 - stepR;
+      // --- LEGS & FEET (3D-rotated from profile stance through 3/4 view to front dance stance) ---
+      const profLFootX = profHipX - h * 0.022;
+      const profRFootX = profHipX + h * 0.044;
+      const profFootY = -h * 0.032;
+      const profLKnee = solveCameoIk(profHipX - h * 0.01, profHipY, profLFootX, profFootY, h * 0.242, h * 0.228, -1);
+      const profRKnee = solveCameoIk(profHipX + h * 0.008, profHipY, profRFootX, profFootY, h * 0.242, h * 0.228, -1);
 
-      drawCameoLimb(g, lHipX, fHipY, lKneeX, lKneeY, h * 0.155, h * 0.125);
+      const fLHipX = hipShift - h * 0.092;
+      const fRHipX = hipShift + h * 0.092;
+      const fLKneeX = fLHipX - h * 0.036 - kneeDip * 0.78;
+      const fLKneeY = -h * 0.21 + kneeDip * 0.45 - stepL * 0.5;
+      const fRKneeX = fRHipX + h * 0.036 + kneeDip * 0.78;
+      const fRKneeY = -h * 0.21 + kneeDip * 0.45 - stepR * 0.5;
+      const fLFootX = fLHipX - h * 0.048 - stepL * 0.22;
+      const fLFootY = -h * 0.028 - stepL;
+      const fRFootX = fRHipX + h * 0.048 + stepR * 0.22;
+      const fRFootY = -h * 0.028 - stepR;
+
+      const lHipX = (profHipX - h * 0.01) * cosT + fLHipX * sinT;
+      const lHipY = profHipY * cosT + fHipY * sinT;
+      const rHipX = (profHipX + h * 0.008) * cosT + fRHipX * sinT;
+      const rHipY = profHipY * cosT + fHipY * sinT;
+
+      const lKneeX = profLKnee.x * cosT + fLKneeX * sinT;
+      const lKneeY = profLKnee.y * cosT + fLKneeY * sinT - pivotLiftL * 0.5;
+      const rKneeX = profRKnee.x * cosT + fRKneeX * sinT;
+      const rKneeY = profRKnee.y * cosT + fRKneeY * sinT - pivotLiftR * 0.5;
+
+      const lFootX = profLFootX * cosT + fLFootX * sinT;
+      const lFootY = profFootY * cosT + fLFootY * sinT - pivotLiftL;
+      const rFootX = profRFootX * cosT + fRFootX * sinT;
+      const rFootY = profFootY * cosT + fRFootY * sinT - pivotLiftR;
+
+      const drawRotatingFoot = (fx, fy, sideSign, stepLift, pivotLift) => {
+        const toeShift = cosT * h * 0.028 + sinT * (sideSign * h * 0.015);
+        const footRx = h * (0.075 * cosT + 0.068 * sinT);
+        const footRy = h * (0.027 * cosT + 0.030 * sinT);
+        const footRot =
+          cosT * (-pivotLift / h) * 3.0 +
+          sinT * (sideSign * (0.08 + (stepLift / h) * 3.8));
+        g.beginPath();
+        g.ellipse(fx + toeShift, fy + h * 0.016, footRx, footRy, footRot, 0, Math.PI * 2);
+        g.fill();
+      };
+
+      drawCameoLimb(g, lHipX, lHipY, lKneeX, lKneeY, h * 0.155, h * 0.125);
       drawCameoLimb(g, lKneeX, lKneeY, lFootX, lFootY, h * 0.125, h * 0.094);
-      g.beginPath();
-      g.ellipse(
-        lFootX - h * 0.015,
-        lFootY + h * 0.016,
-        h * 0.068,
-        h * 0.030,
-        -0.08 - (stepL / h) * 3.8,
-        0,
-        Math.PI * 2
-      );
-      g.fill();
+      drawRotatingFoot(lFootX, lFootY, -1, stepL, pivotLiftL);
 
-      drawCameoLimb(g, rHipX, fHipY, rKneeX, rKneeY, h * 0.155, h * 0.125);
+      drawCameoLimb(g, rHipX, rHipY, rKneeX, rKneeY, h * 0.155, h * 0.125);
       drawCameoLimb(g, rKneeX, rKneeY, rFootX, rFootY, h * 0.125, h * 0.094);
-      g.beginPath();
-      g.ellipse(
-        rFootX + h * 0.015,
-        rFootY + h * 0.016,
-        h * 0.068,
-        h * 0.030,
-        0.08 + (stepR / h) * 3.8,
-        0,
-        Math.PI * 2
-      );
-      g.fill();
+      drawRotatingFoot(rFootX, rFootY, 1, stepR, pivotLiftR);
 
-      // Broad front-facing furry gorilla-suit torso
+      // --- TORSO (continuous morph from hunched profile barrel-chest to broad front silhouette) ---
+      const tP = (px, py, fx, fy) => [px * cosT + fx * sinT, py * cosT + fy * sinT];
+      const [t0x, t0y] = tP(profHipX - h * 0.112, profHipY + h * 0.035, hipShift - h * 0.158, fHipY + h * 0.025);
+      const [t1x, t1y] = tP(profHipX - h * 0.168, -h * 0.54, sway - h * 0.238, -h * 0.56);
+      const [t2x, t2y] = tP(profShX - h * 0.195, -h * 0.72, sway - h * 0.245, -h * 0.765);
+      const [t3x, t3y] = tP(profShX - h * 0.105, -h * 0.825, sway - h * 0.118, -h * 0.85);
+      const [t4x, t4y] = tP(profShX - h * 0.045, -h * 0.875, sway - h * 0.04, -h * 0.882);
+      const [t5x, t5y] = tP(profShX + h * 0.048, -h * 0.865, sway + h * 0.04, -h * 0.882);
+      const [t6x, t6y] = tP(profShX + h * 0.088, -h * 0.825, sway + h * 0.118, -h * 0.85);
+      const [t7x, t7y] = tP(profShX + h * 0.155, -h * 0.75, sway + h * 0.245, -h * 0.765);
+      const [t8x, t8y] = tP(profShX + h * 0.158, -h * 0.58, sway + h * 0.238, -h * 0.56);
+      const [t9x, t9y] = tP(profHipX + h * 0.132, -h * 0.455, hipShift + h * 0.158, fHipY + h * 0.025);
+      const [t10x, t10y] = tP(profHipX + h * 0.095, -h * 0.375, hipShift + h * 0.06, fHipY + h * 0.070);
+      const [t11x, t11y] = tP(profHipX - h * 0.045, -h * 0.365, hipShift - h * 0.06, fHipY + h * 0.070);
+
       g.beginPath();
-      g.moveTo(hipShift - h * 0.158, fHipY + h * 0.025);
-      g.bezierCurveTo(
-        sway - h * 0.238,
-        -h * 0.56,
-        sway - h * 0.245,
-        -h * 0.765,
-        sway - h * 0.118,
-        -h * 0.85
-      );
-      g.quadraticCurveTo(sway, -h * 0.882, sway + h * 0.118, -h * 0.85);
-      g.bezierCurveTo(
-        sway + h * 0.245,
-        -h * 0.765,
-        sway + h * 0.238,
-        -h * 0.56,
-        hipShift + h * 0.158,
-        fHipY + h * 0.025
-      );
-      g.quadraticCurveTo(hipShift, fHipY + h * 0.070, hipShift - h * 0.158, fHipY + h * 0.025);
+      g.moveTo(t0x, t0y);
+      g.bezierCurveTo(t1x, t1y, t2x, t2y, t3x, t3y);
+      g.bezierCurveTo(t4x, t4y, t5x, t5y, t6x, t6y);
+      g.bezierCurveTo(t7x, t7y, t8x, t8y, t9x, t9y);
+      g.bezierCurveTo(t10x, t10y, t11x, t11y, t0x, t0y);
       g.closePath();
       g.fill();
 
-      // Elliptical funk gorilla arm grooves with phase-lagged wrist follow-through
-      const lShX = sway - h * 0.175;
-      const rShX = sway + h * 0.175;
+      // --- ARMS (3D-rotated from profile pose into elliptical front grooves, then broom pickup on turn-out) ---
+      const fLShX = sway - h * 0.175;
+      const fRShX = sway + h * 0.175;
+      const lShX = (profShX + h * 0.015) * cosT + fLShX * sinT;
+      const lShY = (profShY + h * 0.015) * cosT + fLShY * sinT;
+      const rShX = (profShX - h * 0.015) * cosT + fRShX * sinT;
+      const rShY = (profShY + h * 0.015) * cosT + fRShY * sinT;
+
       const armSinL = Math.sin(beat) * armRaise;
       const armCosL = Math.cos(beat) * armRaise;
       const wristSinL = Math.sin(beat - 0.42) * armRaise;
@@ -1648,15 +1689,52 @@
       const wristSinR = Math.sin(beat + Math.PI - 0.42) * armRaise;
       const wristCosR = Math.cos(beat + Math.PI - 0.42) * armRaise;
 
-      const lElbX = lShX - h * (0.098 + 0.034 * armRaise) + armCosL * h * 0.026;
-      const lElbY = lShY + h * (0.185 - 0.045 * armRaise) - armSinL * h * 0.036;
-      const lHandX = lElbX + h * (0.036 + 0.032 * armRaise) + wristSinL * h * 0.036 + wristCosL * h * 0.018;
-      const lHandY = lShY + h * (0.36 - 0.35 * armRaise) - wristSinL * h * 0.052 - Math.abs(wristCosL) * h * 0.012;
+      const fLElbX = fLShX - h * (0.098 + 0.034 * armRaise) + armCosL * h * 0.026;
+      const fLElbY = fLShY + h * (0.185 - 0.045 * armRaise) - armSinL * h * 0.036;
+      const fLHandX = fLElbX + h * (0.036 + 0.032 * armRaise) + wristSinL * h * 0.036 + wristCosL * h * 0.018;
+      const fLHandY = fLShY + h * (0.36 - 0.35 * armRaise) - wristSinL * h * 0.052 - Math.abs(wristCosL) * h * 0.012;
 
-      const rElbX = rShX + h * (0.098 + 0.034 * armRaise) - armCosR * h * 0.026;
-      const rElbY = rShY + h * (0.185 - 0.045 * armRaise) - armSinR * h * 0.036;
-      const rHandX = rElbX - h * (0.036 + 0.032 * armRaise) - wristSinR * h * 0.036 - wristCosR * h * 0.018;
-      const rHandY = rShY + h * (0.36 - 0.35 * armRaise) - wristSinR * h * 0.052 - Math.abs(wristCosR) * h * 0.012;
+      const fRElbX = fRShX + h * (0.098 + 0.034 * armRaise) - armCosR * h * 0.026;
+      const fRElbY = fRShY + h * (0.185 - 0.045 * armRaise) - armSinR * h * 0.036;
+      const fRHandX = fRElbX - h * (0.036 + 0.032 * armRaise) - wristSinR * h * 0.036 - wristCosR * h * 0.018;
+      const fRHandY = fRShY + h * (0.36 - 0.35 * armRaise) - wristSinR * h * 0.052 - Math.abs(wristCosR) * h * 0.012;
+
+      const broomGrabBlend = hasBroom && isTurningOut ? Math.max(0, Math.min(1, (turnOutP - 0.55) / 0.45)) : 0;
+      const broomGrabEase = 0.5 - 0.5 * Math.cos(broomGrabBlend * Math.PI);
+      const profBroomTopX = profShX + h * 0.075;
+      const profBroomTopY = -h * 0.52;
+      const profBroomBotX = h * 0.27;
+      const profBroomBotY = -h * 0.022;
+      const profLHandX = lerp(profShX + h * 0.068, profBroomTopX + (profBroomBotX - profBroomTopX) * 0.24, broomGrabEase);
+      const profLHandY = lerp(-h * 0.325, profBroomTopY + (profBroomBotY - profBroomTopY) * 0.24, broomGrabEase);
+      const profRHandX = lerp(profShX + h * 0.052, profBroomTopX + (profBroomBotX - profBroomTopX) * 0.44, broomGrabEase);
+      const profRHandY = lerp(-h * 0.325, profBroomTopY + (profBroomBotY - profBroomTopY) * 0.44, broomGrabEase);
+
+      const profLElb = solveCameoIk(profShX + h * 0.015, profShY + h * 0.015, profLHandX, profLHandY, h * 0.255, h * 0.235, 1);
+      const profRElb = solveCameoIk(profShX - h * 0.015, profShY + h * 0.015, profRHandX, profRHandY, h * 0.255, h * 0.235, 1);
+
+      const lHandX = profLHandX * cosT + fLHandX * sinT;
+      const lHandY = profLHandY * cosT + fLHandY * sinT;
+      const lElbX = profLElb.x * cosT + fLElbX * sinT;
+      const lElbY = profLElb.y * cosT + fLElbY * sinT;
+
+      // During turn-out, right hand briefly arcs up to tuck the cigarette back into his mouth before grabbing broom
+      const cigReturnLift =
+        isTurningOut && turnOutP > 0.25 && turnOutP < 0.88
+          ? Math.sin(((turnOutP - 0.25) / 0.63) * Math.PI)
+          : 0;
+      const turnCigInMouth = isTurningOut && turnOutP >= 0.62;
+      const baseRHandX = profRHandX * cosT + fRHandX * sinT;
+      const baseRHandY = profRHandY * cosT + fRHandY * sinT;
+      const tuckTargetX = profShX + h * 0.165;
+      const tuckTargetY = -h * 0.818;
+      const rHandX = lerp(baseRHandX, tuckTargetX, cigReturnLift * 0.88);
+      const rHandY = lerp(baseRHandY, tuckTargetY, cigReturnLift * 0.88);
+      const baseRElbX = profRElb.x * cosT + fRElbX * sinT;
+      const baseRElbY = profRElb.y * cosT + fRElbY * sinT;
+      const tuckElb = solveCameoIk(rShX, rShY, rHandX, rHandY, h * 0.255, h * 0.235, 1);
+      const rElbX = lerp(baseRElbX, tuckElb.x, cigReturnLift);
+      const rElbY = lerp(baseRElbY, tuckElb.y, cigReturnLift);
 
       drawCameoLimb(g, lShX, lShY, lElbX, lElbY, h * 0.138, h * 0.116);
       drawCameoLimb(g, lElbX, lElbY, lHandX, lHandY, h * 0.116, h * 0.088);
@@ -1670,266 +1748,386 @@
       g.ellipse(rHandX, rHandY - h * 0.006, h * 0.046, h * 0.038, 0.22 - wristCosR * 0.16, 0, Math.PI * 2);
       g.fill();
 
-      // Front-facing gorilla hood silhouette with sagittal crest, side ears & vertical head bob
+      // --- HEAD (continuous 2.5D yaw rotation: profile -> 3/4 view -> front -> 3/4 view -> profile) ---
+      const headCx = (profShX + h * 0.046) * cosT + headSwayX * sinT;
+      const headCy = (-h * 0.862 + headBobY) * cosT + (-h * 0.875 + danceHeadBobY) * sinT;
+      const curHeadRot = headRock * sinT + Math.sin(turnYaw * Math.PI) * (isTurningIn ? -0.04 : 0.04);
+
+      const hP = (px, py, fx, fy) => [h * (px * cosT + fx * sinT), h * (py * cosT + fy * sinT)];
+      const [h0x, h0y] = hP(-0.075, 0.055, -0.088, 0.055);
+      const [h1x, h1y] = hP(-0.105, -0.010, -0.118, 0.008);
+      const [h2x, h2y] = hP(-0.088, -0.105, -0.112, -0.072);
+      const [h3x, h3y] = hP(-0.018, -0.125, -0.062, -0.112);
+      const [h4x, h4y] = hP(0.038, -0.132, -0.035, -0.146);
+      const [h5x, h5y] = hP(0.076, -0.095, 0.035, -0.146);
+      const [h6x, h6y] = hP(0.096, -0.064, 0.062, -0.112);
+      const [h7x, h7y] = hP(0.104, -0.048, 0.094, -0.084);
+      const [h8x, h8y] = hP(0.078, -0.038, 0.105, -0.045);
+      const [h9x, h9y] = hP(0.112, -0.022, 0.115, -0.020);
+      const [h10x, h10y] = hP(0.106, -0.002, 0.114, 0.002);
+      const [h11x, h11y] = hP(0.126, 0.008, 0.112, 0.020);
+      const [h12x, h12y] = hP(0.122, 0.032, 0.104, 0.036);
+      const [h13x, h13y] = hP(0.095, 0.038, 0.096, 0.046);
+      const [h14x, h14y] = hP(0.112, 0.048, 0.092, 0.051);
+      const [h15x, h15y] = hP(0.092, 0.068, 0.088, 0.055);
+      const [h16x, h16y] = hP(0.055, 0.082, 0.035, 0.086);
+      const [h17x, h17y] = hP(-0.025, 0.078, -0.035, 0.086);
+
       g.save();
-      g.translate(headSwayX, -h * 0.875 + danceHeadBobY);
-      g.rotate(headRock);
+      g.translate(headCx, headCy);
+      g.rotate(curHeadRot);
       g.beginPath();
-      g.moveTo(-h * 0.088, h * 0.055);
-      g.bezierCurveTo(-h * 0.118, h * 0.008, -h * 0.112, -h * 0.072, -h * 0.062, -h * 0.112);
-      g.bezierCurveTo(-h * 0.035, -h * 0.146, h * 0.035, -h * 0.146, h * 0.062, -h * 0.112);
-      g.bezierCurveTo(h * 0.112, -h * 0.072, h * 0.118, h * 0.008, h * 0.088, h * 0.055);
-      g.quadraticCurveTo(0, h * 0.092, -h * 0.088, h * 0.055);
+      g.moveTo(h0x, h0y);
+      g.bezierCurveTo(h1x, h1y, h2x, h2y, h3x, h3y);
+      g.bezierCurveTo(h4x, h4y, h5x, h5y, h6x, h6y);
+      g.quadraticCurveTo(h7x, h7y, h8x, h8y);
+      g.quadraticCurveTo(h9x, h9y, h10x, h10y);
+      g.bezierCurveTo(h11x, h11y, h12x, h12y, h13x, h13y);
+      g.quadraticCurveTo(h14x, h14y, h15x, h15y);
+      g.bezierCurveTo(h16x, h16y, h17x, h17y, h0x, h0y);
       g.closePath();
       g.fill();
-      // Rounded gorilla ears sticking out past the fur hood
-      for (const side of [-1, 1]) {
+
+      // Rotating gorilla ears (left/near ear swings outward first; right/far ear emerges past 3/4 view)
+      if (sinT > 0.12) {
+        const earLVis = Math.min(1, (sinT - 0.12) / 0.55);
         g.beginPath();
-        g.ellipse(side * h * 0.106, -h * 0.026, h * 0.024, h * 0.030, side * 0.15, 0, Math.PI * 2);
+        g.ellipse(-h * (0.068 + 0.038 * earLVis), -h * 0.026, h * 0.024 * earLVis, h * 0.030, -0.15, 0, Math.PI * 2);
+        g.fill();
+      }
+      if (sinT > 0.38) {
+        const earRVis = Math.min(1, (sinT - 0.38) / 0.52);
+        g.beginPath();
+        g.ellipse(h * (0.068 + 0.038 * earRVis), -h * 0.026, h * 0.024 * earRVis, h * 0.030, 0.15, 0, Math.PI * 2);
         g.fill();
       }
       g.restore();
 
-      // Clipped gorilla-suit details: fur texture, molded bare gorilla chest/breasts, and molded gorilla mask face
+      // Clipped gorilla-suit details: profile rim shading blending smoothly into 3/4 & front chest + mask face
       g.save();
       g.globalCompositeOperation = "source-atop";
 
-      // Subtle shaggy fur-tuft sheen along outer shoulders, arms, and thighs
-      g.strokeStyle = "rgba(88, 128, 186, 0.22)";
-      g.lineWidth = Math.max(1.2, h * 0.009);
-      g.lineCap = "round";
-      const danceFurStrokes = [
-        [sway - h * 0.20, -h * 0.74, sway - h * 0.16, -h * 0.69],
-        [sway + h * 0.20, -h * 0.74, sway + h * 0.16, -h * 0.69],
-        [lElbX, lElbY - h * 0.02, lElbX + h * 0.025, lElbY + h * 0.02],
-        [rElbX, rElbY - h * 0.02, rElbX - h * 0.025, rElbY + h * 0.02],
-        [lKneeX - h * 0.02, lKneeY - h * 0.04, lKneeX + h * 0.015, lKneeY + h * 0.01],
-        [rKneeX + h * 0.02, rKneeY - h * 0.04, rKneeX - h * 0.015, rKneeY + h * 0.01],
-      ];
-      for (const [fx1, fy1, fx2, fy2] of danceFurStrokes) {
+      // Profile-angle studio rim & fur highlights fading out smoothly as he rotates toward camera
+      if (cosT > 0.02) {
+        g.save();
+        g.globalAlpha = cosT;
+        g.strokeStyle = "rgba(128, 206, 255, 0.34)";
+        g.shadowColor = "rgba(96, 188, 255, 0.48)";
+        g.shadowBlur = Math.max(3, h * 0.032);
+        g.lineWidth = Math.max(1.5, h * 0.015);
+        g.lineCap = "round";
         g.beginPath();
-        g.moveTo(fx1, fy1);
-        g.lineTo(fx2, fy2);
+        g.moveTo(profShX - h * 0.156, -h * 0.62);
+        g.quadraticCurveTo(profShX - h * 0.148, -h * 0.805, profShX - h * 0.022, -h * 0.858);
         g.stroke();
+
+        g.save();
+        g.translate(headCx, headCy);
+        g.rotate(curHeadRot);
+        g.fillStyle = "rgba(182, 226, 255, 0.38)";
+        g.beginPath();
+        g.ellipse(h * 0.070, -h * 0.043, h * 0.007, h * 0.005, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "rgba(142, 214, 255, 0.42)";
+        g.shadowColor = "rgba(108, 196, 255, 0.55)";
+        g.shadowBlur = Math.max(2, h * 0.022);
+        g.lineWidth = Math.max(1.2, h * 0.011);
+        g.beginPath();
+        g.moveTo(-h * 0.068, -h * 0.078);
+        g.quadraticCurveTo(-h * 0.004, -h * 0.130, h * 0.082, -h * 0.070);
+        g.stroke();
+        g.restore();
+        g.restore();
       }
 
-      // Molded charcoal-grey rubber bare gorilla chest plate (dual pectoral breasts + belly)
-      const chestCenterX = sway;
-      const chestTopY = -h * 0.742;
-      const chestGrad = g.createRadialGradient(
-        chestCenterX,
-        -h * 0.635,
-        h * 0.018,
-        chestCenterX,
-        -h * 0.615,
-        h * 0.185
-      );
-      chestGrad.addColorStop(0, "#3a475f");
-      chestGrad.addColorStop(0.62, "#293346");
-      chestGrad.addColorStop(1, "#192131");
-      g.fillStyle = chestGrad;
-      g.beginPath();
-      g.moveTo(chestCenterX, chestTopY + h * 0.024);
-      g.bezierCurveTo(
-        chestCenterX - h * 0.048,
-        chestTopY - h * 0.012,
-        chestCenterX - h * 0.138,
-        chestTopY + h * 0.004,
-        chestCenterX - h * 0.146,
-        -h * 0.648
-      );
-      g.bezierCurveTo(
-        chestCenterX - h * 0.150,
-        -h * 0.568,
-        chestCenterX - h * 0.118,
-        -h * 0.535,
-        hipShift - h * 0.104,
-        -h * 0.478
-      );
-      g.quadraticCurveTo(hipShift, -h * 0.442, hipShift + h * 0.104, -h * 0.478);
-      g.bezierCurveTo(
-        chestCenterX + h * 0.118,
-        -h * 0.535,
-        chestCenterX + h * 0.150,
-        -h * 0.568,
-        chestCenterX + h * 0.146,
-        -h * 0.648
-      );
-      g.bezierCurveTo(
-        chestCenterX + h * 0.138,
-        chestTopY + h * 0.004,
-        chestCenterX + h * 0.048,
-        chestTopY - h * 0.012,
-        chestCenterX,
-        chestTopY + h * 0.024
-      );
-      g.closePath();
-      g.fill();
+      // Subtle shaggy fur-tuft sheen along outer shoulders, arms, and thighs
+      if (sinT > 0.12) {
+        g.save();
+        g.globalAlpha = Math.min(1, sinT * 1.3);
+        g.strokeStyle = "rgba(88, 128, 186, 0.22)";
+        g.lineWidth = Math.max(1.2, h * 0.009);
+        g.lineCap = "round";
+        const danceFurStrokes = [
+          [lShX - h * 0.025, lShY, lShX + h * 0.015, lShY + h * 0.05],
+          [rShX + h * 0.025, rShY, rShX - h * 0.015, rShY + h * 0.05],
+          [lElbX, lElbY - h * 0.02, lElbX + h * 0.025, lElbY + h * 0.02],
+          [rElbX, rElbY - h * 0.02, rElbX - h * 0.025, rElbY + h * 0.02],
+          [lKneeX - h * 0.02, lKneeY - h * 0.04, lKneeX + h * 0.015, lKneeY + h * 0.01],
+          [rKneeX + h * 0.02, rKneeY - h * 0.04, rKneeX - h * 0.015, rKneeY + h * 0.01],
+        ];
+        for (const [fx1, fy1, fx2, fy2] of danceFurStrokes) {
+          g.beginPath();
+          g.moveTo(fx1, fy1);
+          g.lineTo(fx2, fy2);
+          g.stroke();
+        }
+        g.restore();
+      }
 
-      // Left & right bare gorilla pectoral lobes (gorilla breasts) with studio sheen
-      for (const side of [-1, 1]) {
-        const pecX = chestCenterX + side * h * 0.068;
-        const pecY = -h * 0.648;
-        const pecGlow = g.createRadialGradient(
-          pecX - side * h * 0.010,
-          pecY - h * 0.016,
-          h * 0.006,
-          pecX,
-          pecY,
-          h * 0.068
+      // Molded charcoal-grey rubber bare gorilla chest plate wrapping smoothly into view around torso
+      if (sinT > 0.08) {
+        const chestCenterX = sway * sinT + (profShX + h * 0.105) * cosT;
+        const chestHipShift = hipShift * sinT + (profHipX + h * 0.085) * cosT;
+        const chestScaleX = Math.max(0.22, sinT);
+        const chestTopY = -h * 0.742;
+
+        g.save();
+        g.globalAlpha = Math.min(1, (sinT - 0.08) / 0.42);
+        g.translate(chestCenterX, 0);
+        g.scale(chestScaleX, 1);
+        g.translate(-chestCenterX, 0);
+
+        const chestGrad = g.createRadialGradient(
+          chestCenterX,
+          -h * 0.635,
+          h * 0.018,
+          chestCenterX,
+          -h * 0.615,
+          h * 0.185
         );
-        pecGlow.addColorStop(0, "rgba(122, 152, 198, 0.38)");
-        pecGlow.addColorStop(0.65, "rgba(74, 96, 134, 0.16)");
-        pecGlow.addColorStop(1, "rgba(30, 40, 58, 0)");
-        g.fillStyle = pecGlow;
+        chestGrad.addColorStop(0, "#3a475f");
+        chestGrad.addColorStop(0.62, "#293346");
+        chestGrad.addColorStop(1, "#192131");
+        g.fillStyle = chestGrad;
         g.beginPath();
-        g.ellipse(pecX, pecY, h * 0.064, h * 0.056, 0, 0, Math.PI * 2);
+        g.moveTo(chestCenterX, chestTopY + h * 0.024);
+        g.bezierCurveTo(
+          chestCenterX - h * 0.048,
+          chestTopY - h * 0.012,
+          chestCenterX - h * 0.138,
+          chestTopY + h * 0.004,
+          chestCenterX - h * 0.146,
+          -h * 0.648
+        );
+        g.bezierCurveTo(
+          chestCenterX - h * 0.150,
+          -h * 0.568,
+          chestCenterX - h * 0.118,
+          -h * 0.535,
+          chestHipShift - h * 0.104,
+          -h * 0.478
+        );
+        g.quadraticCurveTo(chestHipShift, -h * 0.442, chestHipShift + h * 0.104, -h * 0.478);
+        g.bezierCurveTo(
+          chestCenterX + h * 0.118,
+          -h * 0.535,
+          chestCenterX + h * 0.150,
+          -h * 0.568,
+          chestCenterX + h * 0.146,
+          -h * 0.648
+        );
+        g.bezierCurveTo(
+          chestCenterX + h * 0.138,
+          chestTopY + h * 0.004,
+          chestCenterX + h * 0.048,
+          chestTopY - h * 0.012,
+          chestCenterX,
+          chestTopY + h * 0.024
+        );
+        g.closePath();
         g.fill();
+
+        // Left & right bare gorilla pectoral lobes (gorilla breasts) with studio sheen
+        for (const side of [-1, 1]) {
+          const pecX = chestCenterX + side * h * 0.068;
+          const pecY = -h * 0.648;
+          const pecGlow = g.createRadialGradient(
+            pecX - side * h * 0.010,
+            pecY - h * 0.016,
+            h * 0.006,
+            pecX,
+            pecY,
+            h * 0.068
+          );
+          pecGlow.addColorStop(0, "rgba(122, 152, 198, 0.38)");
+          pecGlow.addColorStop(0.65, "rgba(74, 96, 134, 0.16)");
+          pecGlow.addColorStop(1, "rgba(30, 40, 58, 0)");
+          g.fillStyle = pecGlow;
+          g.beginPath();
+          g.ellipse(pecX, pecY, h * 0.064, h * 0.056, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Sternum cleft & rounded under-pec shadow creases defining the bare gorilla chest
+        g.strokeStyle = "rgba(8, 12, 22, 0.78)";
+        g.lineWidth = Math.max(1.5, h * 0.012);
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(chestCenterX, -h * 0.718);
+        g.lineTo(chestCenterX, -h * 0.592);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(chestCenterX - h * 0.132, -h * 0.625);
+        g.quadraticCurveTo(chestCenterX - h * 0.072, -h * 0.578, chestCenterX - h * 0.008, -h * 0.596);
+        g.moveTo(chestCenterX + h * 0.132, -h * 0.625);
+        g.quadraticCurveTo(chestCenterX + h * 0.072, -h * 0.578, chestCenterX + h * 0.008, -h * 0.596);
+        g.stroke();
+
+        // Subtle belly contour line beneath the pecs
+        g.strokeStyle = "rgba(10, 15, 26, 0.52)";
+        g.lineWidth = Math.max(1.1, h * 0.008);
+        g.beginPath();
+        g.moveTo(chestHipShift - h * 0.072, -h * 0.522);
+        g.quadraticCurveTo(chestHipShift, -h * 0.502, chestHipShift + h * 0.072, -h * 0.522);
+        g.stroke();
+        g.restore();
       }
 
-      // Sternum cleft & rounded under-pec shadow creases defining the bare gorilla chest
-      g.strokeStyle = "rgba(8, 12, 22, 0.78)";
-      g.lineWidth = Math.max(1.5, h * 0.012);
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(chestCenterX, -h * 0.718);
-      g.lineTo(chestCenterX, -h * 0.592);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(chestCenterX - h * 0.132, -h * 0.625);
-      g.quadraticCurveTo(chestCenterX - h * 0.072, -h * 0.578, chestCenterX - h * 0.008, -h * 0.596);
-      g.moveTo(chestCenterX + h * 0.132, -h * 0.625);
-      g.quadraticCurveTo(chestCenterX + h * 0.072, -h * 0.578, chestCenterX + h * 0.008, -h * 0.596);
-      g.stroke();
-
-      // Subtle belly contour line beneath the pecs
-      g.strokeStyle = "rgba(10, 15, 26, 0.52)";
-      g.lineWidth = Math.max(1.1, h * 0.008);
-      g.beginPath();
-      g.moveTo(hipShift - h * 0.072, -h * 0.522);
-      g.quadraticCurveTo(hipShift, -h * 0.502, hipShift + h * 0.072, -h * 0.522);
-      g.stroke();
-
-      // Molded rubber hand & foot accents (separate paths so ellipses do not bridge)
-      g.fillStyle = "rgba(56, 70, 96, 0.68)";
-      for (const [ax, ay, arx, ary, arot] of [
-        [lHandX, lHandY - h * 0.006, h * 0.032, h * 0.025, -0.22],
-        [rHandX, rHandY - h * 0.006, h * 0.032, h * 0.025, 0.22],
-        [lFootX - h * 0.012, lFootY + h * 0.014, h * 0.044, h * 0.018, -0.08],
-        [rFootX + h * 0.012, rFootY + h * 0.014, h * 0.044, h * 0.018, 0.08],
-      ]) {
-        g.beginPath();
-        g.ellipse(ax, ay, arx, ary, arot, 0, Math.PI * 2);
-        g.fill();
+      // Molded rubber hand & foot accents fading smoothly with turn angle
+      if (sinT > 0.15) {
+        g.save();
+        g.globalAlpha = Math.min(1, (sinT - 0.15) / 0.5);
+        g.fillStyle = "rgba(56, 70, 96, 0.68)";
+        for (const [ax, ay, arx, ary, arot] of [
+          [lHandX, lHandY - h * 0.006, h * 0.032, h * 0.025, -0.22],
+          [rHandX, rHandY - h * 0.006, h * 0.032, h * 0.025, 0.22],
+          [lFootX - h * 0.012 * sinT, lFootY + h * 0.014, h * 0.044, h * 0.018, -0.08 * sinT],
+          [rFootX + h * 0.012 * sinT, rFootY + h * 0.014, h * 0.044, h * 0.018, 0.08 * sinT],
+        ]) {
+          g.beginPath();
+          g.ellipse(ax, ay, arx, ary, arot, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.restore();
       }
 
-      // Front-facing molded gorilla mask face (brow ridge, recessed eyes, broad nostrils, snout)
-      g.save();
-      g.translate(headSwayX, -h * 0.875 + danceHeadBobY);
-      g.rotate(headRock);
+      // 3D-projected molded gorilla mask face rotating smoothly across the turning head
+      if (sinT > 0.08) {
+        const faceAlpha = Math.min(1, (sinT - 0.08) / 0.36);
+        const faceShiftX = cosT * h * 0.068;
+        const faceScaleX = 0.32 + 0.68 * sinT;
 
-      // Subtle ear inner hollows
-      g.fillStyle = "#2b364a";
-      for (const side of [-1, 1]) {
+        g.save();
+        g.globalAlpha = faceAlpha;
+        g.translate(headCx, headCy);
+        g.rotate(curHeadRot);
+
+        // Subtle ear inner hollows matching rotating ears
+        g.fillStyle = "#2b364a";
+        if (sinT > 0.18) {
+          const earLVis = Math.min(1, (sinT - 0.12) / 0.55);
+          g.beginPath();
+          g.ellipse(-h * (0.066 + 0.038 * earLVis), -h * 0.025, h * 0.013 * earLVis, h * 0.018, -0.15, 0, Math.PI * 2);
+          g.fill();
+        }
+        if (sinT > 0.45) {
+          const earRVis = Math.min(1, (sinT - 0.38) / 0.52);
+          g.beginPath();
+          g.ellipse(h * (0.066 + 0.038 * earRVis), -h * 0.025, h * 0.013 * earRVis, h * 0.018, 0.15, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Cylindrical projection of face mask, brow, recessed eyes, nostrils & muzzle
+        g.save();
+        g.translate(faceShiftX, 0);
+        g.scale(faceScaleX, 1);
+
+        // Inset rubber gorilla face mask (brow, cheeks, wide protruding muzzle/chin)
+        const maskGrad = g.createRadialGradient(0, -h * 0.005, h * 0.01, 0, -h * 0.01, h * 0.095);
+        maskGrad.addColorStop(0, "#414f69");
+        maskGrad.addColorStop(0.65, "#2b364a");
+        maskGrad.addColorStop(1, "#1a2232");
+        g.fillStyle = maskGrad;
         g.beginPath();
-        g.ellipse(side * h * 0.104, -h * 0.025, h * 0.013, h * 0.018, side * 0.15, 0, Math.PI * 2);
+        g.moveTo(-h * 0.064, -h * 0.056);
+        g.quadraticCurveTo(-h * 0.032, -h * 0.076, 0, -h * 0.058);
+        g.quadraticCurveTo(h * 0.032, -h * 0.076, h * 0.064, -h * 0.056);
+        g.bezierCurveTo(h * 0.082, -h * 0.038, h * 0.086, h * 0.014, h * 0.068, h * 0.046);
+        g.quadraticCurveTo(0, h * 0.078, -h * 0.068, h * 0.046);
+        g.bezierCurveTo(-h * 0.086, h * 0.014, -h * 0.082, -h * 0.038, -h * 0.064, -h * 0.056);
+        g.closePath();
         g.fill();
+
+        // Heavy overhanging double-arch gorilla brow ridge + highlight
+        g.strokeStyle = "rgba(136, 174, 224, 0.45)";
+        g.lineWidth = Math.max(1.4, h * 0.012);
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(-h * 0.058, -h * 0.056);
+        g.quadraticCurveTo(-h * 0.030, -h * 0.070, 0, -h * 0.052);
+        g.quadraticCurveTo(h * 0.030, -h * 0.070, h * 0.058, -h * 0.056);
+        g.stroke();
+
+        // Deep shadowed eye sockets under the brow ridge (far eye emerges smoothly past 3/4 turn)
+        for (const side of [-1, 1]) {
+          if (side === 1 && sinT < 0.20) continue;
+          const ex = side * h * 0.030;
+          const ey = -h * 0.036;
+          g.fillStyle = "#080c15";
+          g.beginPath();
+          g.ellipse(ex, ey, h * 0.020, h * 0.014, side * -0.08, 0, Math.PI * 2);
+          g.fill();
+
+          // Human-in-suit eye recessed behind the mask hole
+          g.fillStyle = "#4b3b34";
+          g.beginPath();
+          g.ellipse(ex, ey + h * 0.001, h * 0.0085, h * 0.007, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "#05070c";
+          g.beginPath();
+          g.arc(ex, ey + h * 0.001, h * 0.0042, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "rgba(235, 242, 255, 0.62)";
+          g.beginPath();
+          g.arc(ex + h * 0.0025, ey - h * 0.001, Math.max(0.8, h * 0.0024), 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Broad flat gorilla nose bridge & flared nostril wings
+        g.fillStyle = "#3c4a64";
+        g.beginPath();
+        g.ellipse(0, -h * 0.004, h * 0.030, h * 0.017, 0, 0, Math.PI * 2);
+        g.fill();
+
+        // Two unmistakable dark oval gorilla nostrils
+        g.fillStyle = "#0a0f1a";
+        for (const side of [-1, 1]) {
+          g.beginPath();
+          g.ellipse(side * h * 0.012, -h * 0.001, h * 0.0075, h * 0.0052, side * 0.25, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Protruding gorilla muzzle/lip contour & friendly grin
+        g.strokeStyle = "rgba(10, 15, 26, 0.85)";
+        g.lineWidth = Math.max(1.4, h * 0.011);
+        g.beginPath();
+        g.moveTo(-h * 0.042, h * 0.032);
+        g.quadraticCurveTo(0, h * 0.048, h * 0.042, h * 0.032);
+        g.stroke();
+        g.strokeStyle = "rgba(116, 150, 198, 0.24)";
+        g.lineWidth = Math.max(1.0, h * 0.007);
+        g.beginPath();
+        g.moveTo(-h * 0.022, h * 0.056);
+        g.quadraticCurveTo(0, h * 0.064, h * 0.022, h * 0.056);
+        g.stroke();
+        g.restore();
+
+        // Overhead sagittal crest fur rim highlight
+        g.strokeStyle = "rgba(130, 196, 248, 0.36)";
+        g.lineWidth = Math.max(1.2, h * 0.011);
+        g.beginPath();
+        g.moveTo(-h * 0.068, -h * 0.092);
+        g.quadraticCurveTo(0, -h * 0.142, h * 0.068, -h * 0.092);
+        g.stroke();
+
+        g.restore();
       }
-
-      // Inset rubber gorilla face mask (brow, cheeks, wide protruding muzzle/chin)
-      const maskGrad = g.createRadialGradient(0, -h * 0.005, h * 0.01, 0, -h * 0.01, h * 0.095);
-      maskGrad.addColorStop(0, "#414f69");
-      maskGrad.addColorStop(0.65, "#2b364a");
-      maskGrad.addColorStop(1, "#1a2232");
-      g.fillStyle = maskGrad;
-      g.beginPath();
-      g.moveTo(-h * 0.064, -h * 0.056);
-      g.quadraticCurveTo(-h * 0.032, -h * 0.076, 0, -h * 0.058);
-      g.quadraticCurveTo(h * 0.032, -h * 0.076, h * 0.064, -h * 0.056);
-      g.bezierCurveTo(h * 0.082, -h * 0.038, h * 0.086, h * 0.014, h * 0.068, h * 0.046);
-      g.quadraticCurveTo(0, h * 0.078, -h * 0.068, h * 0.046);
-      g.bezierCurveTo(-h * 0.086, h * 0.014, -h * 0.082, -h * 0.038, -h * 0.064, -h * 0.056);
-      g.closePath();
-      g.fill();
-
-      // Heavy overhanging double-arch gorilla brow ridge + highlight
-      g.strokeStyle = "rgba(136, 174, 224, 0.45)";
-      g.lineWidth = Math.max(1.4, h * 0.012);
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(-h * 0.058, -h * 0.056);
-      g.quadraticCurveTo(-h * 0.030, -h * 0.070, 0, -h * 0.052);
-      g.quadraticCurveTo(h * 0.030, -h * 0.070, h * 0.058, -h * 0.056);
-      g.stroke();
-
-      // Deep shadowed eye sockets under the brow ridge (grounded suit eye holes, no glowing alien dots)
-      for (const side of [-1, 1]) {
-        const ex = side * h * 0.030;
-        const ey = -h * 0.036;
-        g.fillStyle = "#080c15";
-        g.beginPath();
-        g.ellipse(ex, ey, h * 0.020, h * 0.014, side * -0.08, 0, Math.PI * 2);
-        g.fill();
-
-        // Human-in-suit eye recessed behind the mask hole
-        g.fillStyle = "#4b3b34";
-        g.beginPath();
-        g.ellipse(ex, ey + h * 0.001, h * 0.0085, h * 0.007, 0, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = "#05070c";
-        g.beginPath();
-        g.arc(ex, ey + h * 0.001, h * 0.0042, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = "rgba(235, 242, 255, 0.62)";
-        g.beginPath();
-        g.arc(ex + h * 0.0025, ey - h * 0.001, Math.max(0.8, h * 0.0024), 0, Math.PI * 2);
-        g.fill();
-      }
-
-      // Broad flat gorilla nose bridge & flared nostril wings
-      g.fillStyle = "#3c4a64";
-      g.beginPath();
-      g.ellipse(0, -h * 0.004, h * 0.030, h * 0.017, 0, 0, Math.PI * 2);
-      g.fill();
-
-      // Two unmistakable dark oval gorilla nostrils
-      g.fillStyle = "#0a0f1a";
-      for (const side of [-1, 1]) {
-        g.beginPath();
-        g.ellipse(side * h * 0.012, -h * 0.001, h * 0.0075, h * 0.0052, side * 0.25, 0, Math.PI * 2);
-        g.fill();
-      }
-
-      // Protruding gorilla muzzle/lip contour & friendly grin
-      g.strokeStyle = "rgba(10, 15, 26, 0.85)";
-      g.lineWidth = Math.max(1.4, h * 0.011);
-      g.beginPath();
-      g.moveTo(-h * 0.042, h * 0.032);
-      g.quadraticCurveTo(0, h * 0.048, h * 0.042, h * 0.032);
-      g.stroke();
-      g.strokeStyle = "rgba(116, 150, 198, 0.24)";
-      g.lineWidth = Math.max(1.0, h * 0.007);
-      g.beginPath();
-      g.moveTo(-h * 0.022, h * 0.056);
-      g.quadraticCurveTo(0, h * 0.064, h * 0.022, h * 0.056);
-      g.stroke();
-
-      // Overhead sagittal crest fur rim highlight
-      g.strokeStyle = "rgba(130, 196, 248, 0.36)";
-      g.lineWidth = Math.max(1.2, h * 0.011);
-      g.beginPath();
-      g.moveTo(-h * 0.068, -h * 0.092);
-      g.quadraticCurveTo(0, -h * 0.142, h * 0.068, -h * 0.092);
-      g.stroke();
-
       g.restore();
-      g.restore();
 
-      // Lit cigarette held in right dancing hand
-      const dCigAngle = -0.34 + Math.sin(beat - 0.55) * 0.18 * grooveEnv;
+      // Lit cigarette: held in right hand during turn-in & dance, tucked back into mouth during turn-out
+      const cosHead = Math.cos(curHeadRot);
+      const sinHead = Math.sin(curHeadRot);
+      const localMuzzleX = h * 0.102 * cosT;
+      const localMuzzleY = h * 0.032;
+      const turnMouthX = headCx + localMuzzleX * cosHead - localMuzzleY * sinHead;
+      const turnMouthY = headCy + localMuzzleX * sinHead + localMuzzleY * cosHead;
+
+      const dCigAngle = turnCigInMouth
+        ? curHeadRot - 0.18
+        : -0.22 * cosT + (-0.34 + Math.sin(beat - 0.55) * 0.18 * grooveEnv) * sinT;
       const dCigLen = h * 0.072;
-      const dCStartX = rHandX + h * 0.014;
-      const dCStartY = rHandY - h * 0.010;
+      const dCStartX = turnCigInMouth ? turnMouthX : rHandX + h * (0.016 * cosT + 0.014 * sinT);
+      const dCStartY = turnCigInMouth ? turnMouthY : rHandY - h * (0.004 * cosT + 0.010 * sinT);
       const dCTipX = dCStartX + Math.cos(dCigAngle) * dCigLen;
       const dCTipY = dCStartY + Math.sin(dCigAngle) * dCigLen;
 
@@ -1980,14 +2178,14 @@
       g.restore();
 
       if (hasBroom) {
-        const restBotX = toX(uPause) + dir * h * 0.25;
+        const restBotX = toX(uPause) + dir * h * 0.27;
         const restBotY = feetY - h * 0.022;
-        drawPushBroom(ctx, restBotX - dir * h * 0.055, feetY - h * 0.54, restBotX, restBotY, dir * 0.06);
+        drawPushBroom(ctx, restBotX - dir * h * 0.148, feetY - h * 0.52, restBotX, restBotY, dir * 0.08);
       }
 
       ctx.save();
       ctx.translate(cx, feetY - bob);
-      ctx.scale(dir * danceTurnScale, 1);
+      ctx.scale(dir, 1);
       ctx.shadowColor = "rgba(96, 198, 255, 0.34)";
       ctx.shadowBlur = Math.max(3, h * 0.022);
       ctx.shadowOffsetX = 0;
@@ -2419,9 +2617,9 @@
     g.restore();
 
     if (hasBroom && !isWalking) {
-      const restBotX = toX(uPause) + dir * h * 0.25;
+      const restBotX = toX(uPause) + dir * h * 0.27;
       const restBotY = feetY - h * 0.022;
-      drawPushBroom(ctx, restBotX - dir * h * 0.055, feetY - h * 0.54, restBotX, restBotY, dir * 0.06);
+      drawPushBroom(ctx, restBotX - dir * h * 0.148, feetY - h * 0.52, restBotX, restBotY, dir * 0.08);
     }
 
     // Composite the unified solid gorilla silhouette with a subtle cool stage-backlight halo

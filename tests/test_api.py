@@ -919,6 +919,12 @@ def test_winner_cameo_sequence_and_loop_anchors(tmp_path: Path):
         assert "headBobY" in cameo_body
         assert "danceHeadBobY" in cameo_body
 
+        # Continuous 2.5D yaw rotation into & out of front-facing dance with pivot footwork and cigarette handoff
+        assert "turnYaw" in cameo_body
+        assert "turnDur" in cameo_body
+        assert "drawRotatingFoot" in cameo_body
+        assert "turnCigInMouth" in cameo_body
+
         # Gender-neutral laptop operator phrases replace "to the host" in Closest Guess & Finale
         banter_js = client.get("/static/host_banter.js").text
         for phrase in (
