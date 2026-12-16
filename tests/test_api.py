@@ -703,10 +703,15 @@ def test_final_reveal_timing_config_roundtrip_and_ui_anchors(tmp_path: Path):
         html = client.get("/").text
         assert 'id="cfg-final-reveal-timing"' in html
         assert 'id="wager-final-reveal-bar"' in html
+        assert 'id="wager-badge-gold" class="q-badge badge-gold">🏆 FINAL QUESTION</span>' in html
+        assert "FINAL TOPIC" not in html
         assert 'id="wager-badge-cat"' in html
         assert 'id="wager-badge-diff"' in html
         assert 'id="final-wagers-subtitle"' in html
         assert 'id="btn-toggle-wager-mask"' in html
+        assert 'class="question-badges wager-final-reveal-bar final-stage-reveal-bar"' in html
+        assert 'id="btn-final-reveal" class="btn btn-gold btn-xl btn-gold-strobe"' in html
+        assert 'id="btn-crown-winner" class="btn btn-gold btn-xl btn-gold-strobe"' in html
 
         app_js = client.get("/static/app.js").text
         assert "getFinalRevealTiming" in app_js
@@ -745,6 +750,9 @@ def test_final_reveal_timing_config_roundtrip_and_ui_anchors(tmp_path: Path):
         assert mask_rule is not None
         assert "-webkit-text-security: disc;" in mask_rule.group(1)
         assert "text-security: disc;" in mask_rule.group(1)
+        assert ".final-stage-card .stage-card-header" in css
+        assert ".final-stage-card .final-stage-reveal-bar" in css
+        assert ".btn-gold-strobe" in css
 
 
 def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
