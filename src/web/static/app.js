@@ -357,6 +357,134 @@
       } catch (_) {}
     }
 
+    playPodiumThunderClash(podiumIdx = 0, totalPodiums = 2) {
+      if (this.sfxMuted) return;
+      try {
+        const ctx = this._ensureSfxContext();
+        if (!ctx) return;
+
+        const trigger = () => {
+          if (this.sfxMuted || ctx.state !== "running") return;
+          const now = ctx.currentTime;
+          const isFinal = podiumIdx >= Math.max(1, totalPodiums) - 1;
+          const pitchShift = 1 + ((podiumIdx % 3) - 1) * 0.035;
+          const intensity = isFinal ? 1.08 : 0.9;
+
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.68 * intensity, now);
+          if (typeof ctx.createDynamicsCompressor === "function") {
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-10, now);
+            comp.knee.setValueAtTime(10, now);
+            comp.ratio.setValueAtTime(6, now);
+            comp.attack.setValueAtTime(0.003, now);
+            comp.release.setValueAtTime(0.18, now);
+            master.connect(comp);
+            comp.connect(ctx.destination);
+          } else {
+            master.connect(ctx.destination);
+          }
+
+          // 1. Sub-bass thunder boom (heavy stage thud)
+          const subOsc = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          subOsc.type = "sine";
+          subOsc.frequency.setValueAtTime(118 * pitchShift, now);
+          subOsc.frequency.exponentialRampToValueAtTime(34, now + (isFinal ? 0.56 : 0.44));
+          subGain.gain.setValueAtTime(0.0001, now);
+          subGain.gain.linearRampToValueAtTime(0.95, now + 0.008);
+          subGain.gain.exponentialRampToValueAtTime(0.0001, now + (isFinal ? 0.68 : 0.52));
+          subOsc.connect(subGain);
+          subGain.connect(master);
+          subOsc.start(now);
+          subOsc.stop(now + 0.72);
+
+          // Low triangle punch layer for chesty weight on TV speakers
+          const bodyOsc = ctx.createOscillator();
+          const bodyGain = ctx.createGain();
+          bodyOsc.type = "triangle";
+          bodyOsc.frequency.setValueAtTime(74 * pitchShift, now);
+          bodyOsc.frequency.exponentialRampToValueAtTime(28, now + 0.36);
+          bodyGain.gain.setValueAtTime(0.0001, now);
+          bodyGain.gain.linearRampToValueAtTime(0.45, now + 0.006);
+          bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          bodyOsc.connect(bodyGain);
+          bodyGain.connect(master);
+          bodyOsc.start(now);
+          bodyOsc.stop(now + 0.45);
+
+          // 2. Rolling thunder rumble + sharp thunder crack (filtered noise)
+          const rumbleDur = isFinal ? 0.96 : 0.74;
+          const rumbleBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * rumbleDur), ctx.sampleRate);
+          const rumbleData = rumbleBuf.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < rumbleData.length; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.09 * white) / 1.09;
+            rumbleData[i] = Math.max(-1, Math.min(1, lastOut * 3.4));
+          }
+          const rumbleSrc = ctx.createBufferSource();
+          rumbleSrc.buffer = rumbleBuf;
+          const rumbleFilter = ctx.createBiquadFilter();
+          rumbleFilter.type = "lowpass";
+          rumbleFilter.frequency.setValueAtTime(480, now);
+          rumbleFilter.frequency.exponentialRampToValueAtTime(88, now + rumbleDur);
+          const rumbleGain = ctx.createGain();
+          rumbleGain.gain.setValueAtTime(0.0001, now);
+          rumbleGain.gain.linearRampToValueAtTime(0.75, now + 0.014);
+          rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + rumbleDur);
+          rumbleSrc.connect(rumbleFilter);
+          rumbleFilter.connect(rumbleGain);
+          rumbleGain.connect(master);
+          rumbleSrc.start(now);
+
+          // 3. Dramatic metallic clash / cymbal crash transient
+          const crashDur = isFinal ? 0.72 : 0.54;
+          const crashBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * crashDur), ctx.sampleRate);
+          const crashData = crashBuf.getChannelData(0);
+          for (let i = 0; i < crashData.length; i++) {
+            crashData[i] = Math.random() * 2 - 1;
+          }
+          const crashSrc = ctx.createBufferSource();
+          crashSrc.buffer = crashBuf;
+          const crashHp = ctx.createBiquadFilter();
+          crashHp.type = "bandpass";
+          crashHp.frequency.setValueAtTime(2800, now);
+          crashHp.Q.setValueAtTime(0.75, now);
+          const crashGain = ctx.createGain();
+          crashGain.gain.setValueAtTime(0.0001, now);
+          crashGain.gain.linearRampToValueAtTime(0.42, now + 0.004);
+          crashGain.gain.exponentialRampToValueAtTime(0.0001, now + crashDur);
+          crashSrc.connect(crashHp);
+          crashHp.connect(crashGain);
+          crashGain.connect(master);
+          crashSrc.start(now);
+
+          // Inharmonic bronze clash partials
+          [485, 742, 1188, 1790].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = i % 2 === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq * pitchShift, now);
+            const dur = crashDur * (0.65 - i * 0.08);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.085 / (1 + i * 0.45), now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now);
+            osc.stop(now + dur + 0.03);
+          });
+        };
+
+        if (ctx.state === "suspended") {
+          ctx.resume().then(trigger).catch(() => {});
+        } else {
+          trigger();
+        }
+      } catch (_) {}
+    }
+
     async playSfxAndWait(name, { gain = 1.75, gapMs = 110 } = {}) {
       if (this.sfxMuted) return;
       if (window.TriviaStudioSfx?.has(name)) {
@@ -13555,11 +13683,11 @@
     // 3D arc placement, inward yaw angle (deg), and scale for 1–6 teams on the 1600x900 oval deck
     const layoutByCount = {
       1: { rx: 0, zBack: 10, zArc: 0, maxYawDeg: 0, scale: 1.0 },
-      2: { rx: 345, zBack: 78, zArc: 0, maxYawDeg: 28, scale: 1.02 },
-      3: { rx: 355, zBack: -32, zArc: 118, maxYawDeg: 25, scale: 0.96 },
-      4: { rx: 418, zBack: -28, zArc: 122, maxYawDeg: 26, scale: 0.89 },
-      5: { rx: 458, zBack: -36, zArc: 136, maxYawDeg: 27, scale: 0.82 },
-      6: { rx: 486, zBack: -32, zArc: 138, maxYawDeg: 28, scale: 0.74 },
+      2: { rx: 345, zBack: 78, zArc: 0, maxYawDeg: 44, scale: 1.02 },
+      3: { rx: 355, zBack: -32, zArc: 118, maxYawDeg: 42, scale: 0.96 },
+      4: { rx: 418, zBack: -28, zArc: 122, maxYawDeg: 44, scale: 0.89 },
+      5: { rx: 458, zBack: -36, zArc: 136, maxYawDeg: 45, scale: 0.82 },
+      6: { rx: 486, zBack: -32, zArc: 138, maxYawDeg: 46, scale: 0.74 },
     };
     const cfg = layoutByCount[Math.min(count, 6)] || layoutByCount[6];
 
@@ -13677,7 +13805,7 @@
 
       // Podium 3D dimensions (scaled uniformly by s)
       const bodyW = 132 * s;
-      const bodyD = 84 * s;
+      const bodyD = 96 * s;
       const baseBotY = 0;
       const baseMidY = 14 * s;
       const bodyBotY = 24 * s;
@@ -13689,10 +13817,10 @@
       // Grounding contact shadow + subtle glossy deck reflection
       const baseCenter = proj(0, 0, 0);
       const baseFootprint = [
-        proj(-84 * s, 0, 56 * s),
-        proj(84 * s, 0, 56 * s),
-        proj(84 * s, 0, -56 * s),
-        proj(-84 * s, 0, -56 * s),
+        proj(-84 * s, 0, 62 * s),
+        proj(84 * s, 0, 62 * s),
+        proj(84 * s, 0, -62 * s),
+        proj(-84 * s, 0, -62 * s),
       ];
       const topCenter = proj(0, crownTopY, 0);
       const beamHalfBot = 78 * s;
@@ -13777,7 +13905,7 @@
           <ellipse cx="${n(baseCenter.x)}" cy="${n(baseCenter.y + 6 * s)}" rx="${n(92 * s)}" ry="${n(15 * s)}" fill="rgba(2, 5, 16, 0.62)" />
 
           <!-- Stepped Base Plinth -->
-          ${drawBox(158 * s, 108 * s, baseBotY, baseMidY, {
+          ${drawBox(158 * s, 120 * s, baseBotY, baseMidY, {
             frontFill: "url(#opener-pod-wood-front)",
             sideFill: "url(#opener-pod-wood-side)",
             stroke: "#caa25e",
@@ -13785,7 +13913,7 @@
             showTop: true,
             topFill: "url(#opener-pod-gold-front)",
           })}
-          ${drawBox(144 * s, 96 * s, baseMidY, bodyBotY, {
+          ${drawBox(144 * s, 108 * s, baseMidY, bodyBotY, {
             frontFill: "url(#opener-pod-gold-front)",
             sideFill: "url(#opener-pod-gold-side)",
             stroke: "#e8ca89",
@@ -13834,21 +13962,21 @@
           />
 
           <!-- Overhanging Stepped Gold & Mahogany Crown Desk -->
-          ${drawBox(146 * s, 98 * s, bodyTopY, crownMidY, {
+          ${drawBox(146 * s, 110 * s, bodyTopY, crownMidY, {
             frontFill: "url(#opener-pod-gold-front)",
             sideFill: "url(#opener-pod-gold-side)",
             stroke: "#e8ca89",
             strokeWidth: 1.1,
             showTop: false,
           })}
-          ${drawBox(154 * s, 104 * s, crownMidY, crownNeckY, {
+          ${drawBox(154 * s, 116 * s, crownMidY, crownNeckY, {
             frontFill: "url(#opener-pod-wood-front)",
             sideFill: "url(#opener-pod-wood-side)",
             stroke: "#8f6934",
             strokeWidth: 1.0,
             showTop: false,
           })}
-          ${drawBox(164 * s, 114 * s, crownNeckY, crownTopY, {
+          ${drawBox(164 * s, 126 * s, crownNeckY, crownTopY, {
             frontFill: "url(#opener-pod-gold-front)",
             sideFill: "url(#opener-pod-gold-side)",
             stroke: "#f0d494",
@@ -13978,15 +14106,15 @@
       schedule(() => {
         hostEl?.classList.remove("visible");
         overlay.classList.add("opener-podiums-active");
-        const staggerMs = 300;
+        const staggerMs = 360;
         podiumEls.forEach((podEl, idx) => {
           schedule(() => {
             podEl.classList.add("podium-visible");
-            audio.playSfx("score_change", { gain: 0.32 });
+            audio.playPodiumThunderClash(idx, podiumEls.length);
           }, idx * staggerMs);
         });
         const allRevealedMs = Math.max(0, podiumEls.length - 1) * staggerMs + 520;
-        schedule(finish, allRevealedMs + 1900);
+        schedule(finish, allRevealedMs + 3900);
       }, leadPauseMs);
     };
 
