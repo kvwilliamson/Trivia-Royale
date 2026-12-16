@@ -269,8 +269,11 @@ def generate_gemini_batch(
     user_prompt: str,
     use_search_grounding: bool = True,
     is_final: bool = False,
+    zero_token_mode: bool = False,
 ) -> tuple[list[TriviaQuestion], dict[str, Any]]:
     """Generate trivia questions via google-genai with Search Grounding & auto model discovery."""
+    if zero_token_mode:
+        raise PermissionError("Gemini question generation is disabled in Zero-Token Mode.")
     if not api_key:
         raise ValueError("Gemini API key is not configured.")
 
@@ -335,9 +338,10 @@ def generate_gemini_warmup_tidbit(
     *,
     api_key: str,
     model_name: str,
+    zero_token_mode: bool = False,
 ) -> Optional[dict[str, str]]:
     """Fetch 1 fast ungrounded Medium general-trivia warm-up Q&A with minimal token cost."""
-    if not api_key:
+    if zero_token_mode or not api_key:
         return None
     client = genai.Client(api_key=api_key)
     prompt = (
@@ -379,8 +383,15 @@ def generate_gemini_warmup_tidbit(
     return None
 
 
-def test_gemini_connection(api_key: Optional[str], model_name: str) -> dict[str, Any]:
+def test_gemini_connection(
+    api_key: Optional[str],
+    model_name: str,
+    *,
+    zero_token_mode: bool = False,
+) -> dict[str, Any]:
     """Run a minimal generate_content ping to verify API key & model access."""
+    if zero_token_mode:
+        return {"ok": False, "model": model_name, "detail": "Disabled in Zero-Token Mode (0 API tokens)."}
     if not api_key:
         return {"ok": False, "model": model_name, "detail": "Gemini API key is not configured."}
     try:
@@ -397,9 +408,13 @@ def test_gemini_connection(api_key: Optional[str], model_name: str) -> dict[str,
         return {"ok": False, "model": model_name, "detail": detail[:220]}
 
 
-def list_available_models(api_key: Optional[str]) -> list[dict[str, str]]:
+def list_available_models(
+    api_key: Optional[str],
+    *,
+    zero_token_mode: bool = False,
+) -> list[dict[str, str]]:
     """Fetch available Gemini text-generation models dynamically via client.models.list()."""
-    if not api_key:
+    if zero_token_mode or not api_key:
         return []
 
     excluded_substrings = (

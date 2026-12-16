@@ -166,6 +166,9 @@ class TTSService:
         self._unsupported_speech_meta_models: set[str] = set()
         self._gemini_cooldown_until: float = 0.0
 
+    def _is_zero_token_mode(self) -> bool:
+        return bool(self.config_manager and self.config_manager.settings.zero_token_mode)
+
     def reset_cooldown(self) -> None:
         """Clear any active Gemini TTS cooldown (e.g., after updating API settings)."""
         self._gemini_cooldown_until = 0.0
@@ -252,6 +255,8 @@ class TTSService:
         voice_name: str,
         style: str,
     ) -> tuple[bytes, str]:
+        if self._is_zero_token_mode():
+            raise PermissionError("Gemini TTS is disabled in Zero-Token Mode.")
         gen_config = types.GenerateContentConfig(
             response_modalities=["AUDIO"],
             speech_config=types.SpeechConfig(
@@ -356,6 +361,8 @@ class TTSService:
         raise last_exc or RuntimeError(f"Gemini TTS failed on {model_id}.")
 
     def _synthesize_gemini_tts_sync(self, text: str, engine: str) -> tuple[bytes, str]:
+        if self._is_zero_token_mode():
+            raise PermissionError("Gemini TTS is disabled in Zero-Token Mode.")
         api_key = self.config_manager.gemini_api_key if self.config_manager else None
         if not api_key:
             raise ValueError("Gemini API key is not configured for Gemini TTS.")
@@ -433,6 +440,8 @@ class TTSService:
         raise last_exc or RuntimeError("All Gemini TTS models failed.")
 
     async def _synthesize_edge_tts(self, text: str) -> tuple[bytes, str]:
+        if self._is_zero_token_mode():
+            raise PermissionError("Edge Cloud TTS is disabled in Zero-Token Mode.")
         import edge_tts
 
         communicate = edge_tts.Communicate(text, EDGE_VOICE)

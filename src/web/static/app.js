@@ -2821,6 +2821,7 @@
     if (state.formatExplainMode === "all" || state.formatExplainMode === "preparing") {
       stopFormatExplainer({ stopAudio: true });
     }
+    syncStep2NextButton();
   }
 
   const PRE_RECORDED_ALL_FORMATS_BRIEFING_URL = "/assets/audio/format_briefing_all_gemini_puck.wav";
@@ -3096,6 +3097,32 @@
     });
   }
 
+  function isStep2Ready() {
+    return Number(state.setup.numRounds) >= 1 && (state.setup.selectedFormats?.size || 0) > 0;
+  }
+
+  function syncStep2NextButton() {
+    const btn = $("btn-step2-next");
+    if (!btn) return;
+    const ready = isStep2Ready();
+    btn.disabled = !ready;
+    btn.title = ready ? "" : "Select at least 1 round and 1 question format to continue";
+    if (!ready) {
+      clearWizardNextStrobe(2);
+    }
+  }
+
+  function syncStep4NextButton() {
+    const btn = $("btn-step4-next");
+    if (!btn) return;
+    const ready = (state.setup.difficulties?.size || 0) > 0;
+    btn.disabled = !ready;
+    btn.title = ready ? "" : "Select at least one difficulty tier to continue";
+    if (!ready) {
+      clearWizardNextStrobe(4);
+    }
+  }
+
   function activateWizardNextStrobe(stepNum) {
     if (state.setup.step !== stepNum) return;
     const btn = $(WIZARD_NEXT_BTN_IDS[stepNum]);
@@ -3325,6 +3352,7 @@
     if (stepNum === 2) {
       renderStep1ShowPreview();
       scheduleFormatBriefingPrefetch(0);
+      syncStep2NextButton();
     } else if (stepNum === 3) {
       cancelPendingDraftIntro();
       syncTeamPicksArray();
@@ -3346,6 +3374,7 @@
       document.querySelectorAll("#difficulty-cards .diff-card").forEach((c) => {
         c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
       });
+      syncStep4NextButton();
       renderLaunchSummary();
     } else if (stepNum === 5) {
       enterStep5GetQuestions();
@@ -6874,6 +6903,22 @@
     }
   }
 
+  function isStep1Ready() {
+    if (isRosterPickPhase()) return false;
+    const teamCount = Math.max(0, Number(state.setup.numTeams) || 0);
+    if (teamCount <= 0) return false;
+    const teamMode = isTeamMode();
+    if (teamMode && (state.setup.unassignedPlayers || []).length > 0) return false;
+    const defaultRe = teamMode ? /^team\s*\d+$/i : /^player\s*\d+$/i;
+    for (let idx = 0; idx < teamCount; idx++) {
+      const val = (state.setup.teamNames[idx] || "").trim();
+      if (!val || defaultRe.test(val) || !hasAssignedMascot(idx)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function syncStep1GuidedProgression() {
     const stageArea = $("step1-stage-area");
     const countBar = document.querySelector("#setup-step-1 .team-count-bar");
@@ -6896,37 +6941,37 @@
     const teamMode = isTeamMode();
     const teamCount = Math.max(0, Number(state.setup.numTeams) || 0);
     const benchCount = (state.setup.unassignedPlayers || []).length;
-    const assignedCount = getAssignedPlayerCount();
+    const defaultRe = teamMode ? /^team\s*\d+$/i : /^player\s*\d+$/i;
 
     const rowHasCustomName = Array.from({ length: teamCount }, (_, idx) => {
       const val = (state.setup.teamNames[idx] || "").trim();
-      return Boolean(val) && !/^team\s*\d+$/i.test(val);
+      return Boolean(val) && !defaultRe.test(val);
     });
     const rowHasMascot = Array.from({ length: teamCount }, (_, idx) =>
       hasAssignedMascot(idx)
     );
 
     let stage = "none";
-    if (!pickPhase && teamMode && teamCount > 0) {
-      if (benchCount > 0) {
-        stage = "deal";
-      } else if (assignedCount > 0) {
-        const allCustomNames = rowHasCustomName.every(Boolean);
-        const allMascotsAssigned = rowHasMascot.every(Boolean);
+    if (!pickPhase && teamCount > 0) {
+      const allNamesReady = rowHasCustomName.every(Boolean);
+      const allMascotsAssigned = rowHasMascot.every(Boolean);
 
-        if (!allCustomNames && !allMascotsAssigned) {
-          stage = "names";
-        } else if (!allMascotsAssigned) {
-          stage = "mascots";
-        } else {
-          const alreadyIntroduced = Boolean(
-            state.setup.introducedTeamsKey &&
-              state.setup.introducedTeamsKey === getSetupTeamsIntroKey()
-          );
-          stage = alreadyIntroduced ? "ready_next" : "checkin_intro";
-        }
+      if (teamMode && benchCount > 0) {
+        stage = "deal";
+      } else if (!allNamesReady) {
+        stage = "names";
+      } else if (!allMascotsAssigned) {
+        stage = "mascots";
+      } else {
+        const alreadyIntroduced = Boolean(
+          state.setup.introducedTeamsKey &&
+            state.setup.introducedTeamsKey === getSetupTeamsIntroKey()
+        );
+        stage = alreadyIntroduced ? "ready_next" : "checkin_intro";
       }
     }
+
+    const step1Ready = isStep1Ready();
 
     if (stageArea) {
       stageArea.dataset.guideStage = stage;
@@ -6940,8 +6985,6 @@
       row.classList.toggle("step1-row-needs-mascot", needsMascot);
     });
 
-    const isInProgress = stage === "deal" || stage === "names" || stage === "mascots";
-
     setCue(countBar, "step1-count-highlight", stage === "deal");
     setCue(fillOrderBtn, "step1-guide-active-gold", stage === "deal");
     setCue(randBtn, "step1-guide-active-gold", stage === "deal");
@@ -6950,12 +6993,28 @@
       randBtn.classList.toggle("btn-ghost", stage !== "deal");
     }
 
-    setCue(funNamesBtn, "step1-guide-active-gold", stage === "names");
+    setCue(funNamesBtn, "step1-guide-active-gold", teamMode && stage === "names");
     setCue(mascotBtn, "step1-guide-active-purple", stage === "mascots");
 
-    setCue(introBtn, "step1-guide-active-ready", stage === "checkin_intro");
-    setCue(nextBtn, "step1-guide-active-ready", stage === "checkin_intro" || stage === "ready_next");
-    setCue(nextBtn, "step1-nav-subdued", isInProgress);
+    setCue(introBtn, "step1-guide-active-ready", teamMode && stage === "checkin_intro");
+    if (nextBtn) {
+      nextBtn.disabled = !step1Ready;
+      if (step1Ready) {
+        nextBtn.title = "";
+      } else if (stage === "deal") {
+        nextBtn.title = "Deal all players into teams before continuing";
+      } else if (stage === "names") {
+        nextBtn.title = teamMode
+          ? "Give every team a name before continuing"
+          : "Enter a name for every player before continuing";
+      } else {
+        nextBtn.title = teamMode
+          ? "Pick a mascot for every team before continuing"
+          : "Pick a mascot for every player before continuing";
+      }
+    }
+    setCue(nextBtn, "step1-guide-active-ready", step1Ready);
+    setCue(nextBtn, "step1-nav-subdued", !step1Ready);
 
     if (guideBanner && guideStepPill && guideText) {
       if (stage === "deal") {
@@ -6966,15 +7025,17 @@
         guideBanner.classList.remove("hidden");
       } else if (stage === "names") {
         guideBanner.dataset.tone = "gold";
-        guideStepPill.textContent = "STEP 2 OF 3";
-        guideText.innerHTML =
-          `Name your teams — click <strong>🎲 Fun Names</strong> for all at once, type in any box, or roll <strong>🎲</strong> next to a team.`;
+        guideStepPill.textContent = teamMode ? "STEP 2 OF 3" : "STEP 1 OF 2";
+        guideText.innerHTML = teamMode
+          ? `Name your teams — click <strong>🎲 Fun Names</strong> for all at once, type in any box, or roll <strong>🎲</strong> next to a team.`
+          : `Name your players — type in any box or roll <strong>🎲</strong> next to a player.`;
         guideBanner.classList.remove("hidden");
       } else if (stage === "mascots") {
         guideBanner.dataset.tone = "purple";
-        guideStepPill.textContent = "STEP 3 OF 3";
-        guideText.innerHTML =
-          `Pick team mascots — click <strong>🎭 Shuffle Mascots</strong> for everyone, or tap <strong>＋ Mascot</strong> / <strong>🖼️</strong> on any row.`;
+        guideStepPill.textContent = teamMode ? "STEP 3 OF 3" : "STEP 2 OF 2";
+        guideText.innerHTML = teamMode
+          ? `Pick team mascots — click <strong>🎭 Shuffle Mascots</strong> for everyone, or tap <strong>＋ Mascot</strong> / <strong>🖼️</strong> on any row.`
+          : `Pick player mascots — click <strong>🎭 Shuffle Mascots</strong> for everyone, or tap <strong>＋ Mascot</strong> / <strong>🖼️</strong> on any row.`;
         guideBanner.classList.remove("hidden");
       } else {
         guideBanner.classList.add("hidden");
@@ -6982,9 +7043,9 @@
     }
 
     if (checkinBanner) {
-      checkinBanner.classList.toggle("hidden", stage !== "checkin_intro");
+      checkinBanner.classList.toggle("hidden", !(teamMode && stage === "checkin_intro"));
     }
-    if (stage === "checkin_intro") {
+    if (teamMode && stage === "checkin_intro") {
       maybeSpeakStep1TeamCheckin();
     }
   }
@@ -7748,7 +7809,10 @@
       } else if (tidbitCard) {
         tidbitCard.classList.add("hidden");
       }
-      if (nextBtn) nextBtn.classList.remove("hidden");
+      if (nextBtn) {
+        nextBtn.classList.remove("hidden");
+        nextBtn.disabled = false;
+      }
       activateWizardNextStrobe(5);
       syncBroadcastStepAvailability();
       return;
@@ -7795,7 +7859,10 @@
       if (eq) eq.classList.add("hidden");
       if (tidbitCard) tidbitCard.classList.add("hidden");
       if (skipBtn) skipBtn.classList.add("hidden");
-      if (nextBtn) nextBtn.classList.add("hidden");
+      if (nextBtn) {
+        nextBtn.classList.add("hidden");
+        nextBtn.disabled = true;
+      }
       if (titleEl) titleEl.textContent = "Categories Needed";
       if (subtitleEl) subtitleEl.textContent = "";
       if (errorEl) {
@@ -7812,7 +7879,10 @@
       if (eq) eq.classList.add("hidden");
       if (tidbitCard) tidbitCard.classList.add("hidden");
       if (skipBtn) skipBtn.classList.add("hidden");
-      if (nextBtn) nextBtn.classList.add("hidden");
+      if (nextBtn) {
+        nextBtn.classList.add("hidden");
+        nextBtn.disabled = true;
+      }
       if (titleEl) titleEl.textContent = "Difficulty Needed";
       if (subtitleEl) subtitleEl.textContent = "";
       if (errorEl) {
@@ -7832,7 +7902,10 @@
     if (tidbitCard) tidbitCard.classList.add("hidden");
     if (tidbitTimer) tidbitTimer.classList.add("hidden");
     if (tidbitA) tidbitA.classList.add("hidden");
-    if (nextBtn) nextBtn.classList.add("hidden");
+    if (nextBtn) {
+      nextBtn.classList.add("hidden");
+      nextBtn.disabled = true;
+    }
     if (skipBtn) skipBtn.classList.add("hidden");
 
     const activeProvider = state.config?.settings?.primary_provider || "gemini";
@@ -7897,8 +7970,10 @@
         subtitleEl.textContent = "Your questions are locked and loaded. Continue to preview the broadcast!";
       }
       if (nextBtn) {
+        const canProceed = Boolean(revealNext && isPreparedGameValid());
         nextBtn.classList.toggle("hidden", !revealNext);
-        if (revealNext && strobeNext) {
+        nextBtn.disabled = !canProceed;
+        if (canProceed && strobeNext) {
           activateWizardNextStrobe(5);
         } else {
           nextBtn.classList.remove("wizard-next-strobe");
@@ -15443,6 +15518,7 @@
         state.setup.numRounds = val;
         $("input-rounds").value = String(val);
         renderStep1ShowPreview();
+        syncStep2NextButton();
         scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
       });
     });
@@ -15454,6 +15530,7 @@
         p.classList.toggle("active", Number(p.dataset.rounds) === val);
       });
       renderStep1ShowPreview();
+      syncStep2NextButton();
       scheduleWizardNextStrobe(2, WIZARD_NEXT_STROBE_DELAY_MS);
     });
 
@@ -15807,8 +15884,12 @@
     });
 
     $("btn-step1-next").addEventListener("click", () => {
-      audio.playSfx("button_click");
       flushDraftInputToBench({ silent: true });
+      if (!isStep1Ready()) {
+        showToast("Give every player/team a name and a mascot first.");
+        return;
+      }
+      audio.playSfx("button_click");
       if (state.setup.numTeams === 0) {
         applyTeamCountChange(2, { isManual: false });
       }
@@ -15853,6 +15934,7 @@
       setWizardStep(1);
     });
     $("btn-step2-next").addEventListener("click", () => {
+      if (!isStep2Ready()) return;
       audio.playSfx("button_click");
       setWizardStep(3, { fromStep1: true });
     });
@@ -16104,6 +16186,7 @@
           c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
         });
         $("setup-error")?.classList.add("hidden");
+        syncStep4NextButton();
         renderLaunchSummary();
         speakDifficultySelection();
         scheduleWizardNextStrobe(4, WIZARD_NEXT_STROBE_DELAY_MS);
@@ -16118,6 +16201,7 @@
           c.classList.toggle("active", state.setup.difficulties.has(c.dataset.diff));
         });
         $("setup-error")?.classList.add("hidden");
+        syncStep4NextButton();
         renderLaunchSummary();
         speakDifficultySelection();
         scheduleWizardNextStrobe(4, WIZARD_NEXT_STROBE_DELAY_MS);
@@ -16156,6 +16240,7 @@
       setWizardStep(4);
     });
     $("btn-step5-next").addEventListener("click", () => {
+      if (!isPreparedGameValid()) return;
       audio.playSfx("button_click");
       setWizardStep(6);
     });

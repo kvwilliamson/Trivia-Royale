@@ -194,6 +194,8 @@ class QuestionGenerator:
         extra_rejected: list[str] = []
 
         for provider in providers:
+            if self.config_manager.settings.zero_token_mode:
+                break
             if provider == "gemini":
                 api_key = self.config_manager.gemini_api_key
                 if not api_key:
@@ -202,6 +204,8 @@ class QuestionGenerator:
                 try:
                     only_disallowed_formats = False
                     for attempt in range(2):
+                        if self.config_manager.settings.zero_token_mode:
+                            break
                         avoid_combined = self._build_avoid_list(
                             session_avoid_items, categories, extra_rejected
                         )
@@ -233,6 +237,8 @@ class QuestionGenerator:
                         if not raw_qs or attempt == 1:
                             break
                         extra_rejected.extend(_format_rejected_avoid(q) for q in raw_qs)
+                    if self.config_manager.settings.zero_token_mode:
+                        break
                     if only_disallowed_formats:
                         errors.append(
                             f"Gemini returned only disallowed formats (allowed_formats: {', '.join(enabled_formats)})."
@@ -252,6 +258,8 @@ class QuestionGenerator:
                 try:
                     only_disallowed_formats = False
                     for attempt in range(2):
+                        if self.config_manager.settings.zero_token_mode:
+                            break
                         avoid_combined = self._build_avoid_list(
                             session_avoid_items, categories, extra_rejected
                         )
@@ -282,6 +290,8 @@ class QuestionGenerator:
                         if not raw_qs or attempt == 1:
                             break
                         extra_rejected.extend(_format_rejected_avoid(q) for q in raw_qs)
+                    if self.config_manager.settings.zero_token_mode:
+                        break
                     if only_disallowed_formats:
                         errors.append(
                             f"Mistral returned only disallowed formats (allowed_formats: {', '.join(enabled_formats)})."
@@ -308,7 +318,7 @@ class QuestionGenerator:
         self._register_fallback_in_session(fallback_qs, session_seen_fps)
         meta = {
             "provider": "default",
-            "model_used": "offline-bank",
+            "model_used": "zero-token-bank" if self.config_manager.settings.zero_token_mode else "offline-bank",
             "grounded": False,
             "grounding_queries": [],
             "errors": errors,

@@ -6,16 +6,25 @@ import asyncio
 import io
 import wave
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
 from fastapi.testclient import TestClient
 
+from src.ai import gemini_provider
 from src.ai import generator as gen_mod
+from src.ai import icon_service
 from src.ai.generator import QuestionGenerator
 from src.ai.history import QuestionHistory
-from src.ai.icon_service import TeamIconService, slugify_team_name
+from src.ai.icon_service import (
+    BUILTIN_MASCOTS,
+    TeamIconService,
+    ZeroTokenModeError,
+    slugify_team_name,
+)
 from src.audio import tts_service
 from src.audio.tts_service import TTSService
-from src.config import ConfigManager
+from src.config import DEFAULT_IMAGE_MODEL, ConfigManager
 from src.web.app import create_app
 
 
@@ -303,4 +312,206 @@ def test_zero_token_mode_blocks_config_test_and_live_model_refresh(tmp_path: Pat
         assert models_res.status_code == 200
         assert models_res.json()["live_gemini"] == []
         assert "Zero-Token" in (models_res.json()["live_error"] or "")
+
+
+def test_zero_token_mode_hard_guards_in_icon_service_low_level_and_edge_cases(
+    tmp_path: Path, monkeypatch
+):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-gemini-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    cfg.update({"zero_token_mode": True, "enable_team_icons": True})
+    svc = TeamIconService(cfg, icons_dir=tmp_path / "team_icons")
+
+    monkeypatch.setattr(icon_service.genai, "Client", _forbid("icon_service.genai.Client"))
+    fake_client = SimpleNamespace(
+        models=SimpleNamespace(generate_content=_forbid("models.generate_content")),
+        interactions=SimpleNamespace(create=_forbid("interactions.create")),
+    )
+
+    with pytest.raises(ZeroTokenModeError) as exc_low:
+        svc._generate_ai_icon_sync("Test", 0, theme="vintage_pub")
+    assert isinstance(exc_low.value, PermissionError)
+
+    with pytest.raises(ZeroTokenModeError):
+        svc._call_single_image_model(fake_client, DEFAULT_IMAGE_MODEL, "prompt")
+
+    with pytest.raises(ZeroTokenModeError):
+        asyncio.run(svc.generate_preview("Test", theme="neon_scifi", prompt="cyber fox"))
+
+    for theme_id in ("vintage_pub", "clay_3d", "neon_scifi"):
+        data, mime, src = asyncio.run(
+            svc.get_or_generate_icon(
+                "Phoenix Squad",
+                force_regenerate=True,
+                theme=theme_id,
+                prompt="flaming phoenix",
+                allow_ai_generate=True,
+            )
+        )
+        assert src == "builtin"
+        assert mime in ("image/png", "image/svg+xml")
+        assert len(data) > 0
+
+    # If every built-in mascot is hidden, fall back deterministically to SVG with 0 AI calls
+    for mascot in BUILTIN_MASCOTS:
+        svc.delete_builtin_icon(mascot["id"])
+
+    svg_data, svg_mime, svg_src = asyncio.run(
+        svc.get_or_generate_icon(
+            "All Hidden Team",
+            force_regenerate=True,
+            prompt="custom",
+            allow_ai_generate=True,
+        )
+    )
+    assert svg_src == "fallback"
+    assert svg_mime == "image/svg+xml"
+    assert b"<svg" in svg_data
+
+
+def test_zero_token_mode_all_mascot_endpoints_and_config_preservation(
+    tmp_path: Path, monkeypatch
+):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-gemini-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    cfg.update({"zero_token_mode": True, "enable_team_icons": True})
+    hist = QuestionHistory(history_file=tmp_path / "history.json")
+    gen = QuestionGenerator(cfg, hist)
+    icons = TeamIconService(cfg, icons_dir=tmp_path / "team_icons")
+    tts = TTSService(models_dir=tmp_path / "models", config_manager=cfg)
+
+    # Exercise real _generate_ai_icon_sync guard; forbid only the outbound SDK/model boundary
+    monkeypatch.setattr(icon_service.genai, "Client", _forbid("icon_service.genai.Client"))
+    monkeypatch.setattr(
+        TeamIconService,
+        "_call_single_image_model",
+        _forbid("_call_single_image_model"),
+    )
+
+    app = create_app(
+        config_manager=cfg,
+        history=hist,
+        generator=gen,
+        tts_service=tts,
+        icon_service=icons,
+    )
+
+    with TestClient(app) as client:
+        for url in (
+            "/api/team-icon?name=Alpha",
+            "/api/team-icon?name=Alpha&refresh=true",
+            "/api/team-icon?name=Alpha&prompt=space%20cat&theme=clay_3d&refresh=true",
+        ):
+            res = client.get(url)
+            assert res.status_code == 200
+            assert res.headers.get("X-Icon-Source") == "builtin"
+
+        gen_res = client.post(
+            "/api/team-icons/generate",
+            json={
+                "items": [
+                    {"name": "Alpha", "prompt": "space cat"},
+                    {"name": "Beta", "prompt": "wizard owl"},
+                ],
+                "force": True,
+                "theme": "neon_scifi",
+            },
+        )
+        assert gen_res.status_code == 200
+        assert len(gen_res.json()["icons"]) == 2
+        assert all(item["source"] == "builtin" for item in gen_res.json()["icons"])
+
+        preview_res = client.post(
+            "/api/mascots/preview",
+            json={"team_name": "Alpha", "prompt": "space cat", "theme": "neon_scifi"},
+        )
+        assert preview_res.status_code == 403
+
+        upd_res = client.post(
+            "/api/config",
+            json={
+                "mascot_theme": "clay_3d",
+                "display_mode": "tv_maximized",
+                "player_bank": ["Alice", "Bob"],
+            },
+        )
+        assert upd_res.status_code == 200
+        assert upd_res.json()["settings"]["zero_token_mode"] is True
+
+        gen_after_res = client.post(
+            "/api/team-icons/generate",
+            json={
+                "team_names": ["Alpha", "Beta"],
+                "force": True,
+                "theme": "clay_3d",
+            },
+        )
+        assert gen_after_res.status_code == 200
+        assert all(item["source"] == "builtin" for item in gen_after_res.json()["icons"])
+
+
+def test_zero_token_mode_low_level_guards_in_tts_and_gemini_provider(
+    tmp_path: Path, monkeypatch
+):
+    env_file = tmp_path / ".env"
+    env_file.write_text("GEMINI_API_KEY=fake-gemini-key\n", encoding="utf-8")
+    cfg = ConfigManager(env_path=env_file, config_file=tmp_path / "config.json")
+    cfg.update({"zero_token_mode": True})
+    tts = TTSService(models_dir=tmp_path / "models", config_manager=cfg)
+
+    monkeypatch.setattr(tts_service.genai, "Client", _forbid("tts_service.genai.Client"))
+    monkeypatch.setattr(gemini_provider.genai, "Client", _forbid("gemini_provider.genai.Client"))
+
+    fake_tts_client = SimpleNamespace(
+        models=SimpleNamespace(generate_content=_forbid("tts models.generate_content"))
+    )
+
+    with pytest.raises(PermissionError):
+        tts._synthesize_gemini_tts_sync("hello", "gemini-kore")
+
+    with pytest.raises(PermissionError):
+        tts._call_single_gemini_tts_model(
+            client=fake_tts_client,
+            model_id="gemini-3.8-flash-tts",
+            text="hello",
+            voice_name="Kore",
+            style="warm host",
+        )
+
+    with pytest.raises(PermissionError):
+        asyncio.run(tts._synthesize_edge_tts("hello"))
+
+    with pytest.raises(PermissionError):
+        gemini_provider.generate_gemini_batch(
+            api_key="fake-gemini-key",
+            model_name="gemini-4-hydrogen",
+            system_instruction="sys",
+            user_prompt="user",
+            zero_token_mode=True,
+        )
+
+    assert (
+        gemini_provider.generate_gemini_warmup_tidbit(
+            api_key="fake-gemini-key",
+            model_name="gemini-4-hydrogen",
+            zero_token_mode=True,
+        )
+        is None
+    )
+    conn = gemini_provider.test_gemini_connection(
+        "fake-gemini-key",
+        "gemini-4-hydrogen",
+        zero_token_mode=True,
+    )
+    assert conn["ok"] is False
+    assert "Zero-Token" in conn["detail"]
+    assert (
+        gemini_provider.list_available_models(
+            "fake-gemini-key",
+            zero_token_mode=True,
+        )
+        == []
+    )
 

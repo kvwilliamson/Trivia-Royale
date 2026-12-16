@@ -807,7 +807,10 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert 'class="diff-card active" data-diff="Medium"' not in html
         assert 'id="btn-random-cats"' in html
         assert "🎲 Roll All" in html
+        assert 'id="btn-step1-next" class="btn btn-primary btn-lg" disabled' in html
         assert 'id="btn-step3-next" class="btn btn-primary btn-lg" disabled' in html
+        assert 'id="btn-step4-next" class="btn btn-primary btn-lg" disabled' in html
+        assert 'id="btn-step5-next" class="btn btn-primary btn-lg hidden" disabled' in html
 
         app_js = client.get("/static/app.js").text
         assert "enterStep5GetQuestions" in app_js
@@ -824,6 +827,10 @@ def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
         assert "syncStep3NextButton" in app_js
         assert "ROSTER_CONTINUE_STROBE_DELAY_MS" in app_js
         assert "scheduleRosterContinueStrobe" in app_js
+        assert "isStep1Ready" in app_js
+        assert "isStep2Ready" in app_js
+        assert "syncStep2NextButton" in app_js
+        assert "syncStep4NextButton" in app_js
 
         banter_js = client.get("/static/host_banter.js").text
         assert "step6BroadcastIntros" in banter_js

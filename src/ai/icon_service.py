@@ -236,6 +236,10 @@ def _normalize_png(raw_bytes: bytes, size: int = 512) -> bytes:
         return out.getvalue()
 
 
+class ZeroTokenModeError(PermissionError):
+    """Raised when a live AI call is attempted while Zero-Token Mode is active."""
+
+
 class TeamIconService:
     """Generates, normalizes, assigns, and caches custom mascot emblems for Trivia Royale teams."""
 
@@ -725,7 +729,7 @@ class TeamIconService:
         """Generate an unsaved AI mascot preview in memory (never writes to disk until saved)."""
         settings = self.config_manager.settings
         if settings.zero_token_mode:
-            raise PermissionError("Mascot generation is disabled in Zero-Token Mode.")
+            raise ZeroTokenModeError("Mascot generation is disabled in Zero-Token Mode.")
         if not self.config_manager.gemini_api_key:
             raise ValueError("Gemini API key is not configured.")
 
@@ -838,6 +842,8 @@ class TeamIconService:
     def _call_single_image_model(
         self, client: Any, model_name: str, prompt: str
     ) -> bytes:
+        if self.config_manager.settings.zero_token_mode:
+            raise ZeroTokenModeError("AI mascot generation is disabled in Zero-Token Mode.")
         # Path A: models.generate_content (standard non-deprecated GenAI image API)
         models_api = getattr(client, "models", None)
         if hasattr(models_api, "generate_content"):
@@ -887,6 +893,8 @@ class TeamIconService:
     def _generate_ai_icon_sync(
         self, subject_desc: str, variant: int, theme: str = DEFAULT_MASCOT_THEME
     ) -> bytes:
+        if self.config_manager.settings.zero_token_mode:
+            raise ZeroTokenModeError("AI mascot generation is disabled in Zero-Token Mode.")
         api_key = self.config_manager.gemini_api_key
         if not api_key:
             raise ValueError("Gemini API key is not configured.")
@@ -898,18 +906,45 @@ class TeamIconService:
         try:
             return self._call_single_image_model(client, model_name, prompt)
         except Exception as exc:
-            if not _is_model_not_found_error(exc):
+            if isinstance(exc, ZeroTokenModeError) or not _is_model_not_found_error(exc):
                 raise
             for fallback_model in FALLBACK_IMAGE_MODELS:
+                if self.config_manager.settings.zero_token_mode:
+                    raise ZeroTokenModeError("AI mascot generation is disabled in Zero-Token Mode.")
                 if fallback_model == model_name:
                     continue
                 try:
                     return self._call_single_image_model(client, fallback_model, prompt)
                 except Exception as fb_exc:
-                    if _is_auth_error(fb_exc) or _is_billing_error(fb_exc):
+                    if isinstance(fb_exc, ZeroTokenModeError) or _is_auth_error(fb_exc) or _is_billing_error(fb_exc):
                         raise
                     continue
             raise
+
+    def _select_builtin_mascot(
+        self,
+        clean_name: str,
+        subject: str,
+        clean_theme: str,
+        custom_prompt: str,
+        variant: int,
+        force_regenerate: bool,
+    ) -> Optional[tuple[bytes, str, str]]:
+        """Pick a deterministic built-in Studio Mascot, honoring hidden items and reroll variants."""
+        hidden_builtins = self._read_hidden_builtins()
+        active_builtins = [m for m in BUILTIN_MASCOTS if m["id"] not in hidden_builtins]
+        if not active_builtins:
+            return None
+        seed = int(hashlib.md5(subject.lower().encode("utf-8")).hexdigest()[:8], 16)
+        for offset in range(len(active_builtins)):
+            cand_id = active_builtins[(seed + variant + offset) % len(active_builtins)]["id"]
+            res = self.get_builtin_icon(cand_id)
+            if res:
+                if force_regenerate:
+                    self.assign_team_mascot(clean_name, builtin_id=cand_id)
+                self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "builtin", cand_id)
+                return res[0], res[1], "builtin"
+        return None
 
     def _set_last_icon_ref(
         self, team_name: str, theme: str, prompt: str, kind: str, icon_id: str
@@ -1007,18 +1042,11 @@ class TeamIconService:
 
             settings = self.config_manager.settings
             if settings.zero_token_mode or not allow_ai_generate:
-                hidden_builtins = self._read_hidden_builtins()
-                active_builtins = [m for m in BUILTIN_MASCOTS if m["id"] not in hidden_builtins]
-                if active_builtins:
-                    seed = int(hashlib.md5(subject.lower().encode("utf-8")).hexdigest()[:8], 16)
-                    for offset in range(len(active_builtins)):
-                        cand_id = active_builtins[(seed + variant + offset) % len(active_builtins)]["id"]
-                        res = self.get_builtin_icon(cand_id)
-                        if res:
-                            if force_regenerate:
-                                self.assign_team_mascot(clean_name, builtin_id=cand_id)
-                            self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "builtin", cand_id)
-                            return res[0], res[1], "builtin"
+                builtin_res = self._select_builtin_mascot(
+                    clean_name, subject, clean_theme, custom_prompt, variant, force_regenerate
+                )
+                if builtin_res:
+                    return builtin_res
             elif settings.enable_team_icons and self.config_manager.gemini_api_key:
                 try:
                     png_bytes = self._generate_ai_icon_sync(subject, variant, theme=clean_theme)
@@ -1042,6 +1070,12 @@ class TeamIconService:
                         self._mem_cache_keys[cache_key] = cache_key
                     self._set_last_icon_ref(clean_name, clean_theme, custom_prompt, "cache", cache_key)
                     return entry
+                except ZeroTokenModeError:
+                    builtin_res = self._select_builtin_mascot(
+                        clean_name, subject, clean_theme, custom_prompt, variant, force_regenerate
+                    )
+                    if builtin_res:
+                        return builtin_res
                 except Exception as exc:
                     logger.info(
                         "AI mascot generation fell back to SVG crest for '%s': %s",

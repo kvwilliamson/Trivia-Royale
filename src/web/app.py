@@ -556,7 +556,7 @@ def create_app(
                     force_regenerate=req.force,
                     theme=resolved_theme,
                     prompt=p,
-                    allow_ai_generate=bool(req.force),
+                    allow_ai_generate=bool(req.force) and not cfg.settings.zero_token_mode,
                 )
                 for n, p in pairs
             )
