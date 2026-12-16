@@ -462,8 +462,8 @@
       const profLFootX = profHipX - h * 0.022;
       const profRFootX = profHipX + h * 0.044;
       const profFootY = -h * 0.032;
-      const profLKnee = solveCameoIk(profHipX - h * 0.01, profHipY, profLFootX, profFootY, h * 0.242, h * 0.228, -1);
-      const profRKnee = solveCameoIk(profHipX + h * 0.008, profHipY, profRFootX, profFootY, h * 0.242, h * 0.228, -1);
+      const profLKnee = solveCameoIk(profHipX - h * 0.01, profHipY, profLFootX, profFootY, h * 0.212, h * 0.202, -1);
+      const profRKnee = solveCameoIk(profHipX + h * 0.008, profHipY, profRFootX, profFootY, h * 0.212, h * 0.202, -1);
 
       const fLHipX = hipShift - h * 0.092;
       const fRHipX = hipShift + h * 0.092;
@@ -665,13 +665,14 @@
       g.save();
       g.globalCompositeOperation = "source-atop";
 
-      if (cosT > 0.02) {
+      const profRimAlpha = Math.max(0, 1 - sinT * 3.4);
+      if (profRimAlpha > 0.02) {
         g.save();
-        g.globalAlpha = cosT;
-        g.strokeStyle = "rgba(128, 206, 255, 0.34)";
-        g.shadowColor = "rgba(96, 188, 255, 0.48)";
-        g.shadowBlur = Math.max(3, h * 0.032);
-        g.lineWidth = Math.max(1.5, h * 0.015);
+        g.globalAlpha = profRimAlpha;
+        g.strokeStyle = "rgba(128, 206, 255, 0.22)";
+        g.shadowColor = "rgba(96, 188, 255, 0.32)";
+        g.shadowBlur = Math.max(2, h * 0.022);
+        g.lineWidth = Math.max(1.1, h * 0.009);
         g.lineCap = "round";
         g.beginPath();
         g.moveTo(profShX - h * 0.156, -h * 0.62);
@@ -681,18 +682,10 @@
         g.save();
         g.translate(headCx, headCy);
         g.rotate(curHeadRot);
-        g.fillStyle = "rgba(182, 226, 255, 0.38)";
+        g.fillStyle = "rgba(182, 226, 255, 0.34)";
         g.beginPath();
         g.ellipse(h * 0.070, -h * 0.043, h * 0.007, h * 0.005, 0, 0, Math.PI * 2);
         g.fill();
-        g.strokeStyle = "rgba(142, 214, 255, 0.42)";
-        g.shadowColor = "rgba(108, 196, 255, 0.55)";
-        g.shadowBlur = Math.max(2, h * 0.022);
-        g.lineWidth = Math.max(1.2, h * 0.011);
-        g.beginPath();
-        g.moveTo(-h * 0.068, -h * 0.078);
-        g.quadraticCurveTo(-h * 0.004, -h * 0.130, h * 0.082, -h * 0.070);
-        g.stroke();
         g.restore();
         g.restore();
       }
@@ -724,7 +717,7 @@
         const chestCenterX = sway * sinT + (profShX + h * 0.105) * cosT;
         const chestHipShift = hipShift * sinT + (profHipX + h * 0.085) * cosT;
         const chestScaleX = Math.max(0.22, sinT);
-        const chestTopY = -h * 0.742;
+        const chestTopY = -h * 0.795;
 
         g.save();
         g.globalAlpha = Math.min(1, (sinT - 0.08) / 0.42);
@@ -734,93 +727,93 @@
 
         const chestGrad = g.createRadialGradient(
           chestCenterX,
-          -h * 0.635,
-          h * 0.018,
+          -h * 0.695,
+          h * 0.02,
           chestCenterX,
-          -h * 0.615,
-          h * 0.185
+          -h * 0.665,
+          h * 0.19
         );
-        chestGrad.addColorStop(0, "#3a475f");
-        chestGrad.addColorStop(0.62, "#293346");
-        chestGrad.addColorStop(1, "#192131");
+        chestGrad.addColorStop(0, "#313e54");
+        chestGrad.addColorStop(0.65, "#232d3f");
+        chestGrad.addColorStop(1, "#161e2e");
         g.fillStyle = chestGrad;
         g.beginPath();
-        g.moveTo(chestCenterX, chestTopY + h * 0.024);
+        g.moveTo(chestCenterX, chestTopY + h * 0.018);
         g.bezierCurveTo(
-          chestCenterX - h * 0.048,
-          chestTopY - h * 0.012,
-          chestCenterX - h * 0.138,
-          chestTopY + h * 0.004,
-          chestCenterX - h * 0.146,
-          -h * 0.648
+          chestCenterX - h * 0.056,
+          chestTopY - h * 0.008,
+          chestCenterX - h * 0.156,
+          chestTopY + h * 0.010,
+          chestCenterX - h * 0.158,
+          -h * 0.702
         );
         g.bezierCurveTo(
-          chestCenterX - h * 0.150,
-          -h * 0.568,
-          chestCenterX - h * 0.118,
-          -h * 0.535,
-          chestHipShift - h * 0.104,
-          -h * 0.478
+          chestCenterX - h * 0.154,
+          -h * 0.625,
+          chestCenterX - h * 0.116,
+          -h * 0.578,
+          chestHipShift - h * 0.092,
+          -h * 0.525
         );
-        g.quadraticCurveTo(chestHipShift, -h * 0.442, chestHipShift + h * 0.104, -h * 0.478);
+        g.quadraticCurveTo(chestHipShift, -h * 0.495, chestHipShift + h * 0.092, -h * 0.525);
         g.bezierCurveTo(
-          chestCenterX + h * 0.118,
-          -h * 0.535,
-          chestCenterX + h * 0.150,
-          -h * 0.568,
-          chestCenterX + h * 0.146,
-          -h * 0.648
+          chestCenterX + h * 0.116,
+          -h * 0.578,
+          chestCenterX + h * 0.154,
+          -h * 0.625,
+          chestCenterX + h * 0.158,
+          -h * 0.702
         );
         g.bezierCurveTo(
-          chestCenterX + h * 0.138,
-          chestTopY + h * 0.004,
-          chestCenterX + h * 0.048,
-          chestTopY - h * 0.012,
+          chestCenterX + h * 0.156,
+          chestTopY + h * 0.010,
+          chestCenterX + h * 0.056,
+          chestTopY - h * 0.008,
           chestCenterX,
-          chestTopY + h * 0.024
+          chestTopY + h * 0.018
         );
         g.closePath();
         g.fill();
 
         for (const side of [-1, 1]) {
-          const pecX = chestCenterX + side * h * 0.068;
-          const pecY = -h * 0.648;
+          const pecX = chestCenterX + side * h * 0.072;
+          const pecY = -h * 0.710;
           const pecGlow = g.createRadialGradient(
-            pecX - side * h * 0.010,
-            pecY - h * 0.016,
-            h * 0.006,
+            pecX - side * h * 0.008,
+            pecY - h * 0.012,
+            h * 0.008,
             pecX,
             pecY,
-            h * 0.068
+            h * 0.074
           );
-          pecGlow.addColorStop(0, "rgba(122, 152, 198, 0.38)");
-          pecGlow.addColorStop(0.65, "rgba(74, 96, 134, 0.16)");
-          pecGlow.addColorStop(1, "rgba(30, 40, 58, 0)");
+          pecGlow.addColorStop(0, "rgba(104, 134, 178, 0.24)");
+          pecGlow.addColorStop(0.65, "rgba(64, 86, 120, 0.10)");
+          pecGlow.addColorStop(1, "rgba(26, 36, 54, 0)");
           g.fillStyle = pecGlow;
           g.beginPath();
-          g.ellipse(pecX, pecY, h * 0.064, h * 0.056, 0, 0, Math.PI * 2);
+          g.ellipse(pecX, pecY, h * 0.072, h * 0.044, side * -0.06, 0, Math.PI * 2);
           g.fill();
         }
 
-        g.strokeStyle = "rgba(8, 12, 22, 0.78)";
-        g.lineWidth = Math.max(1.5, h * 0.012);
+        g.strokeStyle = "rgba(8, 12, 22, 0.52)";
+        g.lineWidth = Math.max(1.2, h * 0.009);
         g.lineCap = "round";
         g.beginPath();
-        g.moveTo(chestCenterX, -h * 0.718);
-        g.lineTo(chestCenterX, -h * 0.592);
+        g.moveTo(chestCenterX, -h * 0.768);
+        g.lineTo(chestCenterX, -h * 0.668);
         g.stroke();
         g.beginPath();
-        g.moveTo(chestCenterX - h * 0.132, -h * 0.625);
-        g.quadraticCurveTo(chestCenterX - h * 0.072, -h * 0.578, chestCenterX - h * 0.008, -h * 0.596);
-        g.moveTo(chestCenterX + h * 0.132, -h * 0.625);
-        g.quadraticCurveTo(chestCenterX + h * 0.072, -h * 0.578, chestCenterX + h * 0.008, -h * 0.596);
+        g.moveTo(chestCenterX - h * 0.140, -h * 0.678);
+        g.quadraticCurveTo(chestCenterX - h * 0.074, -h * 0.648, chestCenterX - h * 0.012, -h * 0.662);
+        g.moveTo(chestCenterX + h * 0.140, -h * 0.678);
+        g.quadraticCurveTo(chestCenterX + h * 0.074, -h * 0.648, chestCenterX + h * 0.012, -h * 0.662);
         g.stroke();
 
-        g.strokeStyle = "rgba(10, 15, 26, 0.52)";
-        g.lineWidth = Math.max(1.1, h * 0.008);
+        g.strokeStyle = "rgba(10, 15, 26, 0.42)";
+        g.lineWidth = Math.max(1.0, h * 0.007);
         g.beginPath();
-        g.moveTo(chestHipShift - h * 0.072, -h * 0.522);
-        g.quadraticCurveTo(chestHipShift, -h * 0.502, chestHipShift + h * 0.072, -h * 0.522);
+        g.moveTo(chestHipShift - h * 0.064, -h * 0.566);
+        g.quadraticCurveTo(chestHipShift, -h * 0.548, chestHipShift + h * 0.064, -h * 0.566);
         g.stroke();
         g.restore();
       }
@@ -1052,7 +1045,7 @@
         : restOffsetX;
       const ankleX = hipX + strideX + h * 0.008;
       const ankleY = -h * 0.032 - swingLift * h * 0.064;
-      const knee = solveCameoIk(hipX + hipOffsetX, hipY, ankleX, ankleY, h * 0.242, h * 0.228, -1);
+      const knee = solveCameoIk(hipX + hipOffsetX, hipY, ankleX, ankleY, h * 0.212, h * 0.202, -1);
       const footPitch = isWalking
         ? (-0.22 * Math.max(0, s) * (1 - Math.max(0, c) * 0.55) +
             0.34 * Math.max(0, -s) +
@@ -1229,10 +1222,10 @@
     g.fill();
 
     g.save();
-    g.strokeStyle = "rgba(128, 206, 255, 0.34)";
-    g.shadowColor = "rgba(96, 188, 255, 0.48)";
-    g.shadowBlur = Math.max(3, h * 0.032);
-    g.lineWidth = Math.max(1.5, h * 0.015);
+    g.strokeStyle = "rgba(128, 206, 255, 0.22)";
+    g.shadowColor = "rgba(96, 188, 255, 0.34)";
+    g.shadowBlur = Math.max(2, h * 0.022);
+    g.lineWidth = Math.max(1.1, h * 0.009);
     g.lineCap = "round";
     g.beginPath();
     g.moveTo(shX - h * 0.156, -h * 0.62);
@@ -1329,10 +1322,10 @@
     g.fill();
 
     g.save();
-    g.strokeStyle = "rgba(142, 214, 255, 0.42)";
-    g.shadowColor = "rgba(108, 196, 255, 0.55)";
-    g.shadowBlur = Math.max(2, h * 0.022);
-    g.lineWidth = Math.max(1.2, h * 0.011);
+    g.strokeStyle = "rgba(142, 214, 255, 0.26)";
+    g.shadowColor = "rgba(108, 196, 255, 0.36)";
+    g.shadowBlur = Math.max(2, h * 0.018);
+    g.lineWidth = Math.max(1.0, h * 0.008);
     g.lineCap = "round";
     g.beginPath();
     g.moveTo(-h * 0.068, -h * 0.078);
