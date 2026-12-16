@@ -91,6 +91,17 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert client.get("/assets/audio/sfx/format_standard.wav").status_code == 200
         assert client.get("/assets/audio/sfx/format_mc.wav").status_code == 200
         assert client.get("/assets/audio/sfx/format_three_clue.wav").status_code == 200
+        assert client.get("/assets/audio/host-name/siri.wav").status_code == 200
+        assert client.get("/assets/audio/host-name/alexa.wav").status_code == 200
+        assert client.get("/assets/audio/host-name/hal9000.wav").status_code == 200
+        assert 'id="show-opener-host-name"' in home_res.text
+        assert "STERLING BUZZWORTH" not in home_res.text
+        assert "SHOW_OPENER_HOSTS" in app_js_res.text
+        assert "STERLING SLIVER" in app_js_res.text
+        assert "JIM N. AYE" in app_js_res.text
+        assert "speakSequence" in app_js_res.text
+        assert "/assets/audio/host-name/hal9000.wav" in app_js_res.text
+        assert "Sterling Buzzworth" not in banter_js_res.text
 
 
 def test_config_categories_tts_and_offline_game_flow(tmp_path: Path):

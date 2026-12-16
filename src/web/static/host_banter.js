@@ -696,21 +696,21 @@
 
     showOpener: {
       upbeat: [
-        "Live from the main stage, welcome to Trivia Royale! I'm your host, Sterling Buzzworth—are you ready to begin?",
-        "Lights up, cameras rolling—welcome to Trivia Royale! I'm Sterling Buzzworth, and tonight we crown a champion. Ready to begin?",
-        "It's showtime! Welcome to Trivia Royale! I'm your host, Sterling Buzzworth—let's see who's got the brainpower tonight. Ready to begin?",
-        "Cue the spotlights—welcome to Trivia Royale! I'm Sterling Buzzworth, and the scoreboard is wide open. Ready to begin?",
+        "Live from the main stage, welcome to Trivia Royale! I am your host, {host}. Are you ready to begin?",
+        "Lights up, cameras rolling—welcome to Trivia Royale! I am your host, {host}. Tonight we crown a champion. Ready to begin?",
+        "It's showtime! Welcome to Trivia Royale! I am your host, {host}. Let's see who's got the brainpower tonight. Ready to begin?",
+        "Cue the spotlights—welcome to Trivia Royale! I am your host, {host}. The scoreboard is wide open. Ready to begin?",
       ],
       funny: [
-        "Ladies, gentlemen, and brave defenders of useless knowledge—welcome to Trivia Royale! I'm your host, Sterling Buzzworth. Ready to begin?",
-        "Welcome to Trivia Royale, where friendships are tested and bragging rights live forever! I'm Sterling Buzzworth—ready to begin?",
-        "Put down the snacks and sharpen those instincts—welcome to Trivia Royale! I'm your host, Sterling Buzzworth. Ready to begin?",
-        "Live from the studio that spares no expense on dramatic lighting—welcome to Trivia Royale! I'm Sterling Buzzworth. Ready to begin?",
+        "Ladies, gentlemen, and brave defenders of useless knowledge—welcome to Trivia Royale! I am your host, {host}. Ready to begin?",
+        "Welcome to Trivia Royale, where friendships are tested and bragging rights live forever! I am your host, {host}. Ready to begin?",
+        "Put down the snacks and sharpen those instincts—welcome to Trivia Royale! I am your host, {host}. Ready to begin?",
+        "Live from the studio that spares no expense on dramatic lighting—welcome to Trivia Royale! I am your host, {host}. Ready to begin?",
       ],
       stern: [
-        "Welcome to Trivia Royale. I am your host, Sterling Buzzworth. The stage is set and the questions await. Are you ready to begin?",
-        "Good evening and welcome to Trivia Royale. I'm Sterling Buzzworth. Let the contest of wits commence. Ready to begin?",
-        "Welcome to Trivia Royale. I am your host, Sterling Buzzworth. Focus your minds—are you ready to begin?",
+        "Welcome to Trivia Royale. I am your host, {host}. The stage is set and the questions await. Are you ready to begin?",
+        "Good evening and welcome to Trivia Royale. I am your host, {host}. Let the contest of wits commence. Ready to begin?",
+        "Welcome to Trivia Royale. I am your host, {host}. Focus your minds—are you ready to begin?",
       ],
     },
 

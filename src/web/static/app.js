@@ -272,6 +272,8 @@
       this.ttsAudio = null;
       this.ttsAbort = null;
       this.ttsUrl = null;
+      this.ttsSources = [];
+      this.ttsTimers = [];
       this.ttsGeneration = 0;
       this.voiceEngine = "gemini-kore";
       this.speakingCallback = null;
@@ -512,6 +514,19 @@
         this.ttsAbort.abort();
         this.ttsAbort = null;
       }
+      if (this.ttsTimers && this.ttsTimers.length) {
+        this.ttsTimers.forEach((id) => clearTimeout(id));
+        this.ttsTimers = [];
+      }
+      if (this.ttsSources && this.ttsSources.length) {
+        this.ttsSources.forEach((src) => {
+          try {
+            src.onended = null;
+            src.stop();
+          } catch (_) {}
+        });
+        this.ttsSources = [];
+      }
       if (this.ttsAudio) {
         try {
           this.ttsAudio.pause();
@@ -715,6 +730,370 @@
         }
       }
     }
+
+    async _fetchTtsBlob(cleaned, targetEngine, signal) {
+      const cacheKey = `${targetEngine}::${cleaned}`;
+      let blob = null;
+      let ttsSource = "";
+      let ttsFallbackReason = "";
+      if (this.audioCache.has(cacheKey)) {
+        const hit = this.audioCache.get(cacheKey);
+        this.audioCache.delete(cacheKey);
+        this.audioCache.set(cacheKey, hit);
+        blob = hit.blob;
+        ttsSource = hit.source || "";
+      } else if (this.prefetched.has(cacheKey)) {
+        const cached = await this.prefetched.get(cacheKey);
+        this.prefetched.delete(cacheKey);
+        if (cached && cached.blob) {
+          blob = cached.blob;
+          ttsSource = cached.source || "";
+          ttsFallbackReason = cached.fallbackReason || "";
+        }
+      }
+      if (signal?.aborted) return null;
+
+      if (!blob) {
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (signal?.aborted) return null;
+          try {
+            const res = await fetch("/api/tts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: cleaned, engine: targetEngine }),
+              signal,
+            });
+            if (!res.ok) {
+              throw new Error(`TTS HTTP ${res.status}`);
+            }
+            ttsSource = res.headers.get("X-TTS-Source") || "";
+            ttsFallbackReason = res.headers.get("X-TTS-Fallback-Reason") || "";
+            blob = await res.blob();
+            if (signal?.aborted) return null;
+            lastErr = null;
+            break;
+          } catch (fetchErr) {
+            if (signal?.aborted || fetchErr?.name === "AbortError") {
+              return null;
+            }
+            lastErr = fetchErr;
+            if (attempt === 0) {
+              await new Promise((r) => setTimeout(r, 250));
+            }
+          }
+        }
+        if (lastErr || !blob) {
+          throw lastErr || new Error("TTS returned empty audio");
+        }
+      }
+
+      if (blob && ttsSource !== "fallback") {
+        if (this.audioCache.has(cacheKey)) {
+          this.audioCache.delete(cacheKey);
+        } else if (this.audioCache.size >= 8) {
+          const oldestKey = this.audioCache.keys().next().value;
+          this.audioCache.delete(oldestKey);
+        }
+        this.audioCache.set(cacheKey, { blob, source: ttsSource });
+      }
+
+      if (
+        ttsSource === "fallback" &&
+        this.voiceEngine.startsWith("gemini-") &&
+        Date.now() - this.lastFallbackToastAt > 30000
+      ) {
+        this.lastFallbackToastAt = Date.now();
+        let fallbackMsg = "⚠️ Gemini TTS had a brief outage — using offline fallback voice for this line";
+        if (ttsFallbackReason === "billing") {
+          fallbackMsg = "⚠️ Gemini API credits depleted (402) — using offline fallback voice";
+        } else if (ttsFallbackReason === "auth") {
+          fallbackMsg = "⚠️ Gemini API key rejected — using offline fallback voice";
+        }
+        showToast(fallbackMsg, 3600);
+      }
+
+      return blob;
+    }
+
+    _findAudioActiveBounds(buffer, { trimStart = false, trimEnd = false, threshold = 0.006 } = {}) {
+      const sr = buffer.sampleRate || 24000;
+      const len = buffer.length || 0;
+      if (!len) return { startSec: 0, durationSec: 0 };
+      const channels = [];
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        channels.push(buffer.getChannelData(c));
+      }
+      let firstIdx = 0;
+      let lastIdx = len - 1;
+      if (trimStart) {
+        let found = -1;
+        for (let i = 0; i < len; i++) {
+          for (let c = 0; c < channels.length; c++) {
+            if (Math.abs(channels[c][i]) > threshold) {
+              found = i;
+              break;
+            }
+          }
+          if (found !== -1) break;
+        }
+        if (found !== -1) {
+          firstIdx = Math.max(0, found - Math.floor(sr * 0.015));
+        }
+      }
+      if (trimEnd) {
+        let found = -1;
+        for (let i = len - 1; i >= firstIdx; i--) {
+          for (let c = 0; c < channels.length; c++) {
+            if (Math.abs(channels[c][i]) > threshold) {
+              found = i;
+              break;
+            }
+          }
+          if (found !== -1) break;
+        }
+        if (found !== -1) {
+          lastIdx = Math.min(len - 1, found + Math.floor(sr * 0.035));
+        }
+      }
+      const startSec = firstIdx / sr;
+      const endSec = Math.max(startSec, (lastIdx + 1) / sr);
+      return { startSec, durationSec: Math.max(0.02, endSec - startSec) };
+    }
+
+    async speakSequence(segments, { onStart, onDone, engineOverride, minStartDelayMs = 0 } = {}) {
+      this.stopTts();
+      const targetEngine = engineOverride || this.voiceEngine;
+      const validSegments = Array.isArray(segments)
+        ? segments.filter((s) => s && ((s.type === "tts" && (s.text || "").trim()) || (s.type === "url" && s.url)))
+        : [];
+      if (!validSegments.length || this.voiceEngine === "off" || targetEngine === "off") {
+        if (onDone) onDone();
+        return;
+      }
+
+      const controller = new AbortController();
+      this.ttsAbort = controller;
+      if (onStart) onStart();
+      if (this.speakingCallback) this.speakingCallback(true);
+
+      const delayPromise =
+        minStartDelayMs > 0
+          ? new Promise((resolve) => {
+              const id = setTimeout(resolve, minStartDelayMs);
+              this.ttsTimers.push(id);
+              controller.signal.addEventListener("abort", () => {
+                clearTimeout(id);
+                resolve();
+              }, { once: true });
+            })
+          : Promise.resolve();
+
+      try {
+        const fetched = await Promise.all(
+          validSegments.map(async (seg) => {
+            if (seg.type === "tts") {
+              const blob = await this._fetchTtsBlob(seg.text.trim(), targetEngine, controller.signal);
+              return { seg, blob };
+            }
+            try {
+              const res = await fetch(seg.url, { signal: controller.signal });
+              if (!res.ok) throw new Error(`Audio HTTP ${res.status}`);
+              const blob = await res.blob();
+              return { seg, blob };
+            } catch (urlErr) {
+              if (controller.signal.aborted || urlErr?.name === "AbortError") {
+                return { seg, blob: null };
+              }
+              if (seg.fallbackText) {
+                const blob = await this._fetchTtsBlob(seg.fallbackText.trim(), targetEngine, controller.signal);
+                return { seg, blob };
+              }
+              throw urlErr;
+            }
+          })
+        );
+        await delayPromise;
+        if (controller.signal.aborted) return;
+
+        const playable = fetched.filter((item) => item && item.blob);
+        if (!playable.length) return;
+
+        // Prefer Web Audio sample-accurate scheduling so stitched segments have zero gap
+        let usedWebAudio = false;
+        try {
+          const ctx = this._ensureSfxContext();
+          if (ctx) {
+            if (ctx.state === "suspended") {
+              await this._resumeSfxContext(ctx, 150);
+            }
+            if (ctx.state === "running" && !controller.signal.aborted) {
+              const decoded = await Promise.all(
+                playable.map(async ({ seg, blob }) => {
+                  const arr = await blob.arrayBuffer();
+                  const buffer = await ctx.decodeAudioData(arr.slice(0));
+                  return { seg, buffer };
+                })
+              );
+              if (controller.signal.aborted) return;
+
+              usedWebAudio = true;
+              const startAt = ctx.currentTime + 0.03;
+              let cursor = startAt;
+              const scheduled = [];
+
+              for (const { seg, buffer } of decoded) {
+                const { startSec, durationSec } = this._findAudioActiveBounds(buffer, {
+                  trimStart: !!seg.trimStart,
+                  trimEnd: !!seg.trimEnd,
+                });
+                const src = ctx.createBufferSource();
+                src.buffer = buffer;
+                src.connect(ctx.destination);
+                src.start(cursor, startSec, durationSec);
+                this.ttsSources.push(src);
+
+                const segEndAt = cursor + durationSec;
+                scheduled.push({ seg, src, segEndAt });
+                if (typeof seg.onEnd === "function") {
+                  const delayMs = Math.max(0, Math.round((segEndAt - ctx.currentTime) * 1000));
+                  const timerId = setTimeout(() => {
+                    if (controller.signal.aborted) return;
+                    seg.onEnd();
+                  }, delayMs);
+                  this.ttsTimers.push(timerId);
+                }
+                cursor = segEndAt + (Number(seg.gapAfterMs) || 0) / 1000;
+              }
+
+              const lastItem = scheduled[scheduled.length - 1];
+              const totalMs = Math.max(50, Math.ceil((cursor - ctx.currentTime) * 1000) + 120);
+              await new Promise((resolve) => {
+                let settled = false;
+                const finish = () => {
+                  if (settled) return;
+                  settled = true;
+                  resolve();
+                };
+                if (lastItem && lastItem.src) {
+                  lastItem.src.onended = finish;
+                }
+                const safetyId = setTimeout(finish, totalMs);
+                this.ttsTimers.push(safetyId);
+                controller.signal.addEventListener("abort", finish, { once: true });
+              });
+            }
+          }
+        } catch (webAudioErr) {
+          if (controller.signal.aborted) return;
+          console.warn("Web Audio sequence fallback to HTMLAudio:", webAudioErr);
+        }
+
+        if (!usedWebAudio && !controller.signal.aborted) {
+          for (const { seg, blob } of playable) {
+            if (controller.signal.aborted) return;
+            const url = URL.createObjectURL(blob);
+            this.ttsUrl = url;
+            const audioEl = new Audio(url);
+            this.ttsAudio = audioEl;
+            await new Promise((resolve) => {
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                resolve();
+              };
+              audioEl.onended = finish;
+              audioEl.onerror = finish;
+              controller.signal.addEventListener("abort", finish, { once: true });
+              audioEl.play().catch(finish);
+            });
+            URL.revokeObjectURL(url);
+            if (this.ttsUrl === url) this.ttsUrl = null;
+            if (controller.signal.aborted) return;
+            if (typeof seg.onEnd === "function") {
+              seg.onEnd();
+            }
+            if (seg.gapAfterMs > 0) {
+              await new Promise((resolve) => {
+                const id = setTimeout(resolve, seg.gapAfterMs);
+                this.ttsTimers.push(id);
+                controller.signal.addEventListener("abort", () => {
+                  clearTimeout(id);
+                  resolve();
+                }, { once: true });
+              });
+            }
+          }
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          console.warn("TTS sequence playback skipped:", err);
+        }
+      } finally {
+        this.ttsSources = [];
+        if (this.speakingCallback) this.speakingCallback(false);
+        if (!controller.signal.aborted && onDone) {
+          onDone();
+        }
+      }
+    }
+  }
+
+  const SHOW_OPENER_HOSTS = [
+    {
+      id: "sterling_sliver",
+      displayName: "STERLING SLIVER",
+      spokenName: "Sterling Sliver",
+      audioUrl: null,
+    },
+    {
+      id: "jim_n_aye",
+      displayName: "JIM N. AYE",
+      spokenName: "Gemini",
+      audioUrl: null,
+    },
+    {
+      id: "hal_9000",
+      displayName: "HAL 9000",
+      spokenName: "HAL 9000",
+      audioUrl: "/assets/audio/host-name/hal9000.wav",
+    },
+    {
+      id: "alexa",
+      displayName: "ALEXA",
+      spokenName: "Alexa",
+      audioUrl: "/assets/audio/host-name/alexa.wav",
+    },
+    {
+      id: "siri",
+      displayName: "SIRI",
+      spokenName: "Siri",
+      audioUrl: "/assets/audio/host-name/siri.wav",
+    },
+  ];
+
+  function pickShowOpenerHost() {
+    const idx = Math.floor(Math.random() * SHOW_OPENER_HOSTS.length);
+    return SHOW_OPENER_HOSTS[idx] || SHOW_OPENER_HOSTS[0];
+  }
+
+  function splitShowOpenerScript(template) {
+    const marker = "__HOST_SLOT__";
+    const raw = String(template || "");
+    const idx = raw.indexOf(marker);
+    if (idx === -1) {
+      return {
+        lead: "Welcome to Trivia Royale! I am your host,",
+        outro: "Are you ready to begin?",
+      };
+    }
+    const lead = raw.slice(0, idx).trim();
+    const outro = raw
+      .slice(idx + marker.length)
+      .replace(/^[\s.,!?;:—–-]+/, "")
+      .trim();
+    return { lead, outro };
   }
 
   const ALL_QUESTION_FORMATS = [
@@ -9230,6 +9609,8 @@
       overlay.classList.remove("opener-active");
     }
     $("show-opener-host")?.classList.remove("visible");
+    const hostNameEl = $("show-opener-host-name");
+    if (hostNameEl) hostNameEl.textContent = "";
   }
 
   function cancelRoundBanner() {
@@ -12887,6 +13268,7 @@
     const overlay = $("overlay-show-opener");
     const titleEl = $("show-opener-title");
     const hostEl = $("show-opener-host");
+    const hostNameEl = $("show-opener-host-name");
     if (!overlay || !titleEl) {
       onComplete();
       return;
@@ -12905,7 +13287,17 @@
       })
       .join("");
 
+    const chosenHost = pickShowOpenerHost();
+    let hostRevealed = false;
+    const revealHostName = () => {
+      if (hostRevealed || state.showOpenerEpoch !== myEpoch) return;
+      hostRevealed = true;
+      if (hostNameEl) hostNameEl.textContent = chosenHost.displayName;
+      hostEl?.classList.add("visible");
+    };
+
     hostEl?.classList.remove("visible");
+    if (hostNameEl) hostNameEl.textContent = "";
     overlay.classList.remove("opener-active");
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
@@ -12921,20 +13313,61 @@
       onComplete();
     };
 
-    // Reveal host nameplate right after letters slam in (~850ms), then auto-advance after 3s
-    schedule(() => {
-      hostEl?.classList.add("visible");
-      if (audio.voiceEngine === "off") {
+    if (audio.voiceEngine === "off") {
+      schedule(() => {
+        revealHostName();
         schedule(finish, 3000);
-      } else {
-        audio.speak(hostLine("showOpener"), {
-          onDone: () => {
-            if (state.showOpenerEpoch !== myEpoch) return;
-            schedule(finish, 3000);
-          },
-        });
-      }
-    }, 850);
+      }, 850);
+      return;
+    }
+
+    const { lead, outro } = splitShowOpenerScript(
+      hostLine("showOpener", { host: "__HOST_SLOT__" })
+    );
+    const segments = [];
+    if (chosenHost.audioUrl) {
+      segments.push({
+        type: "tts",
+        text: lead,
+        trimEnd: true,
+        gapAfterMs: 0,
+      });
+      segments.push({
+        type: "url",
+        url: chosenHost.audioUrl,
+        fallbackText: chosenHost.spokenName,
+        trimStart: true,
+        trimEnd: true,
+        gapAfterMs: outro ? 140 : 0,
+        onEnd: revealHostName,
+      });
+    } else {
+      segments.push({
+        type: "tts",
+        text: `${lead} ${chosenHost.spokenName}.`,
+        trimEnd: true,
+        gapAfterMs: outro ? 140 : 0,
+        onEnd: revealHostName,
+      });
+    }
+    if (outro) {
+      segments.push({
+        type: "tts",
+        text: outro,
+        trimStart: true,
+        gapAfterMs: 0,
+      });
+    }
+
+    // Fetch all opener audio in parallel while letters slam in (~850ms), then play seamlessly
+    audio.speakSequence(segments, {
+      minStartDelayMs: 850,
+      onDone: () => {
+        if (state.showOpenerEpoch !== myEpoch) return;
+        revealHostName();
+        schedule(finish, 3000);
+      },
+    });
   }
 
   function showRoundBanner(roundNum, onComplete, isFinalRegular = false) {
