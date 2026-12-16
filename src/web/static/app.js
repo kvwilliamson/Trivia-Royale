@@ -538,6 +538,14 @@
         URL.revokeObjectURL(this.ttsUrl);
         this.ttsUrl = null;
       }
+      try {
+        if (typeof window !== "undefined" && window.speechSynthesis) {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          window.__trActiveUtterance = null;
+        }
+      } catch (_) {}
       if (this.speakingCallback) {
         this.speakingCallback(false);
       }
@@ -864,11 +872,141 @@
       return { startSec, durationSec: Math.max(0.02, endSec - startSec) };
     }
 
+    _waitAbortable(ms, signal) {
+      const waitMs = Math.max(0, Number(ms) || 0);
+      if (!waitMs || signal?.aborted) return Promise.resolve();
+      return new Promise((resolve) => {
+        const id = setTimeout(() => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        }, waitMs);
+        const onAbort = () => {
+          clearTimeout(id);
+          resolve();
+        };
+        this.ttsTimers.push(id);
+        signal?.addEventListener("abort", onAbort, { once: true });
+      });
+    }
+
+    async _playAudioBlobRun(playable, signal) {
+      if (!playable.length || signal?.aborted) return;
+
+      // Prefer Web Audio sample-accurate scheduling so stitched segments have zero gap
+      let usedWebAudio = false;
+      try {
+        const ctx = this._ensureSfxContext();
+        if (ctx) {
+          if (ctx.state === "suspended") {
+            await this._resumeSfxContext(ctx, 150);
+          }
+          if (ctx.state === "running" && !signal?.aborted) {
+            const decoded = await Promise.all(
+              playable.map(async ({ seg, blob }) => {
+                const arr = await blob.arrayBuffer();
+                const buffer = await ctx.decodeAudioData(arr.slice(0));
+                return { seg, buffer };
+              })
+            );
+            if (signal?.aborted) return;
+
+            usedWebAudio = true;
+            const startAt = ctx.currentTime + 0.06;
+            let cursor = startAt;
+            const scheduled = [];
+
+            for (const { seg, buffer } of decoded) {
+              const { startSec, durationSec } = this._findAudioActiveBounds(buffer, {
+                trimStart: !!seg.trimStart,
+                trimEnd: !!seg.trimEnd,
+              });
+              const src = ctx.createBufferSource();
+              src.buffer = buffer;
+              src.connect(ctx.destination);
+              src.start(cursor, startSec, durationSec);
+              this.ttsSources.push(src);
+
+              const segEndAt = cursor + durationSec;
+              scheduled.push({ seg, src, segEndAt });
+              if (typeof seg.onEnd === "function") {
+                const delayMs = Math.max(0, Math.round((segEndAt - ctx.currentTime) * 1000));
+                const timerId = setTimeout(() => {
+                  if (signal?.aborted) return;
+                  seg.onEnd();
+                }, delayMs);
+                this.ttsTimers.push(timerId);
+              }
+              cursor = segEndAt + (Number(seg.gapAfterMs) || 0) / 1000;
+            }
+
+            const lastItem = scheduled[scheduled.length - 1];
+            const endAt = lastItem ? lastItem.segEndAt : cursor;
+            const totalMs = Math.max(50, Math.ceil((endAt - ctx.currentTime) * 1000) + 180);
+            await new Promise((resolve) => {
+              let settled = false;
+              const finish = () => {
+                if (settled) return;
+                settled = true;
+                resolve();
+              };
+              if (lastItem && lastItem.src) {
+                lastItem.src.onended = finish;
+              }
+              const safetyId = setTimeout(finish, totalMs);
+              this.ttsTimers.push(safetyId);
+              signal?.addEventListener("abort", finish, { once: true });
+            });
+          }
+        }
+      } catch (webAudioErr) {
+        if (signal?.aborted) return;
+        console.warn("Web Audio sequence fallback to HTMLAudio:", webAudioErr);
+      }
+
+      if (!usedWebAudio && !signal?.aborted) {
+        for (let idx = 0; idx < playable.length; idx++) {
+          const { seg, blob } = playable[idx];
+          if (signal?.aborted) return;
+          const url = URL.createObjectURL(blob);
+          this.ttsUrl = url;
+          const audioEl = new Audio(url);
+          this.ttsAudio = audioEl;
+          await new Promise((resolve) => {
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              resolve();
+            };
+            audioEl.onended = finish;
+            audioEl.onerror = finish;
+            signal?.addEventListener("abort", finish, { once: true });
+            audioEl.play().catch(finish);
+          });
+          URL.revokeObjectURL(url);
+          if (this.ttsUrl === url) this.ttsUrl = null;
+          if (signal?.aborted) return;
+          if (typeof seg.onEnd === "function") {
+            seg.onEnd();
+          }
+          if (idx < playable.length - 1 && seg.gapAfterMs > 0) {
+            await this._waitAbortable(seg.gapAfterMs, signal);
+          }
+        }
+      }
+    }
+
     async speakSequence(segments, { onStart, onDone, engineOverride, minStartDelayMs = 0 } = {}) {
       this.stopTts();
       const targetEngine = engineOverride || this.voiceEngine;
       const validSegments = Array.isArray(segments)
-        ? segments.filter((s) => s && ((s.type === "tts" && (s.text || "").trim()) || (s.type === "url" && s.url)))
+        ? segments.filter(
+            (s) =>
+              s &&
+              ((s.type === "tts" && (s.text || "").trim()) ||
+                (s.type === "url" && s.url) ||
+                (s.type === "speech_persona" && s.persona))
+          )
         : [];
       if (!validSegments.length || this.voiceEngine === "off" || targetEngine === "off") {
         if (onDone) onDone();
@@ -880,21 +1018,14 @@
       if (onStart) onStart();
       if (this.speakingCallback) this.speakingCallback(true);
 
-      const delayPromise =
-        minStartDelayMs > 0
-          ? new Promise((resolve) => {
-              const id = setTimeout(resolve, minStartDelayMs);
-              this.ttsTimers.push(id);
-              controller.signal.addEventListener("abort", () => {
-                clearTimeout(id);
-                resolve();
-              }, { once: true });
-            })
-          : Promise.resolve();
+      const delayPromise = this._waitAbortable(minStartDelayMs, controller.signal);
 
       try {
         const fetched = await Promise.all(
           validSegments.map(async (seg) => {
+            if (seg.type === "speech_persona") {
+              return { seg, blob: null };
+            }
             if (seg.type === "tts") {
               const blob = await this._fetchTtsBlob(seg.text.trim(), targetEngine, controller.signal);
               return { seg, blob };
@@ -919,116 +1050,52 @@
         await delayPromise;
         if (controller.signal.aborted) return;
 
-        const playable = fetched.filter((item) => item && item.blob);
-        if (!playable.length) return;
-
-        // Prefer Web Audio sample-accurate scheduling so stitched segments have zero gap
-        let usedWebAudio = false;
-        try {
-          const ctx = this._ensureSfxContext();
-          if (ctx) {
-            if (ctx.state === "suspended") {
-              await this._resumeSfxContext(ctx, 150);
-            }
-            if (ctx.state === "running" && !controller.signal.aborted) {
-              const decoded = await Promise.all(
-                playable.map(async ({ seg, blob }) => {
-                  const arr = await blob.arrayBuffer();
-                  const buffer = await ctx.decodeAudioData(arr.slice(0));
-                  return { seg, buffer };
-                })
-              );
-              if (controller.signal.aborted) return;
-
-              usedWebAudio = true;
-              const startAt = ctx.currentTime + 0.06;
-              let cursor = startAt;
-              const scheduled = [];
-
-              for (const { seg, buffer } of decoded) {
-                const { startSec, durationSec } = this._findAudioActiveBounds(buffer, {
-                  trimStart: !!seg.trimStart,
-                  trimEnd: !!seg.trimEnd,
-                });
-                const src = ctx.createBufferSource();
-                src.buffer = buffer;
-                src.connect(ctx.destination);
-                src.start(cursor, startSec, durationSec);
-                this.ttsSources.push(src);
-
-                const segEndAt = cursor + durationSec;
-                scheduled.push({ seg, src, segEndAt });
-                if (typeof seg.onEnd === "function") {
-                  const delayMs = Math.max(0, Math.round((segEndAt - ctx.currentTime) * 1000));
-                  const timerId = setTimeout(() => {
-                    if (controller.signal.aborted) return;
-                    seg.onEnd();
-                  }, delayMs);
-                  this.ttsTimers.push(timerId);
-                }
-                cursor = segEndAt + (Number(seg.gapAfterMs) || 0) / 1000;
-              }
-
-              const lastItem = scheduled[scheduled.length - 1];
-              const totalMs = Math.max(50, Math.ceil((cursor - ctx.currentTime) * 1000) + 120);
-              await new Promise((resolve) => {
-                let settled = false;
-                const finish = () => {
-                  if (settled) return;
-                  settled = true;
-                  resolve();
-                };
-                if (lastItem && lastItem.src) {
-                  lastItem.src.onended = finish;
-                }
-                const safetyId = setTimeout(finish, totalMs);
-                this.ttsTimers.push(safetyId);
-                controller.signal.addEventListener("abort", finish, { once: true });
-              });
-            }
+        let pendingBlobRun = [];
+        const flushBlobRun = async () => {
+          if (!pendingBlobRun.length || controller.signal.aborted) {
+            pendingBlobRun = [];
+            return;
           }
-        } catch (webAudioErr) {
+          const run = pendingBlobRun;
+          pendingBlobRun = [];
+          await this._playAudioBlobRun(run, controller.signal);
+        };
+
+        for (const item of fetched) {
           if (controller.signal.aborted) return;
-          console.warn("Web Audio sequence fallback to HTMLAudio:", webAudioErr);
-        }
+          if (item.seg.type === "speech_persona") {
+            await flushBlobRun();
+            if (controller.signal.aborted) return;
 
-        if (!usedWebAudio && !controller.signal.aborted) {
-          for (const { seg, blob } of playable) {
-            if (controller.signal.aborted) return;
-            const url = URL.createObjectURL(blob);
-            this.ttsUrl = url;
-            const audioEl = new Audio(url);
-            this.ttsAudio = audioEl;
-            await new Promise((resolve) => {
-              let settled = false;
-              const finish = () => {
-                if (settled) return;
-                settled = true;
-                resolve();
-              };
-              audioEl.onended = finish;
-              audioEl.onerror = finish;
-              controller.signal.addEventListener("abort", finish, { once: true });
-              audioEl.play().catch(finish);
+            const spokePersona = await speakPersonaName(item.seg.persona, {
+              signal: controller.signal,
+              transitionDelayMs: item.seg.transitionDelayMs ?? 350,
             });
-            URL.revokeObjectURL(url);
-            if (this.ttsUrl === url) this.ttsUrl = null;
+            if (!spokePersona && !controller.signal.aborted && item.seg.fallbackText) {
+              const fallbackBlob = await this._fetchTtsBlob(
+                item.seg.fallbackText.trim(),
+                targetEngine,
+                controller.signal
+              );
+              if (fallbackBlob && !controller.signal.aborted) {
+                await this._playAudioBlobRun(
+                  [{ seg: { ...item.seg, onEnd: null }, blob: fallbackBlob }],
+                  controller.signal
+                );
+              }
+            }
             if (controller.signal.aborted) return;
-            if (typeof seg.onEnd === "function") {
-              seg.onEnd();
+            if (typeof item.seg.onEnd === "function") {
+              item.seg.onEnd();
             }
-            if (seg.gapAfterMs > 0) {
-              await new Promise((resolve) => {
-                const id = setTimeout(resolve, seg.gapAfterMs);
-                this.ttsTimers.push(id);
-                controller.signal.addEventListener("abort", () => {
-                  clearTimeout(id);
-                  resolve();
-                }, { once: true });
-              });
+            if (item.seg.gapAfterMs > 0) {
+              await this._waitAbortable(item.seg.gapAfterMs, controller.signal);
             }
+          } else if (item.blob) {
+            pendingBlobRun.push(item);
           }
         }
+        await flushBlobRun();
       } catch (err) {
         if (err && err.name !== "AbortError") {
           console.warn("TTS sequence playback skipped:", err);
@@ -1043,36 +1110,181 @@
     }
   }
 
+  let cachedPersonaSpeechVoices = [];
+
+  function refreshPersonaSpeechVoices() {
+    if (typeof window === "undefined" || !window.speechSynthesis) return [];
+    try {
+      const voices = window.speechSynthesis.getVoices();
+      if (Array.isArray(voices) && voices.length) {
+        cachedPersonaSpeechVoices = voices;
+      }
+    } catch (_) {}
+    return cachedPersonaSpeechVoices;
+  }
+
+  if (typeof window !== "undefined" && window.speechSynthesis) {
+    refreshPersonaSpeechVoices();
+    if (typeof window.speechSynthesis.addEventListener === "function") {
+      window.speechSynthesis.addEventListener("voiceschanged", refreshPersonaSpeechVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = refreshPersonaSpeechVoices;
+    }
+  }
+
+  function resolvePersonaSpeechVoice() {
+    const voices = cachedPersonaSpeechVoices.length
+      ? cachedPersonaSpeechVoices
+      : refreshPersonaSpeechVoices();
+    if (!voices.length) return null;
+    return (
+      voices.find((v) => v.name === "Google US English") ||
+      voices.find((v) => typeof v.name === "string" && v.name.includes("Google US English")) ||
+      voices.find((v) => v.name === "Google UK English Female") ||
+      voices.find((v) => v.name === "Samantha") ||
+      voices.find((v) => v.lang === "en-US") ||
+      null
+    );
+  }
+
+  const PERSONA_SPEECH_CONFIGS = {
+    alexa: { text: "Alexa.", rate: 1.0, pitch: 1.04, volume: 1.0 },
+    siri: { text: "Siri.", rate: 1.05, pitch: 1.08, volume: 1.0 },
+  };
+
+  function speakPersonaName(persona, { signal, transitionDelayMs = 350 } = {}) {
+    const key =
+      typeof persona === "string"
+        ? persona.trim().toLowerCase()
+        : String(persona?.speechPersona || persona?.id || "").trim().toLowerCase();
+    const spec = PERSONA_SPEECH_CONFIGS[key];
+    if (
+      !spec ||
+      typeof window === "undefined" ||
+      !window.speechSynthesis ||
+      typeof window.SpeechSynthesisUtterance !== "function"
+    ) {
+      return Promise.resolve(false);
+    }
+    if (signal?.aborted) {
+      return Promise.resolve(true);
+    }
+
+    const waitMs = (ms) =>
+      ms > 0
+        ? new Promise((resolve) => {
+            const id = setTimeout(() => {
+              signal?.removeEventListener("abort", onAbort);
+              resolve();
+            }, ms);
+            const onAbort = () => {
+              clearTimeout(id);
+              resolve();
+            };
+            signal?.addEventListener("abort", onAbort, { once: true });
+          })
+        : Promise.resolve();
+
+    return (async () => {
+      await waitMs(transitionDelayMs);
+      if (signal?.aborted) return true;
+
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        try {
+          synth.cancel();
+        } catch (_) {}
+        await waitMs(60);
+        if (signal?.aborted) return true;
+      }
+
+      await new Promise((resolve) => {
+        let settled = false;
+        const utter = new window.SpeechSynthesisUtterance(spec.text);
+        utter.lang = "en-US";
+        utter.rate = spec.rate;
+        utter.pitch = spec.pitch;
+        utter.volume = spec.volume;
+        const voice = resolvePersonaSpeechVoice();
+        if (voice) {
+          utter.voice = voice;
+        }
+
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(failSafeId);
+          signal?.removeEventListener("abort", onAbort);
+          utter.onend = null;
+          utter.onerror = null;
+          if (window.__trActiveUtterance === utter) {
+            window.__trActiveUtterance = null;
+          }
+          resolve();
+        };
+
+        const onAbort = () => {
+          try {
+            if (synth.speaking || synth.pending) {
+              synth.cancel();
+            }
+          } catch (_) {}
+          finish();
+        };
+
+        const failSafeId = setTimeout(finish, 2500);
+        signal?.addEventListener("abort", onAbort, { once: true });
+        utter.onend = finish;
+        utter.onerror = finish;
+        window.__trActiveUtterance = utter;
+
+        try {
+          synth.resume();
+          synth.speak(utter);
+        } catch (_) {
+          finish();
+        }
+      });
+
+      return true;
+    })();
+  }
+
   const SHOW_OPENER_HOSTS = [
     {
       id: "sterling_sliver",
       displayName: "STERLING SLIVER",
       spokenName: "Sterling Sliver",
       audioUrl: null,
+      speechPersona: null,
     },
     {
       id: "jim_n_aye",
       displayName: "JIM N. AYE",
       spokenName: "Gemini",
       audioUrl: null,
+      speechPersona: null,
     },
     {
       id: "hal_9000",
       displayName: "HAL 9000",
       spokenName: "HAL 9000",
       audioUrl: "/assets/audio/host-name/hal9000.wav",
+      speechPersona: null,
     },
     {
       id: "alexa",
       displayName: "ALEXA",
       spokenName: "Alexa",
-      audioUrl: "/assets/audio/host-name/alexa.wav",
+      audioUrl: null,
+      speechPersona: "alexa",
     },
     {
       id: "siri",
       displayName: "SIRI",
       spokenName: "Siri",
-      audioUrl: "/assets/audio/host-name/siri.wav",
+      audioUrl: null,
+      speechPersona: "siri",
     },
   ];
 
@@ -1088,7 +1300,22 @@
 
   function buildHostIntroSegments(lead, chosenHost, { outro = "", onReveal = null } = {}) {
     const segments = [];
-    if (chosenHost?.audioUrl) {
+    if (chosenHost?.speechPersona) {
+      segments.push({
+        type: "tts",
+        text: lead,
+        trimEnd: true,
+        gapAfterMs: 0,
+      });
+      segments.push({
+        type: "speech_persona",
+        persona: chosenHost.speechPersona,
+        fallbackText: chosenHost.spokenName,
+        transitionDelayMs: 350,
+        gapAfterMs: outro ? 280 : 0,
+        onEnd: onReveal,
+      });
+    } else if (chosenHost?.audioUrl) {
       segments.push({
         type: "tts",
         text: lead,

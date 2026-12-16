@@ -91,8 +91,6 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert client.get("/assets/audio/sfx/format_standard.wav").status_code == 200
         assert client.get("/assets/audio/sfx/format_mc.wav").status_code == 200
         assert client.get("/assets/audio/sfx/format_three_clue.wav").status_code == 200
-        assert client.get("/assets/audio/host-name/siri.wav").status_code == 200
-        assert client.get("/assets/audio/host-name/alexa.wav").status_code == 200
         assert client.get("/assets/audio/host-name/hal9000.wav").status_code == 200
         assert 'id="show-opener-host-name"' in home_res.text
         assert 'id="cfg-host-name"' in home_res.text
@@ -101,11 +99,16 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert "SHOW_OPENER_HOSTS" in app_js_res.text
         assert "resolveShowOpenerHost" in app_js_res.text
         assert "buildHostIntroSegments" in app_js_res.text
+        assert "speakPersonaName" in app_js_res.text
+        assert "Google US English" in app_js_res.text
+        assert "__trActiveUtterance" in app_js_res.text
         assert "testHostNameIntro" in app_js_res.text
         assert "STERLING SLIVER" in app_js_res.text
         assert "JIM N. AYE" in app_js_res.text
         assert "speakSequence" in app_js_res.text
         assert "/assets/audio/host-name/hal9000.wav" in app_js_res.text
+        assert "/assets/audio/host-name/alexa.wav" not in app_js_res.text
+        assert "/assets/audio/host-name/siri.wav" not in app_js_res.text
         assert "Sterling Buzzworth" not in banter_js_res.text
 
 
