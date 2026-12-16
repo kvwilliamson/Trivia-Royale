@@ -1219,11 +1219,27 @@
     const pauseDur = 3.8;
     const danceDur = cameo.withDance ? 3.2 : 0;
     const walk2Dur = Number(cameo.walkDur) || 4.5;
-    const strideRate = cameo.walkDur ? 2.6 : 4.2;
+    const strideRate = cameo.walkDur ? 4.4 : 5.0;
     const t = cameo.t;
+
+    const solveCameoIk = (ax, ay, bx, by, l1, l2, bendSign) => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const rawDist = Math.hypot(dx, dy);
+      const minD = Math.abs(l1 - l2) + 0.001;
+      const maxD = (l1 + l2) * 0.994;
+      const dist = Math.max(minD, Math.min(maxD, rawDist || minD));
+      const cosA = Math.max(-1, Math.min(1, (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)));
+      const angle = Math.atan2(dy, dx) + bendSign * Math.acos(cosA);
+      return {
+        x: ax + Math.cos(angle) * l1,
+        y: ay + Math.sin(angle) * l1,
+      };
+    };
 
     let u;
     let isWalking = false;
+    let walkBlend = 0;
     let isCenterBeat = false;
     let centerCigaretteInHand = false;
     let isDancing = false;
@@ -1236,11 +1252,22 @@
 
     if (t < walk1Dur) {
       const p = t / walk1Dur;
-      // Smooth ease-out into center-stage stop
-      const eased = p > 0.85 ? 0.85 + 0.15 * Math.sin(((p - 0.85) / 0.15) * (Math.PI / 2)) : p;
+      // C2-smooth deceleration into center-stage stop so feet never slide
+      let eased;
+      if (p <= 0.82) {
+        eased = p / 0.91;
+        walkBlend = 1;
+      } else {
+        const s = (p - 0.82) / 0.18;
+        eased = (0.82 + 0.09 * (s + Math.sin(Math.PI * s) / Math.PI)) / 0.91;
+        walkBlend = 0.5 * (1 + Math.cos(Math.PI * s));
+      }
       u = uStart + (uPause - uStart) * eased;
       isWalking = true;
-      stridePhase = t * strideRate;
+      stridePhase = eased * walk1Dur * strideRate;
+      headTilt =
+        Math.sin(stridePhase * 2 - 0.85) * 0.075 * walkBlend +
+        Math.sin(stridePhase) * 0.028 * walkBlend;
     } else if (t < walk1Dur + pauseDur) {
       u = uPause;
       isCenterBeat = true;
@@ -1252,7 +1279,7 @@
       } else if (pt < 0.32) {
         // Raise hand to muzzle and take cigarette into fingers
         const liftP = (pt - 0.14) / 0.18;
-        puffFactor = Math.sin(liftP * (Math.PI / 2));
+        puffFactor = 0.5 - 0.5 * Math.cos(liftP * Math.PI);
         centerCigaretteInHand = liftP > 0.72;
       } else if (pt < 0.56) {
         // Deep dramatic drag — bright ember flare
@@ -1263,10 +1290,11 @@
         headTilt = -0.07 * drag;
       } else if (pt < 0.74) {
         // Lower cigarette & tilt head back to exhale smoke rings
-        puffFactor = Math.cos(((pt - 0.56) / 0.18) * (Math.PI / 2));
+        const lowerP = (pt - 0.56) / 0.18;
+        puffFactor = 0.5 + 0.5 * Math.cos(lowerP * Math.PI);
         centerCigaretteInHand = true;
-        emberGlow = 0.62 - 0.15 * ((pt - 0.56) / 0.18);
-        headTilt = -0.11 * Math.sin(((pt - 0.56) / 0.18) * Math.PI);
+        emberGlow = 0.62 - 0.15 * lowerP;
+        headTilt = -0.11 * Math.sin(lowerP * Math.PI);
       } else if (pt < 0.90) {
         // Casual wrist flick to ash the cigarette
         puffFactor = 0.12 * Math.sin(((pt - 0.74) / 0.16) * Math.PI);
@@ -1282,24 +1310,55 @@
     } else {
       const exitElapsed = t - walk1Dur - pauseDur - danceDur;
       const p = Math.min(1, exitElapsed / walk2Dur);
-      const eased = p < 0.12 ? 0.12 * (1 - Math.cos((p / 0.12) * (Math.PI / 2))) : p;
+      let eased;
+      if (p < 0.16) {
+        const s = p / 0.16;
+        eased = (0.08 * (s - Math.sin(Math.PI * s) / Math.PI)) / 0.92;
+        walkBlend = 0.5 * (1 - Math.cos(Math.PI * s));
+      } else {
+        eased = (p - 0.08) / 0.92;
+        walkBlend = 1;
+      }
       u = uPause + (uEnd - uPause) * eased;
       isWalking = true;
-      stridePhase = (walk1Dur + exitElapsed) * strideRate;
+      stridePhase = (walk1Dur + eased * walk2Dur) * strideRate;
+      headTilt =
+        Math.sin(stridePhase * 2 - 0.85) * 0.075 * walkBlend +
+        Math.sin(stridePhase) * 0.028 * walkBlend;
     }
 
     const cx = toX(u);
     const sweepStroke =
-      hasBroom && isWalking ? Math.sin(stridePhase * 0.5) * 0.72 + Math.sin(stridePhase) * 0.14 : 0;
-    const walkSin = isWalking ? Math.sin(stridePhase) * 0.65 : 0;
-    const danceBounce = isDancing ? Math.abs(Math.sin(danceT * 7.8)) * h * 0.024 : 0;
+      hasBroom && isWalking
+        ? (Math.sin(stridePhase) * 0.52 + Math.sin(stridePhase * 2 - 0.45) * 0.22) * walkBlend
+        : 0;
+    const danceBeatPhase = danceT * 7.6;
+    const danceDp = danceDur > 0 ? Math.max(0, Math.min(1, danceT / danceDur)) : 0;
+    const danceGrooveEnv = !isDancing
+      ? 0
+      : danceDp < 0.14
+      ? 0.5 - 0.5 * Math.cos((danceDp / 0.14) * Math.PI)
+      : danceDp > 0.86
+      ? 0.5 + 0.5 * Math.cos(((danceDp - 0.86) / 0.14) * Math.PI)
+      : 1;
+    const danceBounce = isDancing
+      ? (0.5 - 0.5 * Math.cos(danceBeatPhase * 2)) * h * 0.032 * danceGrooveEnv
+      : 0;
+    const walkCycleBob = isWalking
+      ? (0.5 - 0.5 * Math.cos(stridePhase * 2 - 0.35)) * walkBlend
+      : 0;
     const bob = isWalking
-      ? Math.abs(walkSin) * (hasBroom ? h * 0.011 : h * 0.018)
+      ? walkCycleBob * (hasBroom ? h * 0.024 : h * 0.032)
       : isDancing
       ? danceBounce
-      : Math.sin(t * 2.0) * h * 0.005;
+      : Math.sin(t * 2.2) * h * 0.006;
+    const headBobY = isWalking
+      ? Math.sin(stridePhase * 2 - 0.65) * h * 0.024 * walkBlend
+      : Math.sin(t * 2.2 - 0.4) * h * 0.006 - puffFactor * h * 0.008;
     const torsoLean = isWalking
-      ? (hasBroom ? 0.11 + sweepStroke * 0.028 : 0.075)
+      ? hasBroom
+        ? 0.115 + sweepStroke * 0.034 + Math.sin(stridePhase * 2) * 0.014 * walkBlend
+        : 0.075 + Math.sin(stridePhase * 2) * 0.012 * walkBlend
       : 0.02 + puffFactor * 0.025;
     const cigaretteInMouth = isWalking || (isCenterBeat && !centerCigaretteInHand);
 
@@ -1479,46 +1538,77 @@
     g.fillStyle = suitColor;
 
     if (isDancing) {
-      const dp = danceT / danceDur;
+      const dp = danceDp;
+      const grooveEnv = danceGrooveEnv;
+      const beat = danceBeatPhase;
       const armRaise =
         dp < 0.16
-          ? Math.sin((dp / 0.16) * (Math.PI / 2))
+          ? 0.5 - 0.5 * Math.cos((dp / 0.16) * Math.PI)
           : dp > 0.84
-          ? Math.cos(((dp - 0.84) / 0.16) * (Math.PI / 2))
+          ? 0.5 + 0.5 * Math.cos(((dp - 0.84) / 0.16) * Math.PI)
           : 1;
-      const sway = Math.sin(danceT * 7.8) * h * 0.032;
-      const hipShift = -sway * 0.42;
-      const headRock = Math.sin(danceT * 7.8) * 0.08;
-      const grooveL = Math.sin(danceT * 7.8) * h * 0.044 * armRaise;
-      const grooveR = Math.sin(danceT * 7.8 + Math.PI) * h * 0.044 * armRaise;
-      const stepL = Math.max(0, Math.sin(danceT * 7.8)) * h * 0.030;
-      const stepR = Math.max(0, -Math.sin(danceT * 7.8)) * h * 0.030;
+      const danceTurnScale =
+        dp < 0.08
+          ? 0.68 + 0.32 * Math.sin((dp / 0.08) * (Math.PI / 2))
+          : dp > 0.92
+          ? 0.68 + 0.32 * Math.cos(((dp - 0.92) / 0.08) * (Math.PI / 2))
+          : 1;
 
-      const fHipY = -h * 0.415;
+      const bounceWave = 0.5 - 0.5 * Math.cos(beat * 2);
+      const hipShift = -Math.sin(beat) * h * 0.034 * grooveEnv;
+      const sway = Math.sin(beat - 0.35) * h * 0.038 * grooveEnv;
+      const headSwayX = sway + Math.sin(beat - 0.58) * h * 0.014 * grooveEnv;
+      const danceHeadBobY = Math.sin(beat * 2 - 0.65) * h * 0.028 * grooveEnv;
+      const headRock = Math.sin(beat - 0.55) * 0.11 * grooveEnv;
+      const kneeDip = bounceWave * h * 0.022 * grooveEnv;
+      const stepL = Math.pow(Math.max(0, Math.sin(beat)), 1.55) * h * 0.036 * grooveEnv;
+      const stepR = Math.pow(Math.max(0, -Math.sin(beat)), 1.55) * h * 0.036 * grooveEnv;
+
+      const fHipY = -h * 0.415 + kneeDip * 0.35;
       const fShY = -h * 0.74;
+      const shBounce = Math.sin(beat * 2 - 0.2) * h * 0.014 * grooveEnv;
+      const shRoll = Math.sin(beat) * h * 0.015 * grooveEnv;
+      const lShY = fShY + shBounce - shRoll;
+      const rShY = fShY + shBounce + shRoll;
 
-      // Front-facing furry legs with celebratory knee-bend & alternating foot stomps
+      // Front-facing furry legs with bouncy knee-dips & smooth alternating foot stomps
       const lHipX = hipShift - h * 0.092;
       const rHipX = hipShift + h * 0.092;
-      const lKneeX = lHipX - h * 0.036;
-      const lKneeY = -h * 0.21 - stepL * 0.45;
-      const rKneeX = rHipX + h * 0.036;
-      const rKneeY = -h * 0.21 - stepR * 0.45;
-      const lFootX = lHipX - h * 0.046;
+      const lKneeX = lHipX - h * 0.036 - kneeDip * 0.78;
+      const lKneeY = -h * 0.21 + kneeDip * 0.45 - stepL * 0.5;
+      const rKneeX = rHipX + h * 0.036 + kneeDip * 0.78;
+      const rKneeY = -h * 0.21 + kneeDip * 0.45 - stepR * 0.5;
+      const lFootX = lHipX - h * 0.048 - stepL * 0.22;
       const lFootY = -h * 0.028 - stepL;
-      const rFootX = rHipX + h * 0.046;
+      const rFootX = rHipX + h * 0.048 + stepR * 0.22;
       const rFootY = -h * 0.028 - stepR;
 
       drawCameoLimb(g, lHipX, fHipY, lKneeX, lKneeY, h * 0.155, h * 0.125);
       drawCameoLimb(g, lKneeX, lKneeY, lFootX, lFootY, h * 0.125, h * 0.094);
       g.beginPath();
-      g.ellipse(lFootX - h * 0.015, lFootY + h * 0.016, h * 0.068, h * 0.030, -0.08, 0, Math.PI * 2);
+      g.ellipse(
+        lFootX - h * 0.015,
+        lFootY + h * 0.016,
+        h * 0.068,
+        h * 0.030,
+        -0.08 - (stepL / h) * 3.8,
+        0,
+        Math.PI * 2
+      );
       g.fill();
 
       drawCameoLimb(g, rHipX, fHipY, rKneeX, rKneeY, h * 0.155, h * 0.125);
       drawCameoLimb(g, rKneeX, rKneeY, rFootX, rFootY, h * 0.125, h * 0.094);
       g.beginPath();
-      g.ellipse(rFootX + h * 0.015, rFootY + h * 0.016, h * 0.068, h * 0.030, 0.08, 0, Math.PI * 2);
+      g.ellipse(
+        rFootX + h * 0.015,
+        rFootY + h * 0.016,
+        h * 0.068,
+        h * 0.030,
+        0.08 + (stepR / h) * 3.8,
+        0,
+        Math.PI * 2
+      );
       g.fill();
 
       // Broad front-facing furry gorilla-suit torso
@@ -1545,34 +1635,44 @@
       g.closePath();
       g.fill();
 
-      // Bent-arm gorilla groove pumping at shoulder/chest height
+      // Elliptical funk gorilla arm grooves with phase-lagged wrist follow-through
       const lShX = sway - h * 0.175;
       const rShX = sway + h * 0.175;
-      const lElbX = lShX - h * (0.095 + 0.032 * armRaise) + grooveL * 0.22;
-      const lElbY = fShY + h * (0.19 - 0.05 * armRaise) - grooveL * 0.24;
-      const lHandX = lElbX + h * (0.035 + 0.030 * armRaise) + grooveL * 0.42;
-      const lHandY = fShY + h * (0.37 - 0.36 * armRaise) - Math.max(0, grooveL) * 0.52;
+      const armSinL = Math.sin(beat) * armRaise;
+      const armCosL = Math.cos(beat) * armRaise;
+      const wristSinL = Math.sin(beat - 0.42) * armRaise;
+      const wristCosL = Math.cos(beat - 0.42) * armRaise;
 
-      const rElbX = rShX + h * (0.095 + 0.032 * armRaise) + grooveR * 0.22;
-      const rElbY = fShY + h * (0.19 - 0.05 * armRaise) - grooveR * 0.24;
-      const rHandX = rElbX - h * (0.035 + 0.030 * armRaise) + grooveR * 0.42;
-      const rHandY = fShY + h * (0.37 - 0.36 * armRaise) - Math.max(0, grooveR) * 0.52;
+      const armSinR = Math.sin(beat + Math.PI) * armRaise;
+      const armCosR = Math.cos(beat + Math.PI) * armRaise;
+      const wristSinR = Math.sin(beat + Math.PI - 0.42) * armRaise;
+      const wristCosR = Math.cos(beat + Math.PI - 0.42) * armRaise;
 
-      drawCameoLimb(g, lShX, fShY, lElbX, lElbY, h * 0.138, h * 0.116);
+      const lElbX = lShX - h * (0.098 + 0.034 * armRaise) + armCosL * h * 0.026;
+      const lElbY = lShY + h * (0.185 - 0.045 * armRaise) - armSinL * h * 0.036;
+      const lHandX = lElbX + h * (0.036 + 0.032 * armRaise) + wristSinL * h * 0.036 + wristCosL * h * 0.018;
+      const lHandY = lShY + h * (0.36 - 0.35 * armRaise) - wristSinL * h * 0.052 - Math.abs(wristCosL) * h * 0.012;
+
+      const rElbX = rShX + h * (0.098 + 0.034 * armRaise) - armCosR * h * 0.026;
+      const rElbY = rShY + h * (0.185 - 0.045 * armRaise) - armSinR * h * 0.036;
+      const rHandX = rElbX - h * (0.036 + 0.032 * armRaise) - wristSinR * h * 0.036 - wristCosR * h * 0.018;
+      const rHandY = rShY + h * (0.36 - 0.35 * armRaise) - wristSinR * h * 0.052 - Math.abs(wristCosR) * h * 0.012;
+
+      drawCameoLimb(g, lShX, lShY, lElbX, lElbY, h * 0.138, h * 0.116);
       drawCameoLimb(g, lElbX, lElbY, lHandX, lHandY, h * 0.116, h * 0.088);
       g.beginPath();
-      g.ellipse(lHandX, lHandY - h * 0.006, h * 0.046, h * 0.038, -0.22, 0, Math.PI * 2);
+      g.ellipse(lHandX, lHandY - h * 0.006, h * 0.046, h * 0.038, -0.22 + wristCosL * 0.16, 0, Math.PI * 2);
       g.fill();
 
-      drawCameoLimb(g, rShX, fShY, rElbX, rElbY, h * 0.138, h * 0.116);
+      drawCameoLimb(g, rShX, rShY, rElbX, rElbY, h * 0.138, h * 0.116);
       drawCameoLimb(g, rElbX, rElbY, rHandX, rHandY, h * 0.116, h * 0.088);
       g.beginPath();
-      g.ellipse(rHandX, rHandY - h * 0.006, h * 0.046, h * 0.038, 0.22, 0, Math.PI * 2);
+      g.ellipse(rHandX, rHandY - h * 0.006, h * 0.046, h * 0.038, 0.22 - wristCosR * 0.16, 0, Math.PI * 2);
       g.fill();
 
-      // Front-facing gorilla hood silhouette with sagittal crest & side ears
+      // Front-facing gorilla hood silhouette with sagittal crest, side ears & vertical head bob
       g.save();
-      g.translate(sway, -h * 0.875);
+      g.translate(headSwayX, -h * 0.875 + danceHeadBobY);
       g.rotate(headRock);
       g.beginPath();
       g.moveTo(-h * 0.088, h * 0.055);
@@ -1725,7 +1825,7 @@
 
       // Front-facing molded gorilla mask face (brow ridge, recessed eyes, broad nostrils, snout)
       g.save();
-      g.translate(sway, -h * 0.875);
+      g.translate(headSwayX, -h * 0.875 + danceHeadBobY);
       g.rotate(headRock);
 
       // Subtle ear inner hollows
@@ -1826,7 +1926,7 @@
       g.restore();
 
       // Lit cigarette held in right dancing hand
-      const dCigAngle = -0.34 + Math.sin(danceT * 7.8) * 0.14;
+      const dCigAngle = -0.34 + Math.sin(beat - 0.55) * 0.18 * grooveEnv;
       const dCigLen = h * 0.072;
       const dCStartX = rHandX + h * 0.014;
       const dCStartY = rHandY - h * 0.010;
@@ -1880,14 +1980,14 @@
       g.restore();
 
       if (hasBroom) {
-        const restBotX = toX(uPause) + dir * h * 0.21;
+        const restBotX = toX(uPause) + dir * h * 0.25;
         const restBotY = feetY - h * 0.022;
         drawPushBroom(ctx, restBotX - dir * h * 0.055, feetY - h * 0.54, restBotX, restBotY, dir * 0.06);
       }
 
       ctx.save();
       ctx.translate(cx, feetY - bob);
-      ctx.scale(dir, 1);
+      ctx.scale(dir * danceTurnScale, 1);
       ctx.shadowColor = "rgba(96, 198, 255, 0.34)";
       ctx.shadowBlur = Math.max(3, h * 0.022);
       ctx.shadowOffsetX = 0;
@@ -1901,41 +2001,68 @@
     const hipX = -h * 0.025;
     const hipY = -h * 0.43;
     const shX = h * 0.042 + torsoLean * h * 0.22;
-    const shY = -h * 0.755;
+    const shY = -h * 0.755 + (isWalking ? Math.sin(stridePhase * 2 - 0.25) * h * 0.009 * walkBlend : 0);
+    const headBaseX = shX + h * 0.046;
+    const headBaseY = -h * 0.862 + headBobY;
 
-    // --- 1. FAR LEG (baggy fur-suit trouser + rubber gorilla foot) ---
-    const farLift = isWalking ? Math.max(0, -walkSin) : 0;
-    const farKneeX = hipX - walkSin * h * 0.095 + h * 0.042;
-    const farKneeY = -h * 0.215 - farLift * h * 0.025;
-    const farAnkleX = hipX - walkSin * h * 0.165 + h * 0.005;
-    const farAnkleY = -h * 0.032 - farLift * h * 0.048;
+    const computeProfileLeg = (phase, restOffsetX, hipOffsetX) => {
+      const s = Math.sin(phase);
+      const c = Math.cos(phase);
+      const swingLift = Math.pow(Math.max(0, c), 1.35) * walkBlend;
+      const strideX = isWalking
+        ? s * h * 0.175 * walkBlend + restOffsetX * (1 - walkBlend)
+        : restOffsetX;
+      const ankleX = hipX + strideX + h * 0.008;
+      const ankleY = -h * 0.032 - swingLift * h * 0.064;
+      const knee = solveCameoIk(hipX + hipOffsetX, hipY, ankleX, ankleY, h * 0.242, h * 0.228, -1);
+      const footPitch = isWalking
+        ? (-0.22 * Math.max(0, s) * (1 - Math.max(0, c) * 0.55) +
+            0.34 * Math.max(0, -s) +
+            0.10 * Math.max(0, c)) *
+          walkBlend
+        : 0;
+      return { kneeX: knee.x, kneeY: knee.y, ankleX, ankleY, footPitch };
+    };
+
+    // --- 1. FAR LEG (baggy fur-suit trouser + articulated IK knee + pitched rubber foot) ---
+    const farLeg = computeProfileLeg(stridePhase + Math.PI, -h * 0.030, -h * 0.01);
+    const farKneeX = farLeg.kneeX;
+    const farKneeY = farLeg.kneeY;
+    const farAnkleX = farLeg.ankleX;
+    const farAnkleY = farLeg.ankleY;
 
     drawCameoLimb(g, hipX - h * 0.01, hipY, farKneeX, farKneeY, h * 0.155, h * 0.125);
     drawCameoLimb(g, farKneeX, farKneeY, farAnkleX, farAnkleY, h * 0.125, h * 0.095);
+    g.save();
+    g.translate(farAnkleX, farAnkleY);
+    g.rotate(farLeg.footPitch);
     g.beginPath();
-    g.moveTo(farAnkleX - h * 0.048, farAnkleY + h * 0.015);
-    g.quadraticCurveTo(farAnkleX + h * 0.025, farAnkleY - h * 0.026, farAnkleX + h * 0.098, farAnkleY + h * 0.008);
-    g.quadraticCurveTo(farAnkleX + h * 0.108, farAnkleY + h * 0.028, farAnkleX + h * 0.085, farAnkleY + h * 0.032);
-    g.lineTo(farAnkleX - h * 0.045, farAnkleY + h * 0.032);
+    g.moveTo(-h * 0.048, h * 0.015);
+    g.quadraticCurveTo(h * 0.025, -h * 0.026, h * 0.098, h * 0.008);
+    g.quadraticCurveTo(h * 0.108, h * 0.028, h * 0.085, h * 0.032);
+    g.lineTo(-h * 0.045, h * 0.032);
     g.closePath();
     g.fill();
+    g.restore();
 
-    const broomHandleTopX = shX + h * 0.075 + sweepStroke * h * 0.022;
-    const broomHandleTopY = -h * 0.52;
-    const broomHeadBotX = h * 0.27 + sweepStroke * h * 0.055;
+    const broomHandleTopX = shX + h * 0.075 + sweepStroke * h * 0.028;
+    const broomHandleTopY = -h * 0.52 + sweepStroke * h * 0.012;
+    const broomHeadBotX = h * 0.27 + sweepStroke * h * 0.062;
     const broomHeadBotY = -h * 0.022;
 
-    // --- 2. FAR ARM (grips upper broom handle when sweeping, otherwise swings behind) ---
-    const farElbX = hasBroom && isWalking ? shX + h * 0.058 : shX - walkSin * h * 0.085 + h * 0.045;
-    const farElbY = hasBroom && isWalking ? -h * 0.545 : -h * 0.535;
+    // --- 2. FAR ARM (2-bone IK gripping upper broom handle when sweeping, or smooth walk swing) ---
+    const farSwing = isWalking ? -Math.sin(stridePhase - 0.25) * walkBlend : 0;
     const farHandX =
       hasBroom && isWalking
         ? broomHandleTopX + (broomHeadBotX - broomHandleTopX) * 0.24
-        : shX - walkSin * h * 0.145 + h * 0.075;
+        : shX + farSwing * h * 0.145 + h * 0.068;
     const farHandY =
       hasBroom && isWalking
         ? broomHandleTopY + (broomHeadBotY - broomHandleTopY) * 0.24
-        : -h * 0.325 + Math.abs(walkSin) * h * 0.012;
+        : -h * 0.325 - Math.abs(farSwing) * h * 0.022;
+    const farElb = solveCameoIk(shX + h * 0.015, shY + h * 0.015, farHandX, farHandY, h * 0.255, h * 0.235, 1);
+    const farElbX = farElb.x;
+    const farElbY = farElb.y;
     drawCameoLimb(g, shX + h * 0.015, shY + h * 0.015, farElbX, farElbY, h * 0.128, h * 0.112);
     drawCameoLimb(g, farElbX, farElbY, farHandX, farHandY, h * 0.112, h * 0.086);
     g.beginPath();
@@ -1980,9 +2107,9 @@
     g.closePath();
     g.fill();
 
-    // --- 4. SCULPTED GORILLA MASK HEAD (continuous Bezier profile: crest, brow, nose, jaw) ---
+    // --- 4. SCULPTED GORILLA MASK HEAD (continuous Bezier profile with independent head bob) ---
     g.save();
-    g.translate(shX + h * 0.046, -h * 0.862);
+    g.translate(headBaseX, headBaseY);
     g.rotate(headTilt);
 
     g.fillStyle = suitColor;
@@ -2001,45 +2128,48 @@
 
     g.restore();
 
-    // --- 5. NEAR LEG (baggy fur trouser + rubber foot, unified solid fill) ---
-    const nearLift = isWalking ? Math.max(0, walkSin) : 0;
-    const nearKneeX = hipX + walkSin * h * 0.095 + h * 0.042;
-    const nearKneeY = -h * 0.215 - nearLift * h * 0.025;
-    const nearAnkleX = hipX + walkSin * h * 0.165 + h * 0.005;
-    const nearAnkleY = -h * 0.032 - nearLift * h * 0.048;
+    // --- 5. NEAR LEG (baggy fur trouser + articulated IK knee + pitched rubber foot) ---
+    const nearLeg = computeProfileLeg(stridePhase, h * 0.036, h * 0.008);
+    const nearKneeX = nearLeg.kneeX;
+    const nearKneeY = nearLeg.kneeY;
+    const nearAnkleX = nearLeg.ankleX;
+    const nearAnkleY = nearLeg.ankleY;
 
     g.fillStyle = suitColor;
     drawCameoLimb(g, hipX + h * 0.008, hipY, nearKneeX, nearKneeY, h * 0.162, h * 0.132);
     drawCameoLimb(g, nearKneeX, nearKneeY, nearAnkleX, nearAnkleY, h * 0.132, h * 0.098);
+    g.save();
+    g.translate(nearAnkleX, nearAnkleY);
+    g.rotate(nearLeg.footPitch);
     g.beginPath();
-    g.moveTo(nearAnkleX - h * 0.052, nearAnkleY + h * 0.015);
-    g.quadraticCurveTo(nearAnkleX + h * 0.028, nearAnkleY - h * 0.028, nearAnkleX + h * 0.104, nearAnkleY + h * 0.008);
-    g.quadraticCurveTo(nearAnkleX + h * 0.115, nearAnkleY + h * 0.029, nearAnkleX + h * 0.088, nearAnkleY + h * 0.033);
-    g.lineTo(nearAnkleX - h * 0.048, nearAnkleY + h * 0.033);
+    g.moveTo(-h * 0.052, h * 0.015);
+    g.quadraticCurveTo(h * 0.028, -h * 0.028, h * 0.104, h * 0.008);
+    g.quadraticCurveTo(h * 0.115, h * 0.029, h * 0.088, h * 0.033);
+    g.lineTo(-h * 0.048, h * 0.033);
     g.closePath();
     g.fill();
+    g.restore();
 
-    // --- 6. NEAR ARM (grips lower broom handle when sweeping, or raises cigarette & flicks ash) ---
-    const relaxElbX = hasBroom && isWalking ? shX + h * 0.084 : shX + walkSin * h * 0.085 + h * 0.012;
-    const relaxElbY = hasBroom && isWalking ? -h * 0.505 : -h * 0.535;
+    // --- 6. NEAR ARM (2-bone IK gripping broom handle, swinging naturally, or arcing cigarette to mouth) ---
+    const nearSwing = isWalking ? Math.sin(stridePhase - 0.25) * walkBlend : 0;
     const relaxHandX =
       hasBroom && isWalking
         ? broomHandleTopX + (broomHeadBotX - broomHandleTopX) * 0.44
-        : shX + walkSin * h * 0.145 + h * 0.052 + flickAmt * h * 0.018;
+        : shX + nearSwing * h * 0.145 + h * 0.052 + flickAmt * h * 0.018;
     const relaxHandY =
       hasBroom && isWalking
         ? broomHandleTopY + (broomHeadBotY - broomHandleTopY) * 0.44
-        : -h * 0.325 + Math.abs(walkSin) * h * 0.012 - flickAmt * h * 0.014;
+        : -h * 0.325 - Math.abs(nearSwing) * h * 0.022 - flickAmt * h * 0.014;
 
-    const puffElbX = shX + h * 0.135;
-    const puffElbY = -h * 0.635;
-    const puffHandX = shX + h * 0.188;
-    const puffHandY = -h * 0.822;
+    const puffHandX = headBaseX + h * 0.142;
+    const puffHandY = headBaseY + h * 0.040;
+    const puffArcX = Math.sin(puffFactor * Math.PI) * h * 0.026;
 
-    const nearElbX = relaxElbX + (puffElbX - relaxElbX) * puffFactor;
-    const nearElbY = relaxElbY + (puffElbY - relaxElbY) * puffFactor;
-    const nearHandX = relaxHandX + (puffHandX - relaxHandX) * puffFactor;
+    const nearHandX = relaxHandX + (puffHandX - relaxHandX) * puffFactor + puffArcX;
     const nearHandY = relaxHandY + (puffHandY - relaxHandY) * puffFactor;
+    const nearElb = solveCameoIk(shX - h * 0.015, shY + h * 0.015, nearHandX, nearHandY, h * 0.255, h * 0.235, 1);
+    const nearElbX = nearElb.x;
+    const nearElbY = nearElb.y;
 
     g.fillStyle = suitColor;
     drawCameoLimb(g, shX - h * 0.015, shY + h * 0.015, nearElbX, nearElbY, h * 0.138, h * 0.118);
@@ -2141,7 +2271,7 @@
 
     // Sculpted gorilla mask head highlights (cranium, brow ridge, cheekbone, eye glint, skull rim)
     g.save();
-    g.translate(shX + h * 0.046, -h * 0.862);
+    g.translate(headBaseX, headBaseY);
     g.rotate(headTilt);
 
     // Cranium / sagittal crest highlight
@@ -2214,8 +2344,6 @@
     }
 
     // --- 8. GLOWING CIGARETTE (in mouth while walking; moved to hand to blow smoke at center) ---
-    const headBaseX = shX + h * 0.046;
-    const headBaseY = -h * 0.862;
     const cosH = Math.cos(headTilt);
     const sinH = Math.sin(headTilt);
     const localMouthX = h * 0.102;
@@ -2291,7 +2419,7 @@
     g.restore();
 
     if (hasBroom && !isWalking) {
-      const restBotX = toX(uPause) + dir * h * 0.21;
+      const restBotX = toX(uPause) + dir * h * 0.25;
       const restBotY = feetY - h * 0.022;
       drawPushBroom(ctx, restBotX - dir * h * 0.055, feetY - h * 0.54, restBotX, restBotY, dir * 0.06);
     }

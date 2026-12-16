@@ -905,6 +905,12 @@ def test_winner_cameo_sequence_and_loop_anchors(tmp_path: Path):
         assert "pecGlow" in cameo_body
         assert "Two unmistakable dark oval gorilla nostrils" in cameo_body
 
+        # Articulated IK gait, smooth start/stop walk blend, and independent head bob while walking & dancing
+        assert "solveCameoIk" in cameo_body
+        assert "walkBlend" in cameo_body
+        assert "headBobY" in cameo_body
+        assert "danceHeadBobY" in cameo_body
+
         # Gender-neutral laptop operator phrases replace "to the host" in Closest Guess & Finale
         banter_js = client.get("/static/host_banter.js").text
         for phrase in (
