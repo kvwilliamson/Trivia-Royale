@@ -13552,40 +13552,48 @@
       return [];
     }
 
-    // Arc span, base curve, and scale tuned to the 1600x900 oval stage floor
+    // 3D arc placement, inward yaw angle (deg), and scale for 1–6 teams on the 1600x900 oval deck
     const layoutByCount = {
-      1: { rx: 0, baseY: 786, sag: 0, scale: 1.0 },
-      2: { rx: 310, baseY: 792, sag: 0, scale: 1.0 },
-      3: { rx: 365, baseY: 774, sag: 28, scale: 0.96 },
-      4: { rx: 425, baseY: 772, sag: 34, scale: 0.9 },
-      5: { rx: 485, baseY: 770, sag: 42, scale: 0.84 },
-      6: { rx: 550, baseY: 768, sag: 48, scale: 0.78 },
+      1: { rx: 0, zBack: 10, zArc: 0, maxYawDeg: 0, scale: 1.0 },
+      2: { rx: 345, zBack: 78, zArc: 0, maxYawDeg: 28, scale: 1.02 },
+      3: { rx: 355, zBack: -32, zArc: 118, maxYawDeg: 25, scale: 0.96 },
+      4: { rx: 418, zBack: -28, zArc: 122, maxYawDeg: 26, scale: 0.89 },
+      5: { rx: 458, zBack: -36, zArc: 136, maxYawDeg: 27, scale: 0.82 },
+      6: { rx: 486, zBack: -32, zArc: 138, maxYawDeg: 28, scale: 0.74 },
     };
     const cfg = layoutByCount[Math.min(count, 6)] || layoutByCount[6];
-    const horizonY = 475;
+
+    // Architectural 2-point perspective camera (verticals stay crisp, depth + yaw converge naturally)
+    const camZ = 1520;
+    const camY = 224;
+    const horizonY = 562;
 
     const defs = [
-      `<linearGradient id="opener-pod-gold-h" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#8b6530" />`,
-      `<stop offset="22%" stop-color="#dcb874" />`,
-      `<stop offset="50%" stop-color="#f7e2ad" />`,
-      `<stop offset="78%" stop-color="#dcb874" />`,
-      `<stop offset="100%" stop-color="#7c5826" />`,
+      `<linearGradient id="opener-pod-gold-front" x1="0%" y1="0%" x2="100%" y2="0%">`,
+      `<stop offset="0%" stop-color="#87612c" />`,
+      `<stop offset="22%" stop-color="#ddb973" />`,
+      `<stop offset="50%" stop-color="#f8e5b2" />`,
+      `<stop offset="78%" stop-color="#ddb973" />`,
+      `<stop offset="100%" stop-color="#755223" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-gold-side" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#9c763c" />`,
-      `<stop offset="100%" stop-color="#4e371a" />`,
+      `<stop offset="0%" stop-color="#8f6a34" />`,
+      `<stop offset="100%" stop-color="#483217" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-wood-front" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#3a2216" />`,
-      `<stop offset="16%" stop-color="#613924" />`,
-      `<stop offset="50%" stop-color="#4a2b1b" />`,
-      `<stop offset="84%" stop-color="#613924" />`,
-      `<stop offset="100%" stop-color="#311c12" />`,
+      `<stop offset="0%" stop-color="#3a2215" />`,
+      `<stop offset="18%" stop-color="#643b25" />`,
+      `<stop offset="50%" stop-color="#4d2d1c" />`,
+      `<stop offset="82%" stop-color="#643b25" />`,
+      `<stop offset="100%" stop-color="#2f1a10" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-wood-side" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#2c1910" />`,
+      `<stop offset="0%" stop-color="#311c11" />`,
       `<stop offset="100%" stop-color="#170d08" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-desk-top" x1="0%" y1="0%" x2="0%" y2="100%">`,
+      `<stop offset="0%" stop-color="#4a2e1d" />`,
+      `<stop offset="100%" stop-color="#7c5333" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-screen-bg" x1="0%" y1="0%" x2="0%" y2="100%">`,
       `<stop offset="0%" stop-color="#101f4a" />`,
@@ -13593,212 +13601,295 @@
       `</linearGradient>`,
       `<linearGradient id="opener-pod-screen-glare" x1="0%" y1="0%" x2="100%" y2="100%">`,
       `<stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />`,
-      `<stop offset="42%" stop-color="#ffffff" stop-opacity="0.04" />`,
+      `<stop offset="44%" stop-color="#ffffff" stop-opacity="0.04" />`,
       `<stop offset="100%" stop-color="#ffffff" stop-opacity="0" />`,
       `</linearGradient>`,
     ];
 
-    const groups = [];
     const n = (v) => Number(v.toFixed(1));
+    const pts = (arr) => arr.map((p) => `${n(p.x)},${n(p.y)}`).join(" ");
 
-    teams.forEach((team, idx) => {
+    const renderedItems = teams.map((team, idx) => {
       const teamName = typeof team === "string" ? team : team.name || `Team ${idx + 1}`;
       const accent = getTeamAccent(idx);
       const iconUrl = escapeSvgAttr(getTeamIconUrl(teamName, false));
 
       const u = count === 1 ? 0 : -1 + (2 * idx) / (count - 1);
-      const bx = 800 + u * cfg.rx;
-      const by = cfg.baseY + cfg.sag * u * u;
-      const s = cfg.scale * (1 + 0.04 * u * u);
+      const px = u * cfg.rx;
+      const pz = cfg.zBack + cfg.zArc * u * u;
+      // Positive yaw turns left podiums inward toward center-right; negative turns right podiums inward toward center-left
+      const yawRad = (-u * cfg.maxYawDeg * Math.PI) / 180;
+      const cosY = Math.cos(yawRad);
+      const sinY = Math.sin(yawRad);
+      const s = cfg.scale;
 
-      // 1-point perspective relative to stage center (x = 800)
-      const dx = (bx - 800) / 550;
-      const absDx = Math.abs(dx);
-      const sideDir = dx < -0.02 ? 1 : dx > 0.02 ? -1 : 0;
-      const cheekW = Math.min(34, absDx * 34) * s;
-      const persp = 0.092 * Math.min(1, absDx * 1.15);
-      const yBack = (y) => y + (horizonY - y) * persp;
-
-      // Slight outward shift so front+cheek visual mass stays centered on bx
-      const fx = bx - sideDir * cheekW * 0.34;
-      const fw = 136 * s;
-      const fh = 196 * s;
-      const topY = by - fh;
-      const xL = fx - fw / 2;
-      const xR = fx + fw / 2;
-      const edgeX = sideDir > 0 ? xR : xL;
-
-      const crownOver = 15 * s;
-      const crownH = 26 * s;
-      const baseOver = 12 * s;
-      const baseH = 22 * s;
-
-      // Helper to extrude a rectangular front slab into a 1-point perspective side polygon
-      const sideQuad = (frontEdgeX, y1, y2, depthScale = 1) => {
-        if (!sideDir || cheekW < 1) return "";
-        const cw = cheekW * depthScale;
-        const backX = frontEdgeX + sideDir * cw;
-        const by1 = yBack(y1);
-        const by2 = yBack(y2);
-        return `${n(frontEdgeX)},${n(y1)} ${n(backX)},${n(by1)} ${n(backX)},${n(by2)} ${n(frontEdgeX)},${n(y2)}`;
+      // Project local podium (lx, ly, lz) into 1600x900 SVG screen coordinates
+      const proj = (lx, ly, lz) => {
+        const wx = px + lx * cosY + lz * sinY;
+        const wz = pz - lx * sinY + lz * cosY;
+        const sc = camZ / (camZ - wz);
+        return {
+          x: 800 + wx * sc,
+          y: horizonY + (camY - ly) * sc,
+        };
       };
 
-      // Top slanted desk plane (visible from slightly elevated camera)
-      const capXL = xL - crownOver;
-      const capXR = xR + crownOver;
-      const capTopEdge = sideDir > 0 ? capXR : capXL;
-      const capDepth = cheekW * 1.12;
-      const capTopBackY = yBack(topY) - 6 * s;
-      const capBackXL = capXL + (sideDir !== 0 ? sideDir * capDepth * (sideDir > 0 ? 0.82 : 1.06) : 10 * s);
-      const capBackXR = capXR + (sideDir !== 0 ? sideDir * capDepth * (sideDir < 0 ? 0.82 : 1.06) : -10 * s);
+      // Backface culling for outer side cheeks (left normal = (-cosY, 0, sinY), right normal = (cosY, 0, -sinY))
+      const leftDot = px * cosY + (camZ - pz) * sinY;
+      const showLeft = leftDot > 18;
+      const showRight = leftDot < -18;
 
-      // Recessed square mascot display centered on front body
-      const bodyTopY = topY + crownH;
-      const bodyBotY = by - baseH;
-      const bodyMidY = (bodyTopY + bodyBotY) / 2;
-      const screenSize = fw * 0.68;
-      const scX = fx - screenSize / 2;
-      const scY = bodyMidY - screenSize / 2;
-      const scR = 7 * s;
+      const drawBox = (w, d, y0, y1, opts) => {
+        const hw = w / 2;
+        const hd = d / 2;
+        const FL0 = proj(-hw, y0, hd);
+        const FR0 = proj(hw, y0, hd);
+        const FR1 = proj(hw, y1, hd);
+        const FL1 = proj(-hw, y1, hd);
+        const BL0 = proj(-hw, y0, -hd);
+        const BR0 = proj(hw, y0, -hd);
+        const BR1 = proj(hw, y1, -hd);
+        const BL1 = proj(-hw, y1, -hd);
+        const sw = n((opts.strokeWidth || 1.2) * s);
+        const stroke = opts.stroke || "#9f7a41";
+        const parts = [];
+
+        if (showLeft) {
+          parts.push(
+            `<polygon points="${pts([BL0, FL0, FL1, BL1])}" fill="${opts.sideFill}" stroke="${opts.sideStroke || "#5c4220"}" stroke-width="${sw}" stroke-linejoin="round" />`
+          );
+        }
+        if (showRight) {
+          parts.push(
+            `<polygon points="${pts([FR0, BR0, BR1, FR1])}" fill="${opts.sideFill}" stroke="${opts.sideStroke || "#5c4220"}" stroke-width="${sw}" stroke-linejoin="round" />`
+          );
+        }
+        parts.push(
+          `<polygon points="${pts([FL0, FR0, FR1, FL1])}" fill="${opts.frontFill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" />`
+        );
+        if (opts.showTop) {
+          parts.push(
+            `<polygon points="${pts([FL1, FR1, BR1, BL1])}" fill="${opts.topFill || "url(#opener-pod-desk-top)"}" stroke="#d5b370" stroke-width="${sw}" stroke-linejoin="round" />`
+          );
+        }
+        return parts.join("");
+      };
+
+      // Podium 3D dimensions (scaled uniformly by s)
+      const bodyW = 132 * s;
+      const bodyD = 84 * s;
+      const baseBotY = 0;
+      const baseMidY = 14 * s;
+      const bodyBotY = 24 * s;
+      const bodyTopY = 166 * s;
+      const crownMidY = 175 * s;
+      const crownNeckY = 183 * s;
+      const crownTopY = 194 * s;
+
+      // Grounding contact shadow + subtle glossy deck reflection
+      const baseCenter = proj(0, 0, 0);
+      const baseFootprint = [
+        proj(-84 * s, 0, 56 * s),
+        proj(84 * s, 0, 56 * s),
+        proj(84 * s, 0, -56 * s),
+        proj(-84 * s, 0, -56 * s),
+      ];
+      const topCenter = proj(0, crownTopY, 0);
+      const beamHalfBot = 78 * s;
+      const beamHalfTop = 128 * s;
+      const beamBotL = proj(-beamHalfBot, 0, -25 * s);
+      const beamBotR = proj(beamHalfBot, 0, -25 * s);
+
+      // Decorative recessed outer side panel (gives authentic carved cabinet depth)
+      let sideTrimSvg = "";
+      if (showLeft || showRight) {
+        const sx = showLeft ? -bodyW / 2 - 0.2 : bodyW / 2 + 0.2;
+        const insetD = bodyD * 0.34;
+        const p1 = proj(sx, bodyBotY + 14 * s, -insetD);
+        const p2 = proj(sx, bodyBotY + 14 * s, insetD);
+        const p3 = proj(sx, bodyTopY - 14 * s, insetD);
+        const p4 = proj(sx, bodyTopY - 14 * s, -insetD);
+        sideTrimSvg = `<polygon points="${pts([p1, p2, p3, p4])}" fill="rgba(12, 7, 4, 0.5)" stroke="rgba(205, 166, 98, 0.48)" stroke-width="${n(1.1 * s)}" />`;
+      }
+
+      // Front pilaster trim lines flanking the recessed mascot monitor
+      const frontZ = bodyD / 2 + 0.2;
+      const pilX = bodyW * 0.445;
+      const pilL0 = proj(-pilX, bodyBotY + 6 * s, frontZ);
+      const pilL1 = proj(-pilX, bodyTopY - 6 * s, frontZ);
+      const pilR0 = proj(pilX, bodyBotY + 6 * s, frontZ);
+      const pilR1 = proj(pilX, bodyTopY - 6 * s, frontZ);
+
+      // 3D-projected recessed square mascot screen on the angled front face
+      const scMidY = (bodyBotY + bodyTopY) / 2;
+      const frameHalf = bodyW * 0.395;
+      const screenHalf = bodyW * 0.348;
+
+      const fTL = proj(-frameHalf, scMidY + frameHalf, frontZ);
+      const fTR = proj(frameHalf, scMidY + frameHalf, frontZ);
+      const fBR = proj(frameHalf, scMidY - frameHalf, frontZ);
+      const fBL = proj(-frameHalf, scMidY - frameHalf, frontZ);
+
+      const sTL = proj(-screenHalf, scMidY + screenHalf, frontZ);
+      const sTR = proj(screenHalf, scMidY + screenHalf, frontZ);
+      const sBR = proj(screenHalf, scMidY - screenHalf, frontZ);
+      const sBL = proj(-screenHalf, scMidY - screenHalf, frontZ);
+
+      // Best-fit affine transform mapping [0..100]x[0..100] square onto the 3D-yawed quad (clipped to exact perspective quad)
+      const qCx = (sTL.x + sTR.x + sBR.x + sBL.x) / 4;
+      const qCy = (sTL.y + sTR.y + sBR.y + sBL.y) / 4;
+      const ux = ((sTR.x + sBR.x) / 2 - (sTL.x + sBL.x) / 2) / 100;
+      const uy = ((sTR.y + sBR.y) / 2 - (sTL.y + sBL.y) / 2) / 100;
+      const vx = ((sBL.x + sBR.x) / 2 - (sTL.x + sTR.x) / 2) / 100;
+      const vy = ((sBL.y + sBR.y) / 2 - (sTL.y + sTR.y) / 2) / 100;
+      const tx = qCx - 50 * ux - 50 * vx;
+      const ty = qCy - 50 * uy - 50 * vy;
+      const mascotMatrix = `matrix(${ux.toFixed(4)} ${uy.toFixed(4)} ${vx.toFixed(4)} ${vy.toFixed(4)} ${tx.toFixed(2)} ${ty.toFixed(2)})`;
 
       const clipId = `opener-pod-clip-${idx}`;
       const beamId = `opener-pod-beam-${idx}`;
       defs.push(
-        `<clipPath id="${clipId}"><rect x="${n(scX)}" y="${n(scY)}" width="${n(screenSize)}" height="${n(screenSize)}" rx="${n(scR)}" /></clipPath>`,
+        `<clipPath id="${clipId}"><polygon points="${pts([sTL, sTR, sBR, sBL])}" /></clipPath>`,
         `<linearGradient id="${beamId}" x1="0%" y1="100%" x2="0%" y2="0%">`,
-        `<stop offset="0%" stop-color="${accent}" stop-opacity="0.28" />`,
-        `<stop offset="55%" stop-color="#38bdf8" stop-opacity="0.1" />`,
+        `<stop offset="0%" stop-color="${accent}" stop-opacity="0.26" />`,
+        `<stop offset="55%" stop-color="#38bdf8" stop-opacity="0.09" />`,
         `<stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />`,
         `</linearGradient>`
       );
 
-      // Gooseneck microphone anchored on the inner third of the top cap
-      const micBaseX = fx + (sideDir !== 0 ? sideDir * fw * 0.14 : fw * 0.16);
-      const micBaseY = topY - 1 * s;
-      const micTipX = micBaseX - (sideDir !== 0 ? sideDir * 14 * s : 12 * s);
-      const micTipY = topY - 34 * s;
-      const micCtrlX = micBaseX + (sideDir !== 0 ? sideDir * 6 * s : 6 * s);
-      const micCtrlY = topY - 24 * s;
+      // 3D gooseneck microphone anchored on the podium top desk
+      const micSide = u < -0.05 ? 1 : u > 0.05 ? -1 : 1;
+      const micBase = proj(micSide * 18 * s, crownTopY + 1 * s, -4 * s);
+      const micCtrl = proj(micSide * 24 * s, crownTopY + 26 * s, -8 * s);
+      const micTip = proj(micSide * 2 * s, crownTopY + 38 * s, -12 * s);
 
-      const sidePolyBody = sideQuad(edgeX, bodyTopY, bodyBotY, 1);
-      const sidePolyCrown = sideQuad(capTopEdge, topY, topY + crownH * 0.72, 1.08);
-      const sidePolyBase = sideQuad(sideDir > 0 ? xR + baseOver : xL - baseOver, bodyBotY + 4 * s, by, 1.06);
-
-      // Side recessed accent panel for depth
-      const sideInsetPoly =
-        sideDir && cheekW >= 6
-          ? sideQuad(edgeX + sideDir * 3.5 * s, bodyTopY + 14 * s, bodyBotY - 14 * s, 0.7)
-          : "";
-
-      const shadowCx = bx;
-      const shadowRx = (fw * 0.62 + cheekW * 0.55);
-      const shadowRy = 14 * s;
-
-      groups.push(`
+      const svg = `
         <g class="opener-podium" data-podium-idx="${idx}">
           <!-- Subtle vertical team spotlight rising behind podium -->
           <polygon
             class="opener-podium-beam"
-            points="${n(fx - fw * 0.58)},${n(by)} ${n(fx + fw * 0.58)},${n(by)} ${n(fx + fw * 1.02)},${n(topY - 260 * s)} ${n(fx - fw * 1.02)},${n(topY - 260 * s)}"
+            points="${n(beamBotL.x)},${n(beamBotL.y)} ${n(beamBotR.x)},${n(beamBotR.y)} ${n(topCenter.x + beamHalfTop)},${n(topCenter.y - 245 * s)} ${n(topCenter.x - beamHalfTop)},${n(topCenter.y - 245 * s)}"
             fill="url(#${beamId})"
           />
 
-          <!-- Grounding contact shadow on oval deck -->
-          <ellipse cx="${n(shadowCx)}" cy="${n(by + 3 * s)}" rx="${n(shadowRx)}" ry="${n(shadowRy)}" fill="rgba(2, 5, 16, 0.76)" />
+          <!-- Contact shadow anchoring podium to oval stage deck -->
+          <polygon points="${pts(baseFootprint)}" fill="rgba(2, 5, 16, 0.72)" transform="translate(0 ${n(5 * s)})" />
+          <ellipse cx="${n(baseCenter.x)}" cy="${n(baseCenter.y + 6 * s)}" rx="${n(92 * s)}" ry="${n(15 * s)}" fill="rgba(2, 5, 16, 0.62)" />
 
-          <!-- Stepped base plinth (3D side + front) -->
-          ${sidePolyBase ? `<polygon points="${sidePolyBase}" fill="url(#opener-pod-wood-side)" stroke="#6d5027" stroke-width="0.9" />` : ""}
-          <rect x="${n(xL - baseOver * 0.65)}" y="${n(bodyBotY)}" width="${n(fw + baseOver * 1.3)}" height="${n(baseH * 0.45)}" rx="${n(2 * s)}" fill="url(#opener-pod-gold-h)" />
-          <rect x="${n(xL - baseOver)}" y="${n(bodyBotY + baseH * 0.42)}" width="${n(fw + baseOver * 2)}" height="${n(baseH * 0.58)}" rx="${n(2.5 * s)}" fill="url(#opener-pod-wood-front)" stroke="url(#opener-pod-gold-h)" stroke-width="${n(1.4 * s)}" />
-          <line x1="${n(xL - baseOver)}" y1="${n(by)}" x2="${n(xR + baseOver)}" y2="${n(by)}" stroke="#d9b775" stroke-width="${n(1.8 * s)}" />
+          <!-- Stepped Base Plinth -->
+          ${drawBox(158 * s, 108 * s, baseBotY, baseMidY, {
+            frontFill: "url(#opener-pod-wood-front)",
+            sideFill: "url(#opener-pod-wood-side)",
+            stroke: "#caa25e",
+            strokeWidth: 1.5,
+            showTop: true,
+            topFill: "url(#opener-pod-gold-front)",
+          })}
+          ${drawBox(144 * s, 96 * s, baseMidY, bodyBotY, {
+            frontFill: "url(#opener-pod-gold-front)",
+            sideFill: "url(#opener-pod-gold-side)",
+            stroke: "#e8ca89",
+            strokeWidth: 1.1,
+            showTop: true,
+            topFill: "#9e783f",
+          })}
 
-          <!-- Main mahogany column (3D side + front) -->
-          ${sidePolyBody ? `<polygon points="${sidePolyBody}" fill="url(#opener-pod-wood-side)" stroke="#6a4d25" stroke-width="1" />` : ""}
-          ${sideInsetPoly ? `<polygon points="${sideInsetPoly}" fill="rgba(12, 7, 5, 0.55)" stroke="rgba(180, 140, 76, 0.42)" stroke-width="0.9" />` : ""}
-          <rect x="${n(xL)}" y="${n(bodyTopY)}" width="${n(fw)}" height="${n(bodyBotY - bodyTopY)}" fill="url(#opener-pod-wood-front)" stroke="url(#opener-pod-gold-h)" stroke-width="${n(1.6 * s)}" />
+          <!-- Main Mahogany Podium Cabinet -->
+          ${drawBox(bodyW, bodyD, bodyBotY, bodyTopY, {
+            frontFill: "url(#opener-pod-wood-front)",
+            sideFill: "url(#opener-pod-wood-side)",
+            stroke: "#c9a25e",
+            strokeWidth: 1.4,
+            showTop: false,
+          })}
+          ${sideTrimSvg}
 
-          <!-- Classic vertical gold pilaster trim lines -->
-          <line x1="${n(xL + 8 * s)}" y1="${n(bodyTopY + 4 * s)}" x2="${n(xL + 8 * s)}" y2="${n(bodyBotY - 4 * s)}" stroke="rgba(232, 198, 128, 0.48)" stroke-width="${n(1.3 * s)}" />
-          <line x1="${n(xR - 8 * s)}" y1="${n(bodyTopY + 4 * s)}" x2="${n(xR - 8 * s)}" y2="${n(bodyBotY - 4 * s)}" stroke="rgba(232, 198, 128, 0.48)" stroke-width="${n(1.3 * s)}" />
+          <!-- Front Gold Pilaster Accents -->
+          <line x1="${n(pilL0.x)}" y1="${n(pilL0.y)}" x2="${n(pilL1.x)}" y2="${n(pilL1.y)}" stroke="rgba(232, 198, 128, 0.52)" stroke-width="${n(1.3 * s)}" />
+          <line x1="${n(pilR0.x)}" y1="${n(pilR0.y)}" x2="${n(pilR1.x)}" y2="${n(pilR1.y)}" stroke="rgba(232, 198, 128, 0.52)" stroke-width="${n(1.3 * s)}" />
 
-          <!-- Recessed illuminated mascot frame -->
-          <rect
-            x="${n(scX - 4.5 * s)}"
-            y="${n(scY - 4.5 * s)}"
-            width="${n(screenSize + 9 * s)}"
-            height="${n(screenSize + 9 * s)}"
-            rx="${n(scR + 3 * s)}"
-            fill="#140c09"
-            stroke="url(#opener-pod-gold-h)"
-            stroke-width="${n(2.1 * s)}"
-          />
-          <rect
-            x="${n(scX)}"
-            y="${n(scY)}"
-            width="${n(screenSize)}"
-            height="${n(screenSize)}"
-            rx="${n(scR)}"
-            fill="url(#opener-pod-screen-bg)"
-          />
-          <image
-            class="opener-podium-mascot"
-            href="${iconUrl}"
-            x="${n(scX)}"
-            y="${n(scY)}"
-            width="${n(screenSize)}"
-            height="${n(screenSize)}"
-            preserveAspectRatio="xMidYMid slice"
-            clip-path="url(#${clipId})"
-          />
-          <rect
-            x="${n(scX)}"
-            y="${n(scY)}"
-            width="${n(screenSize)}"
-            height="${n(screenSize)}"
-            rx="${n(scR)}"
-            fill="url(#opener-pod-screen-glare)"
-            stroke="${accent}"
-            stroke-opacity="0.78"
-            stroke-width="${n(1.8 * s)}"
-          />
-
-          <!-- Top overhanging stepped crown (desk top + 3D side + tiered molding) -->
+          <!-- Recessed Backlit 3D-Yawed Mascot Screen -->
+          <polygon points="${pts([fTL, fTR, fBR, fBL])}" fill="#140b08" stroke="url(#opener-pod-gold-front)" stroke-width="${n(2.2 * s)}" stroke-linejoin="round" />
+          <g clip-path="url(#${clipId})">
+            <polygon points="${pts([sTL, sTR, sBR, sBL])}" fill="url(#opener-pod-screen-bg)" />
+            <image
+              class="opener-podium-mascot"
+              href="${iconUrl}"
+              x="-2"
+              y="-2"
+              width="104"
+              height="104"
+              preserveAspectRatio="xMidYMid slice"
+              transform="${mascotMatrix}"
+            />
+            <polygon points="${pts([sTL, sTR, sBR, sBL])}" fill="url(#opener-pod-screen-glare)" />
+          </g>
           <polygon
-            points="${n(capXL)},${n(topY)} ${n(capXR)},${n(topY)} ${n(capBackXR)},${n(capTopBackY)} ${n(capBackXL)},${n(capTopBackY)}"
-            fill="#5d3a24"
-            stroke="#c9a563"
-            stroke-width="${n(1.1 * s)}"
-          />
-          ${sidePolyCrown ? `<polygon points="${sidePolyCrown}" fill="url(#opener-pod-gold-side)" stroke="#4f3718" stroke-width="0.9" />` : ""}
-          <rect x="${n(capXL)}" y="${n(topY)}" width="${n(fw + crownOver * 2)}" height="${n(crownH * 0.34)}" rx="${n(2 * s)}" fill="url(#opener-pod-gold-h)" />
-          <rect x="${n(capXL + 3 * s)}" y="${n(topY + crownH * 0.34)}" width="${n(fw + crownOver * 2 - 6 * s)}" height="${n(crownH * 0.32)}" fill="#4c2c1b" />
-          <rect x="${n(capXL + 6 * s)}" y="${n(topY + crownH * 0.66)}" width="${n(fw + crownOver * 2 - 12 * s)}" height="${n(crownH * 0.34)}" rx="${n(1.5 * s)}" fill="url(#opener-pod-gold-h)" />
-
-          <!-- Gooseneck contestant microphone -->
-          <ellipse cx="${n(micBaseX)}" cy="${n(micBaseY)}" rx="${n(5.5 * s)}" ry="${n(2 * s)}" fill="#2a1d15" stroke="#b99352" stroke-width="0.9" />
-          <path
-            d="M ${n(micBaseX)} ${n(micBaseY)} Q ${n(micCtrlX)} ${n(micCtrlY)} ${n(micTipX)} ${n(micTipY)}"
+            points="${pts([sTL, sTR, sBR, sBL])}"
             fill="none"
-            stroke="#b59460"
+            stroke="${accent}"
+            stroke-opacity="0.82"
+            stroke-width="${n(1.7 * s)}"
+            stroke-linejoin="round"
+          />
+
+          <!-- Overhanging Stepped Gold & Mahogany Crown Desk -->
+          ${drawBox(146 * s, 98 * s, bodyTopY, crownMidY, {
+            frontFill: "url(#opener-pod-gold-front)",
+            sideFill: "url(#opener-pod-gold-side)",
+            stroke: "#e8ca89",
+            strokeWidth: 1.1,
+            showTop: false,
+          })}
+          ${drawBox(154 * s, 104 * s, crownMidY, crownNeckY, {
+            frontFill: "url(#opener-pod-wood-front)",
+            sideFill: "url(#opener-pod-wood-side)",
+            stroke: "#8f6934",
+            strokeWidth: 1.0,
+            showTop: false,
+          })}
+          ${drawBox(164 * s, 114 * s, crownNeckY, crownTopY, {
+            frontFill: "url(#opener-pod-gold-front)",
+            sideFill: "url(#opener-pod-gold-side)",
+            stroke: "#f0d494",
+            strokeWidth: 1.3,
+            showTop: true,
+            topFill: "url(#opener-pod-desk-top)",
+          })}
+
+          <!-- Gooseneck Contestant Microphone -->
+          <ellipse cx="${n(micBase.x)}" cy="${n(micBase.y)}" rx="${n(5.5 * s)}" ry="${n(2.1 * s)}" fill="#261912" stroke="#c39d5a" stroke-width="0.9" />
+          <path
+            d="M ${n(micBase.x)} ${n(micBase.y)} Q ${n(micCtrl.x)} ${n(micCtrl.y)} ${n(micTip.x)} ${n(micTip.y)}"
+            fill="none"
+            stroke="#c19e66"
             stroke-width="${n(2.1 * s)}"
             stroke-linecap="round"
           />
           <ellipse
-            cx="${n(micTipX)}"
-            cy="${n(micTipY)}"
-            rx="${n(4.2 * s)}"
-            ry="${n(2.6 * s)}"
-            transform="rotate(${sideDir > 0 ? 22 : -22} ${n(micTipX)} ${n(micTipY)})"
+            cx="${n(micTip.x)}"
+            cy="${n(micTip.y)}"
+            rx="${n(4.4 * s)}"
+            ry="${n(2.7 * s)}"
+            transform="rotate(${micSide > 0 ? 22 : -22} ${n(micTip.x)} ${n(micTip.y)})"
             fill="#1f2937"
-            stroke="#d4b477"
+            stroke="#dfbe7e"
             stroke-width="0.9"
           />
         </g>
-      `);
+      `;
+
+      return { idx, pz, svg };
     });
 
-    podiumsSvg.innerHTML = `<defs>${defs.join("")}</defs>${groups.join("")}`;
-    return Array.from(podiumsSvg.querySelectorAll(".opener-podium"));
+    // Painter's algorithm: paint back-arc podiums first, foreground outer podiums last
+    renderedItems.sort((a, b) => a.pz - b.pz);
+    podiumsSvg.innerHTML = `<defs>${defs.join("")}</defs>${renderedItems.map((item) => item.svg).join("")}`;
+
+    // Return DOM nodes sorted left-to-right (by original team index) for the sequential reveal
+    return Array.from(podiumsSvg.querySelectorAll(".opener-podium")).sort(
+      (a, b) => Number(a.dataset.podiumIdx || 0) - Number(b.dataset.podiumIdx || 0)
+    );
   }
 
   function playShowOpener(onComplete, { teams = null } = {}) {
