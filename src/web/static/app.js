@@ -9252,15 +9252,18 @@
     state.timedOutReveal = false;
     startPrefetchPolling();
     const isFinalRegularRound1 = Boolean(gameState?.num_rounds === 1);
-    playShowOpener(() => {
-      showRoundBanner(
-        1,
-        () => {
-          applyGameState(gameState, { speakQuestion: true });
-        },
-        isFinalRegularRound1
-      );
-    });
+    playShowOpener(
+      () => {
+        showRoundBanner(
+          1,
+          () => {
+            applyGameState(gameState, { speakQuestion: true });
+          },
+          isFinalRegularRound1
+        );
+      },
+      { teams: gameState?.teams || [] }
+    );
   }
 
   function renderLaunchSummary() {
@@ -9729,15 +9732,18 @@
       }
       startPrefetchPolling();
       const isFinalRegularRound1 = Boolean(gameState?.num_rounds === 1);
-      playShowOpener(() => {
-        showRoundBanner(
-          1,
-          () => {
-            applyGameState(gameState, { speakQuestion: true });
-          },
-          isFinalRegularRound1
-        );
-      });
+      playShowOpener(
+        () => {
+          showRoundBanner(
+            1,
+            () => {
+              applyGameState(gameState, { speakQuestion: true });
+            },
+            isFinalRegularRound1
+          );
+        },
+        { teams: gameState?.teams || [] }
+      );
     } catch (err) {
       readyClicked = true;
       if (statusIntervalId) clearInterval(statusIntervalId);
@@ -9879,11 +9885,13 @@
     const overlay = $("overlay-show-opener");
     if (overlay) {
       overlay.classList.add("hidden");
-      overlay.classList.remove("opener-active");
+      overlay.classList.remove("opener-active", "opener-podiums-active");
     }
     $("show-opener-host")?.classList.remove("visible");
     const hostNameEl = $("show-opener-host-name");
     if (hostNameEl) hostNameEl.textContent = "";
+    const podiumsSvg = $("show-opener-podiums");
+    if (podiumsSvg) podiumsSvg.innerHTML = "";
   }
 
   function cancelRoundBanner() {
@@ -13525,7 +13533,275 @@
     overlay._timer = setTimeout(() => overlay.classList.add("hidden"), 950);
   }
 
-  function playShowOpener(onComplete) {
+  function escapeSvgAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function buildShowOpenerPodiumsSvg(podiumsSvg, rawTeams) {
+    if (!podiumsSvg) return [];
+    const teams = Array.isArray(rawTeams)
+      ? rawTeams.filter((t) => t && (t.name || typeof t === "string"))
+      : [];
+    const count = teams.length;
+    if (count === 0) {
+      podiumsSvg.innerHTML = "";
+      return [];
+    }
+
+    // Arc span, base curve, and scale tuned to the 1600x900 oval stage floor
+    const layoutByCount = {
+      1: { rx: 0, baseY: 786, sag: 0, scale: 1.0 },
+      2: { rx: 310, baseY: 792, sag: 0, scale: 1.0 },
+      3: { rx: 365, baseY: 774, sag: 28, scale: 0.96 },
+      4: { rx: 425, baseY: 772, sag: 34, scale: 0.9 },
+      5: { rx: 485, baseY: 770, sag: 42, scale: 0.84 },
+      6: { rx: 550, baseY: 768, sag: 48, scale: 0.78 },
+    };
+    const cfg = layoutByCount[Math.min(count, 6)] || layoutByCount[6];
+    const horizonY = 475;
+
+    const defs = [
+      `<linearGradient id="opener-pod-gold-h" x1="0%" y1="0%" x2="100%" y2="0%">`,
+      `<stop offset="0%" stop-color="#8b6530" />`,
+      `<stop offset="22%" stop-color="#dcb874" />`,
+      `<stop offset="50%" stop-color="#f7e2ad" />`,
+      `<stop offset="78%" stop-color="#dcb874" />`,
+      `<stop offset="100%" stop-color="#7c5826" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-gold-side" x1="0%" y1="0%" x2="100%" y2="0%">`,
+      `<stop offset="0%" stop-color="#9c763c" />`,
+      `<stop offset="100%" stop-color="#4e371a" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-wood-front" x1="0%" y1="0%" x2="100%" y2="0%">`,
+      `<stop offset="0%" stop-color="#3a2216" />`,
+      `<stop offset="16%" stop-color="#613924" />`,
+      `<stop offset="50%" stop-color="#4a2b1b" />`,
+      `<stop offset="84%" stop-color="#613924" />`,
+      `<stop offset="100%" stop-color="#311c12" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-wood-side" x1="0%" y1="0%" x2="100%" y2="0%">`,
+      `<stop offset="0%" stop-color="#2c1910" />`,
+      `<stop offset="100%" stop-color="#170d08" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-screen-bg" x1="0%" y1="0%" x2="0%" y2="100%">`,
+      `<stop offset="0%" stop-color="#101f4a" />`,
+      `<stop offset="100%" stop-color="#050a1e" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-screen-glare" x1="0%" y1="0%" x2="100%" y2="100%">`,
+      `<stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />`,
+      `<stop offset="42%" stop-color="#ffffff" stop-opacity="0.04" />`,
+      `<stop offset="100%" stop-color="#ffffff" stop-opacity="0" />`,
+      `</linearGradient>`,
+    ];
+
+    const groups = [];
+    const n = (v) => Number(v.toFixed(1));
+
+    teams.forEach((team, idx) => {
+      const teamName = typeof team === "string" ? team : team.name || `Team ${idx + 1}`;
+      const accent = getTeamAccent(idx);
+      const iconUrl = escapeSvgAttr(getTeamIconUrl(teamName, false));
+
+      const u = count === 1 ? 0 : -1 + (2 * idx) / (count - 1);
+      const bx = 800 + u * cfg.rx;
+      const by = cfg.baseY + cfg.sag * u * u;
+      const s = cfg.scale * (1 + 0.04 * u * u);
+
+      // 1-point perspective relative to stage center (x = 800)
+      const dx = (bx - 800) / 550;
+      const absDx = Math.abs(dx);
+      const sideDir = dx < -0.02 ? 1 : dx > 0.02 ? -1 : 0;
+      const cheekW = Math.min(34, absDx * 34) * s;
+      const persp = 0.092 * Math.min(1, absDx * 1.15);
+      const yBack = (y) => y + (horizonY - y) * persp;
+
+      // Slight outward shift so front+cheek visual mass stays centered on bx
+      const fx = bx - sideDir * cheekW * 0.34;
+      const fw = 136 * s;
+      const fh = 196 * s;
+      const topY = by - fh;
+      const xL = fx - fw / 2;
+      const xR = fx + fw / 2;
+      const edgeX = sideDir > 0 ? xR : xL;
+
+      const crownOver = 15 * s;
+      const crownH = 26 * s;
+      const baseOver = 12 * s;
+      const baseH = 22 * s;
+
+      // Helper to extrude a rectangular front slab into a 1-point perspective side polygon
+      const sideQuad = (frontEdgeX, y1, y2, depthScale = 1) => {
+        if (!sideDir || cheekW < 1) return "";
+        const cw = cheekW * depthScale;
+        const backX = frontEdgeX + sideDir * cw;
+        const by1 = yBack(y1);
+        const by2 = yBack(y2);
+        return `${n(frontEdgeX)},${n(y1)} ${n(backX)},${n(by1)} ${n(backX)},${n(by2)} ${n(frontEdgeX)},${n(y2)}`;
+      };
+
+      // Top slanted desk plane (visible from slightly elevated camera)
+      const capXL = xL - crownOver;
+      const capXR = xR + crownOver;
+      const capTopEdge = sideDir > 0 ? capXR : capXL;
+      const capDepth = cheekW * 1.12;
+      const capTopBackY = yBack(topY) - 6 * s;
+      const capBackXL = capXL + (sideDir !== 0 ? sideDir * capDepth * (sideDir > 0 ? 0.82 : 1.06) : 10 * s);
+      const capBackXR = capXR + (sideDir !== 0 ? sideDir * capDepth * (sideDir < 0 ? 0.82 : 1.06) : -10 * s);
+
+      // Recessed square mascot display centered on front body
+      const bodyTopY = topY + crownH;
+      const bodyBotY = by - baseH;
+      const bodyMidY = (bodyTopY + bodyBotY) / 2;
+      const screenSize = fw * 0.68;
+      const scX = fx - screenSize / 2;
+      const scY = bodyMidY - screenSize / 2;
+      const scR = 7 * s;
+
+      const clipId = `opener-pod-clip-${idx}`;
+      const beamId = `opener-pod-beam-${idx}`;
+      defs.push(
+        `<clipPath id="${clipId}"><rect x="${n(scX)}" y="${n(scY)}" width="${n(screenSize)}" height="${n(screenSize)}" rx="${n(scR)}" /></clipPath>`,
+        `<linearGradient id="${beamId}" x1="0%" y1="100%" x2="0%" y2="0%">`,
+        `<stop offset="0%" stop-color="${accent}" stop-opacity="0.28" />`,
+        `<stop offset="55%" stop-color="#38bdf8" stop-opacity="0.1" />`,
+        `<stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />`,
+        `</linearGradient>`
+      );
+
+      // Gooseneck microphone anchored on the inner third of the top cap
+      const micBaseX = fx + (sideDir !== 0 ? sideDir * fw * 0.14 : fw * 0.16);
+      const micBaseY = topY - 1 * s;
+      const micTipX = micBaseX - (sideDir !== 0 ? sideDir * 14 * s : 12 * s);
+      const micTipY = topY - 34 * s;
+      const micCtrlX = micBaseX + (sideDir !== 0 ? sideDir * 6 * s : 6 * s);
+      const micCtrlY = topY - 24 * s;
+
+      const sidePolyBody = sideQuad(edgeX, bodyTopY, bodyBotY, 1);
+      const sidePolyCrown = sideQuad(capTopEdge, topY, topY + crownH * 0.72, 1.08);
+      const sidePolyBase = sideQuad(sideDir > 0 ? xR + baseOver : xL - baseOver, bodyBotY + 4 * s, by, 1.06);
+
+      // Side recessed accent panel for depth
+      const sideInsetPoly =
+        sideDir && cheekW >= 6
+          ? sideQuad(edgeX + sideDir * 3.5 * s, bodyTopY + 14 * s, bodyBotY - 14 * s, 0.7)
+          : "";
+
+      const shadowCx = bx;
+      const shadowRx = (fw * 0.62 + cheekW * 0.55);
+      const shadowRy = 14 * s;
+
+      groups.push(`
+        <g class="opener-podium" data-podium-idx="${idx}">
+          <!-- Subtle vertical team spotlight rising behind podium -->
+          <polygon
+            class="opener-podium-beam"
+            points="${n(fx - fw * 0.58)},${n(by)} ${n(fx + fw * 0.58)},${n(by)} ${n(fx + fw * 1.02)},${n(topY - 260 * s)} ${n(fx - fw * 1.02)},${n(topY - 260 * s)}"
+            fill="url(#${beamId})"
+          />
+
+          <!-- Grounding contact shadow on oval deck -->
+          <ellipse cx="${n(shadowCx)}" cy="${n(by + 3 * s)}" rx="${n(shadowRx)}" ry="${n(shadowRy)}" fill="rgba(2, 5, 16, 0.76)" />
+
+          <!-- Stepped base plinth (3D side + front) -->
+          ${sidePolyBase ? `<polygon points="${sidePolyBase}" fill="url(#opener-pod-wood-side)" stroke="#6d5027" stroke-width="0.9" />` : ""}
+          <rect x="${n(xL - baseOver * 0.65)}" y="${n(bodyBotY)}" width="${n(fw + baseOver * 1.3)}" height="${n(baseH * 0.45)}" rx="${n(2 * s)}" fill="url(#opener-pod-gold-h)" />
+          <rect x="${n(xL - baseOver)}" y="${n(bodyBotY + baseH * 0.42)}" width="${n(fw + baseOver * 2)}" height="${n(baseH * 0.58)}" rx="${n(2.5 * s)}" fill="url(#opener-pod-wood-front)" stroke="url(#opener-pod-gold-h)" stroke-width="${n(1.4 * s)}" />
+          <line x1="${n(xL - baseOver)}" y1="${n(by)}" x2="${n(xR + baseOver)}" y2="${n(by)}" stroke="#d9b775" stroke-width="${n(1.8 * s)}" />
+
+          <!-- Main mahogany column (3D side + front) -->
+          ${sidePolyBody ? `<polygon points="${sidePolyBody}" fill="url(#opener-pod-wood-side)" stroke="#6a4d25" stroke-width="1" />` : ""}
+          ${sideInsetPoly ? `<polygon points="${sideInsetPoly}" fill="rgba(12, 7, 5, 0.55)" stroke="rgba(180, 140, 76, 0.42)" stroke-width="0.9" />` : ""}
+          <rect x="${n(xL)}" y="${n(bodyTopY)}" width="${n(fw)}" height="${n(bodyBotY - bodyTopY)}" fill="url(#opener-pod-wood-front)" stroke="url(#opener-pod-gold-h)" stroke-width="${n(1.6 * s)}" />
+
+          <!-- Classic vertical gold pilaster trim lines -->
+          <line x1="${n(xL + 8 * s)}" y1="${n(bodyTopY + 4 * s)}" x2="${n(xL + 8 * s)}" y2="${n(bodyBotY - 4 * s)}" stroke="rgba(232, 198, 128, 0.48)" stroke-width="${n(1.3 * s)}" />
+          <line x1="${n(xR - 8 * s)}" y1="${n(bodyTopY + 4 * s)}" x2="${n(xR - 8 * s)}" y2="${n(bodyBotY - 4 * s)}" stroke="rgba(232, 198, 128, 0.48)" stroke-width="${n(1.3 * s)}" />
+
+          <!-- Recessed illuminated mascot frame -->
+          <rect
+            x="${n(scX - 4.5 * s)}"
+            y="${n(scY - 4.5 * s)}"
+            width="${n(screenSize + 9 * s)}"
+            height="${n(screenSize + 9 * s)}"
+            rx="${n(scR + 3 * s)}"
+            fill="#140c09"
+            stroke="url(#opener-pod-gold-h)"
+            stroke-width="${n(2.1 * s)}"
+          />
+          <rect
+            x="${n(scX)}"
+            y="${n(scY)}"
+            width="${n(screenSize)}"
+            height="${n(screenSize)}"
+            rx="${n(scR)}"
+            fill="url(#opener-pod-screen-bg)"
+          />
+          <image
+            class="opener-podium-mascot"
+            href="${iconUrl}"
+            x="${n(scX)}"
+            y="${n(scY)}"
+            width="${n(screenSize)}"
+            height="${n(screenSize)}"
+            preserveAspectRatio="xMidYMid slice"
+            clip-path="url(#${clipId})"
+          />
+          <rect
+            x="${n(scX)}"
+            y="${n(scY)}"
+            width="${n(screenSize)}"
+            height="${n(screenSize)}"
+            rx="${n(scR)}"
+            fill="url(#opener-pod-screen-glare)"
+            stroke="${accent}"
+            stroke-opacity="0.78"
+            stroke-width="${n(1.8 * s)}"
+          />
+
+          <!-- Top overhanging stepped crown (desk top + 3D side + tiered molding) -->
+          <polygon
+            points="${n(capXL)},${n(topY)} ${n(capXR)},${n(topY)} ${n(capBackXR)},${n(capTopBackY)} ${n(capBackXL)},${n(capTopBackY)}"
+            fill="#5d3a24"
+            stroke="#c9a563"
+            stroke-width="${n(1.1 * s)}"
+          />
+          ${sidePolyCrown ? `<polygon points="${sidePolyCrown}" fill="url(#opener-pod-gold-side)" stroke="#4f3718" stroke-width="0.9" />` : ""}
+          <rect x="${n(capXL)}" y="${n(topY)}" width="${n(fw + crownOver * 2)}" height="${n(crownH * 0.34)}" rx="${n(2 * s)}" fill="url(#opener-pod-gold-h)" />
+          <rect x="${n(capXL + 3 * s)}" y="${n(topY + crownH * 0.34)}" width="${n(fw + crownOver * 2 - 6 * s)}" height="${n(crownH * 0.32)}" fill="#4c2c1b" />
+          <rect x="${n(capXL + 6 * s)}" y="${n(topY + crownH * 0.66)}" width="${n(fw + crownOver * 2 - 12 * s)}" height="${n(crownH * 0.34)}" rx="${n(1.5 * s)}" fill="url(#opener-pod-gold-h)" />
+
+          <!-- Gooseneck contestant microphone -->
+          <ellipse cx="${n(micBaseX)}" cy="${n(micBaseY)}" rx="${n(5.5 * s)}" ry="${n(2 * s)}" fill="#2a1d15" stroke="#b99352" stroke-width="0.9" />
+          <path
+            d="M ${n(micBaseX)} ${n(micBaseY)} Q ${n(micCtrlX)} ${n(micCtrlY)} ${n(micTipX)} ${n(micTipY)}"
+            fill="none"
+            stroke="#b59460"
+            stroke-width="${n(2.1 * s)}"
+            stroke-linecap="round"
+          />
+          <ellipse
+            cx="${n(micTipX)}"
+            cy="${n(micTipY)}"
+            rx="${n(4.2 * s)}"
+            ry="${n(2.6 * s)}"
+            transform="rotate(${sideDir > 0 ? 22 : -22} ${n(micTipX)} ${n(micTipY)})"
+            fill="#1f2937"
+            stroke="#d4b477"
+            stroke-width="0.9"
+          />
+        </g>
+      `);
+    });
+
+    podiumsSvg.innerHTML = `<defs>${defs.join("")}</defs>${groups.join("")}`;
+    return Array.from(podiumsSvg.querySelectorAll(".opener-podium"));
+  }
+
+  function playShowOpener(onComplete, { teams = null } = {}) {
     cancelShowOpener();
     const myEpoch = state.showOpenerEpoch;
     state.showOpenerTimers = [];
@@ -13542,6 +13818,7 @@
     const titleEl = $("show-opener-title");
     const hostEl = $("show-opener-host");
     const hostNameEl = $("show-opener-host-name");
+    const podiumsSvg = $("show-opener-podiums");
     if (!overlay || !titleEl) {
       onComplete();
       return;
@@ -13563,6 +13840,15 @@
       })
       .join("");
 
+    // Pre-build team podiums (hidden) so mascot images load while the announcer speaks
+    const openerTeams =
+      Array.isArray(teams) && teams.length > 0
+        ? teams
+        : Array.isArray(state.game?.teams) && state.game.teams.length > 0
+          ? state.game.teams
+          : (state.setup.teamNames || []).map((name) => ({ name }));
+    const podiumEls = buildShowOpenerPodiumsSvg(podiumsSvg, openerTeams);
+
     const chosenHost = resolveShowOpenerHost();
     let hostRevealed = false;
     const revealHostName = () => {
@@ -13576,7 +13862,7 @@
     if (hostNameEl) hostNameEl.textContent = "";
     const showOpenerRef = new URLSearchParams(window.location.search).get("openerRef") === "1";
     overlay.classList.toggle("opener-ref-overlay", showOpenerRef);
-    overlay.classList.remove("opener-active");
+    overlay.classList.remove("opener-active", "opener-podiums-active");
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
     overlay.classList.add("opener-active");
@@ -13587,14 +13873,36 @@
       if (finished || state.showOpenerEpoch !== myEpoch) return;
       finished = true;
       overlay.classList.add("hidden");
-      overlay.classList.remove("opener-active");
+      overlay.classList.remove("opener-active", "opener-podiums-active");
+      if (podiumsSvg) podiumsSvg.innerHTML = "";
       onComplete();
+    };
+
+    // Act 2: fade host nameplate and dramatically roll out each team podium one-by-one
+    const runPodiumReveal = (leadPauseMs = 450) => {
+      if (!podiumEls.length) {
+        schedule(finish, 3000);
+        return;
+      }
+      schedule(() => {
+        hostEl?.classList.remove("visible");
+        overlay.classList.add("opener-podiums-active");
+        const staggerMs = 300;
+        podiumEls.forEach((podEl, idx) => {
+          schedule(() => {
+            podEl.classList.add("podium-visible");
+            audio.playSfx("score_change", { gain: 0.32 });
+          }, idx * staggerMs);
+        });
+        const allRevealedMs = Math.max(0, podiumEls.length - 1) * staggerMs + 520;
+        schedule(finish, allRevealedMs + 1900);
+      }, leadPauseMs);
     };
 
     if (audio.voiceEngine === "off") {
       schedule(() => {
         revealHostName();
-        schedule(finish, 3000);
+        runPodiumReveal(1200);
       }, 850);
       return;
     }
@@ -13613,7 +13921,7 @@
       onDone: () => {
         if (state.showOpenerEpoch !== myEpoch) return;
         revealHostName();
-        schedule(finish, 3000);
+        runPodiumReveal(450);
       },
     });
   }
