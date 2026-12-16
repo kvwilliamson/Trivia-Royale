@@ -42,6 +42,8 @@ DEFAULT_HOST_PERSONALITY = "funny"
 DEFAULT_TTS_MODEL = "gemini-3.8-flash-tts"
 
 DEFAULT_SFX_PICKS: dict[str, str] = {
+    "show_opener_startup": "START-1",
+    "podium_placement": "PODIUM-2",
     "head_to_head": "H2H-17",
     "correct": "RIGHT-1",
     "wrong": "WRONG-10",

@@ -330,15 +330,26 @@
       });
     }
 
-    playSfx(name, { gain = 0.72 } = {}) {
+    playSfx(name, { gain = 0.72, resumeAndPlay = false } = {}) {
       if (this.sfxMuted) return;
       if (window.TriviaStudioSfx?.has(name)) {
         try {
           const ctx = this._ensureSfxContext();
           if (ctx) {
             if (ctx.state === "suspended") {
-              // Nudge unlock without queueing transient SFX that would burst on next click
-              ctx.resume().catch(() => {});
+              if (resumeAndPlay) {
+                ctx
+                  .resume()
+                  .then(() => {
+                    if (!this.sfxMuted && ctx.state === "running") {
+                      window.TriviaStudioSfx.play(ctx, name, Math.min(1.1, gain));
+                    }
+                  })
+                  .catch(() => {});
+              } else {
+                // Nudge unlock without queueing transient SFX that would burst on next click
+                ctx.resume().catch(() => {});
+              }
               return;
             }
             if (ctx.state === "running") {
@@ -354,134 +365,6 @@
         const audio = new Audio(src);
         audio.volume = Math.min(1, Math.max(0, gain));
         audio.play().catch(() => {});
-      } catch (_) {}
-    }
-
-    playPodiumThunderClash(podiumIdx = 0, totalPodiums = 2) {
-      if (this.sfxMuted) return;
-      try {
-        const ctx = this._ensureSfxContext();
-        if (!ctx) return;
-
-        const trigger = () => {
-          if (this.sfxMuted || ctx.state !== "running") return;
-          const now = ctx.currentTime;
-          const isFinal = podiumIdx >= Math.max(1, totalPodiums) - 1;
-          const pitchShift = 1 + ((podiumIdx % 3) - 1) * 0.035;
-          const intensity = isFinal ? 1.08 : 0.9;
-
-          const master = ctx.createGain();
-          master.gain.setValueAtTime(0.68 * intensity, now);
-          if (typeof ctx.createDynamicsCompressor === "function") {
-            const comp = ctx.createDynamicsCompressor();
-            comp.threshold.setValueAtTime(-10, now);
-            comp.knee.setValueAtTime(10, now);
-            comp.ratio.setValueAtTime(6, now);
-            comp.attack.setValueAtTime(0.003, now);
-            comp.release.setValueAtTime(0.18, now);
-            master.connect(comp);
-            comp.connect(ctx.destination);
-          } else {
-            master.connect(ctx.destination);
-          }
-
-          // 1. Sub-bass thunder boom (heavy stage thud)
-          const subOsc = ctx.createOscillator();
-          const subGain = ctx.createGain();
-          subOsc.type = "sine";
-          subOsc.frequency.setValueAtTime(118 * pitchShift, now);
-          subOsc.frequency.exponentialRampToValueAtTime(34, now + (isFinal ? 0.56 : 0.44));
-          subGain.gain.setValueAtTime(0.0001, now);
-          subGain.gain.linearRampToValueAtTime(0.95, now + 0.008);
-          subGain.gain.exponentialRampToValueAtTime(0.0001, now + (isFinal ? 0.68 : 0.52));
-          subOsc.connect(subGain);
-          subGain.connect(master);
-          subOsc.start(now);
-          subOsc.stop(now + 0.72);
-
-          // Low triangle punch layer for chesty weight on TV speakers
-          const bodyOsc = ctx.createOscillator();
-          const bodyGain = ctx.createGain();
-          bodyOsc.type = "triangle";
-          bodyOsc.frequency.setValueAtTime(74 * pitchShift, now);
-          bodyOsc.frequency.exponentialRampToValueAtTime(28, now + 0.36);
-          bodyGain.gain.setValueAtTime(0.0001, now);
-          bodyGain.gain.linearRampToValueAtTime(0.45, now + 0.006);
-          bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-          bodyOsc.connect(bodyGain);
-          bodyGain.connect(master);
-          bodyOsc.start(now);
-          bodyOsc.stop(now + 0.45);
-
-          // 2. Rolling thunder rumble + sharp thunder crack (filtered noise)
-          const rumbleDur = isFinal ? 0.96 : 0.74;
-          const rumbleBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * rumbleDur), ctx.sampleRate);
-          const rumbleData = rumbleBuf.getChannelData(0);
-          let lastOut = 0;
-          for (let i = 0; i < rumbleData.length; i++) {
-            const white = Math.random() * 2 - 1;
-            lastOut = (lastOut + 0.09 * white) / 1.09;
-            rumbleData[i] = Math.max(-1, Math.min(1, lastOut * 3.4));
-          }
-          const rumbleSrc = ctx.createBufferSource();
-          rumbleSrc.buffer = rumbleBuf;
-          const rumbleFilter = ctx.createBiquadFilter();
-          rumbleFilter.type = "lowpass";
-          rumbleFilter.frequency.setValueAtTime(480, now);
-          rumbleFilter.frequency.exponentialRampToValueAtTime(88, now + rumbleDur);
-          const rumbleGain = ctx.createGain();
-          rumbleGain.gain.setValueAtTime(0.0001, now);
-          rumbleGain.gain.linearRampToValueAtTime(0.75, now + 0.014);
-          rumbleGain.gain.exponentialRampToValueAtTime(0.0001, now + rumbleDur);
-          rumbleSrc.connect(rumbleFilter);
-          rumbleFilter.connect(rumbleGain);
-          rumbleGain.connect(master);
-          rumbleSrc.start(now);
-
-          // 3. Dramatic metallic clash / cymbal crash transient
-          const crashDur = isFinal ? 0.72 : 0.54;
-          const crashBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * crashDur), ctx.sampleRate);
-          const crashData = crashBuf.getChannelData(0);
-          for (let i = 0; i < crashData.length; i++) {
-            crashData[i] = Math.random() * 2 - 1;
-          }
-          const crashSrc = ctx.createBufferSource();
-          crashSrc.buffer = crashBuf;
-          const crashHp = ctx.createBiquadFilter();
-          crashHp.type = "bandpass";
-          crashHp.frequency.setValueAtTime(2800, now);
-          crashHp.Q.setValueAtTime(0.75, now);
-          const crashGain = ctx.createGain();
-          crashGain.gain.setValueAtTime(0.0001, now);
-          crashGain.gain.linearRampToValueAtTime(0.42, now + 0.004);
-          crashGain.gain.exponentialRampToValueAtTime(0.0001, now + crashDur);
-          crashSrc.connect(crashHp);
-          crashHp.connect(crashGain);
-          crashGain.connect(master);
-          crashSrc.start(now);
-
-          // Inharmonic bronze clash partials
-          [485, 742, 1188, 1790].forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = i % 2 === 0 ? "triangle" : "sine";
-            osc.frequency.setValueAtTime(freq * pitchShift, now);
-            const dur = crashDur * (0.65 - i * 0.08);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.085 / (1 + i * 0.45), now + 0.004);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-            osc.connect(g);
-            g.connect(master);
-            osc.start(now);
-            osc.stop(now + dur + 0.03);
-          });
-        };
-
-        if (ctx.state === "suspended") {
-          ctx.resume().then(trigger).catch(() => {});
-        } else {
-          trigger();
-        }
       } catch (_) {}
     }
 
@@ -14085,7 +13968,11 @@
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
     overlay.classList.add("opener-active");
-    audio.playSfx("round_transition");
+    const startupFanfareMs = window.TriviaStudioSfx?.getDurationMs
+      ? window.TriviaStudioSfx.getDurationMs("show_opener_startup")
+      : 2550;
+    const announcerLeadMs = Math.max(1200, Math.round(startupFanfareMs * 0.78));
+    audio.playSfx("show_opener_startup", { gain: 0.94, resumeAndPlay: true });
 
     let finished = false;
     const finish = () => {
@@ -14106,11 +13993,11 @@
       schedule(() => {
         hostEl?.classList.remove("visible");
         overlay.classList.add("opener-podiums-active");
-        const staggerMs = 360;
+        const staggerMs = 420;
         podiumEls.forEach((podEl, idx) => {
           schedule(() => {
             podEl.classList.add("podium-visible");
-            audio.playPodiumThunderClash(idx, podiumEls.length);
+            audio.playSfx("podium_placement", { gain: 0.92, resumeAndPlay: true });
           }, idx * staggerMs);
         });
         const allRevealedMs = Math.max(0, podiumEls.length - 1) * staggerMs + 520;
@@ -14122,7 +14009,7 @@
       schedule(() => {
         revealHostName();
         runPodiumReveal(1200);
-      }, 850);
+      }, announcerLeadMs);
       return;
     }
 
@@ -14134,9 +14021,9 @@
       onReveal: revealHostName,
     });
 
-    // Fetch all opener audio in parallel while letters slam in (~850ms), then play seamlessly
+    // Fetch all opener audio in parallel while the 2-3s startup fanfare plays, then enter cleanly on its tail
     audio.speakSequence(segments, {
-      minStartDelayMs: 850,
+      minStartDelayMs: announcerLeadMs,
       onDone: () => {
         if (state.showOpenerEpoch !== myEpoch) return;
         revealHostName();

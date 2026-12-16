@@ -364,6 +364,8 @@
   }
 
   const DEFAULT_PICKS = Object.freeze({
+    show_opener_startup: "START-1",
+    podium_placement: "PODIUM-2",
     head_to_head: "H2H-17",
     correct: "RIGHT-1",
     wrong: "WRONG-10",
@@ -374,6 +376,75 @@
     format_rapid_fire_blitz: "BLITZ-3",
     trophy_engrave: "ENGRAVE-2",
   });
+
+  function subImpactDrop(
+    ctx,
+    bus,
+    t = 0,
+    { startFreq = 120, endFreq = 34, dur = 0.52, gain = 0.78, type = "sine" } = {}
+  ) {
+    const now = ctx.currentTime + t;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur * 0.85);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gain, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(bus);
+    osc.start(now);
+    osc.stop(now + dur + 0.03);
+  }
+
+  function impactNoiseBurst(
+    ctx,
+    bus,
+    t = 0,
+    dur = 0.65,
+    {
+      filterType = "lowpass",
+      startFreq = 520,
+      endFreq = 90,
+      q = 0.8,
+      gain = 0.55,
+      brown = false,
+      attack = 0.008,
+    } = {}
+  ) {
+    const now = ctx.currentTime + t;
+    const samples = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, samples, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < samples; i++) {
+      const white = Math.random() * 2 - 1;
+      if (brown) {
+        last = (last + 0.09 * white) / 1.09;
+        data[i] = Math.max(-1, Math.min(1, last * 3.4));
+      } else {
+        data[i] = white;
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(startFreq, now);
+    if (endFreq && endFreq !== startFreq) {
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    }
+    filter.Q.setValueAtTime(q, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gain, now + Math.max(0.003, attack));
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(bus);
+    src.start(now);
+  }
 
   const GRIND_CURVE_CACHE = new Map();
   function getGrindDistortionCurve(drive = 28) {
@@ -2228,6 +2299,326 @@
           playStroke: playEngravePneumaticDie,
           play(ctx, vol = 0.95) {
             playEngravePreviewBurst(ctx, vol * 0.78, playEngravePneumaticDie);
+          },
+        },
+      ],
+    },
+    {
+      key: "show_opener_startup",
+      short: "Show Startup",
+      title: "🎬 Show Opener Startup Fanfare",
+      sub: "2–3s primetime game-show fanfare played the moment the live broadcast opener launches",
+      defaultDurationMs: 2550,
+      variants: [
+        {
+          id: "START-1",
+          name: "Primetime Brass & Timpani Overture",
+          desc: "Classic network game-show fanfare: rolling timpani & cymbal lift into heroic brass chords, harp sweep, and crowning bells (~2.55s)",
+          durationMs: 2550,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            // Rolling timpani pickup + cymbal swell into the main fanfare
+            [0.0, 0.11, 0.21, 0.31, 0.41].forEach((t, i) => {
+              timpani(ctx, bus, 98.0, t, 0.26, 0.24 + i * 0.06);
+            });
+            cymbalSwell(ctx, bus, 0.05, 0.56, 0.2);
+
+            // Ascending broadcast brass fanfare (C -> F -> G -> grand C resolve)
+            timpani(ctx, bus, 130.81, 0.52, 0.46, 0.52);
+            brassEnsemble(ctx, bus, [261.63, 392.0, 523.25], 0.52, 0.32, 0.24, 2400);
+            brassEnsemble(ctx, bus, [349.23, 440.0, 523.25], 0.86, 0.28, 0.25, 2550);
+            timpani(ctx, bus, 98.0, 1.14, 0.36, 0.44);
+            brassEnsemble(ctx, bus, [392.0, 493.88, 587.33], 1.14, 0.26, 0.27, 2700);
+
+            // Grand primetime resolution chord + golden harp flourish + bells
+            timpani(ctx, bus, 65.41, 1.42, 0.95, 0.62);
+            subImpactDrop(ctx, bus, 1.42, { startFreq: 130, endFreq: 52, dur: 0.65, gain: 0.42 });
+            brassEnsemble(ctx, bus, [261.63, 329.63, 392.0, 523.25, 659.25], 1.42, 1.08, 0.3, 3100);
+            cymbalSwell(ctx, bus, 1.38, 0.58, 0.16);
+            [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0].forEach((f, i) => {
+              harpPluck(ctx, bus, f, 1.46 + i * 0.055, 0.72, 0.19);
+            });
+            tubularBell(ctx, bus, 523.25, 1.44, 1.05, 0.24);
+            bellChime(ctx, bus, 1046.5, 1.72, 0.82, 0.24, true);
+            bellChime(ctx, bus, 1567.98, 1.84, 0.72, 0.2, true);
+          },
+        },
+        {
+          id: "START-2",
+          name: "Millionaire Lights-Up Drama",
+          desc: "Cinematic studio spotlight rise: deep resonant bass pulses, ascending crystal fifths, and a soaring broadcast chord (~2.70s)",
+          durationMs: 2700,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.42, vol);
+            // Deep atmospheric stage drone + dramatic heartbeat timpani hits
+            brassEnsemble(ctx, bus, [110.0, 164.81], 0.0, 1.48, 0.2, 820);
+            timpani(ctx, bus, 82.41, 0.0, 0.62, 0.52);
+            timpani(ctx, bus, 82.41, 0.56, 0.56, 0.54);
+            timpani(ctx, bus, 98.0, 1.1, 0.48, 0.56);
+
+            // Rising crystalline bell pulse building studio tension
+            [440.0, 554.37, 659.25, 880.0, 1108.73, 1318.51].forEach((f, i) => {
+              bellChime(ctx, bus, f, 0.12 + i * 0.21, 0.52, 0.2 + i * 0.018, true);
+            });
+            cymbalSwell(ctx, bus, 0.88, 0.68, 0.24);
+
+            // Lights-up grand chord hit
+            timpani(ctx, bus, 110.0, 1.52, 1.08, 0.64);
+            subImpactDrop(ctx, bus, 1.52, { startFreq: 110, endFreq: 42, dur: 0.78, gain: 0.48 });
+            brassEnsemble(ctx, bus, [220.0, 277.18, 329.63, 440.0, 554.37], 1.52, 1.15, 0.28, 2850);
+            tubularBell(ctx, bus, 440.0, 1.54, 1.12, 0.28);
+            bellChime(ctx, bus, 1760.0, 1.68, 0.92, 0.24, true);
+          },
+        },
+        {
+          id: "START-3",
+          name: "Classic Primetime Quiz Theme Stinger",
+          desc: "Upbeat TV game-show kickoff: syncopated marimba & bright brass motif with lively timpani punches and sparkling finish (~2.35s)",
+          durationMs: 2350,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.26, vol);
+            // Bright syncopated quiz-show run
+            const melody = [
+              { f: 392.0, t: 0.0, d: 0.14 },
+              { f: 392.0, t: 0.16, d: 0.14 },
+              { f: 440.0, t: 0.32, d: 0.14 },
+              { f: 493.88, t: 0.48, d: 0.14 },
+              { f: 523.25, t: 0.66, d: 0.22 },
+              { f: 659.25, t: 0.92, d: 0.22 },
+              { f: 783.99, t: 1.18, d: 0.22 },
+            ];
+            melody.forEach((m, i) => {
+              marimbaHit(ctx, bus, m.f, m.t, m.d + 0.1, 0.34);
+              bellChime(ctx, bus, m.f * 2, m.t, 0.26, 0.16, false);
+              if (i === 0 || i === 4 || i === 6) {
+                timpani(ctx, bus, m.f * 0.25, m.t, 0.32, 0.46);
+              }
+            });
+            brassEnsemble(ctx, bus, [261.63, 392.0], 0.66, 0.24, 0.22, 2300);
+            brassEnsemble(ctx, bus, [329.63, 493.88], 0.92, 0.24, 0.23, 2500);
+            brassEnsemble(ctx, bus, [392.0, 587.33], 1.18, 0.24, 0.25, 2700);
+            cymbalSwell(ctx, bus, 1.0, 0.46, 0.18);
+
+            // Big TV-show finale button
+            timpani(ctx, bus, 130.81, 1.44, 0.82, 0.58);
+            brassEnsemble(ctx, bus, [261.63, 329.63, 392.0, 493.88, 523.25], 1.44, 0.88, 0.28, 3200);
+            bellChime(ctx, bus, 1046.5, 1.46, 0.78, 0.28, true);
+            bellChime(ctx, bus, 1318.51, 1.56, 0.72, 0.22, true);
+            bellChime(ctx, bus, 1567.98, 1.66, 0.68, 0.22, true);
+          },
+        },
+        {
+          id: "START-4",
+          name: "Arena Countdown & Grand Curtain Rise",
+          desc: "Three commanding stage-impact beats surging through a sweeping cymbal swell into a stadium brass major-9th chord (~2.60s)",
+          durationMs: 2600,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.35, vol);
+            // 3 dramatic stage countdown punches
+            [0.0, 0.42, 0.84].forEach((t, i) => {
+              const root = [98.0, 110.0, 123.47][i];
+              timpani(ctx, bus, root, t, 0.36, 0.54 + i * 0.04);
+              subImpactDrop(ctx, bus, t, { startFreq: root * 1.4, endFreq: 42, dur: 0.28, gain: 0.36 });
+              brassEnsemble(ctx, bus, [root * 2, root * 3], t, 0.22, 0.24, 1950 + i * 260);
+              bellChime(ctx, bus, root * 8, t, 0.28, 0.17, false);
+            });
+            // Sweeping rise into curtain-up climax
+            cymbalSwell(ctx, bus, 0.96, 0.54, 0.24);
+            [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+              harpPluck(ctx, bus, f, 1.12 + i * 0.055, 0.6, 0.2);
+            });
+
+            // Grand stadium chord
+            timpani(ctx, bus, 73.42, 1.48, 1.02, 0.64);
+            subImpactDrop(ctx, bus, 1.48, { startFreq: 146, endFreq: 40, dur: 0.68, gain: 0.46 });
+            brassEnsemble(ctx, bus, [293.66, 369.99, 440.0, 587.33, 659.25], 1.48, 1.08, 0.3, 3200);
+            tubularBell(ctx, bus, 587.33, 1.5, 1.0, 0.24);
+            bellChime(ctx, bus, 1174.66, 1.56, 0.9, 0.24, true);
+          },
+        },
+        {
+          id: "START-5",
+          name: "Royal Coronation Trumpet Fanfare",
+          desc: "Regal Trivia Royale heraldic fanfare in D major with kettle drums, cathedral tubular bells, and golden harp cascade (~2.75s)",
+          durationMs: 2750,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.38, vol);
+            // Regal dotted trumpet call
+            timpani(ctx, bus, 73.42, 0.0, 0.42, 0.54);
+            brassEnsemble(ctx, bus, [293.66, 440.0], 0.0, 0.34, 0.26, 2500);
+            brassEnsemble(ctx, bus, [440.0, 587.33], 0.36, 0.16, 0.24, 2650);
+            timpani(ctx, bus, 110.0, 0.54, 0.36, 0.5);
+            brassEnsemble(ctx, bus, [440.0, 587.33], 0.54, 0.32, 0.27, 2750);
+            brassEnsemble(ctx, bus, [493.88, 659.25], 0.88, 0.26, 0.27, 2850);
+            timpani(ctx, bus, 110.0, 1.16, 0.32, 0.52);
+            brassEnsemble(ctx, bus, [554.37, 739.99], 1.16, 0.28, 0.28, 2950);
+            cymbalSwell(ctx, bus, 0.92, 0.56, 0.2);
+
+            // Crowning royal resolution
+            timpani(ctx, bus, 73.42, 1.46, 1.15, 0.64);
+            brassEnsemble(ctx, bus, [293.66, 369.99, 440.0, 587.33, 739.99], 1.46, 1.2, 0.3, 3300);
+            tubularBell(ctx, bus, 587.33, 1.48, 1.18, 0.3);
+            tubularBell(ctx, bus, 880.0, 1.62, 1.05, 0.22);
+            [587.33, 739.99, 880.0, 1174.66, 1479.98, 1760.0].forEach((f, i) => {
+              harpPluck(ctx, bus, f, 1.54 + i * 0.06, 0.78, 0.2);
+            });
+          },
+        },
+        {
+          id: "START-6",
+          name: "Modern Broadcast Pulse & Shimmer Open",
+          desc: "Sleek contemporary primetime open: crisp rhythmic bell-marimba pulse over tight bass, high shimmer swell, and wide chord (~2.45s)",
+          durationMs: 2450,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            // Crisp modern rhythmic pulse
+            const pulse = [523.25, 659.25, 783.99, 659.25, 783.99, 987.77, 1046.5, 1318.51];
+            pulse.forEach((f, i) => {
+              const t = i * 0.155;
+              marimbaHit(ctx, bus, f * 0.5, t, 0.12, 0.28);
+              bellChime(ctx, bus, f, t, 0.28, 0.2 + i * 0.012, i >= 5);
+              if (i % 2 === 0) {
+                subImpactDrop(ctx, bus, t, { startFreq: 112, endFreq: 48, dur: 0.16, gain: 0.32 });
+              }
+            });
+            cymbalSwell(ctx, bus, 0.78, 0.58, 0.22);
+
+            // Gleaming wide broadcast finale
+            timpani(ctx, bus, 130.81, 1.32, 0.92, 0.56);
+            subImpactDrop(ctx, bus, 1.32, { startFreq: 130, endFreq: 44, dur: 0.64, gain: 0.44 });
+            brassEnsemble(ctx, bus, [261.63, 392.0, 493.88, 523.25, 659.25], 1.32, 1.05, 0.26, 3300);
+            bellChime(ctx, bus, 1567.98, 1.38, 0.95, 0.26, true);
+            bellChime(ctx, bus, 2093.0, 1.5, 0.88, 0.22, true);
+          },
+        },
+      ],
+    },
+    {
+      key: "podium_placement",
+      short: "Podium Placement",
+      title: "🏛️ Stage Podium Placement",
+      sub: "Dramatic impact sound played as each team podium drops onto the illuminated oval stage",
+      defaultDurationMs: 820,
+      variants: [
+        {
+          id: "PODIUM-1",
+          name: "Thunder Clash & Sub-Bass Drop",
+          desc: "Deep storm-boom sub-bass drop with rolling lowpass thunder tail and bronze metallic clash transient (~0.88s)",
+          durationMs: 880,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            subImpactDrop(ctx, bus, 0.0, { startFreq: 118, endFreq: 34, dur: 0.62, gain: 0.82, type: "sine" });
+            subImpactDrop(ctx, bus, 0.0, { startFreq: 76, endFreq: 28, dur: 0.42, gain: 0.42, type: "triangle" });
+            impactNoiseBurst(ctx, bus, 0.0, 0.84, {
+              filterType: "lowpass",
+              startFreq: 460,
+              endFreq: 86,
+              gain: 0.66,
+              brown: true,
+              attack: 0.012,
+            });
+            impactNoiseBurst(ctx, bus, 0.0, 0.56, {
+              filterType: "bandpass",
+              startFreq: 2700,
+              endFreq: 1400,
+              q: 0.75,
+              gain: 0.34,
+              attack: 0.004,
+            });
+            [485, 742, 1188, 1790].forEach((freq, i) => {
+              bellChime(ctx, bus, freq, 0.0, 0.42 - i * 0.06, 0.08 / (1 + i * 0.4), false);
+            });
+          },
+        },
+        {
+          id: "PODIUM-2",
+          name: "Hydraulic Stage Lock & Timpani Boom",
+          desc: "Heavy mechanical floor-riser clunk locking into place + resonant timpani boom and subtle golden sheen (~0.74s)",
+          durationMs: 740,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.24, vol);
+            playMechanicalClunk(ctx, bus, { thudStart: 165, thudEnd: 46, latchPitch: 860, gain: 0.68 });
+            timpani(ctx, bus, 82.41, 0.015, 0.66, 0.68);
+            subImpactDrop(ctx, bus, 0.01, { startFreq: 105, endFreq: 38, dur: 0.44, gain: 0.52 });
+            bellChime(ctx, bus, 659.25, 0.04, 0.48, 0.16, true);
+            bellChime(ctx, bus, 987.77, 0.08, 0.42, 0.12, true);
+          },
+        },
+        {
+          id: "PODIUM-3",
+          name: "Orchestral Brass & Timpani Slam",
+          desc: "Bold primetime reveal hit: punchy kettle drum + tight broadcast brass chord stab + crisp cymbal splash (~0.86s)",
+          durationMs: 860,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.3, vol);
+            timpani(ctx, bus, 98.0, 0.0, 0.68, 0.72);
+            subImpactDrop(ctx, bus, 0.0, { startFreq: 124, endFreq: 42, dur: 0.46, gain: 0.48 });
+            brassEnsemble(ctx, bus, [196.0, 293.66, 392.0], 0.0, 0.46, 0.32, 2400);
+            impactNoiseBurst(ctx, bus, 0.0, 0.52, {
+              filterType: "highpass",
+              startFreq: 3400,
+              endFreq: 2400,
+              gain: 0.24,
+              attack: 0.005,
+            });
+            tubularBell(ctx, bus, 392.0, 0.02, 0.76, 0.22);
+          },
+        },
+        {
+          id: "PODIUM-4",
+          name: "Spotlight Ignition & Bass Thump",
+          desc: "High-voltage studio lamp snap + chesty sub-bass thump + crisp rising crystal shimmer as the mascot screen lights up (~0.68s)",
+          durationMs: 680,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.28, vol);
+            wheelTick(ctx, bus, 0.0, { pitch: 1650, bpFreq: 3200, decay: 0.032, gain: 0.54 });
+            subImpactDrop(ctx, bus, 0.008, { startFreq: 138, endFreq: 38, dur: 0.42, gain: 0.72 });
+            impactNoiseBurst(ctx, bus, 0.0, 0.22, {
+              filterType: "bandpass",
+              startFreq: 2200,
+              endFreq: 900,
+              q: 1.2,
+              gain: 0.26,
+              attack: 0.003,
+            });
+            bellChime(ctx, bus, 880.0, 0.025, 0.42, 0.24, true);
+            bellChime(ctx, bus, 1318.51, 0.07, 0.54, 0.26, true);
+          },
+        },
+        {
+          id: "PODIUM-5",
+          name: "Illuminated Glass-Stage Placement",
+          desc: "Sleek weighted glass-stage seating thud paired with a resonant crystal bell and deep tubular chime bloom (~0.78s)",
+          durationMs: 780,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.34, vol);
+            playMechanicalClunk(ctx, bus, { thudStart: 150, thudEnd: 48, latchPitch: 1240, gain: 0.52 });
+            subImpactDrop(ctx, bus, 0.0, { startFreq: 96, endFreq: 40, dur: 0.38, gain: 0.54 });
+            tubularBell(ctx, bus, 523.25, 0.015, 0.72, 0.32);
+            bellChime(ctx, bus, 1046.5, 0.02, 0.62, 0.28, true);
+            bellChime(ctx, bus, 1567.98, 0.065, 0.56, 0.2, true);
+          },
+        },
+        {
+          id: "PODIUM-6",
+          name: "Arena Thunder Stomp & Gong Wash",
+          desc: "Colossal theatrical stage stomp with double-layered sub-bass + timpani punch and shimmering bronze gong halo (~0.95s)",
+          durationMs: 950,
+          play(ctx, vol = 0.95) {
+            const bus = createStudioBus(ctx, 0.4, vol);
+            timpani(ctx, bus, 65.41, 0.0, 0.84, 0.76);
+            subImpactDrop(ctx, bus, 0.0, { startFreq: 108, endFreq: 30, dur: 0.68, gain: 0.78 });
+            impactNoiseBurst(ctx, bus, 0.0, 0.88, {
+              filterType: "bandpass",
+              startFreq: 1600,
+              endFreq: 420,
+              q: 0.65,
+              gain: 0.32,
+              attack: 0.008,
+            });
+            tubularBell(ctx, bus, 261.63, 0.01, 0.9, 0.34);
+            tubularBell(ctx, bus, 392.0, 0.03, 0.82, 0.22);
+            cymbalSwell(ctx, bus, 0.0, 0.42, 0.18);
           },
         },
       ],
