@@ -504,3 +504,40 @@ def test_config_manager_display_mode_persistence_and_recovery(tmp_path: Path):
     recovered = ConfigManager(env_path=env_file, config_file=cfg_file)
     assert recovered.settings.display_mode == "standard"
     assert recovered.settings.read_fun_facts is False
+
+
+def test_config_manager_host_name_persistence_and_recovery(tmp_path: Path):
+    import pytest
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("", encoding="utf-8")
+    cfg_file = tmp_path / "config.json"
+
+    cm = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert cm.settings.host_name == "random"
+    public = cm.to_public_dict()
+    assert public["settings"]["host_name"] == "random"
+    assert [h["id"] for h in public["show_opener_hosts"]] == [
+        "random",
+        "sterling_sliver",
+        "jim_n_aye",
+        "hal_9000",
+        "alexa",
+        "siri",
+    ]
+
+    for valid_id in ("sterling_sliver", "jim_n_aye", "hal_9000", "alexa", "siri", "random"):
+        updated = cm.update({"host_name": valid_id})
+        assert updated.host_name == valid_id
+        assert ConfigManager(env_path=env_file, config_file=cfg_file).settings.host_name == valid_id
+
+    with pytest.raises(ValueError):
+        cm.update({"host_name": "sterling_buzzworth"})
+
+    cfg_file.write_text(
+        json.dumps({"read_fun_facts": False, "host_name": "unknown_host"}),
+        encoding="utf-8",
+    )
+    recovered = ConfigManager(env_path=env_file, config_file=cfg_file)
+    assert recovered.settings.host_name == "random"
+    assert recovered.settings.read_fun_facts is False

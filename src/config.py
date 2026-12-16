@@ -236,6 +236,25 @@ TTS_ENGINES: list[dict[str, str]] = [
     {"id": "off", "label": "Off", "description": "Mute voice narration"},
 ]
 
+ShowOpenerHostId = Literal[
+    "random",
+    "sterling_sliver",
+    "jim_n_aye",
+    "hal_9000",
+    "alexa",
+    "siri",
+]
+
+SHOW_OPENER_HOST_OPTIONS: list[dict[str, str]] = [
+    {"id": "random", "label": "🎲 Random (All 5 Hosts — Default)"},
+    {"id": "sterling_sliver", "label": "Sterling Sliver"},
+    {"id": "jim_n_aye", "label": 'Jim N. Aye ("Gemini")'},
+    {"id": "hal_9000", "label": "HAL 9000"},
+    {"id": "alexa", "label": "Alexa"},
+    {"id": "siri", "label": "Siri"},
+]
+VALID_SHOW_OPENER_HOST_IDS: set[str] = {h["id"] for h in SHOW_OPENER_HOST_OPTIONS}
+
 
 class AppSettings(BaseModel):
     """Persisted user-configurable preferences."""
@@ -253,6 +272,7 @@ class AppSettings(BaseModel):
     image_model: str = DEFAULT_IMAGE_MODEL
     mascot_theme: str = DEFAULT_MASCOT_THEME
     host_personality: str = DEFAULT_HOST_PERSONALITY
+    host_name: ShowOpenerHostId = "random"
     enable_team_icons: bool = True
     zero_token_mode: bool = False
     sfx_picks: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_SFX_PICKS))
@@ -349,6 +369,7 @@ class ConfigManager:
             or DEFAULT_IMAGE_MODEL,
             "mascot_theme": mascot_theme,
             "host_personality": host_personality,
+            "host_name": self._raw_config.get("host_name", "random"),
             "enable_team_icons": self._raw_config.get("enable_team_icons", True),
             "zero_token_mode": self._raw_config.get("zero_token_mode", False),
             "sfx_picks": _normalize_sfx_picks(self._raw_config.get("sfx_picks")),
@@ -423,6 +444,7 @@ class ConfigManager:
                 "image_model",
                 "mascot_theme",
                 "host_personality",
+                "host_name",
                 "enable_team_icons",
                 "zero_token_mode",
                 "sfx_picks",
@@ -462,6 +484,11 @@ class ConfigManager:
                         if cleaned_host not in VALID_HOST_PERSONALITY_IDS:
                             raise ValueError(f"Unknown host_personality: '{cleaned_host}'.")
                         merged[key] = cleaned_host
+                    elif key == "host_name":
+                        cleaned_host_name = str(val).strip()
+                        if cleaned_host_name not in VALID_SHOW_OPENER_HOST_IDS:
+                            raise ValueError(f"Unknown host_name: '{cleaned_host_name}'.")
+                        merged[key] = cleaned_host_name
                     else:
                         merged[key] = val
 
@@ -520,6 +547,7 @@ class ConfigManager:
             ],
             "mascot_themes": MASCOT_THEMES,
             "host_personalities": HOST_PERSONALITIES,
+            "show_opener_hosts": SHOW_OPENER_HOST_OPTIONS,
             "tts_model_presets": [
                 {"id": mid, "label": label} for mid, label in TTS_MODEL_PRESETS
             ],

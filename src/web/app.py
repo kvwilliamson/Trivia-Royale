@@ -49,6 +49,9 @@ class ConfigUpdateRequest(BaseModel):
     image_model: Optional[str] = None
     mascot_theme: Optional[str] = None
     host_personality: Optional[str] = None
+    host_name: Optional[
+        Literal["random", "sterling_sliver", "jim_n_aye", "hal_9000", "alexa", "siri"]
+    ] = None
     enable_team_icons: Optional[bool] = None
     zero_token_mode: Optional[bool] = None
     sfx_picks: Optional[dict[str, str]] = None

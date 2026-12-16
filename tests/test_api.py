@@ -95,8 +95,13 @@ def test_static_and_asset_routes(tmp_path: Path):
         assert client.get("/assets/audio/host-name/alexa.wav").status_code == 200
         assert client.get("/assets/audio/host-name/hal9000.wav").status_code == 200
         assert 'id="show-opener-host-name"' in home_res.text
+        assert 'id="cfg-host-name"' in home_res.text
+        assert 'id="btn-test-host-name"' in home_res.text
         assert "STERLING BUZZWORTH" not in home_res.text
         assert "SHOW_OPENER_HOSTS" in app_js_res.text
+        assert "resolveShowOpenerHost" in app_js_res.text
+        assert "buildHostIntroSegments" in app_js_res.text
+        assert "testHostNameIntro" in app_js_res.text
         assert "STERLING SLIVER" in app_js_res.text
         assert "JIM N. AYE" in app_js_res.text
         assert "speakSequence" in app_js_res.text

@@ -1010,9 +1010,22 @@
                 </div>
               </div>
 
-              <div class="field-group">
-                <label for="cfg-tts-model">Voice Model (Gemini TTS)</label>
-                <select id="cfg-tts-model" class="text-input"></select>
+              <div class="settings-pair-row">
+                <div class="field-group">
+                  <label for="cfg-tts-model">Voice Model (Gemini TTS)</label>
+                  <select id="cfg-tts-model" class="text-input"></select>
+                </div>
+                <div class="field-group">
+                  <label for="cfg-host-name">Host Name</label>
+                  <select id="cfg-host-name" class="text-input">
+                    <option value="random">🎲 Random (All 5 Hosts — Default)</option>
+                    <option value="sterling_sliver">Sterling Sliver</option>
+                    <option value="jim_n_aye">Jim N. Aye ("Gemini")</option>
+                    <option value="hal_9000">HAL 9000</option>
+                    <option value="alexa">Alexa</option>
+                    <option value="siri">Siri</option>
+                  </select>
+                </div>
               </div>
 
               <div class="field-group switch-row compact-switch">
@@ -1025,6 +1038,7 @@
 
               <div class="voice-test-bar">
                 <button type="button" id="btn-test-voice" class="btn btn-sm btn-primary">🔊 Test Voice (EN + FR)</button>
+                <button type="button" id="btn-test-host-name" class="btn btn-sm btn-secondary" title="Play 'I am your host,' followed by the selected host name using the exact show opener timing">🎙️ Test Host Intro</button>
                 <a id="btn-open-sfx-studio" href="/static/sfx_studio.html" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" title="Audition and save custom sound effects for all 6 question formats">🎛️ Broadcast SFX Studio ↗</a>
                 <span id="voice-test-status" class="muted small-note">Tests bilingual English &amp; French pronunciation</span>
               </div>

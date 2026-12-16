@@ -1076,9 +1076,52 @@
     },
   ];
 
-  function pickShowOpenerHost() {
+  function resolveShowOpenerHost(hostPref = null) {
+    const pref = String(hostPref || state.config?.settings?.host_name || "random").trim();
+    if (pref && pref !== "random") {
+      const matched = SHOW_OPENER_HOSTS.find((h) => h.id === pref);
+      if (matched) return matched;
+    }
     const idx = Math.floor(Math.random() * SHOW_OPENER_HOSTS.length);
     return SHOW_OPENER_HOSTS[idx] || SHOW_OPENER_HOSTS[0];
+  }
+
+  function buildHostIntroSegments(lead, chosenHost, { outro = "", onReveal = null } = {}) {
+    const segments = [];
+    if (chosenHost?.audioUrl) {
+      segments.push({
+        type: "tts",
+        text: lead,
+        trimEnd: true,
+        gapAfterMs: 220,
+      });
+      segments.push({
+        type: "url",
+        url: chosenHost.audioUrl,
+        fallbackText: chosenHost.spokenName,
+        trimStart: false,
+        trimEnd: false,
+        gapAfterMs: outro ? 280 : 0,
+        onEnd: onReveal,
+      });
+    } else {
+      segments.push({
+        type: "tts",
+        text: `${lead} ${chosenHost.spokenName}.`,
+        trimEnd: true,
+        gapAfterMs: outro ? 240 : 0,
+        onEnd: onReveal,
+      });
+    }
+    if (outro) {
+      segments.push({
+        type: "tts",
+        text: outro,
+        trimStart: true,
+        gapAfterMs: 0,
+      });
+    }
+    return segments;
   }
 
   function splitShowOpenerScript(template) {
@@ -13290,7 +13333,7 @@
       })
       .join("");
 
-    const chosenHost = pickShowOpenerHost();
+    const chosenHost = resolveShowOpenerHost();
     let hostRevealed = false;
     const revealHostName = () => {
       if (hostRevealed || state.showOpenerEpoch !== myEpoch) return;
@@ -13327,40 +13370,10 @@
     const { lead, outro } = splitShowOpenerScript(
       hostLine("showOpener", { host: "__HOST_SLOT__" })
     );
-    const segments = [];
-    if (chosenHost.audioUrl) {
-      segments.push({
-        type: "tts",
-        text: lead,
-        trimEnd: true,
-        gapAfterMs: 220,
-      });
-      segments.push({
-        type: "url",
-        url: chosenHost.audioUrl,
-        fallbackText: chosenHost.spokenName,
-        trimStart: false,
-        trimEnd: false,
-        gapAfterMs: outro ? 280 : 0,
-        onEnd: revealHostName,
-      });
-    } else {
-      segments.push({
-        type: "tts",
-        text: `${lead} ${chosenHost.spokenName}.`,
-        trimEnd: true,
-        gapAfterMs: outro ? 240 : 0,
-        onEnd: revealHostName,
-      });
-    }
-    if (outro) {
-      segments.push({
-        type: "tts",
-        text: outro,
-        trimStart: true,
-        gapAfterMs: 0,
-      });
-    }
+    const segments = buildHostIntroSegments(lead, chosenHost, {
+      outro,
+      onReveal: revealHostName,
+    });
 
     // Fetch all opener audio in parallel while letters slam in (~850ms), then play seamlessly
     audio.speakSequence(segments, {
@@ -15728,6 +15741,56 @@
     }
   }
 
+  async function testHostNameIntro() {
+    const statusEl = $("voice-test-status");
+    const voiceBtn = $("btn-test-voice");
+    const hostBtn = $("btn-test-host-name");
+    const engine = $("cfg-tts-engine")?.value || audio.voiceEngine || "gemini-kore";
+    if (engine === "off") {
+      if (statusEl) statusEl.textContent = "Voice is muted — pick an announcer voice above to test.";
+      return;
+    }
+
+    stopPreviewAudio();
+    audio.stopTts();
+
+    const selectedPref = $("cfg-host-name")?.value || state.config?.settings?.host_name || "random";
+    const chosenHost = resolveShowOpenerHost(selectedPref);
+    const randomTag = selectedPref === "random" ? " (Random)" : "";
+
+    if (voiceBtn) voiceBtn.disabled = true;
+    if (hostBtn) hostBtn.disabled = true;
+    if (statusEl) {
+      statusEl.textContent = `Testing host intro: ${chosenHost.displayName}${randomTag}...`;
+    }
+
+    try {
+      const chosenModel = $("cfg-tts-model")?.value;
+      if (chosenModel && chosenModel !== state.config?.settings?.tts_model) {
+        const updated = await apiJson("/api/config", {
+          method: "POST",
+          body: JSON.stringify({ tts_model: chosenModel }),
+        });
+        state.config = updated;
+      }
+
+      const segments = buildHostIntroSegments("I am your host,", chosenHost);
+      await audio.speakSequence(segments, {
+        engineOverride: engine,
+        onDone: () => {
+          if (statusEl) {
+            statusEl.textContent = `✓ Played host intro: ${chosenHost.displayName}${randomTag}`;
+          }
+        },
+      });
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `✗ Host intro test failed: ${err.message}`;
+    } finally {
+      if (voiceBtn) voiceBtn.disabled = false;
+      if (hostBtn) hostBtn.disabled = false;
+    }
+  }
+
   function stopPreviewAudio() {
     if (state.previewAudio) {
       try {
@@ -15771,6 +15834,7 @@
       state.settingsCloseTimerId = null;
     }
     stopPreviewAudio();
+    audio.stopTts();
     $("modal-settings")?.classList.add("hidden");
     resumeTimerFromModal();
   }
@@ -15813,6 +15877,15 @@
           .join("");
       }
       hostSel.value = cfg.settings.host_personality || "funny";
+    }
+    const hostNameSel = $("cfg-host-name");
+    if (hostNameSel) {
+      if (Array.isArray(cfg.show_opener_hosts) && cfg.show_opener_hosts.length) {
+        hostNameSel.innerHTML = cfg.show_opener_hosts
+          .map((h) => `<option value="${escapeHtml(h.id)}">${escapeHtml(h.label)}</option>`)
+          .join("");
+      }
+      hostNameSel.value = cfg.settings.host_name || "random";
     }
     const revealTimingSel = $("cfg-final-reveal-timing");
     if (revealTimingSel) {
@@ -16061,6 +16134,7 @@
       enable_team_icons: $("cfg-team-icons").checked,
       mascot_theme: $("cfg-mascot-theme")?.value,
       host_personality: $("cfg-host-personality")?.value,
+      host_name: $("cfg-host-name")?.value || "random",
       zero_token_mode: Boolean($("cfg-zero-token")?.checked),
     };
     const gKey = $("cfg-gemini-key").value.trim();
@@ -16198,6 +16272,9 @@
     $("btn-fix-ai-keys").addEventListener("click", () => openSettingsModal({ expandLlm: true }));
     if ($("btn-test-voice")) {
       $("btn-test-voice").addEventListener("click", testBilingualVoice);
+    }
+    if ($("btn-test-host-name")) {
+      $("btn-test-host-name").addEventListener("click", testHostNameIntro);
     }
     $("btn-pron-listen")?.addEventListener("click", () => previewPronunciation());
     $("btn-pron-save")?.addEventListener("click", savePronunciationRule);
