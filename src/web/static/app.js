@@ -13854,12 +13854,16 @@
     teamGroups = [],
     score = 0,
     isTie = false,
+    isSinglePlayer = false,
     hidePlaqueInitially = false,
   }) {
-    const rawTeam = (teamLabel || "CHAMPION").trim().toUpperCase();
+    const baseTeam = (teamLabel || "CHAMPION").trim().toUpperCase();
     const cleanMembers = (members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
+    const soloPlayerName = cleanMembers[0] || baseTeam;
+    const rawTeam = isSinglePlayer ? "CHAMPION" : baseTeam;
+    const effectiveMembers = isSinglePlayer ? [soloPlayerName] : cleanMembers;
     const populatedGroups = (teamGroups || [])
       .map((g) => ({
         teamName: String(g?.teamName || "").trim().toUpperCase(),
@@ -13868,7 +13872,7 @@
           .filter(Boolean),
       }))
       .filter((g) => g.members.length > 0);
-    const useTieColumns = Boolean(isTie && populatedGroups.length > 1);
+    const useTieColumns = Boolean(!isSinglePlayer && isTie && populatedGroups.length > 1);
 
     // Safe inner engraving box inside the brass plate on champion_trophy.png (x: 345..655, y: 806..862)
     const maxSafeWidth = 304;
@@ -13923,15 +13927,15 @@
         .join("");
     } else {
       let subLines = [];
-      if (cleanMembers.length > 0) {
-        const joined = cleanMembers.join(" • ");
-        if (joined.length <= 24 || cleanMembers.length <= 2) {
+      if (effectiveMembers.length > 0) {
+        const joined = effectiveMembers.join(" • ");
+        if (joined.length <= 24 || effectiveMembers.length <= 2) {
           subLines = [joined];
         } else {
-          const mid = Math.ceil(cleanMembers.length / 2);
+          const mid = Math.ceil(effectiveMembers.length / 2);
           subLines = [
-            cleanMembers.slice(0, mid).join(" • "),
-            cleanMembers.slice(mid).join(" • "),
+            effectiveMembers.slice(0, mid).join(" • "),
+            effectiveMembers.slice(mid).join(" • "),
           ];
         }
       } else {
@@ -14001,10 +14005,13 @@
     }
 
     const year = new Date().getFullYear();
-    const rawTeam = (plaqueData?.teamLabel || "CHAMPION").trim().toUpperCase();
-    const cleanMembers = (plaqueData?.members || [])
+    const isSinglePlayer = Boolean(plaqueData?.isSinglePlayer);
+    const baseTeam = (plaqueData?.teamLabel || "CHAMPION").trim().toUpperCase();
+    const rawMembers = (plaqueData?.members || [])
       .map((m) => String(m || "").trim().toUpperCase())
       .filter(Boolean);
+    const rawTeam = isSinglePlayer ? "CHAMPION" : baseTeam;
+    const cleanMembers = isSinglePlayer ? [rawMembers[0] || baseTeam] : rawMembers;
     const hasMembers = cleanMembers.length > 0;
     const displayTokens = hasMembers
       ? cleanMembers
@@ -14645,12 +14652,16 @@
         : primaryChamp.name;
       const trophyTeamGroups = resolveChampionTeamGroups(champTeams, gs.teams);
       const trophyMembers = resolveChampionMembers(champTeams, gs.teams);
+      const isSinglePlayer = Boolean(
+        !isTie && Array.isArray(gs.teams) && gs.teams.length === 1
+      );
       const plaqueData = {
         teamLabel: trophyTeamLabel,
         members: trophyMembers,
         teamGroups: trophyTeamGroups,
         score: primaryChamp.score,
         isTie,
+        isSinglePlayer,
       };
       state.currentPlaqueData = plaqueData;
       const trophyHtml = buildChampionTrophyHtml({
