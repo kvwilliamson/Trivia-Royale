@@ -85,10 +85,10 @@
     const pauseDur = cameo.withDance ? 3.5 : 3.8;
     const danceDur = cameo.withDance ? 3.5 : 0;
     const walk2Dur = Number(cameo.walkDur) || 4.5;
-    const strideRate = Number(tuning.strideRate) || (cameo.walkDur ? 4.4 : 5.0);
-    const headBobScale = tuning.headBobScale != null ? Number(tuning.headBobScale) : 1.0;
-    const danceTempo = Number(tuning.danceTempo) || 7.6;
-    const danceBounceScale = tuning.danceBounceScale != null ? Number(tuning.danceBounceScale) : 1.0;
+    const strideRate = Number(tuning.strideRate) || (cameo.walkDur ? 3.5 : 4.2);
+    const headBobScale = tuning.headBobScale != null ? Number(tuning.headBobScale) : 0.2;
+    const danceTempo = Number(tuning.danceTempo) || 10.4;
+    const danceBounceScale = tuning.danceBounceScale != null ? Number(tuning.danceBounceScale) : 0.35;
     const t = cameo.t;
 
     const solveCameoIk = (ax, ay, bx, by, l1, l2, bendSign) => {
@@ -201,7 +201,7 @@
     const danceBeatPhase = danceT * danceTempo;
     const turnDur =
       danceDur > 0
-        ? Math.min(Number(tuning.turnDur) || 0.74, danceDur * 0.42)
+        ? Math.min(Number(tuning.turnDur) || 1.25, danceDur * 0.42)
         : 0;
     let turnYaw = 0;
     let turnInP = 1;
@@ -465,15 +465,15 @@
       const profLKnee = solveCameoIk(profHipX - h * 0.01, profHipY, profLFootX, profFootY, h * 0.212, h * 0.202, -1);
       const profRKnee = solveCameoIk(profHipX + h * 0.008, profHipY, profRFootX, profFootY, h * 0.212, h * 0.202, -1);
 
-      const fLHipX = hipShift - h * 0.092;
-      const fRHipX = hipShift + h * 0.092;
-      const fLKneeX = fLHipX - h * 0.036 - kneeDip * 0.78;
+      const fLHipX = hipShift - h * 0.052;
+      const fRHipX = hipShift + h * 0.052;
+      const fLKneeX = fLHipX - h * 0.022 - kneeDip * 0.65;
       const fLKneeY = -h * 0.21 + kneeDip * 0.45 - stepL * 0.5;
-      const fRKneeX = fRHipX + h * 0.036 + kneeDip * 0.78;
+      const fRKneeX = fRHipX + h * 0.022 + kneeDip * 0.65;
       const fRKneeY = -h * 0.21 + kneeDip * 0.45 - stepR * 0.5;
-      const fLFootX = fLHipX - h * 0.048 - stepL * 0.22;
+      const fLFootX = fLHipX - h * 0.028 - stepL * 0.22;
       const fLFootY = -h * 0.028 - stepL;
-      const fRFootX = fRHipX + h * 0.048 + stepR * 0.22;
+      const fRFootX = fRHipX + h * 0.028 + stepR * 0.22;
       const fRFootY = -h * 0.028 - stepR;
 
       const lHipX = lerp(profHipX - h * 0.01, fLHipX, turnYaw);
@@ -505,27 +505,27 @@
         g.fill();
       };
 
-      drawCameoLimb(g, lHipX, lHipY, lKneeX, lKneeY, h * 0.155, h * 0.125);
-      drawCameoLimb(g, lKneeX, lKneeY, lFootX, lFootY, h * 0.125, h * 0.094);
+      drawCameoLimb(g, lHipX, lHipY, lKneeX, lKneeY, h * 0.112, h * 0.092);
+      drawCameoLimb(g, lKneeX, lKneeY, lFootX, lFootY, h * 0.092, h * 0.072);
       drawRotatingFoot(lFootX, lFootY, -1, stepL, pivotLiftL);
 
-      drawCameoLimb(g, rHipX, rHipY, rKneeX, rKneeY, h * 0.155, h * 0.125);
-      drawCameoLimb(g, rKneeX, rKneeY, rFootX, rFootY, h * 0.125, h * 0.094);
+      drawCameoLimb(g, rHipX, rHipY, rKneeX, rKneeY, h * 0.112, h * 0.092);
+      drawCameoLimb(g, rKneeX, rKneeY, rFootX, rFootY, h * 0.092, h * 0.072);
       drawRotatingFoot(rFootX, rFootY, 1, stepR, pivotLiftR);
 
       const tP = (px, py, fx, fy) => [lerp(px, fx, turnYaw), lerp(py, fy, turnYaw)];
-      const [t0x, t0y] = tP(profHipX - h * 0.112, profHipY + h * 0.035, hipShift - h * 0.158, fHipY + h * 0.025);
-      const [t1x, t1y] = tP(profHipX - h * 0.168, -h * 0.54, sway - h * 0.238, -h * 0.56);
-      const [t2x, t2y] = tP(profShX - h * 0.195, -h * 0.72, sway - h * 0.245, -h * 0.765);
-      const [t3x, t3y] = tP(profShX - h * 0.105, -h * 0.825, sway - h * 0.118, -h * 0.85);
-      const [t4x, t4y] = tP(profShX - h * 0.045, -h * 0.875, sway - h * 0.04, -h * 0.882);
-      const [t5x, t5y] = tP(profShX + h * 0.048, -h * 0.865, sway + h * 0.04, -h * 0.882);
-      const [t6x, t6y] = tP(profShX + h * 0.088, -h * 0.825, sway + h * 0.118, -h * 0.85);
-      const [t7x, t7y] = tP(profShX + h * 0.155, -h * 0.75, sway + h * 0.245, -h * 0.765);
-      const [t8x, t8y] = tP(profShX + h * 0.158, -h * 0.58, sway + h * 0.238, -h * 0.56);
-      const [t9x, t9y] = tP(profHipX + h * 0.132, -h * 0.455, hipShift + h * 0.158, fHipY + h * 0.025);
-      const [t10x, t10y] = tP(profHipX + h * 0.095, -h * 0.375, hipShift + h * 0.06, fHipY + h * 0.070);
-      const [t11x, t11y] = tP(profHipX - h * 0.045, -h * 0.365, hipShift - h * 0.06, fHipY + h * 0.070);
+      const [t0x, t0y] = tP(profHipX - h * 0.078, profHipY + h * 0.035, hipShift - h * 0.092, fHipY + h * 0.025);
+      const [t1x, t1y] = tP(profHipX - h * 0.112, -h * 0.54, sway - h * 0.125, -h * 0.56);
+      const [t2x, t2y] = tP(profShX - h * 0.128, -h * 0.72, sway - h * 0.132, -h * 0.765);
+      const [t3x, t3y] = tP(profShX - h * 0.075, -h * 0.825, sway - h * 0.072, -h * 0.85);
+      const [t4x, t4y] = tP(profShX - h * 0.035, -h * 0.875, sway - h * 0.028, -h * 0.882);
+      const [t5x, t5y] = tP(profShX + h * 0.038, -h * 0.865, sway + h * 0.028, -h * 0.882);
+      const [t6x, t6y] = tP(profShX + h * 0.068, -h * 0.825, sway + h * 0.072, -h * 0.85);
+      const [t7x, t7y] = tP(profShX + h * 0.105, -h * 0.75, sway + h * 0.132, -h * 0.765);
+      const [t8x, t8y] = tP(profShX + h * 0.108, -h * 0.58, sway + h * 0.125, -h * 0.56);
+      const [t9x, t9y] = tP(profHipX + h * 0.088, -h * 0.455, hipShift + h * 0.092, fHipY + h * 0.025);
+      const [t10x, t10y] = tP(profHipX + h * 0.062, -h * 0.375, hipShift + h * 0.038, fHipY + h * 0.070);
+      const [t11x, t11y] = tP(profHipX - h * 0.032, -h * 0.365, hipShift - h * 0.038, fHipY + h * 0.070);
 
       g.beginPath();
       g.moveTo(t0x, t0y);
@@ -536,8 +536,8 @@
       g.closePath();
       g.fill();
 
-      const fLShX = sway - h * 0.175;
-      const fRShX = sway + h * 0.175;
+      const fLShX = sway - h * 0.105;
+      const fRShX = sway + h * 0.105;
       const lShX = lerp(profShX + h * 0.015, fLShX, turnYaw);
       const lShY = lerp(profShY + h * 0.015, fLShY, turnYaw);
       const rShX = lerp(profShX - h * 0.015, fRShX, turnYaw);
@@ -553,14 +553,14 @@
       const wristSinR = Math.sin(beat + Math.PI - 0.42) * armRaise;
       const wristCosR = Math.cos(beat + Math.PI - 0.42) * armRaise;
 
-      const fLElbX = fLShX - h * (0.098 + 0.034 * armRaise) + armCosL * h * 0.026;
+      const fLElbX = fLShX - h * (0.074 + 0.024 * armRaise) + armCosL * h * 0.022;
       const fLElbY = fLShY + h * (0.185 - 0.045 * armRaise) - armSinL * h * 0.036;
-      const fLHandX = fLElbX + h * (0.036 + 0.032 * armRaise) + wristSinL * h * 0.036 + wristCosL * h * 0.018;
+      const fLHandX = fLElbX + h * (0.028 + 0.024 * armRaise) + wristSinL * h * 0.032 + wristCosL * h * 0.016;
       const fLHandY = fLShY + h * (0.36 - 0.35 * armRaise) - wristSinL * h * 0.052 - Math.abs(wristCosL) * h * 0.012;
 
-      const fRElbX = fRShX + h * (0.098 + 0.034 * armRaise) - armCosR * h * 0.026;
+      const fRElbX = fRShX + h * (0.074 + 0.024 * armRaise) - armCosR * h * 0.022;
       const fRElbY = fRShY + h * (0.185 - 0.045 * armRaise) - armSinR * h * 0.036;
-      const fRHandX = fRElbX - h * (0.036 + 0.032 * armRaise) - wristSinR * h * 0.036 - wristCosR * h * 0.018;
+      const fRHandX = fRElbX - h * (0.028 + 0.024 * armRaise) - wristSinR * h * 0.032 - wristCosR * h * 0.016;
       const fRHandY = fRShY + h * (0.36 - 0.35 * armRaise) - wristSinR * h * 0.052 - Math.abs(wristCosR) * h * 0.012;
 
       const broomGrabBlend = hasBroom && isTurningOut ? Math.max(0, Math.min(1, (turnOutP - 0.55) / 0.45)) : 0;
@@ -716,9 +716,9 @@
       }
 
       if (sinT > 0.08) {
-        const chestCenterX = lerp(profShX + h * 0.105, sway, turnYaw);
-        const chestHipShift = lerp(profHipX + h * 0.085, hipShift, turnYaw);
-        const chestScaleX = Math.max(0.22, sinT);
+        const chestCenterX = lerp(profShX + h * 0.075, sway, turnYaw);
+        const chestHipShift = lerp(profHipX + h * 0.055, hipShift, turnYaw);
+        const chestScaleX = Math.max(0.18, sinT * 0.62);
         const chestTopY = -h * 0.795;
 
         g.save();
@@ -1063,8 +1063,8 @@
     const farAnkleX = farLeg.ankleX;
     const farAnkleY = farLeg.ankleY;
 
-    drawCameoLimb(g, hipX - h * 0.01, hipY, farKneeX, farKneeY, h * 0.155, h * 0.125);
-    drawCameoLimb(g, farKneeX, farKneeY, farAnkleX, farAnkleY, h * 0.125, h * 0.095);
+    drawCameoLimb(g, hipX - h * 0.01, hipY, farKneeX, farKneeY, h * 0.112, h * 0.092);
+    drawCameoLimb(g, farKneeX, farKneeY, farAnkleX, farAnkleY, h * 0.092, h * 0.074);
     g.save();
     g.translate(farAnkleX, farAnkleY);
     g.rotate(farLeg.footPitch);
@@ -1094,44 +1094,44 @@
     const farElb = solveCameoIk(shX + h * 0.015, shY + h * 0.015, farHandX, farHandY, h * 0.255, h * 0.235, 1);
     const farElbX = farElb.x;
     const farElbY = farElb.y;
-    drawCameoLimb(g, shX + h * 0.015, shY + h * 0.015, farElbX, farElbY, h * 0.128, h * 0.112);
-    drawCameoLimb(g, farElbX, farElbY, farHandX, farHandY, h * 0.112, h * 0.086);
+    drawCameoLimb(g, shX + h * 0.015, shY + h * 0.015, farElbX, farElbY, h * 0.096, h * 0.084);
+    drawCameoLimb(g, farElbX, farElbY, farHandX, farHandY, h * 0.084, h * 0.068);
     g.beginPath();
     g.ellipse(farHandX + h * 0.006, farHandY + h * 0.014, h * 0.042, h * 0.034, 0.25, 0, Math.PI * 2);
     g.fill();
 
     g.beginPath();
-    g.moveTo(hipX - h * 0.112, hipY + h * 0.035);
+    g.moveTo(hipX - h * 0.078, hipY + h * 0.035);
     g.bezierCurveTo(
-      hipX - h * 0.168,
+      hipX - h * 0.112,
       -h * 0.54,
-      shX - h * 0.195,
+      shX - h * 0.128,
       -h * 0.72,
-      shX - h * 0.105,
+      shX - h * 0.075,
       -h * 0.825
     );
     g.bezierCurveTo(
-      shX - h * 0.045,
+      shX - h * 0.035,
       -h * 0.875,
-      shX + h * 0.048,
+      shX + h * 0.038,
       -h * 0.865,
-      shX + h * 0.088,
+      shX + h * 0.068,
       -h * 0.825
     );
     g.bezierCurveTo(
-      shX + h * 0.155,
+      shX + h * 0.105,
       -h * 0.75,
-      shX + h * 0.158,
+      shX + h * 0.108,
       -h * 0.58,
-      hipX + h * 0.132,
+      hipX + h * 0.088,
       -h * 0.455
     );
     g.bezierCurveTo(
-      hipX + h * 0.095,
+      hipX + h * 0.062,
       -h * 0.375,
-      hipX - h * 0.045,
+      hipX - h * 0.032,
       -h * 0.365,
-      hipX - h * 0.112,
+      hipX - h * 0.078,
       hipY + h * 0.035
     );
     g.closePath();
@@ -1163,8 +1163,8 @@
     const nearAnkleY = nearLeg.ankleY;
 
     g.fillStyle = suitColor;
-    drawCameoLimb(g, hipX + h * 0.008, hipY, nearKneeX, nearKneeY, h * 0.162, h * 0.132);
-    drawCameoLimb(g, nearKneeX, nearKneeY, nearAnkleX, nearAnkleY, h * 0.132, h * 0.098);
+    drawCameoLimb(g, hipX + h * 0.008, hipY, nearKneeX, nearKneeY, h * 0.118, h * 0.096);
+    drawCameoLimb(g, nearKneeX, nearKneeY, nearAnkleX, nearAnkleY, h * 0.096, h * 0.076);
     g.save();
     g.translate(nearAnkleX, nearAnkleY);
     g.rotate(nearLeg.footPitch);
@@ -1198,8 +1198,8 @@
     const nearElbY = nearElb.y;
 
     g.fillStyle = suitColor;
-    drawCameoLimb(g, shX - h * 0.015, shY + h * 0.015, nearElbX, nearElbY, h * 0.138, h * 0.118);
-    drawCameoLimb(g, nearElbX, nearElbY, nearHandX, nearHandY, h * 0.118, h * 0.092);
+    drawCameoLimb(g, shX - h * 0.015, shY + h * 0.015, nearElbX, nearElbY, h * 0.104, h * 0.088);
+    drawCameoLimb(g, nearElbX, nearElbY, nearHandX, nearHandY, h * 0.088, h * 0.070);
     g.beginPath();
     g.ellipse(nearHandX + h * 0.010, nearHandY + h * 0.008, h * 0.044, h * 0.034, 0.22, 0, Math.PI * 2);
     g.fill();
