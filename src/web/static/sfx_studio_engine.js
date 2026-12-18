@@ -364,7 +364,7 @@
   }
 
   const DEFAULT_PICKS = Object.freeze({
-    show_opener_startup: "START-1",
+    show_opener_startup: "START-THEME",
     podium_placement: "PODIUM-2",
     head_to_head: "H2H-17",
     correct: "RIGHT-1",
@@ -2307,9 +2307,67 @@
       key: "show_opener_startup",
       short: "Show Startup",
       title: "🎬 Show Opener Startup Fanfare",
-      sub: "2–3s primetime game-show fanfare played the moment the live broadcast opener launches",
-      defaultDurationMs: 2550,
+      sub: "Primetime broadcast theme (9s orchestral cut) or 2–3s synthesized game-show fanfare played on live opener launch",
+      defaultDurationMs: 9000,
       variants: [
+        {
+          id: "START-THEME",
+          name: "Primetime Orchestral Theme (9s Broadcast Cut)",
+          desc: "Real studio orchestra broadcast opener from assets/audio/show_opener_theme.mp3 — strictly capped at 9.0s with auto-ducking under the announcer and clean fade-out (~9.0s)",
+          durationMs: 9000,
+          play(ctx, vol = 0.95) {
+            const fallbackStart1 = () => {
+              const fb = CATEGORY_MAP.get("show_opener_startup")?.variantMap.get("START-1");
+              if (fb) fb.play(ctx, vol);
+            };
+            const playDecoded = (buffer) => {
+              try {
+                if (window.__triviaOpenerPreviewSrc) {
+                  try {
+                    window.__triviaOpenerPreviewSrc.stop();
+                  } catch (_) {}
+                  window.__triviaOpenerPreviewSrc = null;
+                }
+                const now = ctx.currentTime;
+                const playDur = Math.min(9.0, buffer.duration || 9.0);
+                const fadeDur = Math.min(0.85, playDur * 0.35);
+                const srcNode = ctx.createBufferSource();
+                srcNode.buffer = buffer;
+                const gainNode = ctx.createGain();
+                const peak = Math.min(1.0, Math.max(0.1, vol * 0.9));
+                gainNode.gain.setValueAtTime(peak, now);
+                gainNode.gain.setValueAtTime(peak, now + Math.max(0, playDur - fadeDur));
+                gainNode.gain.linearRampToValueAtTime(0.0001, now + playDur);
+                srcNode.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                srcNode.onended = () => {
+                  if (window.__triviaOpenerPreviewSrc === srcNode) {
+                    window.__triviaOpenerPreviewSrc = null;
+                  }
+                };
+                window.__triviaOpenerPreviewSrc = srcNode;
+                srcNode.start(now, 0, playDur);
+              } catch (_) {
+                fallbackStart1();
+              }
+            };
+            if (window.__triviaOpenerThemeBuffer) {
+              playDecoded(window.__triviaOpenerThemeBuffer);
+              return;
+            }
+            fetch("/assets/audio/show_opener_theme.mp3")
+              .then((resp) => {
+                if (!resp.ok) throw new Error("missing opener theme");
+                return resp.arrayBuffer();
+              })
+              .then((arr) => ctx.decodeAudioData(arr))
+              .then((buffer) => {
+                window.__triviaOpenerThemeBuffer = buffer;
+                playDecoded(buffer);
+              })
+              .catch(fallbackStart1);
+          },
+        },
         {
           id: "START-1",
           name: "Primetime Brass & Timpani Overture",

@@ -299,6 +299,11 @@
       };
       this.sfxCtx = null;
       this.sfxBuffers = new Map();
+      this.openerThemeSrc = "/assets/audio/show_opener_theme.mp3";
+      this.openerThemeBuffer = null;
+      this.openerThemeBufferPromise = null;
+      this.openerThemeActive = null;
+      this.openerThemeEpoch = 0;
     }
 
     _ensureSfxContext() {
@@ -466,11 +471,233 @@
     }
 
     stopMusic() {
+      this.stopOpenerTheme(0);
       try {
         this.musicAudio.pause();
         this.musicAudio.currentTime = 0;
         this.musicAudio.removeAttribute("src");
       } catch (_) {}
+    }
+
+    stopOpenerTheme(fadeMs = 0) {
+      this.openerThemeEpoch += 1;
+      const active = this.openerThemeActive;
+      this.openerThemeActive = null;
+      if (!active) return;
+
+      if (active.timers && active.timers.length) {
+        active.timers.forEach((id) => clearTimeout(id));
+        active.timers = [];
+      }
+      if (active.fadeInterval) {
+        clearInterval(active.fadeInterval);
+        active.fadeInterval = null;
+      }
+
+      if (active.type === "webaudio") {
+        try {
+          const { ctx, source, duckGain } = active;
+          const now = ctx.currentTime;
+          const fadeSec = Math.max(0, Number(fadeMs) || 0) / 1000;
+          if (fadeSec > 0.02 && duckGain) {
+            const cur = Math.max(0.0001, duckGain.gain.value);
+            duckGain.gain.cancelScheduledValues(now);
+            duckGain.gain.setValueAtTime(cur, now);
+            duckGain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+            setTimeout(() => {
+              try {
+                source.stop();
+              } catch (_) {}
+            }, Math.ceil(fadeSec * 1000) + 40);
+          } else {
+            source.stop();
+          }
+        } catch (_) {}
+      } else if (active.type === "html" && active.el) {
+        const el = active.el;
+        if (fadeMs > 25 && !el.paused) {
+          const startVol = el.volume;
+          const steps = 12;
+          let step = 0;
+          const iv = setInterval(() => {
+            step += 1;
+            try {
+              el.volume = Math.max(0, startVol * (1 - step / steps));
+            } catch (_) {}
+            if (step >= steps) {
+              clearInterval(iv);
+              try {
+                el.pause();
+                el.currentTime = 0;
+              } catch (_) {}
+            }
+          }, Math.max(16, Math.round(fadeMs / steps)));
+        } else {
+          try {
+            el.pause();
+            el.currentTime = 0;
+          } catch (_) {}
+        }
+      }
+    }
+
+    duckOpenerTheme(targetGain = 0.24, rampMs = 550) {
+      const active = this.openerThemeActive;
+      if (!active) return;
+      const clampedTarget = Math.max(0.02, Math.min(1.0, Number(targetGain) || 0.24));
+      if (active.type === "webaudio" && active.ctx && active.duckGain) {
+        try {
+          const now = active.ctx.currentTime;
+          const rampSec = Math.max(0.05, (Number(rampMs) || 550) / 1000);
+          const cur = Math.max(0.0001, active.duckGain.gain.value);
+          active.duckGain.gain.cancelScheduledValues(now);
+          active.duckGain.gain.setValueAtTime(cur, now);
+          active.duckGain.gain.linearRampToValueAtTime(clampedTarget, now + rampSec);
+        } catch (_) {}
+      } else if (active.type === "html" && active.el) {
+        const el = active.el;
+        if (active.fadeInterval) {
+          clearInterval(active.fadeInterval);
+          active.fadeInterval = null;
+        }
+        const startVol = el.volume;
+        const steps = 14;
+        let step = 0;
+        active.fadeInterval = setInterval(() => {
+          step += 1;
+          const ratio = Math.min(1, step / steps);
+          try {
+            el.volume = Math.max(0, Math.min(1, startVol + (clampedTarget - startVol) * ratio));
+          } catch (_) {}
+          if (step >= steps) {
+            clearInterval(active.fadeInterval);
+            active.fadeInterval = null;
+          }
+        }, Math.max(16, Math.round((rampMs || 550) / steps)));
+      }
+    }
+
+    async _loadOpenerThemeBuffer(ctx) {
+      if (this.openerThemeBuffer) return this.openerThemeBuffer;
+      if (!this.openerThemeBufferPromise) {
+        this.openerThemeBufferPromise = fetch(this.openerThemeSrc)
+          .then((resp) => {
+            if (!resp.ok) return null;
+            return resp.arrayBuffer();
+          })
+          .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+          .then((buf) => {
+            if (buf) this.openerThemeBuffer = buf;
+            return buf;
+          })
+          .catch(() => null)
+          .finally(() => {
+            this.openerThemeBufferPromise = null;
+          });
+      }
+      return this.openerThemeBufferPromise;
+    }
+
+    async playOpenerTheme({ maxDurationSec = 9.0, fadeOutSec = 0.85, gain = 0.9 } = {}) {
+      this.stopOpenerTheme(0);
+      if (this.musicMuted) return true;
+      const myEpoch = this.openerThemeEpoch;
+      const hardCapSec = Math.min(9.0, Math.max(0.5, Number(maxDurationSec) || 9.0));
+      const peakGain = Math.max(0.05, Math.min(1.0, Number(gain) || 0.9));
+
+      // Preferred path: Web Audio dual-gain chain for sample-accurate 9.0s cutoff & smooth ducking
+      try {
+        const ctx = this._ensureSfxContext();
+        if (ctx) {
+          if (ctx.state === "suspended") {
+            await this._resumeSfxContext(ctx, 180);
+          }
+          if (ctx.state === "running") {
+            const buffer = await this._loadOpenerThemeBuffer(ctx);
+            if (myEpoch !== this.openerThemeEpoch) return true;
+            if (!buffer) return false;
+
+            const now = ctx.currentTime;
+            const playDur = Math.min(hardCapSec, buffer.duration || hardCapSec);
+            const fadeDur = Math.min(Math.max(0.15, fadeOutSec), playDur * 0.4);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+
+            const duckGain = ctx.createGain();
+            duckGain.gain.setValueAtTime(peakGain, now);
+
+            const envGain = ctx.createGain();
+            envGain.gain.setValueAtTime(1.0, now);
+            envGain.gain.setValueAtTime(1.0, now + Math.max(0, playDur - fadeDur));
+            envGain.gain.linearRampToValueAtTime(0.0001, now + playDur);
+
+            source.connect(duckGain);
+            duckGain.connect(envGain);
+            if (typeof ctx.createDynamicsCompressor === "function") {
+              const limiter = ctx.createDynamicsCompressor();
+              limiter.threshold.value = -2;
+              limiter.knee.value = 3;
+              limiter.ratio.value = 12;
+              limiter.attack.value = 0.002;
+              limiter.release.value = 0.1;
+              envGain.connect(limiter);
+              limiter.connect(ctx.destination);
+            } else {
+              envGain.connect(ctx.destination);
+            }
+
+            const active = { type: "webaudio", ctx, source, duckGain, envGain, timers: [] };
+            this.openerThemeActive = active;
+            source.onended = () => {
+              if (this.openerThemeActive === active) {
+                this.openerThemeActive = null;
+              }
+            };
+            source.start(now, 0, playDur);
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      // Fallback path: HTMLAudio element with strict 9.0s hard stop and tail fade-out
+      try {
+        const headResp = await fetch(this.openerThemeSrc, { method: "HEAD" });
+        if (!headResp.ok || myEpoch !== this.openerThemeEpoch) {
+          return headResp.ok;
+        }
+        const el = new Audio(this.openerThemeSrc);
+        el.currentTime = 0;
+        el.volume = peakGain;
+        const active = { type: "html", el, timers: [], fadeInterval: null };
+        this.openerThemeActive = active;
+
+        const fadeStartMs = Math.max(100, Math.round((hardCapSec - Math.min(fadeOutSec, hardCapSec * 0.4)) * 1000));
+        const hardStopMs = Math.round(hardCapSec * 1000);
+        el.ontimeupdate = () => {
+          if (el.currentTime >= hardCapSec) {
+            this.stopOpenerTheme(0);
+          }
+        };
+        active.timers.push(
+          setTimeout(() => {
+            if (this.openerThemeActive === active) {
+              this.stopOpenerTheme(Math.max(120, hardStopMs - fadeStartMs));
+            }
+          }, fadeStartMs)
+        );
+        active.timers.push(
+          setTimeout(() => {
+            if (this.openerThemeActive === active) {
+              this.stopOpenerTheme(0);
+            }
+          }, hardStopMs + 40)
+        );
+        await el.play();
+        return true;
+      } catch (_) {
+        this.stopOpenerTheme(0);
+        return false;
+      }
     }
 
     async playMusic(src, loop = false, volume = 0.32) {
@@ -508,6 +735,7 @@
       this.musicMuted = !this.musicMuted;
       if (this.musicMuted) {
         this.musicAudio.pause();
+        this.stopOpenerTheme(120);
       } else if (this.musicAudio.src) {
         this.musicAudio.play().catch(() => {});
       }
@@ -9885,6 +10113,7 @@
 
   function cancelShowOpener() {
     state.showOpenerEpoch = (state.showOpenerEpoch || 0) + 1;
+    audio.stopOpenerTheme(160);
     if (state.showOpenerTimers) {
       state.showOpenerTimers.forEach((id) => clearTimeout(id));
       state.showOpenerTimers = [];
@@ -9896,7 +10125,14 @@
     const overlay = $("overlay-show-opener");
     if (overlay) {
       overlay.classList.add("hidden");
-      overlay.classList.remove("opener-active", "opener-podiums-active");
+      overlay.classList.remove(
+        "opener-active",
+        "opener-podiums-active",
+        "opener-exiting",
+        "opener-camera-jolt",
+        "opener-sheen-active",
+        "opener-host-cue"
+      );
     }
     $("show-opener-host")?.classList.remove("visible");
     const hostNameEl = $("show-opener-host-name");
@@ -13580,40 +13816,46 @@
     const horizonY = 562;
 
     const defs = [
+      `<filter id="opener-pod-beam-blur" x="-30%" y="-15%" width="160%" height="130%"><feGaussianBlur stdDeviation="14" /></filter>`,
+      `<filter id="opener-pod-reflect-blur" x="-25%" y="-35%" width="150%" height="170%"><feGaussianBlur stdDeviation="7" /></filter>`,
       `<linearGradient id="opener-pod-gold-front" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#87612c" />`,
+      `<stop offset="0%" stop-color="#7d5826" />`,
       `<stop offset="22%" stop-color="#ddb973" />`,
-      `<stop offset="50%" stop-color="#f8e5b2" />`,
+      `<stop offset="50%" stop-color="#fff0c4" />`,
       `<stop offset="78%" stop-color="#ddb973" />`,
-      `<stop offset="100%" stop-color="#755223" />`,
+      `<stop offset="100%" stop-color="#6e4c1f" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-gold-side" x1="0%" y1="0%" x2="100%" y2="0%">`,
       `<stop offset="0%" stop-color="#8f6a34" />`,
-      `<stop offset="100%" stop-color="#483217" />`,
+      `<stop offset="100%" stop-color="#402b13" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-wood-front" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#3a2215" />`,
-      `<stop offset="18%" stop-color="#643b25" />`,
-      `<stop offset="50%" stop-color="#4d2d1c" />`,
-      `<stop offset="82%" stop-color="#643b25" />`,
-      `<stop offset="100%" stop-color="#2f1a10" />`,
+      `<stop offset="0%" stop-color="#331d12" />`,
+      `<stop offset="18%" stop-color="#653b24" />`,
+      `<stop offset="50%" stop-color="#4b2b1a" />`,
+      `<stop offset="82%" stop-color="#653b24" />`,
+      `<stop offset="100%" stop-color="#28160d" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-wood-side" x1="0%" y1="0%" x2="100%" y2="0%">`,
-      `<stop offset="0%" stop-color="#311c11" />`,
-      `<stop offset="100%" stop-color="#170d08" />`,
+      `<stop offset="0%" stop-color="#2d190f" />`,
+      `<stop offset="100%" stop-color="#130a06" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-desk-top" x1="0%" y1="0%" x2="0%" y2="100%">`,
-      `<stop offset="0%" stop-color="#4a2e1d" />`,
-      `<stop offset="100%" stop-color="#7c5333" />`,
+      `<stop offset="0%" stop-color="#442919" />`,
+      `<stop offset="100%" stop-color="#7e5534" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-screen-bg" x1="0%" y1="0%" x2="0%" y2="100%">`,
       `<stop offset="0%" stop-color="#101f4a" />`,
       `<stop offset="100%" stop-color="#050a1e" />`,
       `</linearGradient>`,
       `<linearGradient id="opener-pod-screen-glare" x1="0%" y1="0%" x2="100%" y2="100%">`,
-      `<stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />`,
+      `<stop offset="0%" stop-color="#ffffff" stop-opacity="0.26" />`,
       `<stop offset="44%" stop-color="#ffffff" stop-opacity="0.04" />`,
       `<stop offset="100%" stop-color="#ffffff" stop-opacity="0" />`,
+      `</linearGradient>`,
+      `<linearGradient id="opener-pod-plate-bg" x1="0%" y1="0%" x2="0%" y2="100%">`,
+      `<stop offset="0%" stop-color="#101d44" stop-opacity="0.95" />`,
+      `<stop offset="100%" stop-color="#050a1d" stop-opacity="0.97" />`,
       `</linearGradient>`,
     ];
 
@@ -13759,13 +14001,41 @@
 
       const clipId = `opener-pod-clip-${idx}`;
       const beamId = `opener-pod-beam-${idx}`;
+      const reflectId = `opener-pod-reflect-${idx}`;
       defs.push(
         `<clipPath id="${clipId}"><polygon points="${pts([sTL, sTR, sBR, sBL])}" /></clipPath>`,
         `<linearGradient id="${beamId}" x1="0%" y1="100%" x2="0%" y2="0%">`,
-        `<stop offset="0%" stop-color="${accent}" stop-opacity="0.26" />`,
-        `<stop offset="55%" stop-color="#38bdf8" stop-opacity="0.09" />`,
+        `<stop offset="0%" stop-color="${accent}" stop-opacity="0.34" />`,
+        `<stop offset="48%" stop-color="#38bdf8" stop-opacity="0.14" />`,
         `<stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />`,
+        `</linearGradient>`,
+        `<linearGradient id="${reflectId}" x1="0%" y1="0%" x2="0%" y2="100%">`,
+        `<stop offset="0%" stop-color="${accent}" stop-opacity="0.32" />`,
+        `<stop offset="35%" stop-color="#e5c57f" stop-opacity="0.2" />`,
+        `<stop offset="100%" stop-color="#070e24" stop-opacity="0" />`,
         `</linearGradient>`
+      );
+
+      // Glowing under-desk LED trim strip along the angled front face
+      const ledL = proj(-bodyW * 0.48, bodyTopY - 2.5 * s, frontZ + 0.6);
+      const ledR = proj(bodyW * 0.48, bodyTopY - 2.5 * s, frontZ + 0.6);
+
+      // Glossy oval deck reflection polygon directly beneath front plinth
+      const refFL = proj(-72 * s, 0, 62 * s);
+      const refFR = proj(72 * s, 0, 62 * s);
+      const refBL = { x: refFL.x - 10 * s, y: refFL.y + 42 * s };
+      const refBR = { x: refFR.x + 10 * s, y: refFR.y + 42 * s };
+
+      // Broadcast team nameplate anchored cleanly below the podium plinth
+      const displayTeamName = teamName.length > 18 ? `${teamName.slice(0, 17).trimEnd()}…` : teamName;
+      const safeTeamName = escapeSvgAttr(displayTeamName.toUpperCase());
+      const plateW = Math.min(204, Math.max(134, 196 * s));
+      const plateH = Math.round(30 * Math.max(0.84, s));
+      const plateX = baseCenter.x - plateW / 2;
+      const plateY = baseCenter.y + 13 * s;
+      const nameFontSize = Math.max(
+        10.5,
+        Math.min(15.2 * Math.max(0.84, s), (plateW - 22) / Math.max(7.5, displayTeamName.length * 0.64))
       );
 
       // 3D gooseneck microphone anchored on the podium top desk
@@ -13776,16 +14046,34 @@
 
       const svg = `
         <g class="opener-podium" data-podium-idx="${idx}">
-          <!-- Subtle vertical team spotlight rising behind podium -->
+          <!-- Soft-blurred vertical team spotlight rising behind podium -->
           <polygon
             class="opener-podium-beam"
-            points="${n(beamBotL.x)},${n(beamBotL.y)} ${n(beamBotR.x)},${n(beamBotR.y)} ${n(topCenter.x + beamHalfTop)},${n(topCenter.y - 245 * s)} ${n(topCenter.x - beamHalfTop)},${n(topCenter.y - 245 * s)}"
+            points="${n(beamBotL.x)},${n(beamBotL.y)} ${n(beamBotR.x)},${n(beamBotR.y)} ${n(topCenter.x + beamHalfTop)},${n(topCenter.y - 265 * s)} ${n(topCenter.x - beamHalfTop)},${n(topCenter.y - 265 * s)}"
             fill="url(#${beamId})"
+            filter="url(#opener-pod-beam-blur)"
           />
 
-          <!-- Contact shadow anchoring podium to oval stage deck -->
-          <polygon points="${pts(baseFootprint)}" fill="rgba(2, 5, 16, 0.72)" transform="translate(0 ${n(5 * s)})" />
-          <ellipse cx="${n(baseCenter.x)}" cy="${n(baseCenter.y + 6 * s)}" rx="${n(92 * s)}" ry="${n(15 * s)}" fill="rgba(2, 5, 16, 0.62)" />
+          <!-- Expanding floor impact ring triggered on podium lock-in -->
+          <ellipse
+            class="opener-podium-ring"
+            cx="${n(baseCenter.x)}"
+            cy="${n(baseCenter.y + 4 * s)}"
+            rx="${n(118 * s)}"
+            ry="${n(22 * s)}"
+            fill="none"
+            stroke="${accent}"
+            stroke-width="${n(3.2 * s)}"
+          />
+
+          <!-- Glossy mirrored stage deck reflection + deep contact shadow -->
+          <polygon
+            points="${pts([refFL, refFR, refBR, refBL])}"
+            fill="url(#${reflectId})"
+            filter="url(#opener-pod-reflect-blur)"
+          />
+          <polygon points="${pts(baseFootprint)}" fill="rgba(2, 5, 16, 0.8)" transform="translate(0 ${n(5 * s)})" />
+          <ellipse cx="${n(baseCenter.x)}" cy="${n(baseCenter.y + 6 * s)}" rx="${n(96 * s)}" ry="${n(16 * s)}" fill="rgba(2, 5, 16, 0.72)" />
 
           <!-- Stepped Base Plinth -->
           ${drawBox(158 * s, 120 * s, baseBotY, baseMidY, {
@@ -13844,6 +14132,18 @@
             stroke-linejoin="round"
           />
 
+          <!-- Glowing Team-Accent Under-Desk LED Lip -->
+          <line
+            x1="${n(ledL.x)}"
+            y1="${n(ledL.y)}"
+            x2="${n(ledR.x)}"
+            y2="${n(ledR.y)}"
+            stroke="${accent}"
+            stroke-width="${n(3.2 * s)}"
+            stroke-linecap="round"
+            opacity="0.92"
+          />
+
           <!-- Overhanging Stepped Gold & Mahogany Crown Desk -->
           ${drawBox(146 * s, 110 * s, bodyTopY, crownMidY, {
             frontFill: "url(#opener-pod-gold-front)",
@@ -13887,6 +14187,46 @@
             stroke="#dfbe7e"
             stroke-width="0.9"
           />
+
+          <!-- Broadcast Team Nameplate -->
+          <g class="opener-podium-nameplate">
+            <rect
+              x="${n(plateX)}"
+              y="${n(plateY + 3)}"
+              width="${n(plateW)}"
+              height="${n(plateH)}"
+              rx="7"
+              fill="rgba(2, 5, 16, 0.72)"
+            />
+            <rect
+              x="${n(plateX)}"
+              y="${n(plateY)}"
+              width="${n(plateW)}"
+              height="${n(plateH)}"
+              rx="7"
+              fill="url(#opener-pod-plate-bg)"
+              stroke="rgba(232, 202, 137, 0.72)"
+              stroke-width="1.2"
+            />
+            <rect
+              x="${n(plateX + 8)}"
+              y="${n(plateY + 1)}"
+              width="${n(plateW - 16)}"
+              height="3"
+              rx="1.5"
+              fill="${accent}"
+            />
+            <text
+              x="${n(baseCenter.x)}"
+              y="${n(plateY + plateH * 0.67)}"
+              text-anchor="middle"
+              fill="#f8fafc"
+              font-family="Montserrat, 'Helvetica Neue', Arial, sans-serif"
+              font-size="${n(nameFontSize)}"
+              font-weight="900"
+              letter-spacing="0.06em"
+            >${safeTeamName}</text>
+          </g>
         </g>
       `;
 
@@ -13958,33 +14298,79 @@
       hostRevealed = true;
       if (hostNameEl) hostNameEl.textContent = chosenHost.displayName;
       hostEl?.classList.add("visible");
+      overlay.classList.add("opener-host-cue");
     };
 
     hostEl?.classList.remove("visible");
     if (hostNameEl) hostNameEl.textContent = "";
     const showOpenerRef = new URLSearchParams(window.location.search).get("openerRef") === "1";
     overlay.classList.toggle("opener-ref-overlay", showOpenerRef);
-    overlay.classList.remove("opener-active", "opener-podiums-active");
+    overlay.classList.remove(
+      "opener-active",
+      "opener-podiums-active",
+      "opener-exiting",
+      "opener-camera-jolt",
+      "opener-sheen-active",
+      "opener-host-cue"
+    );
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
     overlay.classList.add("opener-active");
-    const startupFanfareMs = window.TriviaStudioSfx?.getDurationMs
-      ? window.TriviaStudioSfx.getDurationMs("show_opener_startup")
-      : 2550;
-    const announcerLeadMs = Math.max(1200, Math.round(startupFanfareMs * 0.78));
-    audio.playSfx("show_opener_startup", { gain: 0.94, resumeAndPlay: true });
+
+    // Diagonal metallic light sweep across TRIVIA ROYALE right after all 12 letters land
+    schedule(() => {
+      overlay.classList.add("opener-sheen-active");
+    }, 1220);
+
+    const openerPick = window.TriviaStudioSfx?.getPicks?.().show_opener_startup || "START-THEME";
+    const useThemeTrack = openerPick === "START-THEME";
+    const startupFanfareMs = useThemeTrack
+      ? 9000
+      : window.TriviaStudioSfx?.getDurationMs
+        ? window.TriviaStudioSfx.getDurationMs("show_opener_startup")
+        : 2550;
+    const announcerLeadMs = useThemeTrack
+      ? 3150
+      : Math.max(1200, Math.round(startupFanfareMs * 0.78));
+
+    if (useThemeTrack) {
+      audio
+        .playOpenerTheme({ maxDurationSec: 9.0, fadeOutSec: 0.85, gain: 0.9 })
+        .then((started) => {
+          if (!started && state.showOpenerEpoch === myEpoch && !audio.sfxMuted) {
+            const ctx = audio._ensureSfxContext?.();
+            if (ctx && ctx.state === "running" && window.TriviaStudioSfx?.playVariant) {
+              window.TriviaStudioSfx.playVariant(ctx, "show_opener_startup", "START-1", 0.94);
+            }
+          }
+        })
+        .catch(() => {});
+    } else {
+      audio.playSfx("show_opener_startup", { gain: 0.94, resumeAndPlay: true });
+    }
 
     let finished = false;
     const finish = () => {
       if (finished || state.showOpenerEpoch !== myEpoch) return;
       finished = true;
-      overlay.classList.add("hidden");
-      overlay.classList.remove("opener-active", "opener-podiums-active");
-      if (podiumsSvg) podiumsSvg.innerHTML = "";
-      onComplete();
+      audio.stopOpenerTheme(480);
+      overlay.classList.add("opener-exiting");
+      schedule(() => {
+        overlay.classList.add("hidden");
+        overlay.classList.remove(
+          "opener-active",
+          "opener-podiums-active",
+          "opener-exiting",
+          "opener-camera-jolt",
+          "opener-sheen-active",
+          "opener-host-cue"
+        );
+        if (podiumsSvg) podiumsSvg.innerHTML = "";
+        onComplete();
+      }, 520);
     };
 
-    // Act 2: fade host nameplate and dramatically roll out each team podium one-by-one
+    // Act 2: fade host nameplate, dock logo into upper marquee, and roll out each team podium
     const runPodiumReveal = (leadPauseMs = 450) => {
       if (!podiumEls.length) {
         schedule(finish, 3000);
@@ -13993,11 +14379,17 @@
       schedule(() => {
         hostEl?.classList.remove("visible");
         overlay.classList.add("opener-podiums-active");
+        if (useThemeTrack) {
+          audio.duckOpenerTheme(0.52, 360);
+        }
         const staggerMs = 420;
         podiumEls.forEach((podEl, idx) => {
           schedule(() => {
             podEl.classList.add("podium-visible");
             audio.playSfx("podium_placement", { gain: 0.92, resumeAndPlay: true });
+            overlay.classList.remove("opener-camera-jolt");
+            void overlay.offsetWidth;
+            overlay.classList.add("opener-camera-jolt");
           }, idx * staggerMs);
         });
         const allRevealedMs = Math.max(0, podiumEls.length - 1) * staggerMs + 520;
@@ -14008,9 +14400,16 @@
     if (audio.voiceEngine === "off") {
       schedule(() => {
         revealHostName();
-        runPodiumReveal(1200);
+        runPodiumReveal(1450);
       }, announcerLeadMs);
       return;
+    }
+
+    if (useThemeTrack) {
+      // Smoothly duck the 9s orchestral theme into a lush broadcast bed right as the announcer enters
+      schedule(() => {
+        audio.duckOpenerTheme(0.24, 580);
+      }, Math.max(400, announcerLeadMs - 320));
     }
 
     const { lead, outro } = splitShowOpenerScript(
@@ -14021,7 +14420,7 @@
       onReveal: revealHostName,
     });
 
-    // Fetch all opener audio in parallel while the 2-3s startup fanfare plays, then enter cleanly on its tail
+    // Fetch all opener audio in parallel while the startup intro plays, then enter cleanly over the ducked bed
     audio.speakSequence(segments, {
       minStartDelayMs: announcerLeadMs,
       onDone: () => {

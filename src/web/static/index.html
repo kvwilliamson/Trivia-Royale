@@ -815,96 +815,136 @@
         <svg class="show-opener-architecture" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <filter id="opener-truss-glow" x="-15%" y="-25%" width="130%" height="160%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <filter id="opener-cone-blur" x="-15%" y="-10%" width="130%" height="125%">
+              <feGaussianBlur stdDeviation="16" />
+            </filter>
+            <filter id="opener-uplight-blur" x="-20%" y="-15%" width="140%" height="130%">
+              <feGaussianBlur stdDeviation="13" />
+            </filter>
+            <filter id="opener-lamp-bloom" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="9" result="bloom" />
+              <feMerge>
+                <feMergeNode in="bloom" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
             <linearGradient id="opener-col-left" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#19100c" />
-              <stop offset="20%" stop-color="#402b1b" />
-              <stop offset="44%" stop-color="#69482a" />
-              <stop offset="68%" stop-color="#a27c47" />
-              <stop offset="84%" stop-color="#dfc283" />
-              <stop offset="93%" stop-color="#7c5a31" />
-              <stop offset="100%" stop-color="#22160f" />
+              <stop offset="0%" stop-color="#0f0906" />
+              <stop offset="18%" stop-color="#311f13" />
+              <stop offset="40%" stop-color="#5a3c22" />
+              <stop offset="65%" stop-color="#a57c45" />
+              <stop offset="82%" stop-color="#eed293" />
+              <stop offset="92%" stop-color="#7c592e" />
+              <stop offset="100%" stop-color="#19100a" />
             </linearGradient>
             <linearGradient id="opener-col-right" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#22160f" />
-              <stop offset="7%" stop-color="#7c5a31" />
-              <stop offset="16%" stop-color="#dfc283" />
-              <stop offset="32%" stop-color="#a27c47" />
-              <stop offset="56%" stop-color="#69482a" />
-              <stop offset="80%" stop-color="#402b1b" />
-              <stop offset="100%" stop-color="#19100c" />
+              <stop offset="0%" stop-color="#19100a" />
+              <stop offset="8%" stop-color="#7c592e" />
+              <stop offset="18%" stop-color="#eed293" />
+              <stop offset="35%" stop-color="#a57c45" />
+              <stop offset="60%" stop-color="#5a3c22" />
+              <stop offset="82%" stop-color="#311f13" />
+              <stop offset="100%" stop-color="#0f0906" />
             </linearGradient>
             <linearGradient id="opener-col-back-left" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#130d0a" />
-              <stop offset="55%" stop-color="#4a3320" />
-              <stop offset="86%" stop-color="#8b683b" />
-              <stop offset="100%" stop-color="#1b120c" />
+              <stop offset="0%" stop-color="#0d0806" />
+              <stop offset="52%" stop-color="#422c1b" />
+              <stop offset="85%" stop-color="#96703f" />
+              <stop offset="100%" stop-color="#150d09" />
             </linearGradient>
             <linearGradient id="opener-col-back-right" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#1b120c" />
-              <stop offset="14%" stop-color="#8b683b" />
-              <stop offset="45%" stop-color="#4a3320" />
-              <stop offset="100%" stop-color="#130d0a" />
+              <stop offset="0%" stop-color="#150d09" />
+              <stop offset="15%" stop-color="#96703f" />
+              <stop offset="48%" stop-color="#422c1b" />
+              <stop offset="100%" stop-color="#0d0806" />
             </linearGradient>
             <linearGradient id="opener-col-cap" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#302013" />
-              <stop offset="30%" stop-color="#9e7a43" />
-              <stop offset="50%" stop-color="#e3c688" />
-              <stop offset="70%" stop-color="#9e7a43" />
-              <stop offset="100%" stop-color="#302013" />
+              <stop offset="0%" stop-color="#26180d" />
+              <stop offset="28%" stop-color="#9e7a43" />
+              <stop offset="50%" stop-color="#f3daa0" />
+              <stop offset="72%" stop-color="#9e7a43" />
+              <stop offset="100%" stop-color="#26180d" />
             </linearGradient>
             <linearGradient id="opener-tower-glow" x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52" />
-              <stop offset="45%" stop-color="#6366f1" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.16" />
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.62" />
+              <stop offset="42%" stop-color="#6366f1" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.12" />
             </linearGradient>
             <radialGradient id="opener-lamp-warm" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fffbeb" stop-opacity="1" />
-              <stop offset="24%" stop-color="#fde68a" stop-opacity="0.92" />
-              <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.36" />
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              <stop offset="0%" stop-color="#fffef5" stop-opacity="1" />
+              <stop offset="20%" stop-color="#fde68a" stop-opacity="0.92" />
+              <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.42" />
+              <stop offset="78%" stop-color="#b45309" stop-opacity="0.12" />
+              <stop offset="100%" stop-color="#b45309" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="opener-fresnel-lens" cx="46%" cy="44%" r="54%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="42%" stop-color="#fef3c7" />
+              <stop offset="78%" stop-color="#d97706" />
+              <stop offset="100%" stop-color="#78350f" />
             </radialGradient>
             <radialGradient id="opener-lamp-cyan" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#f0f9ff" stop-opacity="1" />
-              <stop offset="28%" stop-color="#7dd3fc" stop-opacity="0.9" />
-              <stop offset="62%" stop-color="#2563eb" stop-opacity="0.38" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="24%" stop-color="#bae6fd" stop-opacity="0.95" />
+              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.45" />
               <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0" />
             </radialGradient>
             <linearGradient id="opener-cone-blue" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.34" />
-              <stop offset="48%" stop-color="#38bdf8" stop-opacity="0.14" />
+              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.44" />
+              <stop offset="38%" stop-color="#38bdf8" stop-opacity="0.2" />
+              <stop offset="78%" stop-color="#1d4ed8" stop-opacity="0.06" />
               <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0" />
             </linearGradient>
             <linearGradient id="opener-cone-warm" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.22" />
-              <stop offset="52%" stop-color="#f59e0b" stop-opacity="0.07" />
+              <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.28" />
+              <stop offset="46%" stop-color="#f59e0b" stop-opacity="0.1" />
               <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
             </linearGradient>
+            <linearGradient id="opener-uplight-cyan" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72" />
+              <stop offset="22%" stop-color="#38bdf8" stop-opacity="0.46" />
+              <stop offset="66%" stop-color="#2563eb" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#1e40af" stop-opacity="0" />
+            </linearGradient>
             <linearGradient id="opener-gantry-bar" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#0b1024" />
-              <stop offset="55%" stop-color="#1a2446" />
-              <stop offset="100%" stop-color="#090e1f" />
+              <stop offset="0%" stop-color="#050814" />
+              <stop offset="52%" stop-color="#131c38" />
+              <stop offset="100%" stop-color="#060916" />
             </linearGradient>
           </defs>
 
-          <!-- Overhead Volumetric Stage Cones from Rig Fixtures -->
-          <g class="opener-rig-cones">
-            <polygon points="392,58 430,58 635,740 435,740" fill="url(#opener-cone-blue)" />
-            <polygon points="562,64 598,64 730,730 565,730" fill="url(#opener-cone-blue)" />
-            <polygon points="1002,64 1038,64 1035,730 870,730" fill="url(#opener-cone-blue)" />
-            <polygon points="1170,58 1208,58 1165,740 965,740" fill="url(#opener-cone-blue)" />
-            <polygon points="478,44 522,44 650,510 470,510" fill="url(#opener-cone-warm)" />
-            <polygon points="1078,44 1122,44 1130,510 950,510" fill="url(#opener-cone-warm)" />
+          <!-- Soft-Blurred Overhead Volumetric Stage Cones from Rig Fixtures -->
+          <g class="opener-rig-cones" filter="url(#opener-cone-blur)">
+            <polygon points="396,56 426,56 660,760 405,760" fill="url(#opener-cone-blue)" />
+            <polygon points="566,62 596,62 745,750 545,750" fill="url(#opener-cone-blue)" />
+            <polygon points="1004,62 1034,62 1055,750 855,750" fill="url(#opener-cone-blue)" />
+            <polygon points="1174,56 1204,56 1195,760 940,760" fill="url(#opener-cone-blue)" />
+            <polygon points="480,44 520,44 670,560 450,560" fill="url(#opener-cone-warm)" />
+            <polygon points="1080,44 1120,44 1150,560 930,560" fill="url(#opener-cone-warm)" />
+          </g>
+
+          <!-- Signature Crossing Cyan Floor Uplights Sweeping Up Behind Center Stage -->
+          <g class="opener-floor-uplights" filter="url(#opener-uplight-blur)">
+            <polygon class="opener-uplight uplight-l1" points="628,742 666,742 465,120 345,120" fill="url(#opener-uplight-cyan)" />
+            <polygon class="opener-uplight uplight-l2" points="602,742 640,742 565,130 468,130" fill="url(#opener-uplight-cyan)" opacity="0.72" />
+            <polygon class="opener-uplight uplight-r1" points="934,742 972,742 1255,120 1135,120" fill="url(#opener-uplight-cyan)" />
+            <polygon class="opener-uplight uplight-r2" points="960,742 998,742 1132,130 1035,130" fill="url(#opener-uplight-cyan)" opacity="0.72" />
           </g>
 
           <!-- Stepped Neon Wall Truss (framed below overhead gantry) -->
           <polyline
             class="opener-truss-line"
+            points="232,375 304,375 462,196 575,196 632,126 968,126 1025,196 1138,196 1296,375 1368,375"
+            filter="url(#opener-truss-glow)"
+          />
+          <polyline
+            class="opener-truss-pulse"
             points="232,375 304,375 462,196 575,196 632,126 968,126 1025,196 1138,196 1296,375 1368,375"
             filter="url(#opener-truss-glow)"
           />
@@ -914,147 +954,180 @@
           <g class="opener-truss-tower">
             <!-- Left Tower -->
             <rect x="208" y="138" width="38" height="585" fill="url(#opener-tower-glow)" />
-            <line x1="210" y1="138" x2="210" y2="723" stroke="rgba(165, 196, 255, 0.55)" stroke-width="2.6" />
-            <line x1="244" y1="138" x2="244" y2="723" stroke="rgba(165, 196, 255, 0.55)" stroke-width="2.6" />
+            <line x1="210" y1="138" x2="210" y2="723" stroke="rgba(165, 196, 255, 0.58)" stroke-width="2.6" />
+            <line x1="244" y1="138" x2="244" y2="723" stroke="rgba(165, 196, 255, 0.58)" stroke-width="2.6" />
             <path
               d="M210,160 L244,200 M244,160 L210,200 M210,200 L244,240 M244,200 L210,240 M210,240 L244,280 M244,240 L210,280 M210,280 L244,320 M244,280 L210,320 M210,320 L244,360 M244,320 L210,360 M210,360 L244,400 M244,360 L210,400 M210,400 L244,440 M244,400 L210,440 M210,440 L244,480 M244,440 L210,480 M210,480 L244,520 M244,480 L210,520 M210,520 L244,560 M244,520 L210,560 M210,560 L244,600 M244,560 L210,600 M210,600 L244,640 M244,600 L210,640 M210,640 L244,680 M244,640 L210,680"
-              stroke="rgba(147, 197, 253, 0.36)"
+              stroke="rgba(147, 197, 253, 0.42)"
               stroke-width="1.5"
             />
-            <ellipse cx="227" cy="726" rx="34" ry="11" fill="url(#opener-lamp-cyan)" opacity="0.72" />
+            <ellipse cx="227" cy="726" rx="44" ry="14" fill="url(#opener-lamp-cyan)" opacity="0.86" />
 
             <!-- Right Tower -->
             <rect x="1354" y="138" width="38" height="585" fill="url(#opener-tower-glow)" />
-            <line x1="1356" y1="138" x2="1356" y2="723" stroke="rgba(165, 196, 255, 0.55)" stroke-width="2.6" />
-            <line x1="1390" y1="138" x2="1390" y2="723" stroke="rgba(165, 196, 255, 0.55)" stroke-width="2.6" />
+            <line x1="1356" y1="138" x2="1356" y2="723" stroke="rgba(165, 196, 255, 0.58)" stroke-width="2.6" />
+            <line x1="1390" y1="138" x2="1390" y2="723" stroke="rgba(165, 196, 255, 0.58)" stroke-width="2.6" />
             <path
               d="M1356,160 L1390,200 M1390,160 L1356,200 M1356,200 L1390,240 M1390,200 L1356,240 M1356,240 L1390,280 M1390,240 L1356,280 M1356,280 L1390,320 M1390,280 L1356,320 M1356,320 L1390,360 M1390,320 L1356,360 M1356,360 L1390,400 M1390,360 L1356,400 M1356,400 L1390,440 M1390,400 L1356,440 M1356,440 L1390,480 M1390,440 L1356,480 M1356,480 L1390,520 M1390,480 L1356,520 M1356,520 L1390,560 M1390,520 L1356,560 M1356,560 L1390,600 M1390,560 L1356,600 M1356,600 L1390,640 M1390,600 L1356,640 M1356,640 L1390,680 M1390,640 L1356,680"
-              stroke="rgba(147, 197, 253, 0.36)"
+              stroke="rgba(147, 197, 253, 0.42)"
               stroke-width="1.5"
             />
-            <ellipse cx="1373" cy="726" rx="34" ry="11" fill="url(#opener-lamp-cyan)" opacity="0.72" />
+            <ellipse cx="1373" cy="726" rx="44" ry="14" fill="url(#opener-lamp-cyan)" opacity="0.86" />
           </g>
 
           <!-- Flanking Classical Fluted Gold-Bronze Stage Columns -->
           <g class="opener-side-columns">
             <!-- Secondary recessed columns -->
             <rect x="136" y="136" width="54" height="630" fill="url(#opener-col-back-left)" />
-            <rect x="128" y="122" width="70" height="16" rx="2" fill="url(#opener-col-cap)" opacity="0.82" />
+            <line x1="154" y1="142" x2="154" y2="760" stroke="rgba(10, 6, 4, 0.45)" stroke-width="3" />
+            <line x1="176" y1="142" x2="176" y2="760" stroke="rgba(255, 232, 178, 0.28)" stroke-width="2.2" />
+            <rect x="128" y="122" width="70" height="16" rx="2" fill="url(#opener-col-cap)" opacity="0.86" />
             <rect x="1410" y="136" width="54" height="630" fill="url(#opener-col-back-right)" />
-            <rect x="1402" y="122" width="70" height="16" rx="2" fill="url(#opener-col-cap)" opacity="0.82" />
+            <line x1="1424" y1="142" x2="1424" y2="760" stroke="rgba(255, 232, 178, 0.28)" stroke-width="2.2" />
+            <line x1="1446" y1="142" x2="1446" y2="760" stroke="rgba(10, 6, 4, 0.45)" stroke-width="3" />
+            <rect x="1402" y="122" width="70" height="16" rx="2" fill="url(#opener-col-cap)" opacity="0.86" />
 
             <!-- Left Main Fluted Column -->
             <rect x="34" y="116" width="96" height="685" fill="url(#opener-col-left)" />
-            <line x1="52" y1="122" x2="52" y2="795" stroke="rgba(12, 7, 4, 0.42)" stroke-width="4" />
-            <line x1="72" y1="122" x2="72" y2="795" stroke="rgba(18, 11, 7, 0.34)" stroke-width="4" />
-            <line x1="92" y1="122" x2="92" y2="795" stroke="rgba(255, 232, 178, 0.22)" stroke-width="3" />
-            <line x1="112" y1="122" x2="112" y2="795" stroke="rgba(255, 240, 200, 0.36)" stroke-width="3" />
+            <line x1="50" y1="122" x2="50" y2="795" stroke="rgba(10, 5, 3, 0.56)" stroke-width="5" />
+            <line x1="68" y1="122" x2="68" y2="795" stroke="rgba(16, 9, 5, 0.42)" stroke-width="4.5" />
+            <line x1="88" y1="122" x2="88" y2="795" stroke="rgba(255, 234, 184, 0.26)" stroke-width="3" />
+            <line x1="108" y1="122" x2="108" y2="795" stroke="rgba(255, 244, 210, 0.52)" stroke-width="3.2" />
+            <line x1="120" y1="122" x2="120" y2="795" stroke="rgba(14, 9, 5, 0.48)" stroke-width="3" />
             <!-- Left Capital -->
-            <rect x="16" y="80" width="132" height="15" rx="3" fill="url(#opener-col-cap)" />
-            <rect x="22" y="95" width="120" height="12" rx="2" fill="#3f2a19" stroke="#b99152" stroke-width="1" />
-            <rect x="26" y="107" width="112" height="11" rx="2" fill="url(#opener-col-cap)" />
+            <rect x="14" y="78" width="136" height="16" rx="3" fill="url(#opener-col-cap)" />
+            <rect x="20" y="94" width="124" height="12" rx="2" fill="#352214" stroke="#c89f5c" stroke-width="1.1" />
+            <rect x="26" y="106" width="112" height="12" rx="2" fill="url(#opener-col-cap)" />
             <!-- Left Base Plinth -->
             <rect x="22" y="772" width="120" height="14" rx="2" fill="url(#opener-col-cap)" />
-            <rect x="12" y="786" width="140" height="46" rx="3" fill="#2c1c12" stroke="#9e7a43" stroke-width="1.4" />
+            <rect x="12" y="786" width="140" height="46" rx="3" fill="#23150d" stroke="#b58d52" stroke-width="1.4" />
 
             <!-- Right Main Fluted Column -->
             <rect x="1470" y="116" width="96" height="685" fill="url(#opener-col-right)" />
-            <line x1="1488" y1="122" x2="1488" y2="795" stroke="rgba(255, 240, 200, 0.36)" stroke-width="3" />
-            <line x1="1508" y1="122" x2="1508" y2="795" stroke="rgba(255, 232, 178, 0.22)" stroke-width="3" />
-            <line x1="1528" y1="122" x2="1528" y2="795" stroke="rgba(18, 11, 7, 0.34)" stroke-width="4" />
-            <line x1="1548" y1="122" x2="1548" y2="795" stroke="rgba(12, 7, 4, 0.42)" stroke-width="4" />
+            <line x1="1480" y1="122" x2="1480" y2="795" stroke="rgba(14, 9, 5, 0.48)" stroke-width="3" />
+            <line x1="1492" y1="122" x2="1492" y2="795" stroke="rgba(255, 244, 210, 0.52)" stroke-width="3.2" />
+            <line x1="1512" y1="122" x2="1512" y2="795" stroke="rgba(255, 234, 184, 0.26)" stroke-width="3" />
+            <line x1="1532" y1="122" x2="1532" y2="795" stroke="rgba(16, 9, 5, 0.42)" stroke-width="4.5" />
+            <line x1="1550" y1="122" x2="1550" y2="795" stroke="rgba(10, 5, 3, 0.56)" stroke-width="5" />
             <!-- Right Capital -->
-            <rect x="1452" y="80" width="132" height="15" rx="3" fill="url(#opener-col-cap)" />
-            <rect x="1458" y="95" width="120" height="12" rx="2" fill="#3f2a19" stroke="#b99152" stroke-width="1" />
-            <rect x="1462" y="107" width="112" height="11" rx="2" fill="url(#opener-col-cap)" />
+            <rect x="1450" y="78" width="136" height="16" rx="3" fill="url(#opener-col-cap)" />
+            <rect x="1456" y="94" width="124" height="12" rx="2" fill="#352214" stroke="#c89f5c" stroke-width="1.1" />
+            <rect x="1462" y="106" width="112" height="12" rx="2" fill="url(#opener-col-cap)" />
             <!-- Right Base Plinth -->
             <rect x="1458" y="772" width="120" height="14" rx="2" fill="url(#opener-col-cap)" />
-            <rect x="1448" y="786" width="140" height="46" rx="3" fill="#2c1c12" stroke="#9e7a43" stroke-width="1.4" />
+            <rect x="1448" y="786" width="140" height="46" rx="3" fill="#23150d" stroke="#b58d52" stroke-width="1.4" />
           </g>
 
-          <!-- Overhead Studio Lighting Gantry & Spotlights -->
+          <!-- Overhead Studio Lighting Gantry & Detailed Fresnel/Moving-Head Fixtures -->
           <g class="opener-lighting-rig">
-            <rect x="0" y="0" width="1600" height="58" fill="url(#opener-gantry-bar)" opacity="0.88" />
-            <line x1="120" y1="16" x2="1480" y2="16" stroke="rgba(148, 163, 184, 0.32)" stroke-width="3" />
-            <line x1="120" y1="54" x2="1480" y2="54" stroke="rgba(148, 163, 184, 0.42)" stroke-width="3" />
+            <rect x="0" y="0" width="1600" height="60" fill="url(#opener-gantry-bar)" opacity="0.94" />
+            <line x1="120" y1="15" x2="1480" y2="15" stroke="rgba(148, 163, 184, 0.36)" stroke-width="3" />
+            <line x1="120" y1="54" x2="1480" y2="54" stroke="rgba(148, 163, 184, 0.48)" stroke-width="3" />
             <path
-              d="M160,16 L210,54 M210,16 L260,54 M260,16 L310,54 M310,16 L360,54 M360,16 L410,54 M410,16 L460,54 M460,16 L510,54 M510,16 L560,54 M560,16 L610,54 M610,16 L660,54 M660,16 L710,54 M710,16 L760,54 M760,16 L810,54 M810,16 L860,54 M860,16 L910,54 M910,16 L960,54 M960,16 L1010,54 M1010,16 L1060,54 M1060,16 L1110,54 M1110,16 L1160,54 M1160,16 L1210,54 M1210,16 L1260,54 M1260,16 L1310,54 M1310,16 L1360,54 M1360,16 L1410,54"
+              d="M160,15 L210,54 M210,15 L260,54 M260,15 L310,54 M310,15 L360,54 M360,15 L410,54 M410,15 L460,54 M460,15 L510,54 M510,15 L560,54 M560,15 L610,54 M610,15 L660,54 M660,15 L710,54 M710,15 L760,54 M760,15 L810,54 M810,15 L860,54 M860,15 L910,54 M910,15 L960,54 M960,15 L1010,54 M1010,15 L1060,54 M1060,15 L1110,54 M1110,15 L1160,54 M1160,15 L1210,54 M1210,15 L1260,54 M1260,15 L1310,54 M1310,15 L1360,54 M1360,15 L1410,54"
               stroke="rgba(100, 116, 139, 0.34)"
               stroke-width="1.8"
             />
 
-            <!-- Warm Tungsten Fresnel Stage Lamps -->
-            <circle cx="305" cy="38" r="52" fill="url(#opener-lamp-warm)" opacity="0.82" />
-            <circle cx="305" cy="38" r="17" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
-            <circle cx="500" cy="36" r="56" fill="url(#opener-lamp-warm)" opacity="0.88" />
-            <circle cx="500" cy="36" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" />
-            <circle cx="1100" cy="36" r="56" fill="url(#opener-lamp-warm)" opacity="0.88" />
-            <circle cx="1100" cy="36" r="18" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" />
-            <circle cx="1295" cy="38" r="52" fill="url(#opener-lamp-warm)" opacity="0.82" />
-            <circle cx="1295" cy="38" r="17" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" />
+            <!-- Warm Tungsten Fresnel Stage Lamps with Housings & Concentric Rings -->
+            <g class="opener-fresnel-lamps">
+              <circle cx="305" cy="38" r="68" fill="url(#opener-lamp-warm)" opacity="0.88" />
+              <circle cx="305" cy="38" r="22" fill="#181210" stroke="#785830" stroke-width="2" />
+              <circle cx="305" cy="38" r="16" fill="url(#opener-fresnel-lens)" />
+              <circle cx="305" cy="38" r="10.5" fill="none" stroke="rgba(120, 53, 15, 0.34)" stroke-width="1.3" />
+
+              <circle cx="500" cy="36" r="76" fill="url(#opener-lamp-warm)" opacity="0.94" />
+              <circle cx="500" cy="36" r="24" fill="#181210" stroke="#8f6a38" stroke-width="2" />
+              <circle cx="500" cy="36" r="17.5" fill="url(#opener-fresnel-lens)" />
+              <circle cx="500" cy="36" r="11.5" fill="none" stroke="rgba(120, 53, 15, 0.34)" stroke-width="1.3" />
+
+              <circle cx="1100" cy="36" r="76" fill="url(#opener-lamp-warm)" opacity="0.94" />
+              <circle cx="1100" cy="36" r="24" fill="#181210" stroke="#8f6a38" stroke-width="2" />
+              <circle cx="1100" cy="36" r="17.5" fill="url(#opener-fresnel-lens)" />
+              <circle cx="1100" cy="36" r="11.5" fill="none" stroke="rgba(120, 53, 15, 0.34)" stroke-width="1.3" />
+
+              <circle cx="1295" cy="38" r="68" fill="url(#opener-lamp-warm)" opacity="0.88" />
+              <circle cx="1295" cy="38" r="22" fill="#181210" stroke="#785830" stroke-width="2" />
+              <circle cx="1295" cy="38" r="16" fill="url(#opener-fresnel-lens)" />
+              <circle cx="1295" cy="38" r="10.5" fill="none" stroke="rgba(120, 53, 15, 0.34)" stroke-width="1.3" />
+            </g>
 
             <!-- Cool Sapphire/Cyan Moving-Head Spotlights -->
-            <circle cx="410" cy="58" r="38" fill="url(#opener-lamp-cyan)" />
-            <circle cx="410" cy="58" r="9.5" fill="#f0f9ff" />
-            <circle cx="580" cy="64" r="42" fill="url(#opener-lamp-cyan)" />
-            <circle cx="580" cy="64" r="10.5" fill="#f0f9ff" />
-            <circle cx="715" cy="62" r="30" fill="url(#opener-lamp-cyan)" opacity="0.82" />
-            <circle cx="715" cy="62" r="7.5" fill="#e0f2fe" />
-            <circle cx="885" cy="62" r="30" fill="url(#opener-lamp-cyan)" opacity="0.82" />
-            <circle cx="885" cy="62" r="7.5" fill="#e0f2fe" />
-            <circle cx="1020" cy="64" r="42" fill="url(#opener-lamp-cyan)" />
-            <circle cx="1020" cy="64" r="10.5" fill="#f0f9ff" />
-            <circle cx="1190" cy="58" r="38" fill="url(#opener-lamp-cyan)" />
-            <circle cx="1190" cy="58" r="9.5" fill="#f0f9ff" />
+            <g class="opener-moving-heads" filter="url(#opener-lamp-bloom)">
+              <rect x="401" y="42" width="18" height="14" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+              <circle cx="410" cy="58" r="42" fill="url(#opener-lamp-cyan)" />
+              <circle cx="410" cy="58" r="9.5" fill="#ffffff" />
+
+              <rect x="571" y="47" width="18" height="15" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+              <circle cx="580" cy="64" r="46" fill="url(#opener-lamp-cyan)" />
+              <circle cx="580" cy="64" r="10.5" fill="#ffffff" />
+
+              <rect x="708" y="47" width="14" height="13" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.1" />
+              <circle cx="715" cy="62" r="34" fill="url(#opener-lamp-cyan)" opacity="0.86" />
+              <circle cx="715" cy="62" r="7.5" fill="#f0f9ff" />
+
+              <rect x="878" y="47" width="14" height="13" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.1" />
+              <circle cx="885" cy="62" r="34" fill="url(#opener-lamp-cyan)" opacity="0.86" />
+              <circle cx="885" cy="62" r="7.5" fill="#f0f9ff" />
+
+              <rect x="1011" y="47" width="18" height="15" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+              <circle cx="1020" cy="64" r="46" fill="url(#opener-lamp-cyan)" />
+              <circle cx="1020" cy="64" r="10.5" fill="#ffffff" />
+
+              <rect x="1181" y="42" width="18" height="14" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+              <circle cx="1190" cy="58" r="42" fill="url(#opener-lamp-cyan)" />
+              <circle cx="1190" cy="58" r="9.5" fill="#ffffff" />
+            </g>
           </g>
         </svg>
         <svg class="show-opener-floor" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <defs>
             <radialGradient id="opener-floor-haze" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
-              <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.14" />
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.44" />
+              <stop offset="52%" stop-color="#1d4ed8" stop-opacity="0.18" />
               <stop offset="100%" stop-color="#040819" stop-opacity="0" />
             </radialGradient>
             <linearGradient id="opener-floor-rim" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#5c4324" />
-              <stop offset="22%" stop-color="#b58d52" />
-              <stop offset="50%" stop-color="#ead29c" />
-              <stop offset="78%" stop-color="#b58d52" />
+              <stop offset="20%" stop-color="#c49a5a" />
+              <stop offset="50%" stop-color="#f8e6b8" />
+              <stop offset="80%" stop-color="#c49a5a" />
               <stop offset="100%" stop-color="#5c4324" />
             </linearGradient>
             <linearGradient id="opener-floor-rim-soft" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#43301b" />
-              <stop offset="25%" stop-color="#967442" />
-              <stop offset="50%" stop-color="#c9ab73" />
-              <stop offset="75%" stop-color="#967442" />
+              <stop offset="24%" stop-color="#a8814a" />
+              <stop offset="50%" stop-color="#e5c88a" />
+              <stop offset="76%" stop-color="#a8814a" />
               <stop offset="100%" stop-color="#43301b" />
             </linearGradient>
             <linearGradient id="opener-floor-wall" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#1c120d" />
-              <stop offset="24%" stop-color="#4e3522" />
-              <stop offset="50%" stop-color="#6b4a2e" />
-              <stop offset="76%" stop-color="#4e3522" />
-              <stop offset="100%" stop-color="#1c120d" />
+              <stop offset="0%" stop-color="#140c08" />
+              <stop offset="24%" stop-color="#4c3320" />
+              <stop offset="50%" stop-color="#765131" />
+              <stop offset="76%" stop-color="#4c3320" />
+              <stop offset="100%" stop-color="#140c08" />
             </linearGradient>
             <radialGradient id="opener-floor-outer-deck" cx="50%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#1c2748" />
-              <stop offset="65%" stop-color="#0d142c" />
-              <stop offset="100%" stop-color="#060a18" />
+              <stop offset="0%" stop-color="#1d2b52" />
+              <stop offset="62%" stop-color="#0c132b" />
+              <stop offset="100%" stop-color="#050814" />
             </radialGradient>
-            <radialGradient id="opener-floor-deck" cx="50%" cy="28%" r="65%">
-              <stop offset="0%" stop-color="#274b8c" />
-              <stop offset="48%" stop-color="#132452" />
-              <stop offset="100%" stop-color="#070e24" />
+            <radialGradient id="opener-floor-deck" cx="50%" cy="24%" r="66%">
+              <stop offset="0%" stop-color="#2e59a6" />
+              <stop offset="44%" stop-color="#142859" />
+              <stop offset="82%" stop-color="#091330" />
+              <stop offset="100%" stop-color="#050a1c" />
             </radialGradient>
             <radialGradient id="opener-floor-sheen" cx="50%" cy="45%" r="50%">
-              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.34" />
-              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.11" />
+              <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.42" />
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.16" />
               <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
             </radialGradient>
           </defs>
 
           <!-- Soft cyan/sapphire stage uplight wash behind the riser -->
-          <ellipse cx="800" cy="748" rx="710" ry="64" fill="url(#opener-floor-haze)" />
+          <ellipse cx="800" cy="746" rx="740" ry="70" fill="url(#opener-floor-haze)" />
 
           <!-- Outer tier (Step 3) -->
           <ellipse cx="800" cy="884" rx="835" ry="104" fill="url(#opener-floor-wall)" />
@@ -1062,32 +1135,36 @@
           <ellipse cx="800" cy="868" rx="818" ry="94" fill="url(#opener-floor-outer-deck)" />
 
           <!-- Middle tier (Step 2) -->
-          <ellipse cx="800" cy="856" rx="714" ry="88" fill="rgba(2, 5, 16, 0.72)" />
+          <ellipse cx="800" cy="856" rx="714" ry="88" fill="rgba(2, 5, 16, 0.78)" />
           <ellipse cx="800" cy="842" rx="702" ry="84" fill="url(#opener-floor-wall)" />
           <ellipse cx="800" cy="823" rx="702" ry="80" fill="url(#opener-floor-rim-soft)" />
           <ellipse cx="800" cy="826" rx="686" ry="74" fill="url(#opener-floor-outer-deck)" />
+          <ellipse cx="800" cy="825" rx="694" ry="77" fill="none" stroke="rgba(251, 191, 36, 0.34)" stroke-width="1.8" />
 
           <!-- Inner top stage deck (Step 1 — sized to seat 2–6 angled podiums cleanly) -->
-          <ellipse cx="800" cy="820" rx="596" ry="70" fill="rgba(2, 5, 16, 0.78)" />
+          <ellipse cx="800" cy="820" rx="596" ry="70" fill="rgba(2, 5, 16, 0.84)" />
           <ellipse cx="800" cy="808" rx="584" ry="66" fill="url(#opener-floor-wall)" />
           <ellipse cx="800" cy="793" rx="584" ry="64" fill="url(#opener-floor-rim)" />
           <ellipse cx="800" cy="795" rx="568" ry="59" fill="url(#opener-floor-deck)" />
-          <ellipse cx="800" cy="796" rx="544" ry="53" fill="none" stroke="rgba(234, 210, 156, 0.34)" stroke-width="1.6" />
-          <ellipse cx="800" cy="784" rx="380" ry="40" fill="url(#opener-floor-sheen)" />
+          <ellipse cx="800" cy="796" rx="544" ry="53" fill="none" stroke="rgba(248, 224, 164, 0.44)" stroke-width="1.8" />
+          <ellipse cx="800" cy="784" rx="410" ry="42" fill="url(#opener-floor-sheen)" />
           <path
-            d="M 332 760 A 574 62 0 0 1 1268 760"
+            d="M 320 762 A 574 62 0 0 1 1280 762"
             fill="none"
-            stroke="rgba(186, 230, 253, 0.45)"
-            stroke-width="2"
+            stroke="rgba(186, 230, 253, 0.62)"
+            stroke-width="2.4"
           />
+          <!-- Floor Uplight Projector Glow Pools -->
+          <ellipse cx="645" cy="748" rx="52" ry="12" fill="url(#opener-floor-sheen)" />
+          <ellipse cx="955" cy="748" rx="52" ry="12" fill="url(#opener-floor-sheen)" />
         </svg>
         <div class="show-opener-vignette"></div>
       </div>
       <div class="show-opener-flashes" aria-hidden="true">
+        <span class="opener-anamorphic-flare flare-main"></span>
+        <span class="opener-anamorphic-flare flare-gold"></span>
         <span class="opener-flash flash-1"></span>
         <span class="opener-flash flash-2"></span>
-        <span class="opener-flash flash-3"></span>
-        <span class="opener-flash flash-4"></span>
       </div>
       <svg
         id="show-opener-podiums"
@@ -1097,9 +1174,19 @@
         aria-hidden="true"
       ></svg>
       <div class="show-opener-stage">
-        <div class="show-opener-kicker">PRIMETIME EDITION • LIVE</div>
-        <div id="show-opener-title" class="show-opener-title" aria-label="TRIVIA ROYALE"></div>
+        <div class="show-opener-kicker">
+          <span class="opener-kicker-rule"></span>
+          <span class="opener-kicker-text">PRIMETIME EDITION</span>
+          <span class="opener-live-dot" aria-hidden="true"></span>
+          <span class="opener-kicker-live">LIVE</span>
+          <span class="opener-kicker-rule"></span>
+        </div>
+        <div class="show-opener-title-wrap">
+          <div id="show-opener-title" class="show-opener-title" aria-label="TRIVIA ROYALE"></div>
+          <div class="show-opener-title-sheen" aria-hidden="true"></div>
+        </div>
         <div id="show-opener-host" class="show-opener-host">
+          <span class="show-opener-host-bar" aria-hidden="true"></span>
           <span class="show-opener-host-label">YOUR HOST</span>
           <span id="show-opener-host-name" class="show-opener-host-name"></span>
         </div>
