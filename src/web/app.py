@@ -52,6 +52,7 @@ class ConfigUpdateRequest(BaseModel):
     host_name: Optional[
         Literal["random", "sterling_sliver", "jim_n_aye", "hal_9000", "alexa", "siri"]
     ] = None
+    opener_stage_style: Optional[Literal["photo", "svg", "random"]] = None
     enable_team_icons: Optional[bool] = None
     zero_token_mode: Optional[bool] = None
     sfx_picks: Optional[dict[str, str]] = None

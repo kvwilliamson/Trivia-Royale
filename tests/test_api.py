@@ -825,6 +825,38 @@ def test_display_mode_time_of_day_and_manage_button_ui(tmp_path: Path):
         assert ".step1-guide-banner" in css
 
 
+def test_opener_stage_style_config_api_and_ui_anchors(tmp_path: Path):
+    with _build_test_client(tmp_path) as client:
+        initial = client.get("/api/config")
+        assert initial.status_code == 200
+        assert initial.json()["settings"]["opener_stage_style"] == "photo"
+
+        upd_svg = client.post("/api/config", json={"opener_stage_style": "svg"})
+        assert upd_svg.status_code == 200
+        assert upd_svg.json()["settings"]["opener_stage_style"] == "svg"
+        assert client.get("/api/config").json()["settings"]["opener_stage_style"] == "svg"
+
+        upd_rand = client.post("/api/config", json={"opener_stage_style": "random"})
+        assert upd_rand.status_code == 200
+        assert upd_rand.json()["settings"]["opener_stage_style"] == "random"
+
+        invalid = client.post("/api/config", json={"opener_stage_style": "neon_dome"})
+        assert invalid.status_code == 422
+
+        html = client.get("/").text
+        assert 'id="cfg-opener-stage-style"' in html
+        assert 'id="show-opener-photo-fx"' in html
+
+        app_js = client.get("/static/app.js").text
+        assert "TriviaRoyaleScene(3).jpg" in app_js
+        assert "startOpenerPhotoStageFx" in app_js
+        assert "resolveShowOpenerStageStyle" in app_js
+
+        css = client.get("/static/styles.css").text
+        assert ".show-opener-overlay.opener-mode-photo" in css
+        assert "TriviaRoyaleScene(3).jpg" in css
+
+
 def test_six_step_setup_wizard_ui_anchors(tmp_path: Path):
     with _build_test_client(tmp_path) as client:
         html = client.get("/").text

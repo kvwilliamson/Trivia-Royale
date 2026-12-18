@@ -257,6 +257,15 @@ SHOW_OPENER_HOST_OPTIONS: list[dict[str, str]] = [
 ]
 VALID_SHOW_OPENER_HOST_IDS: set[str] = {h["id"] for h in SHOW_OPENER_HOST_OPTIONS}
 
+ShowOpenerStageStyle = Literal["photo", "svg", "random"]
+
+SHOW_OPENER_STAGE_OPTIONS: list[dict[str, str]] = [
+    {"id": "photo", "label": "📸 Photoreal Studio (Option A — Default)"},
+    {"id": "svg", "label": "✨ Dynamic Vector Studio (Option B)"},
+    {"id": "random", "label": "🎲 Random (Alternate A & B)"},
+]
+VALID_SHOW_OPENER_STAGE_STYLES: set[str] = {s["id"] for s in SHOW_OPENER_STAGE_OPTIONS}
+
 
 class AppSettings(BaseModel):
     """Persisted user-configurable preferences."""
@@ -275,6 +284,7 @@ class AppSettings(BaseModel):
     mascot_theme: str = DEFAULT_MASCOT_THEME
     host_personality: str = DEFAULT_HOST_PERSONALITY
     host_name: ShowOpenerHostId = "random"
+    opener_stage_style: ShowOpenerStageStyle = "photo"
     enable_team_icons: bool = True
     zero_token_mode: bool = False
     sfx_picks: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_SFX_PICKS))
@@ -372,6 +382,7 @@ class ConfigManager:
             "mascot_theme": mascot_theme,
             "host_personality": host_personality,
             "host_name": self._raw_config.get("host_name", "random"),
+            "opener_stage_style": self._raw_config.get("opener_stage_style", "photo"),
             "enable_team_icons": self._raw_config.get("enable_team_icons", True),
             "zero_token_mode": self._raw_config.get("zero_token_mode", False),
             "sfx_picks": _normalize_sfx_picks(self._raw_config.get("sfx_picks")),
@@ -447,6 +458,7 @@ class ConfigManager:
                 "mascot_theme",
                 "host_personality",
                 "host_name",
+                "opener_stage_style",
                 "enable_team_icons",
                 "zero_token_mode",
                 "sfx_picks",
@@ -491,6 +503,13 @@ class ConfigManager:
                         if cleaned_host_name not in VALID_SHOW_OPENER_HOST_IDS:
                             raise ValueError(f"Unknown host_name: '{cleaned_host_name}'.")
                         merged[key] = cleaned_host_name
+                    elif key == "opener_stage_style":
+                        cleaned_stage_style = str(val).strip()
+                        if cleaned_stage_style not in VALID_SHOW_OPENER_STAGE_STYLES:
+                            raise ValueError(
+                                f"Unknown opener_stage_style: '{cleaned_stage_style}'."
+                            )
+                        merged[key] = cleaned_stage_style
                     else:
                         merged[key] = val
 
@@ -550,6 +569,7 @@ class ConfigManager:
             "mascot_themes": MASCOT_THEMES,
             "host_personalities": HOST_PERSONALITIES,
             "show_opener_hosts": SHOW_OPENER_HOST_OPTIONS,
+            "show_opener_stage_styles": SHOW_OPENER_STAGE_OPTIONS,
             "tts_model_presets": [
                 {"id": mid, "label": label} for mid, label in TTS_MODEL_PRESETS
             ],

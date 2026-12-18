@@ -10114,6 +10114,7 @@
   function cancelShowOpener() {
     state.showOpenerEpoch = (state.showOpenerEpoch || 0) + 1;
     audio.stopOpenerTheme(160);
+    stopOpenerPhotoStageFx();
     if (state.showOpenerTimers) {
       state.showOpenerTimers.forEach((id) => clearTimeout(id));
       state.showOpenerTimers = [];
@@ -10131,7 +10132,8 @@
         "opener-exiting",
         "opener-camera-jolt",
         "opener-sheen-active",
-        "opener-host-cue"
+        "opener-host-cue",
+        "opener-mode-photo"
       );
     }
     $("show-opener-host")?.classList.remove("visible");
@@ -14243,6 +14245,250 @@
     );
   }
 
+  const openerPhotoStageFx = {
+    rafId: null,
+    startTs: 0,
+    imgW: 1536,
+    imgH: 1024,
+    imgLoaded: false,
+    imgFailed: false,
+    motes: [],
+    src: "/assets/images/backgrounds/TriviaRoyaleScene(3).jpg",
+  };
+
+  function initOpenerPhotoStageAssets() {
+    if (!openerPhotoStageFx.imgLoaded) {
+      openerPhotoStageFx.imgLoaded = true;
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+          openerPhotoStageFx.imgW = probe.naturalWidth;
+          openerPhotoStageFx.imgH = probe.naturalHeight;
+          openerPhotoStageFx.imgFailed = false;
+        }
+      };
+      probe.onerror = () => {
+        openerPhotoStageFx.imgFailed = true;
+        const overlay = $("overlay-show-opener");
+        if (overlay?.classList.contains("opener-mode-photo")) {
+          overlay.classList.remove("opener-mode-photo");
+          stopOpenerPhotoStageFx();
+        }
+      };
+      probe.src = openerPhotoStageFx.src;
+    }
+    if (openerPhotoStageFx.motes.length === 0) {
+      for (let i = 0; i < 28; i++) {
+        openerPhotoStageFx.motes.push({
+          u: 0.14 + Math.random() * 0.72,
+          v: 0.12 + Math.random() * 0.62,
+          vu: (Math.random() - 0.5) * 0.0045,
+          vv: -0.004 - Math.random() * 0.007,
+          size: 1.1 + Math.random() * 1.9,
+          phase: Math.random() * Math.PI * 2,
+          warm: Math.random() < 0.45,
+        });
+      }
+    }
+  }
+
+  function stopOpenerPhotoStageFx() {
+    if (openerPhotoStageFx.rafId) {
+      cancelAnimationFrame(openerPhotoStageFx.rafId);
+      openerPhotoStageFx.rafId = null;
+    }
+    const canvas = $("show-opener-photo-fx");
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function startOpenerPhotoStageFx() {
+    stopOpenerPhotoStageFx();
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const canvas = $("show-opener-photo-fx");
+    if (!canvas) return;
+    initOpenerPhotoStageAssets();
+    openerPhotoStageFx.startTs = 0;
+
+    // Identical overhead truss fixtures & sweeping volumetric spotlights as the Title Screen
+    const spotlights = [
+      { u: 0.353, v: 0.147, baseDeg: 78, swingDeg: 22, period: 11.4, phase: 0.2, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
+      { u: 0.647, v: 0.147, baseDeg: 102, swingDeg: 22, period: 13.2, phase: 2.3, len: 0.78, spread: 0.11, color: [96, 198, 255], alpha: 0.24 },
+      { u: 0.278, v: 0.075, baseDeg: 66, swingDeg: 18, period: 15.6, phase: 1.1, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
+      { u: 0.742, v: 0.075, baseDeg: 114, swingDeg: 18, period: 17.4, phase: 4.0, len: 0.84, spread: 0.13, color: [255, 214, 130], alpha: 0.16 },
+    ];
+    const rigGlints = [
+      { u: 0.262, v: 0.075, warm: true, phase: 0.0 },
+      { u: 0.341, v: 0.112, warm: false, phase: 1.4 },
+      { u: 0.402, v: 0.075, warm: true, phase: 2.6 },
+      { u: 0.597, v: 0.075, warm: true, phase: 3.9 },
+      { u: 0.654, v: 0.112, warm: false, phase: 5.1 },
+      { u: 0.742, v: 0.075, warm: true, phase: 0.8 },
+    ];
+
+    let lastTs = 0;
+
+    const frame = (ts) => {
+      const overlay = $("overlay-show-opener");
+      if (!overlay || overlay.classList.contains("hidden") || !overlay.classList.contains("opener-mode-photo")) {
+        stopOpenerPhotoStageFx();
+        return;
+      }
+      if (!openerPhotoStageFx.startTs) openerPhotoStageFx.startTs = ts;
+      const elapsed = (ts - openerPhotoStageFx.startTs) / 1000;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.clientWidth || window.innerWidth;
+      const ch = canvas.clientHeight || window.innerHeight;
+      const targetW = Math.round(cw * dpr);
+      const targetH = Math.round(ch * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      const coverScale = Math.max(cw / openerPhotoStageFx.imgW, ch / openerPhotoStageFx.imgH);
+      const drawW = openerPhotoStageFx.imgW * coverScale;
+      const drawH = openerPhotoStageFx.imgH * coverScale;
+      const ox = (cw - drawW) / 2;
+      const oy = (ch - drawH) / 2;
+      const toX = (u) => ox + u * drawW;
+      const toY = (v) => oy + v * drawH;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // 1. Sweeping overhead volumetric spotlights
+      for (const sp of spotlights) {
+        const sx = toX(sp.u);
+        const sy = toY(sp.v);
+        const angleRad =
+          ((sp.baseDeg + Math.sin((elapsed * Math.PI * 2) / sp.period + sp.phase) * sp.swingDeg) *
+            Math.PI) /
+          180;
+        const beamLen = sp.len * drawH;
+        const halfWidth = sp.spread * drawW;
+        const tipX = sx + Math.cos(angleRad) * beamLen;
+        const tipY = sy + Math.sin(angleRad) * beamLen;
+        const perpX = -Math.sin(angleRad);
+        const perpY = Math.cos(angleRad);
+        const [r, g, b] = sp.color;
+
+        // Outer soft volumetric cone
+        const outerGrad = ctx.createLinearGradient(sx, sy, tipX, tipY);
+        outerGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 1.15).toFixed(3)})`);
+        outerGrad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.65).toFixed(3)})`);
+        outerGrad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.18).toFixed(3)})`);
+        outerGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        ctx.fillStyle = outerGrad;
+        ctx.beginPath();
+        ctx.moveTo(sx - perpX * (drawW * 0.008), sy - perpY * (drawW * 0.008));
+        ctx.lineTo(sx + perpX * (drawW * 0.008), sy + perpY * (drawW * 0.008));
+        ctx.lineTo(tipX + perpX * halfWidth, tipY + perpY * halfWidth);
+        ctx.lineTo(tipX - perpX * halfWidth, tipY - perpY * halfWidth);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tighter inner core beam
+        const coreHalf = halfWidth * 0.42;
+        const coreGrad = ctx.createLinearGradient(sx, sy, tipX, tipY);
+        coreGrad.addColorStop(0, `rgba(255, 255, 255, ${(sp.alpha * 0.9).toFixed(3)})`);
+        coreGrad.addColorStop(0.28, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.52).toFixed(3)})`);
+        coreGrad.addColorStop(0.72, `rgba(${r}, ${g}, ${b}, ${(sp.alpha * 0.1).toFixed(3)})`);
+        coreGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.moveTo(sx - perpX * (drawW * 0.003), sy - perpY * (drawW * 0.003));
+        ctx.lineTo(sx + perpX * (drawW * 0.003), sy + perpY * (drawW * 0.003));
+        ctx.lineTo(tipX + perpX * coreHalf, tipY + perpY * coreHalf);
+        ctx.lineTo(tipX - perpX * coreHalf, tipY - perpY * coreHalf);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. Pulsing overhead rig fixture glints
+      for (const gl of rigGlints) {
+        const gx = toX(gl.u);
+        const gy = toY(gl.v);
+        const pulse = 0.55 + 0.45 * Math.sin(elapsed * 2.1 + gl.phase);
+        const rHalo = drawW * (gl.warm ? 0.024 : 0.019) * (0.85 + 0.25 * pulse);
+        const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, rHalo);
+        if (gl.warm) {
+          grad.addColorStop(0, `rgba(255, 250, 224, ${(0.55 * pulse).toFixed(3)})`);
+          grad.addColorStop(0.45, `rgba(251, 191, 36, ${(0.24 * pulse).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+        } else {
+          grad.addColorStop(0, `rgba(240, 249, 255, ${(0.58 * pulse).toFixed(3)})`);
+          grad.addColorStop(0.45, `rgba(56, 189, 248, ${(0.28 * pulse).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(gx, gy, rHalo, 0, Math.PI * 2);
+        ctx.fill();
+        drawIntroSparkle(ctx, gx, gy, rHalo * 0.72, 0.42 * pulse);
+      }
+
+      // 3. Drifting studio light motes
+      for (const m of openerPhotoStageFx.motes) {
+        m.u += m.vu * dt;
+        m.v += m.vv * dt;
+        if (m.v < 0.08) {
+          m.v = 0.74;
+          m.u = 0.14 + Math.random() * 0.72;
+        }
+        if (m.u < 0.1) m.u = 0.88;
+        if (m.u > 0.9) m.u = 0.12;
+        const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 2.4 + m.phase));
+        const mx = toX(m.u);
+        const my = toY(m.v);
+        ctx.fillStyle = m.warm
+          ? `rgba(254, 240, 188, ${(0.45 * twinkle).toFixed(3)})`
+          : `rgba(186, 230, 253, ${(0.45 * twinkle).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+      openerPhotoStageFx.rafId = requestAnimationFrame(frame);
+    };
+
+    openerPhotoStageFx.rafId = requestAnimationFrame(frame);
+  }
+
+  function resolveShowOpenerStageStyle() {
+    const queryStyle = String(
+      new URLSearchParams(window.location.search).get("openerStyle") || ""
+    )
+      .trim()
+      .toLowerCase();
+    let pref =
+      queryStyle === "photo" || queryStyle === "svg"
+        ? queryStyle
+        : String(state.config?.settings?.opener_stage_style || "photo").trim();
+    if (pref === "random") {
+      pref = Math.random() < 0.5 ? "photo" : "svg";
+    }
+    if (pref === "photo" && openerPhotoStageFx.imgFailed) {
+      return "svg";
+    }
+    return pref === "svg" ? "svg" : "photo";
+  }
+
   function playShowOpener(onComplete, { teams = null } = {}) {
     cancelShowOpener();
     const myEpoch = state.showOpenerEpoch;
@@ -14303,19 +14549,28 @@
 
     hostEl?.classList.remove("visible");
     if (hostNameEl) hostNameEl.textContent = "";
+    const stageStyle = resolveShowOpenerStageStyle();
+    const usePhotoStage = stageStyle === "photo";
     const showOpenerRef = new URLSearchParams(window.location.search).get("openerRef") === "1";
-    overlay.classList.toggle("opener-ref-overlay", showOpenerRef);
+    overlay.classList.toggle("opener-ref-overlay", !usePhotoStage && showOpenerRef);
     overlay.classList.remove(
       "opener-active",
       "opener-podiums-active",
       "opener-exiting",
       "opener-camera-jolt",
       "opener-sheen-active",
-      "opener-host-cue"
+      "opener-host-cue",
+      "opener-mode-photo"
     );
+    overlay.classList.toggle("opener-mode-photo", usePhotoStage);
     overlay.classList.remove("hidden");
     void overlay.offsetWidth;
     overlay.classList.add("opener-active");
+    if (usePhotoStage) {
+      startOpenerPhotoStageFx();
+    } else {
+      stopOpenerPhotoStageFx();
+    }
 
     // Diagonal metallic light sweep across TRIVIA ROYALE right after all 12 letters land
     schedule(() => {
@@ -14356,6 +14611,7 @@
       audio.stopOpenerTheme(480);
       overlay.classList.add("opener-exiting");
       schedule(() => {
+        stopOpenerPhotoStageFx();
         overlay.classList.add("hidden");
         overlay.classList.remove(
           "opener-active",
@@ -14363,7 +14619,8 @@
           "opener-exiting",
           "opener-camera-jolt",
           "opener-sheen-active",
-          "opener-host-cue"
+          "opener-host-cue",
+          "opener-mode-photo"
         );
         if (podiumsSvg) podiumsSvg.innerHTML = "";
         onComplete();
@@ -16940,6 +17197,15 @@
     if (displayModeSel) {
       displayModeSel.value = getDisplayMode();
     }
+    const openerStageSel = $("cfg-opener-stage-style");
+    if (openerStageSel) {
+      if (Array.isArray(cfg.show_opener_stage_styles) && cfg.show_opener_stage_styles.length) {
+        openerStageSel.innerHTML = cfg.show_opener_stage_styles
+          .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`)
+          .join("");
+      }
+      openerStageSel.value = cfg.settings.opener_stage_style || "photo";
+    }
     $("cfg-gemini-key").value = "";
     $("cfg-mistral-key").value = "";
     $("badge-gemini-key").textContent = cfg.has_gemini_key ? "Configured ✓" : "Not set";
@@ -17180,6 +17446,7 @@
       mascot_theme: $("cfg-mascot-theme")?.value,
       host_personality: $("cfg-host-personality")?.value,
       host_name: $("cfg-host-name")?.value || "random",
+      opener_stage_style: $("cfg-opener-stage-style")?.value || "photo",
       zero_token_mode: Boolean($("cfg-zero-token")?.checked),
     };
     const gKey = $("cfg-gemini-key").value.trim();

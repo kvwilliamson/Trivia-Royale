@@ -805,6 +805,9 @@
 
     <div id="overlay-show-opener" class="fullscreen-overlay show-opener-overlay hidden" aria-live="polite">
       <div class="show-opener-backdrop" aria-hidden="true">
+        <div class="show-opener-photo-stage" aria-hidden="true">
+          <canvas id="show-opener-photo-fx" class="show-opener-photo-fx" aria-hidden="true"></canvas>
+        </div>
         <div class="show-opener-stars"></div>
         <div class="show-opener-beams">
           <span class="opener-beam beam-tl"></span>
@@ -1464,6 +1467,15 @@
                 <select id="cfg-display-mode" class="text-input">
                   <option value="standard">💻 Standard (Current Resolution)</option>
                   <option value="tv_maximized">📺 TV / Cast Maximized (Auto-Fit Screen)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="cfg-opener-stage-style">Show Opener Stage Style</label>
+                <select id="cfg-opener-stage-style" class="text-input">
+                  <option value="photo">📸 Photoreal Studio (Option A — Default)</option>
+                  <option value="svg">✨ Dynamic Vector Studio (Option B)</option>
+                  <option value="random">🎲 Random (Alternate A &amp; B)</option>
                 </select>
               </div>
 

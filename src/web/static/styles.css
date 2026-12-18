@@ -7964,6 +7964,40 @@ html.display-mode-tv .setup-container {
   will-change: transform, filter;
 }
 
+.show-opener-photo-stage {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background-image: url("/assets/images/backgrounds/TriviaRoyaleScene(3).jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.show-opener-photo-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.show-opener-overlay.opener-mode-photo .show-opener-photo-stage {
+  display: block;
+}
+
+.show-opener-overlay.opener-mode-photo .show-opener-stars,
+.show-opener-overlay.opener-mode-photo .show-opener-beams,
+.show-opener-overlay.opener-mode-photo .show-opener-architecture,
+.show-opener-overlay.opener-mode-photo .show-opener-floor {
+  display: none;
+}
+
+.show-opener-overlay.opener-mode-photo .show-opener-vignette {
+  background: radial-gradient(circle at 50% 45%, rgba(6, 9, 25, 0.08) 0%, rgba(4, 7, 20, 0.62) 88%);
+}
+
 .show-opener-overlay.opener-active .show-opener-backdrop {
   animation:
     openerStudioLightsUp 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards,
