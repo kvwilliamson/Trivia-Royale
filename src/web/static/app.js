@@ -598,14 +598,15 @@
       return this.openerThemeBufferPromise;
     }
 
-    async playOpenerTheme({ maxDurationSec = 9.0, fadeOutSec = 0.85, gain = 0.9 } = {}) {
+    async playOpenerTheme({ maxDurationSec = 9.0, loops = 2, fadeOutSec = 0.85, gain = 0.9 } = {}) {
       this.stopOpenerTheme(0);
       if (this.musicMuted) return true;
       const myEpoch = this.openerThemeEpoch;
       const hardCapSec = Math.min(9.0, Math.max(0.5, Number(maxDurationSec) || 9.0));
+      const loopCount = Math.max(1, Math.min(4, Math.floor(Number(loops) || 1)));
       const peakGain = Math.max(0.05, Math.min(1.0, Number(gain) || 0.9));
 
-      // Preferred path: Web Audio dual-gain chain for sample-accurate 9.0s cutoff & smooth ducking
+      // Preferred path: Web Audio dual-gain chain for sample-accurate 9.0s looping & smooth ducking
       try {
         const ctx = this._ensureSfxContext();
         if (ctx) {
@@ -618,18 +619,30 @@
             if (!buffer) return false;
 
             const now = ctx.currentTime;
-            const playDur = Math.min(hardCapSec, buffer.duration || hardCapSec);
-            const fadeDur = Math.min(Math.max(0.15, fadeOutSec), playDur * 0.4);
+            const clipDur = Math.min(hardCapSec, buffer.duration || hardCapSec);
+            const totalDur = clipDur * loopCount;
+            const fadeDur = Math.min(Math.max(0.15, fadeOutSec), clipDur * 0.4);
             const source = ctx.createBufferSource();
             source.buffer = buffer;
+            if (loopCount > 1) {
+              source.loop = true;
+              source.loopStart = 0;
+              source.loopEnd = clipDur;
+            }
 
             const duckGain = ctx.createGain();
             duckGain.gain.setValueAtTime(peakGain, now);
 
             const envGain = ctx.createGain();
             envGain.gain.setValueAtTime(1.0, now);
-            envGain.gain.setValueAtTime(1.0, now + Math.max(0, playDur - fadeDur));
-            envGain.gain.linearRampToValueAtTime(0.0001, now + playDur);
+            for (let pass = 1; pass < loopCount; pass += 1) {
+              const seam = now + clipDur * pass;
+              envGain.gain.setValueAtTime(1.0, Math.max(now, seam - 0.025));
+              envGain.gain.linearRampToValueAtTime(0.01, seam);
+              envGain.gain.linearRampToValueAtTime(1.0, seam + 0.015);
+            }
+            envGain.gain.setValueAtTime(1.0, now + Math.max(0, totalDur - fadeDur));
+            envGain.gain.linearRampToValueAtTime(0.0001, now + totalDur);
 
             source.connect(duckGain);
             duckGain.connect(envGain);
@@ -653,13 +666,13 @@
                 this.openerThemeActive = null;
               }
             };
-            source.start(now, 0, playDur);
+            source.start(now, 0, totalDur);
             return true;
           }
         }
       } catch (_) {}
 
-      // Fallback path: HTMLAudio element with strict 9.0s hard stop and tail fade-out
+      // Fallback path: HTMLAudio element with strict 9.0s cap per pass, immediate restart, and tail fade-out
       try {
         const headResp = await fetch(this.openerThemeSrc, { method: "HEAD" });
         if (!headResp.ok || myEpoch !== this.openerThemeEpoch) {
@@ -671,13 +684,48 @@
         const active = { type: "html", el, timers: [], fadeInterval: null };
         this.openerThemeActive = active;
 
-        const fadeStartMs = Math.max(100, Math.round((hardCapSec - Math.min(fadeOutSec, hardCapSec * 0.4)) * 1000));
-        const hardStopMs = Math.round(hardCapSec * 1000);
+        let pass = 1;
+        const restartPass = () => {
+          if (this.openerThemeActive !== active || pass >= loopCount) return false;
+          pass += 1;
+          try {
+            el.currentTime = 0;
+            el.play().catch(() => {});
+          } catch (_) {}
+          return true;
+        };
+
+        const totalSec = hardCapSec * loopCount;
+        const fadeStartMs = Math.max(
+          100,
+          Math.round((totalSec - Math.min(fadeOutSec, hardCapSec * 0.4)) * 1000)
+        );
+        const hardStopMs = Math.round(totalSec * 1000);
+
         el.ontimeupdate = () => {
+          if (this.openerThemeActive !== active) return;
           if (el.currentTime >= hardCapSec) {
+            if (!restartPass()) {
+              this.stopOpenerTheme(0);
+            }
+          }
+        };
+        el.onended = () => {
+          if (this.openerThemeActive !== active) return;
+          if (!restartPass()) {
             this.stopOpenerTheme(0);
           }
         };
+
+        for (let p = 1; p < loopCount; p += 1) {
+          active.timers.push(
+            setTimeout(() => {
+              if (this.openerThemeActive === active && pass === p) {
+                restartPass();
+              }
+            }, Math.round(hardCapSec * p * 1000))
+          );
+        }
         active.timers.push(
           setTimeout(() => {
             if (this.openerThemeActive === active) {
@@ -14590,7 +14638,7 @@
 
     if (useThemeTrack) {
       audio
-        .playOpenerTheme({ maxDurationSec: 9.0, fadeOutSec: 0.85, gain: 0.9 })
+        .playOpenerTheme({ maxDurationSec: 9.0, loops: 2, fadeOutSec: 0.85, gain: 0.9 })
         .then((started) => {
           if (!started && state.showOpenerEpoch === myEpoch && !audio.sfxMuted) {
             const ctx = audio._ensureSfxContext?.();
